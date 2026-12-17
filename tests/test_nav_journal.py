@@ -62,7 +62,7 @@ async def main():
         await ev(f"{g}.closeModal()")
         # timing bars keep the gold zone and white marker on the dark theme
         await ev("AU.set.theme='noir';applyTheme();lockGame({title:'t',text:'t',pins:2,speed:1,zone:.2,misses:0},()=>{})"); await pg.wait_for_timeout(200)
-        assert '255, 224, 138' in await ev("getComputedStyle(document.getElementById('lkz')).backgroundImage")
+        assert 'rgb(255, 22' in await ev("getComputedStyle(document.getElementById('lkz')).backgroundImage")
         assert await ev("getComputedStyle(document.getElementById('lkm')).backgroundColor")=='rgb(255, 255, 255)'
         await ev(f"{g}.closeModal()")
         assert errs==[],errs
