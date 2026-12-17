@@ -18,6 +18,7 @@ The whole game is one self-contained HTML file. No install, no build step.
 | Key | Action |
 |---|---|
 | WASD / arrows | Move |
+| Shift | Run (hold) |
 | E / click | Interact |
 | 1–0, -, = | Pick hotbar slot |
 | P | Phone |

@@ -204,7 +204,7 @@ button.rl i{position:absolute;right:-5px;top:-7px;background:#f5c66a;color:#1a10
 <div id="prompt" class="pnl"></div>
 <div id="toasts"></div>
 <div id="hotbar" class="pnl"></div>
-<div id="help">WASD move · E/click interact · 1-0 - = pick slot · M map · P phone · V drive · I backpack · C wardrobe · J journal · H hide HUD · Esc menu <button id="helpX" title="Hide">×</button></div>
+<div id="help">WASD move · Shift run · E/click interact · 1-0 - = pick slot · M map · P phone · V drive · I backpack · C wardrobe · J journal · H hide HUD · Esc menu <button id="helpX" title="Hide">×</button></div>
 <div id="phone"><div class="ph-body"><div class="ph-btn b1"></div><div class="ph-btn b2"></div><div class="ph-btn b3"></div><div class="ph-scr"><div class="ph-notch"></div><div id="phScreen"></div><div class="ph-bar-home"></div></div></div></div>
 <div id="cs"><canvas id="csc" width="320" height="180"></canvas><div id="csCard"></div><div id="csSub"><b id="csWho"></b><span id="csTxt"></span></div><div id="csHint">Click or Space to continue · Esc to skip</div></div>
 <div id="modal"><div id="box" class="pnl"><h2 id="mt"></h2><div id="body"></div><div id="foot"></div></div></div>
@@ -1525,6 +1525,9 @@ const isWeekday=()=>((S.day-1)%7)<5;
 const marketOpen=()=>isWeekday()&&S.min>=9.5*60&&S.min<16*60;
 function clockStr(m=S.min){let h=Math.floor(m/60)%24,mm=Math.floor(m%60);const ap=h<12?'am':'pm';const hh=h%12===0?12:h%12;return hh+':'+String(mm).padStart(2,'0')+ap;}
 
+const MV={vx:0,vy:0,run:false,dust:0,step:0,puffs:[],tiredWarn:false};
+function drawPuffs(ox,oy,dt){for(const p of MV.puffs){p.t+=dt;}MV.puffs=MV.puffs.filter(p=>p.t<0.45&&p.sc===S.scene);
+  for(const p of MV.puffs){const a=1-p.t/0.45,r=2+p.t*9;vx.fillStyle=`rgba(225,210,185,${(a*0.55).toFixed(2)})`;vx.beginPath();vx.arc(Math.round(p.x-ox),Math.round(p.y-oy-p.t*6),r,0,7);vx.fill();}}
 // ---------- INPUT ----------
 const keys={};let mouseDown=false;
 addEventListener('keydown',e=>{
@@ -3176,10 +3179,22 @@ function update(dt){
   if(fishing){updateFishing(dt);S.moving=false;}
   else{
     let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
-    if(dx||dy){const l=Math.hypot(dx,dy),sp=S.driving&&S.scene==='town'&&myCar()?62*myCar().spd*1.45:62*(S.energy<15?0.6:1)*[1,1.25,1.45][S.gear.shoes||0];const nx=S.px+dx/l*sp*dt,ny=S.py+dy/l*sp*dt;
-      const ox0=S.px,oy0=S.py;if(boxFree(nx,S.py))S.px=nx;if(boxFree(S.px,ny))S.py=ny;if(dx)S.face=dx;
-      if(dx&&dy){if(!(S.dir==='side'||S.dir===(dy<0?'up':'down')))S.dir='side';}else S.dir=dirOf(dx,dy);
-      const mv=Math.hypot(S.px-ox0,S.py-oy0);S.wd=(S.wd||0)+mv;S.moving=mv>0.01;}else S.moving=false;
+    const driving=S.driving&&S.scene==='town'&&myCar();
+    const wantRun=!driving&&(keys.shift)&&(dx||dy);
+    if(wantRun&&S.energy<15&&!MV.tiredWarn){MV.tiredWarn=true;toast('Too tired to run. Eat something or get some sleep.','bad');}
+    if(!wantRun)MV.tiredWarn=false;
+    MV.run=wantRun&&S.energy>=15;
+    const base=driving?62*myCar().spd*1.45:62*(S.energy<15?0.6:1)*[1,1.25,1.45][S.gear.shoes||0]*(MV.run?1.6:1);
+    const l=Math.hypot(dx,dy)||1,tvx=dx/l*base,tvy=dy/l*base,acc=(dx||dy)?(driving?6:16):(driving?5:22);
+    MV.vx+=(tvx-MV.vx)*Math.min(1,dt*acc);MV.vy+=(tvy-MV.vy)*Math.min(1,dt*acc);
+    if(!(dx||dy)&&Math.hypot(MV.vx,MV.vy)<4){MV.vx=0;MV.vy=0;}
+    if(MV.vx||MV.vy){const nx=S.px+MV.vx*dt,ny=S.py+MV.vy*dt;
+      const ox0=S.px,oy0=S.py;if(boxFree(nx,S.py))S.px=nx;else MV.vx*=0.2;if(boxFree(S.px,ny))S.py=ny;else MV.vy*=0.2;if(dx)S.face=dx;
+      if(dx||dy){if(dx&&dy){if(!(S.dir==='side'||S.dir===(dy<0?'up':'down')))S.dir='side';}else S.dir=dirOf(dx,dy);}
+      const mv=Math.hypot(S.px-ox0,S.py-oy0);S.wd=(S.wd||0)+mv*(MV.run?0.8:1);S.moving=mv>0.01;
+      if(MV.run&&S.moving){S.energy=Math.max(0,S.energy-dt*0.5);MV.dust-=dt;if(MV.dust<=0){MV.dust=0.09;MV.puffs.push({x:S.px-(S.face||1)*4+(rnd()-.5)*4,y:S.py+5,t:0,sc:S.scene});}}
+      if(S.moving&&!driving){MV.step+=mv;if(MV.step>(MV.run?22:18)){MV.step=0;typeof sfx==='function'&&sfx('step');}}}
+    else S.moving=false;
     if(S.scene!=='town'){const d=INTERIORS[S.scene];if(S.py>d.h*T+1){leaveInside();}}
   }
   S.px=clamp(S.px,6,WW-6);S.py=clamp(S.py,6,WH-6);
@@ -3648,7 +3663,7 @@ function tutOffer(){openModal('Welcome to Fifth Street',`<p style="font-size:18p
 
 // ---------- GUIDE ----------
 const GUIDE=[
- ['Controls',`<table class="keys"><tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td>Move (arrow keys work too)</td></tr><tr><td><kbd>E</kbd> / click</td><td>Interact with whatever the prompt says</td></tr><tr><td><kbd>P</kbd></td><td>Phone (texts, bank, crew, cars, lawyer, calendar)</td></tr><tr><td><kbd>V</kbd></td><td>Get in or out of your car</td></tr><tr><td><kbd>1</kbd>–<kbd>0</kbd> <kbd>-</kbd> <kbd>=</kbd></td><td>Pick a hotbar slot (or scroll / click)</td></tr><tr><td><kbd>I</kbd></td><td>Backpack</td></tr><tr><td><kbd>C</kbd></td><td>Wardrobe and trinkets</td></tr><tr><td><kbd>J</kbd></td><td>Journal: story, side stories, progress, skills, guide</td></tr><tr><td><kbd>M</kbd></td><td>Map</td></tr><tr><td><kbd>Esc</kbd></td><td>Close a window / pause menu</td></tr></table><p class="k">In menus, number keys press the matching button.</p>`],
+ ['Controls',`<table class="keys"><tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td>Move (arrow keys work too)</td></tr><tr><td><kbd>Shift</kbd></td><td>Hold to run. Uses a little energy; you can't run below 15 energy</td></tr><tr><td><kbd>E</kbd> / click</td><td>Interact with whatever the prompt says</td></tr><tr><td><kbd>P</kbd></td><td>Phone (texts, bank, crew, cars, lawyer, calendar)</td></tr><tr><td><kbd>V</kbd></td><td>Get in or out of your car</td></tr><tr><td><kbd>1</kbd>–<kbd>0</kbd> <kbd>-</kbd> <kbd>=</kbd></td><td>Pick a hotbar slot (or scroll / click)</td></tr><tr><td><kbd>I</kbd></td><td>Backpack</td></tr><tr><td><kbd>C</kbd></td><td>Wardrobe and trinkets</td></tr><tr><td><kbd>J</kbd></td><td>Journal: story, side stories, progress, skills, guide</td></tr><tr><td><kbd>M</kbd></td><td>Map</td></tr><tr><td><kbd>Esc</kbd></td><td>Close a window / pause menu</td></tr></table><p class="k">In menus, number keys press the matching button.</p>`],
  ['Your first week',`<ol><li>Plant your 2 Kush seeds in the alley pots and water them every morning.</li><li>Take jobs from the quest board by the park fountain.</li><li>Harvest after 3 watered days and sell to buyers with a green <b>$</b> bubble in the afternoon and evening.</li><li>Buy more seeds and pots at <b>Boone's</b>.</li><li>Follow the story goals on the right. They unlock new products, places and people.</li><li>Have dinner with Jenn at home (south end of Fifth Street) between 5 and 9pm.</li><li>Sleep in your shelter before 2am.</li></ol>`],
  ['Growing',`<p>Hold seeds and press <kbd>E</kbd> on an empty pot. Water once a day with the can. A plant only grows on days it was watered. Fertilizer from Boone's speeds it up.</p><p><b>Bugs:</b> plants can catch bugs overnight and stop growing. Spray them (bug spray at Boone's) or pick them off by hand. Left for 3 days, the plant dies.</p><p><b>More space:</b> extra alley pots at Boone's, the free vacant lot in the Flats (raided when heat is over 40), the hidden clearing in Pinewood, and the properties you buy.</p><p><b>Gear at Logan's:</b> better cans, grow pots (+bags), grow lights (faster) and drip irrigation (waters everything automatically).</p><p><b>New products</b> unlock through the story, one chapter at a time. Some need a lab bench to process: Sly rents his back room, or you install lab gear in your Trap House or Warehouse.</p>`],
  ['Selling',`<p>Walk up to a buyer and press <kbd>E</kbd>. <b>Haggle</b> is a timing game: nail it for a better price, miss and they want a discount.</p><p>Selling the same product on the same block floods the market and drops the price. Move between districts and products. Prices recover each day.</p><p><b>Hard products</b> pay a lot more but bring more heat, and a buyer can overdose. Test strips lower the risk, and carrying Narcan lets you save someone. A death brings heavy heat and a task force.</p><p>Watch for undercover cops once you're known. Hustler level 8 gives them away.</p>`],
@@ -3997,7 +4012,7 @@ function renderTown(dark){
   const ents=npcs.map(n=>({y:n.y,f:()=>drawEnt(n.look,n.x-ox,n.y-oy+(n.type==='kid'?Math.round(n.bob||0):0),n.dir||'down',n.face,n.moving,n.wd||0,n.type==='kid'?0.72:1)}));
   if(S.driving&&myCar())ents.push({y:S.py,f:()=>drawCarAt(S.px-ox,S.py-oy-4,myCar().col,S.dir||'down',S.face||1)});else ents.push({y:S.py,f:()=>{drawEnt(playerLook(),S.px-ox,S.py-oy,S.dir||'down',S.face||1,S.moving,S.wd||0);drawRod(S.px-ox,S.py-oy);drawHeldItem(S.px-ox,S.py-oy);}});
   if(S.car&&S.car.px!=null&&myCar())ents.push({y:S.car.py,f:()=>drawCarAt(S.car.px-ox,S.car.py-oy-4,myCar().col,S.car.dir||'side',1)});
-  dukeSpotsDraw(ox,oy);drawSpots(ox,oy);drawCrabPots(ox,oy);if(!S.driving)famDraw(ents,ox,oy);petDrawTown(ents,ox,oy);
+  dukeSpotsDraw(ox,oy);drawSpots(ox,oy);drawCrabPots(ox,oy);if(!S.driving)famDraw(ents,ox,oy);petDrawTown(ents,ox,oy);drawPuffs(ox,oy,1/60);
   ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
   vx.drawImage(canopy,ox,oy,VW,VH,0,0,VW,VH);drawSeasonFX();
   for(const n of npcs){const x=n.x-ox,y=n.y-oy-34+Math.round(Math.sin(anim*3+n.x)*1);
@@ -4029,7 +4044,7 @@ function renderInterior(dark){
   decorEnts(ents,ox,oy);
   for(const [loc,pos,arr] of ps)pos.forEach(([tx,ty],i)=>ents.push({y:ty*T+14,f:()=>drawPotAt(tx*T-ox,ty*T-oy,arr[i],true)}));
   for(const [pid,px_,py_] of peopleIn(S.scene)){const L=pid==='jenn'?JENN:NATHAN,X=px_*T+8,Y=py_*T+8;ents.push({y:Y,f:()=>drawEnt(L,X-ox,Y-oy+(pid==='nathan'?Math.round(Math.sin(anim*3)):0),'down',S.px<X?-1:1,false,0,pid==='nathan'?0.78:1)});}
-  petDrawInterior(ents,ox,oy);
+  petDrawInterior(ents,ox,oy);drawPuffs(ox,oy,1/60);
   ents.push({y:S.py,f:()=>{drawEnt(playerLook(),S.px-ox,S.py-oy,S.dir||'down',S.face||1,S.moving,S.wd||0);drawHeldItem(S.px-ox,S.py-oy);}});
   ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
   if(dark>0){vx.fillStyle=`rgba(12,8,32,${dark*0.35})`;vx.fillRect(0,0,VW,VH);}
