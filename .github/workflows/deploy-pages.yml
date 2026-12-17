@@ -49,29 +49,41 @@ jobs:
           ref: dev
           path: staging
 
-      # Publish only what players need: the game at the root and the
-      # wiki at /wiki/. tools/ and the .md files stay out of the site.
+      # Publish only what players need: the game (index.html, plus css/
+      # and js/ when the branch has them) and the wiki at /wiki/. tools/,
+      # tests/ and the .md files stay out of the site.
+      #
+      # Every css/js link gets ?v=<commit> so a player's browser never
+      # mixes a new index.html with old cached scripts.
       - name: Stage live site
         run: |
-          mkdir -p _site
-          cp live/index.html _site/
-          cp -r live/wiki _site/wiki
+          stage() {  # stage <checkout> <dest>
+            mkdir -p "$2"
+            cp "$1/index.html" "$2/"
+            for d in css js; do [ -d "$1/$d" ] && cp -r "$1/$d" "$2/"; done
+            cp -r "$1/wiki" "$2/wiki"
+            v="$(git -C "$1" rev-parse --short=8 HEAD)"
+            sed -E -i "s#(href=\"css/[^\"?]+\.css|src=\"js/[^\"?]+\.js)\"#\1?v=$v\"#g" "$2/index.html"
+          }
+          declare -f stage > stage.sh
+          stage live _site
           touch _site/.nojekyll
 
       # Staging shares the live site's browser storage (same origin), so
-      # rename every g2g_ storage key in the dev copy. Testing a dev build
-      # then never reads, migrates or overwrites a player's real save.
+      # rename every g2g_ storage key in the dev copy (index.html and all
+      # of its scripts). Testing a dev build then never reads, migrates or
+      # overwrites a player's real save.
       - name: Stage dev site at /dev/
         if: steps.dev.outputs.exists == 'true'
         run: |
-          mkdir -p _site/dev
-          sed -e "s/'g2g_/'g2g_dev_/g" \
-              -e "s|<title>|<title>[DEV] |" \
-              staging/index.html > _site/dev/index.html
-          if grep -q "'g2g_save'" _site/dev/index.html; then
+          source stage.sh
+          stage staging _site/dev
+          { echo _site/dev/index.html; [ -d _site/dev/js ] && find _site/dev/js -name '*.js'; } \
+            | xargs sed -i -e "s/'g2g_/'g2g_dev_/g"
+          sed -i -e "s|<title>|<title>[DEV] |" _site/dev/index.html
+          if grep -rq --include='*.js' --include='*.html' --exclude-dir=wiki "'g2g_save'" _site/dev; then
             echo "::error::dev build still uses the live save key"; exit 1
           fi
-          cp -r staging/wiki _site/dev/wiki
 
       # enablement: create the Pages site on first run using the workflow
       # token, so turning Pages on does not need a repo admin in Settings.
