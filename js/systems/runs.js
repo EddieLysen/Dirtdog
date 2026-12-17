@@ -464,7 +464,7 @@ function runDraw(ents, ox, oy) {
           vx.fillStyle = '#fff';
           vx.font = 'bold 9px monospace';
           vx.textAlign = 'center';
-          vx.fillText(gd.sus > 0.6 ? '!' : '?', x, y);
+          pxText(vx, gd.sus > 0.6 ? '!' : '?', x, y + 1, 8);
           vx.textAlign = 'left';
         }
       },

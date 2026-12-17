@@ -53,7 +53,7 @@ function arcStart(k) {
     k,
     W,
     H,
-    g: c.getContext('2d'),
+    g: usePixelText(c.getContext('2d')),
     keys: {},
     t: 0,
     last: performance.now(),
