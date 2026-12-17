@@ -30,7 +30,7 @@ function brawl(en, c, w, done) {
     done,
     W,
     H,
-    g: cv.getContext('2d'),
+    g: usePixelText(cv.getContext('2d')),
     keys: {},
     t: 0,
     last: performance.now(),

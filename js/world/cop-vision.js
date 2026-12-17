@@ -62,7 +62,7 @@ function drawCopSuspicion(ox, oy) {
     vx.fillStyle = '#fff';
     vx.font = 'bold 10px monospace';
     vx.textAlign = 'center';
-    vx.fillText('?', x, y + 9);
+    pxText(vx, '?', x, y + 9, 8);
   }
 }
 // 0-5 wanted stars

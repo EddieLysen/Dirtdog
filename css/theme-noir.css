@@ -316,3 +316,15 @@ body.noir #help {
   color: #8a7cb0;
   background: rgba(10, 7, 18, 0.75);
 }
+/* Text that the parchment look colored with the dark wood brown */
+body.noir [style*='color:var(--wood2)'],
+body.noir [style*='color: var(--wood2)'],
+body.noir .guide summary,
+body.noir #tut .tt,
+body.noir #tblbar .tt {
+  color: #fff !important;
+}
+body.noir [style*='color:var(--wood)'],
+body.noir [style*='color: var(--wood)'] {
+  color: #c8bce8 !important;
+}
