@@ -5,10 +5,13 @@ let modalOpen = false,
   lockModal = false;
 function openModal(title, html, btns = [], acts = []) {
   if (phoneOn) return phoneApp(title, html, btns, acts);
+  const wasOpen = modalOpen;
   modalOpen = true;
   panelOpen = false;
   for (const k in keys) keys[k] = false;
   padClear();
+  // A new menu starts at the top; a menu redrawing itself keeps its scroll
+  if (!wasOpen || $('mt').textContent !== title) $('box').scrollTop = 0;
   $('mt').textContent = title;
   $('body').innerHTML = tw(html);
   const f = $('foot');

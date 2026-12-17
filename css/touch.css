@@ -304,3 +304,81 @@ body.phone #tut {
 body.phone:not(.t-play) #tut {
   display: none !important;
 }
+
+/* ---------- Phone styling pass: menus sized for a short landscape screen ---------- */
+/* Menus fill the height from the top, the title bar stays put while the
+   middle scrolls, and the × sits inside the title bar */
+body.phone #modal {
+  align-items: flex-start;
+  padding: 6px max(8px, env(safe-area-inset-right)) 6px max(8px, env(safe-area-inset-left));
+}
+body.phone #box {
+  width: min(840px, 100%);
+  max-height: calc(100vh - 12px);
+  max-height: calc(100dvh - 12px);
+  padding: 0 16px 12px;
+}
+body.phone #box h2 {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0 -16px 10px;
+  padding: 9px 60px 8px 16px;
+  font-size: 20px;
+  border-bottom-width: 3px;
+}
+body.phone #body {
+  font-size: 15px;
+  line-height: 1.4;
+}
+body.phone #foot {
+  gap: 6px;
+  margin: 10px -16px -12px;
+  padding: 8px 16px 10px;
+  bottom: -12px;
+}
+body.phone #foot button {
+  font-size: 14px;
+  min-height: 38px;
+  padding: 6px 12px 7px;
+}
+body.phone.t-modal #tClose {
+  top: 12px;
+  right: max(calc(max(8px, env(safe-area-inset-right)) + 10px), calc(50vw - 410px));
+  width: 36px;
+  height: 36px;
+  font-size: 22px;
+}
+/* The in-game phone has no title bar: keep its × in the corner */
+body.phone.t-modal:has(#phone[style*='flex']) #tClose {
+  top: 8px;
+  right: max(10px, env(safe-area-inset-right));
+}
+
+/* Full HUD on a narrow phone: goals go under the clock, not squeezed into a sliver */
+@media (max-width: 759px) {
+  body.phone.t-hud #quests {
+    left: calc(max(12px, env(safe-area-inset-left)) + 252px);
+    right: max(12px, env(safe-area-inset-right));
+    top: 172px;
+    max-height: calc(100vh - 184px);
+  }
+  body.phone.t-hud #clock {
+    right: max(12px, env(safe-area-inset-right));
+  }
+}
+
+/* Casino tables: a narrower control column leaves more room for the table,
+   and the title clears the ✕ */
+body.phone #tblc {
+  width: min(calc(100vw - 232px), calc((100vh - 16px) * 960 / 510));
+}
+body.phone #tblbar {
+  width: 206px;
+}
+body.phone #tblbar .tl {
+  padding-right: 28px;
+}
+body.phone #tblbar .tt {
+  font-size: 15px;
+}

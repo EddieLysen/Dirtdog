@@ -77,7 +77,8 @@ function tblBar() {
         : TB.kind === 'sl'
           ? slBarHTML()
           : rlBarHTML();
-  $('tblbar').innerHTML = tw(b.html);
+  // Touch hides the key hints, so drop them before tw() turns them into words
+  $('tblbar').innerHTML = tw(TOUCH ? b.html.replace(/<kbd>[^<]*<\/kbd>/g, '') : b.html);
   $('tblbar')
     .querySelectorAll('[data-t]')
     .forEach(
