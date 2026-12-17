@@ -26,6 +26,7 @@ Run them after every change. Key ones:
 | `t50` | Every journal tab opens |
 | `t51` | Music themes, rests, N toggle, Sound menu, every sound effect |
 | `t52` | Map expansion: new districts, ferry, Teal's Tavern, new shops |
+| `t53` | Act II play-through (chapters 8-13), karma, Pit ladder, Rook's runs, endings |
 
 `sims/` holds the Node simulations used to tune fishing difficulty (`node sims/fishing_difficulty.js`).
 

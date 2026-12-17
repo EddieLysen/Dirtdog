@@ -764,6 +764,43 @@ const STORY=[
   {t:'Be there',d:'Raise your family bond to 80: dinners, catch, fishing trips, little league and beach days.',chk:()=>S.home.love>=80},
   {t:'Moving day',d:'Go home and talk to Nathan.',talk:'nathan',lines:['"Is it true? I get my own room?"','"Can we still go fishing at Sterling\'s pier?"','"Okay. I\'m packing my fish drawings first. All of them."'],rw:()=>{S.flags.movedIn=true;setTimeout(epilogue,700);return 'Jenn and Nathan moved into the Hillcrest Mansion with you.';}},
  ]},
+ {t:'New Money',intro:'The house is on the hill. The money still smells like the street.',prod:'',steps:[
+  {t:'Meet Teal',d:'Everybody on the Boardwalk says Teal knows everything. Find her behind the bar at Teal\'s Tavern (east along the coast highway, 11am to 3am).',talk:'teal',lines:['A woman with teal hair slides a glass down the bar without being asked.','"You\'re the one who bought the Hillcrest place. Cash, I heard. Everybody heard."','"That\'s your problem. Money that big needs a story. A business, a front, something with a receipt."','"Get your books clean and I\'ll tell you who\'s asking about you."']},
+  {t:'Clean books',d:'Have $25,000 in clean cash on hand.',chk:()=>S.clean>=25000},
+  {t:'A front',d:'Own Jeret\'s Laundry on Fifth Street. Nothing explains money like quarters.',chk:()=>!!S.props.laundry},
+  {t:'Rumor mill',d:'Ask Teal for a rumor, then sell 10 product in that district while the tip is hot.',chk:()=>stt('frenzySold')-(S.flags.a2frenzy0||0)>=10,onStart:()=>{S.flags.a2frenzy0=stt('frenzySold');}},
+  {t:'Somebody\'s asking',d:'Teal has news. Go see her.',talk:'teal',lines:['Teal doesn\'t smile this time.','"A woman came in yesterday. Nice suit, cheap shoes. Ordered water. Asked about you by name."','"Agent Hollis. Federal. She\'s putting a task force together, and she already knows things she shouldn\'t."','"Somebody close to you is talking."']},
+ ]},
+ {t:'The Task Force',intro:'Agent Hollis has a corkboard with your picture in the middle of it.',prod:'',steps:[
+  {t:'Lay low',d:'End 3 days with heat under 20.',chk:()=>stt('coolDays')-(S.flags.a2cool0||0)>=3,onStart:()=>{S.flags.a2cool0=stt('coolDays');}},
+  {t:'Low profile, high thread count',d:'Take a spa day at the Paloma Resort on Bayside Island (ferry from the Harbor pier).',chk:()=>stt('spaDays')>=1},
+  {t:'Find the leak',d:'Dutch at the Chop Shop in the Rail Yards hears everything that rolls through. Ask him.',talk:'dutch',lines:['Dutch keeps cutting. Sparks fly between you.','"Your guy Benny. Little Benny, drives for you. He\'s been riding around in a Fed\'s back seat."','"I\'m not saying what you should do. I\'m saying I\'d want to know."']},
+  {t:'The rat',d:'Deal with Benny. He\'s waiting behind the Chop Shop.',talk:'dutch',fn:done=>ratChoice(done)},
+  {t:'Word on the boardwalk',d:'Tell Teal it\'s handled.',talk:'teal',lines:['"It\'s handled? Good. Don\'t tell me how."','"Different problem. There\'s a kid running the boardwalk now. Calls himself Junior. Says he\'s Nicky Snorlax\'s nephew."','"Moose runs fights at The Pit in the Rail Yards. Moose knows everybody Junior\'s hurt."']},
+ ]},
+ {t:'The Boardwalk',intro:'Neon, saltwater, and a kid with a famous uncle.',prod:'',steps:[
+  {t:'Moose',d:'Find Moose at The Pit in the Rail Yards after 9pm.',talk:'moose',when:()=>hr()>=21||hr()<3,notNow:'"Fights are at night, man. Nine o\'clock."',lines:['Moose is six and a half feet of tattoos, and he\'s eating a cup of yogurt.','"Junior sends his boys to collect from every stand on the Boardwalk. Bait shack, the arcade, even Teal."','"You want the Boardwalk to listen to you? Win here first. People bet on winners."']},
+  {t:'Make a name',d:'Win 3 fights at The Pit (after 9pm).',chk:()=>stt('pitWins')-(S.flags.a2pit0||0)>=3,onStart:()=>{S.flags.a2pit0=stt('pitWins');}},
+  {t:'Boardwalk business',d:'Sell 20 product on the Boardwalk.',chk:()=>sIn('soldIn','board')-(S.flags.a2board0||0)>=20,onStart:()=>{S.flags.a2board0=sIn('soldIn','board');}},
+  {t:'Junior',d:'Junior is waiting for you at The Pit after 9pm. Moose set it up.',talk:'moose',when:()=>hr()>=21||hr()<3,notNow:'"Junior only shows up after dark."',fn:done=>juniorFight(done)},
+ ]},
+ {t:'Across the Bay',intro:'Nicky Snorlax\'s real money isn\'t on the street. It\'s on a boat.',prod:'',steps:[
+  {t:'Follow the money',d:'Teal has a lead.',talk:'teal',lines:['"Junior was the loud part. The quiet part is on Bayside Island."','"Snorlax parks his money with the yacht club crowd. Investors. Golden Coast Resorts."','"Get in that room. Dress like you belong there."']},
+  {t:'Members only',d:'Get seated at the Yacht Club on Bayside Island. They want 10+ drip.',chk:()=>!!S.flags.yachtIn},
+  {t:'Island clientele',d:'Sell 8 product on Bayside Island.',chk:()=>sIn('soldIn','bay')>=8},
+  {t:'Wings',d:'Rook at Hangar 3 on the Mesa Airfield wants to talk.',talk:'rook',fn:done=>rookFirst(done)},
+  {t:'Paper trail',d:'Have $100,000 in clean cash on hand.',chk:()=>S.clean>=100000},
+ ]},
+ {t:'Family Ties',intro:'You\'ve got everything. Are you there for any of it?',prod:'',steps:[
+  {t:'The talk',d:'Jenn wants to talk. She\'s at home.',talk:'jenn',lines:['Jenn is sitting at the kitchen table with a cup of coffee that went cold an hour ago.','"Nathan asked me if you still live here."','"I don\'t care about the house. I care that you\'re in it."','"Show me. Not with money."']},
+  {t:'Be there',d:'Do 3 family outings (talk to Jenn for today\'s plan).',chk:()=>stt('famOutings')-(S.flags.a2fam0||0)>=3,onStart:()=>{S.flags.a2fam0=stt('famOutings');}},
+  {t:'The championship',d:'Nathan\'s championship game is Saturday, 9am to 2pm. Be home and talk to him.',talk:'nathan',when:()=>(S.day-1)%7===5&&hr()>=9&&hr()<14,notNow:'"The game\'s Saturday morning! You promised."',lines:['Bottom of the sixth. Two outs. Nathan steps up with a bat bigger than his arm.','He looks for you in the stands. You stand up so he can see you.','Line drive over the shortstop. He rounds first screaming.','"DAD! DID YOU SEE IT?"'],rw:()=>{loveUp(15);return 'Family bond +15.';}},
+  {t:'Sunset',d:'Take Jenn on a sunset cruise from the Yacht Club (5pm to 9pm).',chk:()=>stt('cruises')>=1},
+ ]},
+ {t:'Glory',intro:'One man left between you and the whole county.',prod:'',steps:[
+  {t:'The invitation',d:'Teal has a message for you.',talk:'teal',lines:['Teal slides a cocktail napkin across the bar. Gold ink, perfect handwriting.','<i>"Dinner. Tonight. Paloma Resort. Just the two of us. N.S."</i>','"He doesn\'t get up for anybody," Teal says. "He\'s getting up for you. Think about that."']},
+  {t:'The sit-down',d:'Meet Nicky Snorlax at the Paloma Resort on Bayside Island, 8pm to 1am. Decide how this ends.',talk:'snorlax',when:()=>hr()>=20||hr()<1,notNow:'The maitre d\' checks his book. "Mr. Snorlax dines at eight."',fn:done=>sitDown(done)},
+ ]},
 ];
 const OLD_STEPS=[["Seed money","Patience","First hustle","Word gets around","Big Mo"],["Tools of the trade","Gone fishing","Wash it","Off the street","Mo's connect"],["Meet Dre","Vacant lot","Meet the Fence","Corner of the Flats","Dock pass"],["Port authority","Deep water","Night shipment","Clean books","The trail"],["The ranger","River run","Hidden clearing","Sharpen up","An invitation"],["Dress the part","Victoria","High society","Kingpin"],["Tell Jenn","Be there","Moving day"]];
 // product unlocks by story position [chapter, step]: unlocked once you're at or past it
@@ -830,7 +867,7 @@ function newState(){
     chests:{alley:emptyInv(36),apt:emptyInv(36),motel:emptyInv(36),wh:emptyInv(36),trap:emptyInv(36),cabin:emptyInv(36),mansion:emptyInv(36)},stashCash:0,
     props:{apt:false,laundry:false,wh:false,trap:false,cabin:false,mansion:false},laundry:{dep:0},
     room:false,unlockGlue:false,scene:'town',story:{ch:0,st:0},storyV:2,capsV:1,demand:{},unlock:{harbor:false,canyon:false,hill:false,rail:false,mesa:false,bay:false},flags:{},cred:0,trink:[null,null,null],visited:{down:true},home:{love:40,lastSeen:1,dinner:0,dinners:0,hug:0,play:0,fish:0,game:0,beach:0,got:{}},family:{rel:50,owed:0,due:0,next:3,strikes:0,visitDay:0,drawing:false,paid:0},lab:false,
-    wear:{top:'top_red_hoodie',pants:'pants_jeans',shoes:'shoes_white',hat:null,acc:null},hood:true,hair:{style:'short',color:'#3a2a22'},skin:'#e0a982',beard:null,names:{partner:'Jenn',kid:'Nathan'},looked:false,pets:[],petOut:-1,
+    wear:{top:'top_red_hoodie',pants:'pants_jeans',shoes:'shoes_white',hat:null,acc:null},hood:true,hair:{style:'short',color:'#3a2a22'},skin:'#e0a982',beard:null,names:{partner:'Jenn',kid:'Nathan'},looked:false,karma:0,pets:[],petOut:-1,
     xp:{grow:0,hustle:0,player:0,fish:0,thief:0,chem:0},gear:{can:0,pots:0,lights:0,bag:0,shoes:0,phone:0,tent:0,rod:0},
     stats:{planted:0,harvested:0,sold:0,laundered:0,quests:0,chipsWon:0,bjNet:0,jackpots:0,stockGain:0,portPeak:0,fished:0,escapes:0,species:{},plantedIn:{},soldIn:{},harvIn:{},fishIn:{},violetIn:{}},
     chal:{},board:[],boardDay:0,active:[],
@@ -921,7 +958,7 @@ const CAPS=[[5,1,1],[7,3,3],[9,5,5]];
 function capOf(k){const l=rawLvl(k);for(const [L,o,ch] of CAPS){if(l>=L){const miss=Object.keys(SKILLS).filter(j=>j!==k&&rawLvl(j)<o&&!(j==='chem'&&!unl('white')));if(miss.length||S.story.ch<ch){const lg=S.legacyLv&&S.legacyLv[k]||0;if(lg>=l)return null;return {at:Math.max(L-1,lg),need:o,ch,miss};}}}return null;}
 const lvl=k=>{const c=capOf(k);return c?c.at:rawLvl(k);};
 const capTxt=k=>{const c=capOf(k);if(!c)return '';return `Capped at Lv ${c.at}. To go higher: ${c.miss.length?c.miss.map(j=>SKILLS[j].name).join(', ')+` to Lv ${c.need}`:''}${c.miss.length&&S.story.ch<c.ch?', and ':''}${S.story.ch<c.ch?`reach Chapter ${c.ch+1}`:''}.`;};
-function gainXP(k,n){if(hasT('drawing'))n=Math.round(n*1.1);if(typeof buffMult==='function')n=Math.round(n*buffMult(k));if(S.restedFor&&S.restedFor===S.day)n=Math.round(n*1.1);const rb=rawLvl(k);const b=lvl(k);setTimeout(()=>{if(rawLvl(k)>rb&&lvl(k)===b&&capOf(k))toast(`${SKILLS[k].name} XP is banked, but the skill is ${capTxt(k).replace('Capped','capped')}`,'bad');},0);S.xp[k]=(S.xp[k]||0)+n;const a=lvl(k);if(a>b){toast(`${SKILLS[k].name} reached level ${a}!`,'lvl');
+function gainXP(k,n){if(S.flags&&S.flags.ending==='vanish')n=Math.round(n*1.25);if(hasT('drawing'))n=Math.round(n*1.1);if(typeof buffMult==='function')n=Math.round(n*buffMult(k));if(S.restedFor&&S.restedFor===S.day)n=Math.round(n*1.1);const rb=rawLvl(k);const b=lvl(k);setTimeout(()=>{if(rawLvl(k)>rb&&lvl(k)===b&&capOf(k))toast(`${SKILLS[k].name} XP is banked, but the skill is ${capTxt(k).replace('Capped','capped')}`,'bad');},0);S.xp[k]=(S.xp[k]||0)+n;const a=lvl(k);if(a>b){toast(`${SKILLS[k].name} reached level ${a}!`,'lvl');
 }}
 const growDays=st=>Math.max(2,STRAINS[st].days-(lvl('grow')>=4?1:0)-(S.gear.lights||0));
 const yieldBonus=()=>(lvl('grow')>=10?1:0)+(hasT('t_ribbon')?1:0)+(lvl('grow')>=2?1:0)+(lvl('grow')>=6?1:0)+(lvl('grow')>=9?1:0)+(S.gear.pots||0)+(hasT('t_gloves')?1:0);
@@ -1833,7 +1870,7 @@ function journal(tab){
   if(S.tut)S.tut.j=true;
   const tabs=[['guide','Guide'],['prog','Progress'],['story','Story'],['side','Side'],['family','Family'],['jobs','Quests'],['chal','Challenges'],['skills','Skills'],['gear','Gear'],['trink','Trinkets'],['props','Property'],['coll','Collection']];
   let html='';
-  if(tab==='story')html=STORY.map((c,ci)=>{const done=ci<S.story.ch,cur=ci===S.story.ch,locked=ci>S.story.ch;
+  if(tab==='story')html=karmaLine()+STORY.map((c,ci)=>{const done=ci<S.story.ch,cur=ci===S.story.ch,locked=ci>S.story.ch;
     return `<div class="item" style="${locked?'opacity:.5':''}"><div><b style="color:${cur?'var(--amber)':'var(--wood2)'}">Chapter ${ci+1} · ${c.t}</b>${c.prod&&!locked?` <span class="k">· ${c.prod}</span>`:''} ${done?'<span class="up">DONE</span>':''}<br><span class="k">${locked?'Locked.':c.intro}</span>${cur?'<div style="margin-top:6px">'+c.steps.map((s,si)=>`<div style="padding:2px 0;${si<S.story.st?'text-decoration:line-through;opacity:.6':si===S.story.st?'font-weight:700':''}">${si<S.story.st?'✓':si===S.story.st?'▶':'·'} ${s.t}${si===S.story.st?` <span class="k" style="font-weight:400">· ${s.d}</span>`:''}</div>`).join('')+'</div>':''}</div></div>`;}).join('');
   if(tab==='family'){const F=S.family,H=S.home;html=`<p><b>Jenn and Nathan</b> <span class="k">· ${S.flags.movedIn?'living with you in the Hillcrest Mansion':'home, at the south end of Fifth Street'}</span></p><div class="lbl">Family bond</div>${bar(H.love,'linear-gradient(#ffd27a,#e0903a)')}<p>Family dinners: ${H.dinners||0}<br><span class="k">Dinner 5pm-9pm, catch every day, fishing every other day, little league Saturdays, beach Sundays. Staying away lowers the bond a little each day, and getting busted hurts it. Keepsakes at 50, 75 and 95: ${KEEPSAKES.map(([th,id])=>`${ITEMS[id].name}${H.got[id]?' ✓':''}`).join(', ')}.</span></p><hr style="border:0;border-top:2px dotted #c9a070;margin:12px 0">`+`<p><b>Jess and Mia</b> <span class="k">· outside her building, northeast Fifth Street</span></p><div class="lbl">Jess trusts you</div>${bar(F.rel,'linear-gradient(#ff9ad8,#c84a9a)')}<p>Support: ${F.owed>0?`<b style="color:var(--red)">${fmt(F.owed)} due Day ${F.due}</b>`:'<b style="color:var(--green)">paid up</b>'} · ${fmt(supportAmt())} a week (grows with your rank)<br>Payments made: ${F.paid||0} · Times reported to police: ${F.strikes}</p><p class="k">Miss the due date and Jess calls the police: heat +25, a 10% late fee, and heat can't drop below 30 for 2 days. Pay on time and spend afternoons with Mia to build trust. At high trust, Mia gives you something special.</p>`;}
   if(tab==='jobs')html=`<p class="k">Active quests (${S.active.length}/3)</p>`+
@@ -1974,7 +2011,7 @@ function buyerMenu(n){
   [{l:'Haggle',dis:n.hag!=null||have<1,f:()=>{closeModal();haggle(n);}},{l:'Sell 1',dis:have<1,f:()=>sell(n,want,price,1)},{l:'Sell '+mx,dis:have<mx,f:()=>sell(n,want,price,mx)},{l:'Walk away',f:closeModal}]);
 }
 function sell(n,want,price,q){
-  if(famBlock('Take them home before you do business.'))return;sfx('cash');
+  if(famBlock('Take them home before you do business.'))return;sfx('cash');if(S.frenzy&&nowAbs()<=S.frenzy.until&&curDist().id===S.frenzy.d)S.stats.frenzySold=(S.stats.frenzySold||0)+(q||1);
   const id=itemOf(want),hard=id.startsWith('hd_');
   closeModal();removeItem(id,q);
   if(n.undercover){S.heat=clamp(S.heat+(hard?60:45),0,100);npcs=npcs.filter(x=>x!==n);toast('It was an undercover cop. RUN.','bad');
@@ -2019,7 +2056,7 @@ function bust0(){sfx('busted');
 }
 function endDay(where){
   S.restedFor=(where&&where!=='town'&&decorOK(where)&&comfortOf(where)>=10)?S.day+1:0;if(S.restedFor)setTimeout(()=>toast('Well rested in your own place: +10% XP today.','good'),1600);
-  if(S.fam&&famOut())famSendHome();petNight();
+  if(S.fam&&famOut())famSendHome();petNight();if(S.heat<20)S.stats.coolDays=(S.stats.coolDays||0)+1;
   for(const q of [...S.active])if(q.type==='lowheat'&&!q.failed&&where!=='jail')completeQuest(q);
   if(S.active.length)toast(`${S.active.length} unfinished quest${S.active.length>1?'s':''} expired.`,'bad');S.active=[];
   if(fishing)fishing=null;
@@ -2297,7 +2334,7 @@ function homeLines(who){
 }
 function familyMenu(who){
   const stp=curStep();
-  if(stp&&stp.talk===who){dialog(who==='jenn'?'Jenn':'Nathan',stp.lines,0,()=>storyAdvance());return;}
+  if(storyTalk(who))return;
   if(sideTalk(who))return;
   const H=S.home,t=hr(),dow=(S.day-1)%7,btns=[];
   if(who==='jenn'){
@@ -3243,7 +3280,7 @@ function update(dt){
   S.min+=dt/0.35;
   if(marketOpen()){stockAcc+=dt;if(stockAcc>3){stockAcc=0;stepStocks(3/0.35/1440);S.stats.portPeak=Math.max(S.stats.portPeak,portValue());}}
   if(S.min>=24*60)S.min-=24*60;
-  if(Math.floor(S.min/60)!==prevH){S.heat=clamp(S.heat-0.6*(hasT('t_ghost')?2:1),0,100);maybeMugger();}
+  if(Math.floor(S.min/60)!==prevH){S.heat=clamp(S.heat-0.6*(hasT('t_ghost')?2:1)*(S.flags.ending==='legit'?2:1),0,100);maybeMugger();}
   if(S.min>=2*60&&S.min<2*60+1&&!S._passed){S._passed=true;closeModal();endDay(S.scene==='town'?'passout':S.scene);return;}
   if(S.min>=6*60)S._passed=false;
   if(S.heatFloor&&S.day<=S.heatFloor.until)S.heat=Math.max(S.heat,S.heatFloor.min);
@@ -4763,7 +4800,7 @@ ITEMS.petfood={name:'Pet food',type:'tool',desc:'A day of kibble for one pet. Ta
 // ---------- expansion: new districts, ferry, Teal's Tavern, new shops ----------
 function expSync(){if(S.story.ch>=5)S.unlock.rail=true;if(S.story.ch>=6){S.unlock.mesa=true;S.unlock.bay=true;}}
 const nowAbs=()=>S.day*1440+S.min;
-function frenzyMult(){const f=S&&S.frenzy;if(!f||nowAbs()>f.until)return 1;return S.scene==='town'&&curDist().id===f.d?1.5:1;}
+function frenzyMult(){const k=S&&S.flags&&S.flags.ending==='kingpin'?1.15:1;const f=S&&S.frenzy;if(!f||nowAbs()>f.until)return k;return k*(S.scene==='town'&&curDist().id===f.d?1.5:1);}
 function ferryMenu(f){const dest=FERRY[f.to],toBay=dest.at==='bay';
   if(toBay&&!S.unlock.bay)return openModal('Ferry to Bayside Island',`<p>A white ferry with brass rails idles at the end of the pier. The ticket booth has a sign: <b>RESIDENTS AND GUESTS ONLY</b>.</p><p class="k">The ferry runs for you once you reach Chapter 7.</p>`,[closeBtn]);
   const h=hr();if(h>=1&&h<6)return toast('The ferry runs 6am to 1am.');
@@ -4803,7 +4840,7 @@ function buildExpansion(){const R=(x,y,w,h,col)=>{bg.fillStyle=col;bg.fillRect(x
 }
 // ---- Teal's Tavern ----
 const TEAL_LINES=['"First one\'s on the house if you tell me something I don\'t know."','"Pool table leans left. Locals know. Tourists don\'t."','"I hear everything in here. Most of it\'s even true."','"You look like a guy who needs a drink and a plan. I can do one of those."','"Nicky Snorlax drinks here sometimes. Tips like a saint, never gets off the stool."'];
-function tealMenu(){const tv=S.tav&&S.tav.day===S.day?S.tav:(S.tav={day:S.day,drinks:0,rumor:false,pool:0});const acts=[];
+function tealMenu(){if(storyTalk('teal'))return;const tv=S.tav&&S.tav.day===S.day?S.tav:(S.tav={day:S.day,drinks:0,rumor:false,pool:0});const acts=[];
   const drink=(nm,c,en,fn)=>({l:`${nm} (${fmt(c)})`,dis:tv.drinks>=3||S.dirty+S.clean<c,f:()=>{if(!pay(c))return;tv.drinks++;S.energy=Math.min(100,S.energy+en);if(fn)fn();sfx('coin');toast(`${nm}. +${en} energy.${tv.drinks>=3?' Teal takes your glass away. "That\'s your limit, champ."':''}`,'good');tealMenu();}});
   openModal('Teal',`<div class="dlg">${portraitOf('Teal')}<div><p style="font-size:18px;margin:0">${pick(TEAL_LINES)}</p><p class="k" style="margin-top:8px">Teal owns the place. Drinks give energy (3 a day). Ask about rumors once a day: she knows which buyers are paying extra. ${S.frenzy&&nowAbs()<=S.frenzy.until?`<br><b style="color:var(--green)">Current tip: buyers in ${DIST[S.frenzy.d].name} pay 50% more for a few more hours.</b>`:''}</p></div></div>`,
    [drink('Coffee',4,8),drink('House ale',7,14),drink("Teal's Special",18,22,()=>{S.flags.liquid=S.day;toast('Liquid courage: +5% fight odds today.','good');}),
@@ -4831,22 +4868,86 @@ function dinerMenu(b){const h=hr();if(h>=23||h<6)return toast(`${b.name==='ROUTE
   const route9=b.name==='ROUTE 9 DINER';
   openModal(route9?'Route 9 Diner':'Bait & Burgers',`<p>${route9?'Chrome stools, a jukebox with one working song, and a waitress who calls everybody "hon."':'A shack on the boardwalk. They sell bait on the left and burgers on the right and swear they use separate fridges.'}</p><p class="k">Energy: ${Math.round(S.energy)}/100</p>`,
    [it('Coffee',4,10),it(route9?'Slice of pie':'Fish tacos',9,25),it(route9?'Trucker breakfast':'Double burger',15,45),...(route9?[]:[{l:'Worms ×10 $15',dis:S.dirty+S.clean<15,f:()=>{if(addItem('bait',10)>0)return toast('Backpack full.','bad');pay(15);dinerMenu(b);}}]),closeBtn]);}
-function chopMenu(){const v=Math.round(fenceValue()*1.15);
+function chopMenu(){if(storyTalk('dutch'))return;const v=Math.round(fenceValue()*1.15);
   openModal('Chop Shop',`<p>Sparks, a radio playing oldies, and a guy named Dutch who never looks up from the car he's stripping.</p><p>"Phones, watches, whatever. I pay better than Sly, and I don't ask for Cred."</p><p class="k">Pays 15% more than the usual fence for stolen goods. Your stolen goods are worth about ${fmt(v)} here.</p>`,
    [{l:`Sell all stolen goods (${fmt(v)} dirty)`,dis:!v,f:()=>{sellLoot(1.15,false,'Dutch');closeModal();}},closeBtn]);}
-function pitMenu(){const h=hr();openModal('The Pit',h>=21||h<3?`<p>Bass you can feel in your teeth. A ring of shipping pallets and a crowd waving cash.</p><p>A guy with a clipboard looks you up and down. "Fighters sign up with Moose. Moose ain't here tonight. Come back."</p><p class="k">Underground fights and a ranked ladder are coming with the new fighting system.</p>`:`<p>Chained shut. Somebody spray-painted a skull and the words <b>9PM</b> on the door.</p>`,[closeBtn]);}
-function hangarMenu(){openModal('Hangar 3',`<p>A twin-prop plane with no tail number sits under a tarp. A pilot named Rook is asleep in a lawn chair with a hat over her face.</p><p>"If you're here about work, I don't know you yet. Get your name around and I'll find you."</p><p class="k">Smuggling runs start here in a later chapter.</p>`,[closeBtn]);}
-function yachtMenu(){const h=hr(),wk=Math.floor((S.day-1)/7),done=S.flags.cruiseWk===wk;
+function pitMenu(){const h=hr();if(storyTalk('moose'))return;if(h>=21||h<3)return pitLadder();openModal('The Pit',h>=21||h<3?`<p>Bass you can feel in your teeth. A ring of shipping pallets and a crowd waving cash.</p><p>A guy with a clipboard looks you up and down. "Fighters sign up with Moose. Moose ain't here tonight. Come back."</p><p class="k">Underground fights and a ranked ladder are coming with the new fighting system.</p>`:`<p>Chained shut. Somebody spray-painted a skull and the words <b>9PM</b> on the door.</p>`,[closeBtn]);}
+function hangarMenu(){if(storyTalk('rook'))return;if(S.flags.rookMet)return rookMenu();openModal('Hangar 3',`<p>A twin-prop plane with no tail number sits under a tarp. A pilot named Rook is asleep in a lawn chair with a hat over her face.</p><p>"If you're here about work, I don't know you yet. Get your name around and I'll find you."</p><p class="k">Smuggling runs start here in a later chapter.</p>`,[closeBtn]);}
+function yachtMenu(){if(drip()>=10&&!S.flags.yachtIn){S.flags.yachtIn=true;toast('The host finally smiles. You\'re seated at the Yacht Club.','lvl');}const h=hr(),wk=Math.floor((S.day-1)/7),done=S.flags.cruiseWk===wk;
   openModal('Yacht Club',`<p>White linen, brass, and people who say "summer" like it's a verb. The host looks at your shoes before your face.</p><p class="k">${drip()<8?'<b style="color:var(--red)">The host won\'t seat you. You need 8+ drip.</b>':'Book a sunset cruise for you and your partner: big family bond boost, once a week, 5pm to 9pm.'}</p>`,
-   [{l:done?'Cruise booked this week already':'Sunset cruise ($600 clean)',dis:done||drip()<8||S.clean<600||h<17||h>=21,f:()=>{S.clean-=600;S.flags.cruiseWk=wk;S.min+=150;loveUp(12);closeModal();openModal('Sunset cruise',`<p style="font-size:18px">The sun goes down orange over the water. Jenn kicks her shoes off and leans on the rail. For two hours, nobody calls you.</p><p class="k">Family bond +12.</p>`,[{l:'Back to shore',f:closeModal}]);}},closeBtn]);}
-function resortMenu(){const done=S.flags.spaDay===S.day;
+   [{l:done?'Cruise booked this week already':'Sunset cruise ($600 clean)',dis:done||drip()<8||S.clean<600||h<17||h>=21,f:()=>{S.clean-=600;S.flags.cruiseWk=wk;S.stats.cruises=(S.stats.cruises||0)+1;S.min+=150;loveUp(12);closeModal();openModal('Sunset cruise',`<p style="font-size:18px">The sun goes down orange over the water. Jenn kicks her shoes off and leans on the rail. For two hours, nobody calls you.</p><p class="k">Family bond +12.</p>`,[{l:'Back to shore',f:closeModal}]);}},closeBtn]);}
+function resortMenu(){if(storyTalk('snorlax'))return;const done=S.flags.spaDay===S.day;
   openModal('Paloma Resort',`<p>A lobby with a waterfall in it. Somebody hands you a cold towel you didn't ask for.</p><p class="k">Spa day: heat −20 and full energy, takes 3 hours, once a day. A good way to spend clean money.</p>`,
-   [{l:done?'Already had your spa day':'Spa day ($350 clean)',dis:done||S.clean<350,f:()=>{S.clean-=350;S.flags.spaDay=S.day;S.min+=180;S.heat=clamp(S.heat-20,0,100);S.energy=100;closeModal();toast('Massage, steam room, cucumber water. Heat −20, energy full.','good');}},closeBtn]);}
+   [{l:done?'Already had your spa day':'Spa day ($350 clean)',dis:done||S.clean<350,f:()=>{S.clean-=350;S.flags.spaDay=S.day;S.stats.spaDays=(S.stats.spaDays||0)+1;S.min+=180;S.heat=clamp(S.heat-20,0,100);S.energy=100;closeModal();toast('Massage, steam room, cucumber water. Heat −20, energy full.','good');}},closeBtn]);}
 function arcadeCab(k){openModal(k==='swarm'?'Star Swarm':'Maze Muncher',`<p>${k==='swarm'?'Bug-eyed aliens swoop down in formation on a starfield screen.':'A hungry little blob and four ghosts in a neon maze.'} The cabinet is brand new. A sticker on the coin slot says <b>SETTING UP · BACK SOON</b>.</p><p class="k">Playable arcade games with high scores and prize tickets are the next update.</p>`,[closeBtn]);}
 function prizeMenu(){const t=S.tickets||0;
   openModal('Prize counter',`<p>A wall of plush animals, rubber spiders and one very sad lava lamp.</p><p class="k">You have <b>${t}</b> prize tickets. Earn them at darts in Teal's (and soon the arcade).</p>`,
    [{l:'Candy rope (10): +15 energy',dis:t<10,f:()=>{S.tickets-=10;S.energy=Math.min(100,S.energy+15);toast('Sugar rush. +15 energy.','good');prizeMenu();}},
     {l:'Squeaky toy (30): +8 bond for every pet',dis:t<30||!(S.pets||[]).length,f:()=>{S.tickets-=30;for(const p of S.pets)p.bond=Math.min(100,p.bond+8);toast('Your pets lose their minds over it.','good');prizeMenu();}},closeBtn]);}
+
+
+// ---------- Act II helpers: story talk, good/bad path, Pit ladder, Rook's runs, endings ----------
+const NPC2={teal:'Teal',dutch:'Dutch',moose:'Moose',rook:'Rook',snorlax:'Nicky Snorlax',jenn:'Jenn',nathan:'Nathan'};
+function storyTalk(who){const stp=curStep();if(!stp||stp.talk!==who)return false;const nm=NPC2[who]||who;
+  if(stp.when&&!stp.when()){dialog(nm,[stp.notNow||'"Not now."'],0,()=>{});return true;}
+  if(stp.fn){stp.fn(()=>storyAdvance());return true;}
+  dialog(nm,stp.lines,0,()=>storyAdvance());return true;}
+function addKarma(n){S.karma=clamp((S.karma||0)+n,-100,100);if(n)toast(n>0?`Your conscience feels lighter. (Good +${n})`:`Something in you gets colder. (Ruthless ${n})`,n>0?'good':'bad');}
+const karmaName=()=>{const k=S.karma||0;return k>=40?'Saint of the Streets':k>=15?'Good Heart':k>-15?'Gray Area':k>-40?'Cold Blooded':'Ruthless';};
+const karmaLine=()=>`<div class="item"><div><b>Your path: ${karmaName()}</b> <span class="k">(${S.karma>0?'+':''}${S.karma||0})</span><br><span class="k">Big choices in the story push you toward good or ruthless. It changes how people talk to you and which endings you can reach.</span></div></div>`;
+function ratChoice(done){
+  dialog('Benny',['Benny is sitting on a crate behind the Chop Shop, smoking with shaking hands.','"I didn\'t have a choice, man. They had me on a gun charge. Three kids. What was I supposed to do?"'],0,()=>{
+   openModal('The rat',`<p style="font-size:18px">Benny looks at you like he already knows.</p><p class="k">How you handle this follows you.</p>`,[
+    {l:'Make an example of him',f:()=>{closeModal();fight({name:'Benny',look:LK.rex,diff:0.1,leave:false,run:false,line:'"Please. Please, man."'},r=>{addKarma(-15);addRep(10);S.flags.ratPath='example';toast('Nobody on your crew will ever talk again.','lvl');done();});}},
+    {l:`Feed him a fake shipment${lvl('player')<4&&lvl('hustle')<4?' (Player or Hustler 4)':''}`,dis:lvl('player')<4&&lvl('hustle')<4,f:()=>{closeModal();S.flags.ratPath='fake';S.heat=clamp(S.heat-20,0,100);toast('Hollis raids an empty warehouse on a tip from Benny. Heat −20. She looks like an idiot.','lvl');done();}},
+    {l:'Give him $5,000 and a bus ticket',dis:S.dirty+S.clean<5000,f:()=>{closeModal();pay(5000);addKarma(15);S.flags.ratPath='mercy';toast('Benny cries. Then he\'s gone. You hope his kids like Arizona.','good');done();}}]);
+   lockModal=true;});}
+function juniorFight(done){
+  dialog('Junior',['A kid in a white tracksuit and too much gold steps into the ring. The crowd goes quiet.','"My uncle says you\'re nobody. I\'m about to make it official."'],0,()=>{
+   fight({name:'Junior',look:{...LK.duke,id:'junior',hair:'#1a1210',style:'slick',top:'#f3ead8'},diff:0.42,leave:true,run:false,line:'"Let\'s go, old man."'},r=>{
+     if(r!=='win'){toast('Junior wins this one. The crowd laughs. Come back and try again.','bad');return;}
+     openModal('Junior',`<p style="font-size:18px">Junior is flat on the pallets. The whole Pit is waiting to see what you do.</p>`,[
+      {l:'Send him home with a message',f:()=>{closeModal();addKarma(5);S.flags.juniorPath='message';toast('"Tell your uncle the Boardwalk is mine." Junior limps out. The Boardwalk pays you now.','lvl');done();}},
+      {l:'Make sure he never comes back',f:()=>{closeModal();addKarma(-15);addRep(15);S.flags.juniorPath='gone';toast('Nobody sees Junior again. Nobody asks.','lvl');done();}}]);lockModal=true;});});}
+function rookFirst(done){dialog('Rook',['Rook tips her hat back and squints at you.','"So you\'re the one everybody\'s talking about. Good. I need someone who doesn\'t panic."','"I fly cargo in low, under the radar, from the border to this strip. You fund it, I fly it, you sell it."','"First run\'s tonight. Ride along."'],0,()=>{S.flags.rookMet=true;rookRun('small',()=>done());});}
+function rookMenu(){const did=S.flags.rookDay===S.day;
+  openModal('Hangar 3',`<p>Rook is under the plane with a wrench. "You want to fly, or you want to stand there?"</p><p class="k">One run a day. Keep the plane low and steady under the radar: a better run pays more. A bad run brings heat and can lose the cargo. Bigger runs need a higher Hustler level.</p>`,
+   [{l:did?'Already flew today':'Small run (pays up to $6,000)',dis:did,f:()=>rookRun('small')},{l:lvl('hustle')<6?'Heavy run (Hustler 6)':'Heavy run (pays up to $18,000)',dis:did||lvl('hustle')<6,f:()=>rookRun('big')},closeBtn]);}
+function rookRun(size,after){closeModal();S.flags.rookDay=S.day;const big=size==='big';
+  holdGame({noChem:true,title:big?'Heavy run':'Small run',text:'Treetop height over the desert. Too high and the radar sees you, too low and you hit the hills. Hold to climb, release to drop.',dur:big?9:7,w:big?0.22:0.3},sc=>{S.min+=120;
+    if(sc<0.35){S.heat=clamp(S.heat+(big?30:15),0,100);toast(`Radar lit you up. Rook dumps the cargo over the desert. Heat +${big?30:15}.`,'bad');}
+    else{const pay_=Math.round((big?18000:6000)*Math.min(1,0.4+sc*0.7));S.dirty+=pay_;S.stats.runs=(S.stats.runs||0)+1;gainXP('hustle',big?60:30);sfx('win');toast(`Clean landing. The cargo moves fast: ${fmt(pay_)} dirty.`,'lvl');if(typeof lbSubmit==='function')lbSubmit('runs',S.stats.runs);}
+    if(after)after();});}
+const PIT=['Skinny Pete','Big Lou','The Mailman','Knuckles Kowalski','Iron Mike Jr.','Hector "The Hammer"','Twin Turbo','Mama Bear','The Reverend','Moose'];
+function pitLadder(){S.pit=S.pit||{rank:0,day:0,n:0};if(S.pit.day!==S.day){S.pit.day=S.day;S.pit.n=0;}const r=S.pit.rank,nm=PIT[Math.min(r,PIT.length-1)],entry=50*(r+1),prize=200*(r+1);
+  openModal('The Pit',`<p>Bass you can feel in your teeth. A ring of shipping pallets and a crowd waving cash.</p><p>Moose checks his clipboard. "You're rank ${r+1} of ${PIT.length}. Tonight you get <b>${nm}</b>."</p><p class="k">Entry ${fmt(entry)}, purse ${fmt(prize)}. Win to climb the ladder. ${3-S.pit.n} fights left tonight. Rank ${PIT.length} means you beat Moose himself.</p>`,
+   [{l:`Fight ${nm} (${fmt(entry)})`,dis:S.pit.n>=3||S.dirty+S.clean<entry||r>=PIT.length,f:()=>{pay(entry);S.pit.n++;closeModal();
+      fight({name:nm,look:randLook(false),diff:Math.min(0.62,0.12+r*0.055),leave:false,run:false,line:pick(['"You\'re gonna remember my name."','"Ring the bell."','"Nothing personal."'])},res=>{
+        if(res==='win'){S.dirty+=prize;S.stats.pitWins=(S.stats.pitWins||0)+1;S.pit.rank=Math.min(PIT.length,r+1);S.pit.best=Math.max(S.pit.best||0,S.pit.rank);toast(`The crowd goes wild. Purse: ${fmt(prize)}. Pit rank ${S.pit.rank}/${PIT.length}.`,'lvl');if(typeof lbSubmit==='function')lbSubmit('pit',S.pit.rank);}
+        else toast(`${nm} wins. You keep your rank. Try again.`,'bad');});}},closeBtn]);}
+function sitDown(done){const dk=typeof sideDoneK==='function'&&sideDoneK('duke');
+  dialog('Nicky Snorlax',['The private dining room at the Paloma Resort. One table. One enormous man in a white suit who does not get up.',dk?'"You took my signet. You took my nephew. And here I am, still eating. That should tell you something."':'"You took my nephew. You took my boardwalk. And here I am, still eating. That should tell you something."','"This county isn\'t a prize. It\'s a job. A job that never ends."','"So. How does this end, kid?"'],0,()=>{
+   const fam=S.home.love>=80;
+   openModal('How does this end?',`<p style="font-size:18px">Snorlax folds his napkin and waits.</p><p class="k">Your path so far: <b>${karmaName()}</b>. Each ending changes the game you keep playing.</p>`,[
+    {l:`Buy him out and go legit ($250,000 clean)`,dis:S.clean<250000,f:()=>{closeModal();S.clean-=250000;addKarma(10);endGame('legit',done);}},
+    {l:'Take the crown (fight him)',f:()=>{closeModal();fight({name:'Nicky Snorlax',look:LK.duke,diff:0.55,leave:true,run:false,line:'For the first time anyone can remember, Nicky Snorlax stands up.'},r=>{if(r==='win'){addKarma(-20);endGame('kingpin',done);}else toast('Snorlax sits back down. "Come back when you\'re ready."','bad');});}},
+    {l:fam?'Walk away with your family':'Walk away (needs family bond 80)',dis:!fam,f:()=>{closeModal();addKarma(5);endGame('vanish',done);}},
+    {l:'Not tonight',f:closeModal}]);});}
+const ENDINGS={
+ legit:{t:'The Legit Ending',perk:'Heat cools twice as fast for the rest of the game.',txt:['Golden Coast Resorts gets a new chairman. The newspapers call you a local success story.','Agent Hollis closes her file. She doesn\'t look happy about it, but she closes it.',"Jenn picks out the curtains for the resort lobby. Nathan gets a job at the snack bar and eats most of the inventory.",'The money is clean. For the first time, so are you.']},
+ kingpin:{t:'The Kingpin Ending',perk:'All product sells for 15% more, forever.',txt:['Nicky Snorlax leaves Port Paloma on a Tuesday and never comes back.','Every corner, every crane, every slot machine in the county answers to you now.','The house on the hill gets a gate. Then a second gate.','Jenn still saves you a plate. Some nights it gets cold before you get home.']},
+ vanish:{t:'The Family Ending',perk:'+25% XP in every skill. You\'re living a life worth getting better at.',txt:['You hand Snorlax the keys to everything and walk out of the Paloma Resort into the warm night.','A week later there\'s a small house near the water, two towns over. No cranes, no corners.','Nathan learns to surf. Jenn plants tomatoes. Rosa would be proud of them.','Some mornings you drive back to Port Paloma anyway. Old habits.']},
+};
+function endGame(k,done){S.flags.ending=k;const E=ENDINGS[k];done();
+  setTimeout(()=>openModal(E.t,E.txt.map(t=>`<p style="font-size:18px;line-height:1.55">${t}</p>`).join('')+`<p class="k"><b>Ending perk:</b> ${E.perk} Your path: ${karmaName()}. The story is done, but Port Paloma isn't. Keep playing as long as you like.</p>`,[{l:'Keep playing',f:closeModal}]),1200);}
+Object.assign(CUTS,{
+ ch7:()=>[{card:['CHAPTER 8','New Money'],dur:2.6},{bg:[175,50],night:.35,glow:true,pan:[2,0],actors:[{L:'player',x:170,y:52.6,to:[174.5,52.2],dir:'side',t1:3.2}],lines:[['',STORY[7].intro],['','On the Boardwalk, a teal sign hums over a bar door.']]}],
+ ch8:()=>[{card:['CHAPTER 9','The Task Force'],dur:2.6},{bg:[56,20],night:.5,pan:[0,1],actors:[{L:'player',x:56,y:20,dir:'down'}],lines:[['',STORY[8].intro]]}],
+ ch9:()=>[{card:['CHAPTER 10','The Boardwalk'],dur:2.6},{bg:[175,55],night:.6,glow:true,pan:[2,0],actors:[{L:'player',x:172,y:55.6,to:[176,55.6],dir:'side',t1:3}],lines:[['',STORY[9].intro]]}],
+ ch10:()=>[{card:['CHAPTER 11','Across the Bay'],dur:2.6},{bg:[100,62],night:.2,pan:[0,1],actors:[{L:'player',x:99.5,y:57,dir:'down'}],lines:[['',STORY[10].intro]]}],
+ ch11:()=>[{card:['CHAPTER 12','Family Ties'],dur:2.6},{bg:[56,39],night:.4,glow:true,actors:[{L:'player',x:52,y:40,to:[55.4,39.4],dir:'side',t1:3},{L:'jenn',x:56.4,y:38.8,dir:'down'}],lines:[['',STORY[11].intro]]}],
+ ch12:()=>[{card:['CHAPTER 13','Glory'],dur:2.6},{bg:[118,82],night:.65,glow:true,pan:[0,-1],actors:[{L:'player',x:118,y:84,to:[118,82],dir:'up',t1:3}],lines:[['',STORY[12].intro]]}],
+});
 
 // ---------- names + character creator ----------
 const NM_DEF={partner:'Jenn',kid:'Nathan'};
@@ -4914,7 +5015,7 @@ function creator(isNew,back){
 }
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-window.__g={tealMenu,ferryMenu,FERRY,dinerMenu:()=>dinerMenu({name:"ROUTE 9 DINER"}),chopMenu,resortMenu,yachtMenu,pitMenu,hangarMenu,prizeMenu,poolGame,dartGame,jukebox,frenzyMult,DISTRICTS,AU,soundMenu,musicWant,sfx,spr:(L,d,f)=>charSprite(L,d,f).toDataURL(),creator,setNames,nmFix,pawsApp,petMenu,petNight,petFind,petSprite,newPet,PET_TYPES,get S(){return S;},wikiData,csPlay,get CS(){return CS;},csNext,csEnd,closeModal,phoneMenu,cookMenu,crewMenu,carMenu,toggleDrive,raceMenu,lawyerMenu,courtCase,bankMenu,deliveryMenu,calendarApp,bust,dukeNight,seasonName,endDay,genBoard,get npcs(){return npcs;},get fishing(){return fishing;},set fishing(v){fishing=v;},startFishing,fishPress,goInside,addItem,syncSide,copStop,netMenu,peteMenu,familyMenu,famGoOut:w=>famGoOut(w),casino:()=>{closeModal();tblOpen("bj");},casinoRL:()=>{closeModal();tblOpen("rl");},casinoCR:()=>{closeModal();tblOpen("cr");},casinoSL:()=>{closeModal();tblOpen("sl");},sideTalk,heistRun,pawnMenu,slyMenu,journal,mugEvent,CAR_SPOTS,HOUSE_SPOTS,collCount,townFree,findWalk,getInteractable};
+window.__g={hangarMenu,tealMenu,ferryMenu,FERRY,dinerMenu:()=>dinerMenu({name:"ROUTE 9 DINER"}),chopMenu,resortMenu,yachtMenu,pitMenu,hangarMenu,prizeMenu,poolGame,dartGame,jukebox,frenzyMult,DISTRICTS,AU,soundMenu,musicWant,sfx,spr:(L,d,f)=>charSprite(L,d,f).toDataURL(),creator,setNames,nmFix,pawsApp,petMenu,petNight,petFind,petSprite,newPet,PET_TYPES,get S(){return S;},wikiData,csPlay,get CS(){return CS;},csNext,csEnd,closeModal,phoneMenu,cookMenu,crewMenu,carMenu,toggleDrive,raceMenu,lawyerMenu,courtCase,bankMenu,deliveryMenu,calendarApp,bust,dukeNight,seasonName,endDay,genBoard,get npcs(){return npcs;},get fishing(){return fishing;},set fishing(v){fishing=v;},startFishing,fishPress,goInside,addItem,syncSide,copStop,netMenu,peteMenu,familyMenu,famGoOut:w=>famGoOut(w),casino:()=>{closeModal();tblOpen("bj");},casinoRL:()=>{closeModal();tblOpen("rl");},casinoCR:()=>{closeModal();tblOpen("cr");},casinoSL:()=>{closeModal();tblOpen("sl");},sideTalk,heistRun,pawnMenu,slyMenu,journal,mugEvent,CAR_SPOTS,HOUSE_SPOTS,collCount,townFree,findWalk,getInteractable};
 })();
 </script>
 </body>
