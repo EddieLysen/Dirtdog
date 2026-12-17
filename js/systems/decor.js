@@ -302,7 +302,7 @@ function furnMenu() {
         toast(`Bought the ${F.name}. Hold it at home and press E to place it.`, 'good');
         furnMenu();
       });
-      return `<div class="item"><img class="ic" src="${icon(k)}" alt=""><div><b>${F.name}</b> <span class="k">· comfort +${F.cf}${F.w > 1 || F.h > 1 ? ` · ${F.w}×${F.h}` : ''}</span><br><span class="k">${F.d}</span></div><button class="mini" data-a="${acts.length - 1}">${fmt(F.c)}</button></div>`;
+      return `<div class="item"><img class="ic" src="${icon(k)}" alt=""><div><b>${F.name}</b> ${haveTag(k)} <span class="k">· comfort +${F.cf}${F.w > 1 || F.h > 1 ? ` · ${F.w}×${F.h}` : ''}</span><br><span class="k">${F.d}</span></div><button class="mini" data-a="${acts.length - 1}">${fmt(F.c)}</button></div>`;
     })
     .join('');
   openModal(

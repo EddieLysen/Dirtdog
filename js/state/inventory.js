@@ -6,6 +6,11 @@ function countItem(id, arr = S.inv, n = invSize()) {
   for (let i = 0; i < n; i++) if (arr[i] && arr[i].id === id) c += arr[i].n;
   return c;
 }
+// Shop menus show how many of an item you already carry, so you don't have to open the backpack
+function haveTag(id) {
+  const n = countItem(id);
+  return `<span class="have${n ? '' : ' none'}">${n} in bag</span>`;
+}
 function addItem(id, n, arr = S.inv, size = invSize()) {
   const n0 = n;
   const tool = ITEMS[id].type === 'tool';
