@@ -590,6 +590,15 @@ function prizeMenu() {
         },
       },
       {
+        l: 'Crate key (100): opens a street crate',
+        dis: t < 100,
+        f: () => {
+          S.tickets -= 100;
+          giveKey(1, 'From the prize counter.');
+          prizeMenu();
+        },
+      },
+      {
         l: 'Candy rope (10): +15 energy',
         dis: t < 10,
         f: () => {

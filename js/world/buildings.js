@@ -265,7 +265,7 @@ function pawnMenu() {
   openModal(
     "Logan's Pawn & Hardware",
     `<p>"Everything's secondhand. Nothing's stolen. Officially."</p>${rows}${more}`,
-    [{ l: 'Furniture floor', f: furnMenu }, closeBtn],
+    [{ l: 'Furniture floor', f: furnMenu }, { l: `Scrap trade (${S.scrap || 0})`, f: scrapMenu }, closeBtn],
     acts,
   );
 }

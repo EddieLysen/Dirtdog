@@ -28,7 +28,7 @@ const COLL = [
   {
     id: 'wear',
     name: 'Clothing',
-    ids: () => Object.keys(WEAR),
+    ids: () => Object.keys(WEAR).filter((k) => !WEAR[k].crate),
     rw: 'Style Icon Pin',
     give: () => giveItem('t_style', 1),
   },

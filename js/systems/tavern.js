@@ -398,6 +398,7 @@ function trivia(i, right, qs) {
       cash = right * 150;
     S.tickets = (S.tickets || 0) + tx;
     S.dirty += cash;
+    if (right === qs.length) giveKey(1, 'A perfect trivia night.');
     return openModal(
       'Trivia night',
       `<p style="font-size:18px">You got ${right} of ${qs.length}.</p><p class="k">+${tx} prize tickets, +${fmt(cash)}.</p>`,
