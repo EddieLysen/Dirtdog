@@ -1,0 +1,76 @@
+name: Ship release
+
+# One-step releases: merging the release PR ("Release the next version
+# (patch notes)") into dev is the only thing a person does. When the tests
+# then pass on dev and dev's package.json has a version that isn't live yet,
+# this merges dev into main and starts the Pages deploy, which publishes the
+# live site, tags vX.Y.Z and creates the GitHub release.
+#
+# Ordinary pushes to dev don't change the version, so they never reach main.
+# Because the check is "is dev's version live yet?", a run that gets skipped
+# (say a newer dev push cancelled the tests) is picked up by the next green run.
+# Full flow: docs/releasing.md
+on:
+  workflow_run:
+    workflows: [Tests]
+    types: [completed]
+    branches: [dev]
+  workflow_dispatch:
+
+concurrency:
+  group: ship-release
+  cancel-in-progress: false
+
+jobs:
+  ship:
+    # Only after a green test run on a push to dev (or a manual run).
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push main
+      actions: write # start the Pages deploy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Is there a new version to ship?
+        id: check
+        run: |
+          # The exact commit the tests passed on (or dev's tip for a manual run).
+          sha="${{ github.event.workflow_run.head_sha }}"
+          git fetch -q origin dev
+          [ -n "$sha" ] || sha="$(git rev-parse origin/dev)"
+          dev_v="$(git show "$sha:package.json" | node -p "JSON.parse(require('fs').readFileSync(0)).version")"
+          main_v="$(node -p "require('./package.json').version" 2>/dev/null || echo none)"
+          echo "dev ($sha) is v$dev_v, main is v$main_v"
+          if [ "$dev_v" = "$main_v" ] || git rev-parse -q --verify "refs/tags/v$dev_v" >/dev/null; then
+            echo "v$dev_v is already live; nothing to ship."
+            echo "ship=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ship=true" >> "$GITHUB_OUTPUT"
+            echo "sha=$sha" >> "$GITHUB_OUTPUT"
+            echo "version=$dev_v" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Merge dev into main
+        if: steps.check.outputs.ship == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git merge --no-ff "${{ steps.check.outputs.sha }}" -m "Release v${{ steps.check.outputs.version }}"; then
+            echo "::error::dev doesn't merge cleanly into main (a change was made on main directly?). Open a dev -> main PR, fix the conflict, and merge it; the deploy will still tag and release."
+            exit 1
+          fi
+          git push origin HEAD:main
+
+      # A push made with the workflow's own token doesn't start other
+      # workflows, so start the deploy (which also tags and releases) by hand.
+      - name: Deploy live, tag and release
+        if: steps.check.outputs.ship == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-pages.yml --ref main
