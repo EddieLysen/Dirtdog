@@ -22,7 +22,7 @@ Run them after every change. GitHub Actions also runs them on every pull request
 | World and presentation | `test_map_expansion`, `test_journal_tabs`, `test_journal_progress_tab`, `test_hud_toggles`, `test_music_sound`, `test_title_volume_mute` (speaker mutes, slider, kept on reload, phone tap starts audio), `test_installable_app`, `test_pause_start_over`, `test_file_layout` (every `css/` and `js/` file is linked and deployed; no browser) |
 | Releases | `test_release_patch_notes` (generated patch notes match `CHANGELOG.md`; title screen and pause menu open them; deploy publishes them) |
 | Screenshot passes | `test_screens_*`: take screenshots and fail only on page errors |
-| Tools | `test_tools_admin` (whitelist gate, sandbox save, snapshots, every Dev panel tab), `test_tools_dev_scenarios` (every scenario loads and round-trips; full story walk; seeds repeat) |
+| Tools | `test_tools_admin` (whitelist gate, sandbox save, snapshots, every Dev panel tab), `test_tools_dev_scenarios` (every scenario loads and round-trips; full story walk; seeds repeat), `test_tools_dev_panel_buttons` (every panel button runs without an error; every Events button shows its result) |
 
 Screenshots go to `tests/shots/` (git-ignored) however a test is run.
 
