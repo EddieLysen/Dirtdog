@@ -27,6 +27,11 @@ function act(a, arg) {
     else if (a === 'use') csNext();
     return;
   }
+  if (TB) {
+    // full-screen casino table: back works like Esc there
+    if (a === 'back') tblKey({ key: 'Escape', preventDefault() {}, stopImmediatePropagation() {} });
+    return;
+  }
   if (phoneOn && !lockModal && (a === 'phone' || a === 'back')) return closeModal();
   if (modalOpen) {
     if (!lockModal && (a === 'back' || (PANEL_ACTS.includes(a) && panelOpen))) closeModal();

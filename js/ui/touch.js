@@ -1,0 +1,178 @@
+'use strict';
+// ---------- TOUCH CONTROLS ----------
+// Phones and tablets get on-screen controls that call the same actions as the
+// keyboard (actions.js). Add ?touch=1 to the address to try them on a desktop.
+//   left: joystick (push it to the edge to run)
+//   right: Use (tap to interact, hold to reel), Menu, Phone, Bag, Car
+//   top: a thin status strip; tap it to open the full HUD (the game pauses)
+// Phones play in landscape only. In portrait a card asks to turn the phone, and
+// the game pauses behind it.
+const TOUCH = matchMedia('(pointer: coarse)').matches || /[?&]touch=1/.test(location.search);
+const PHONE = TOUCH && Math.min(screen.width, screen.height) < 600;
+let hudOpen = false;
+const touchBlocked = () => hudOpen || (PHONE && innerHeight > innerWidth);
+
+function touchInit() {
+  const B = document.body;
+  B.classList.add('touch');
+  if (PHONE) B.classList.add('phone');
+  const add = (html) => {
+    const d = document.createElement('div');
+    d.innerHTML = html;
+    while (d.firstChild) B.appendChild(d.firstChild);
+  };
+  add(`<div id="tc">
+  <div id="tStick"><i></i></div>
+  <div id="tBtns"><button id="tUse" class="tkey big">Use</button><button id="tMenu" class="tkey">Menu</button><button id="tPhone" class="tkey">Phone</button><button id="tBag" class="tkey">Bag</button><button id="tCar" class="tkey">Car</button></div>
+</div>
+<button id="tStrip" class="pnl"></button>
+<div id="tSheet"><button id="tSheetX" class="tkey">Close</button></div>
+<button id="tClose" title="Close">×</button>
+<div id="tRotate"><div class="pnl"><b>Turn your phone sideways</b><span>Dirtdogs plays in landscape.</span></div></div>`);
+
+  $('csHint').textContent = 'Tap to continue · × to skip';
+
+  // joystick
+  const st = $('tStick'),
+    knob = st.firstElementChild;
+  let sid = null;
+  const stickMove = (e) => {
+    const r = st.getBoundingClientRect(),
+      R = r.width / 2;
+    let x = (e.clientX - r.left - R) / R,
+      y = (e.clientY - r.top - R) / R;
+    const m = Math.hypot(x, y);
+    if (m > 1) ((x /= m), (y /= m));
+    const dead = m < 0.2;
+    PAD.x = dead ? 0 : x;
+    PAD.y = dead ? 0 : y;
+    PAD.run = m > 0.95;
+    knob.style.transform = `translate(${x * R * 0.6}px,${y * R * 0.6}px)`;
+  };
+  const stickEnd = (e) => {
+    if (e.pointerId !== sid) return;
+    sid = null;
+    PAD.x = PAD.y = 0;
+    PAD.run = false;
+    knob.style.transform = '';
+  };
+  st.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    sid = e.pointerId;
+    try {
+      st.setPointerCapture(sid);
+    } catch (er) {}
+    stickMove(e);
+  });
+  st.addEventListener('pointermove', (e) => {
+    if (e.pointerId === sid) stickMove(e);
+  });
+  st.addEventListener('pointerup', stickEnd);
+  st.addEventListener('pointercancel', stickEnd);
+
+  // Use: tap to interact, hold to reel a fish in
+  const use = $('tUse');
+  use.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    PAD.hold = true;
+    act('use');
+  });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave'])
+    use.addEventListener(ev, () => (PAD.hold = false));
+  const tap = (id, f) =>
+    $(id).addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      f();
+    });
+  tap('tMenu', () => act('back'));
+  tap('tPhone', () => act('phone'));
+  tap('tBag', () => act('backpack'));
+  tap('tCar', () => act('drive'));
+  tap('tStrip', () => {
+    hudOpen = true;
+    padClear();
+  });
+  tap('tSheetX', () => (hudOpen = false));
+  $('tSheet').addEventListener('pointerdown', (e) => {
+    if (e.target.id === 'tSheet') hudOpen = false;
+  });
+  tap('tClose', () => act('back'));
+
+  // Casino tables: press and hold a bet to take a chip back (right-click on desktop).
+  // The browser's own long-press menu is blocked so a hold counts once.
+  const tc = $('tblc');
+  let lpT = null,
+    lpFired = false;
+  tc.addEventListener(
+    'contextmenu',
+    (e) => {
+      if (e.isTrusted) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    },
+    true,
+  );
+  tc.addEventListener(
+    'touchstart',
+    (e) => {
+      clearTimeout(lpT);
+      lpFired = false;
+      if (e.touches.length > 1) return;
+      const t = e.touches[0],
+        x = t.clientX,
+        y = t.clientY;
+      lpT = setTimeout(() => {
+        lpFired = true;
+        tc.dispatchEvent(
+          new MouseEvent('contextmenu', { clientX: x, clientY: y, bubbles: true, cancelable: true }),
+        );
+      }, 450);
+    },
+    { passive: true },
+  );
+  tc.addEventListener('touchmove', () => clearTimeout(lpT), { passive: true });
+  tc.addEventListener('touchend', (e) => {
+    clearTimeout(lpT);
+    if (lpFired && e.cancelable) e.preventDefault(); // no click after a hold
+  });
+
+  // Android: go full screen and lock landscape on the first tap. iPhone ignores both.
+  if (PHONE)
+    addEventListener(
+      'pointerup',
+      () => {
+        const d = document.documentElement;
+        if (d.requestFullscreen && !document.fullscreenElement)
+          d.requestFullscreen({ navigationUI: 'hide' })
+            .then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'))
+            .catch(() => {});
+      },
+      { once: true },
+    );
+}
+
+// Runs every frame from main.js: shows the controls that fit the moment.
+function touchTick() {
+  if (!TOUCH) return;
+  const B = document.body.classList;
+  B.toggle('t-play', running && !modalOpen && !CS && !hudOpen);
+  B.toggle('t-modal', running && ((modalOpen && !lockModal) || !!CS));
+  B.toggle('t-hud', running && hudOpen);
+  B.toggle('t-table', !!TB);
+  if (!running) return;
+  const s = `<b style="color:var(--red)">${fmt(S.dirty)}</b><b style="color:var(--green)">${fmt(S.clean)}</b><span>${clockStr()}</span><span>Energy ${Math.round(S.energy)}</span><span>Heat ${Math.round(S.heat)}</span><span class="more">▾</span>`;
+  const strip = $('tStrip');
+  if (strip.dataset.t !== s) {
+    strip.dataset.t = s;
+    strip.innerHTML = s;
+  }
+  const u = fishing ? 'Reel' : 'Use',
+    use = $('tUse');
+  if (use.textContent !== u) use.textContent = u;
+  const car = $('tCar'),
+    cd = S.car || S.driving ? '' : 'none';
+  if (car.style.display !== cd) car.style.display = cd;
+}
+
+if (TOUCH) touchInit();

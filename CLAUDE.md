@@ -9,7 +9,7 @@ The game is `index.html` (markup only) plus the styles in `css/` and the scripts
   - `core/` cloud saves (`cloud.js`, loads first), canvas setup, helpers, time, actions (every player command, shared by keyboard and touch), input, audio · `data/` map, items, wardrobe and other tables · `state/` save state, migrations, inventory, skills, perks
   - `art/` all pixel art, drawn in code (there are no image files) · `world/` entities, interactions, buildings, update, render
   - `systems/` quests, fishing, crime, stocks, side stories and other gameplay · `life/` phone-era systems: seasons, cooking, crew, cars, court, the rival boss, pets
-  - `casino/` the casino, its full-screen tables and classic slots · `ui/` menus, journal, tutorial, guide, phone UI, cutscenes, character creator
+  - `casino/` the casino, its full-screen tables and classic slots · `ui/` menus, journal, tutorial, guide, phone UI, cutscenes, character creator, touch controls (`touch.js`, styles in `css/touch.css`; add `?touch=1` to the address to try them on a desktop)
   - `test-hook.js` exposes `window.__g` for the tests and the wiki exporter. Keep its names working.
   - `main.js` starts the game. It loads last.
 - Load order matters only for code that runs as a file loads (top-level statements). A function can call anything, but top-level code can only use files listed before it.
