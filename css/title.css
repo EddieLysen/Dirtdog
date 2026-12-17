@@ -71,6 +71,40 @@
     font-size: 13px;
   }
 }
+/* Very short screens (small phones on their side): tighter still, so the
+   buttons show without scrolling */
+@media (max-height: 420px) {
+  #title .in {
+    padding: 8px max(20px, env(safe-area-inset-right)) 8px max(20px, env(safe-area-inset-left));
+    max-width: 760px;
+  }
+  #title h1 {
+    font-size: 32px;
+    margin-bottom: 2px;
+  }
+  #title .tag {
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  #title p {
+    font-size: 13px;
+    line-height: 1.35;
+    margin: 4px 0;
+  }
+  #title .sub {
+    font-size: 12px;
+  }
+  #title .in > div {
+    margin-top: 10px !important;
+  }
+  #title button {
+    font-size: 17px;
+    padding: 8px 18px;
+  }
+  #title #ver {
+    margin-top: 6px;
+  }
+}
 /* Version number and patch notes link, under the buttons */
 #title #ver {
   margin-top: 14px;
