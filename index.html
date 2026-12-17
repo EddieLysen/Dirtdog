@@ -162,6 +162,19 @@ button.rl i{position:absolute;right:-5px;top:-7px;background:#f5c66a;color:#1a10
 #title .tag{font-family:var(--ui);font-weight:800;font-size:15px;text-transform:uppercase;color:#ff8fd8;letter-spacing:3px;margin:0 0 20px}
 #title p{font-size:19px;line-height:1.5;color:#f3e2c0}
 #title .sub{color:#c9a8d8;font-size:17px}
+
+.cre{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.cre-prev{display:flex;gap:8px;background:#2a1e18;border:2px solid #1a100c;border-radius:6px;padding:10px}
+.cre-prev img{width:96px;height:150px;image-rendering:pixelated}
+.cre-opts{flex:1;min-width:300px}.cre-opts .lbl{margin-top:10px}.cre-opts p{margin:4px 0}
+.cre-pres{display:flex;gap:6px;flex-wrap:wrap}
+.cre-pre{display:flex;flex-direction:column;align-items:center;padding:4px 6px;min-width:64px}
+.cre-pre img{width:40px;height:62px;image-rendering:pixelated}.cre-pre span{font-size:11px}
+.cre-names{display:flex;gap:12px;flex-wrap:wrap}.cre-names label{display:flex;flex-direction:column;font-weight:800;font-size:13px;gap:3px}
+.cre-names input{font:inherit;font-size:16px;padding:6px 8px;border:2px solid #7a4a2a;border-radius:6px;background:#fffaf0;width:150px}
+
+.findflash{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%) scale(.6);font:900 54px Nunito,sans-serif;color:var(--fc);text-shadow:0 4px 0 #1a100c,0 0 24px var(--fc);letter-spacing:3px;pointer-events:none;z-index:60;animation:ff 1.6s ease-out forwards}
+@keyframes ff{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}30%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
 </style>
 </head>
 <body>
@@ -480,15 +493,15 @@ const WEAR={
 };
 for(const k in WEAR)ITEMS[k]={name:WEAR[k].name,type:'wear',desc:`Clothing (${WEAR[k].slot}). Hold and press E, or open your wardrobe (C), to put it on.${WEAR[k].style?` +${WEAR[k].style} drip.`:''}`,p:Math.floor(WEAR[k].p/3)};
 const SLOT_NAMES={hat:'Hat',top:'Top',pants:'Pants',shoes:'Shoes',acc:'Accessory'};
-const HAIR_STYLES=['short','long','buzz','afro','bun','mohawk'];
+const HAIR_STYLES=['short','long','buzz','afro','bun','mohawk','curly','dreads','ponytail','slick'];
 const HAIR_COLORS=['#1a1210','#3a2a22','#6a3a1a','#b8782a','#d8b060','#8a8a8a','#a83a2a','#e86aa8','#3a8ac0'];
 const drip=()=>Object.values(S.wear).reduce((a,k)=>a+(k&&WEAR[k]?WEAR[k].style:0),0)+(hasT('t_locket')?3:0)+(hasT('t_style')?6:0)+(hasT('t_nribbon')?3:0)+(hasT('t_watch')?5:0)+(hasT('t_rollie')?10:0)+carDrip();
 const dripBonus=()=>Math.min(0.15,drip()*0.01);
 let plCache={sig:'',L:null};
 function playerLook(){
-  const w=S.wear,sig=JSON.stringify([w,S.hood,S.hair]);if(sig===plCache.sig)return plCache.L;
+  const w=S.wear,sig=JSON.stringify([w,S.hood,S.hair,S.skin,S.beard]);if(sig===plCache.sig)return plCache.L;
   const top=WEAR[w.top]||WEAR.top_red_hoodie;
-  const L={id:'pl'+sig,skin:'#e0a982',hair:S.hair.color,style:S.hair.style,top:top.top,ts:top.ts,inner:top.inner,tie:top.tie,pants:(WEAR[w.pants]||WEAR.pants_jeans).pants,shoes:(WEAR[w.shoes]||WEAR.shoes_white).shoes};
+  const L={id:'pl'+sig,skin:S.skin||'#e0a982',beard:S.beard||null,hair:S.hair.color,style:S.hair.style,top:top.top,ts:top.ts,inner:top.inner,tie:top.tie,pants:(WEAR[w.pants]||WEAR.pants_jeans).pants,shoes:(WEAR[w.shoes]||WEAR.shoes_white).shoes};
   if(w.hat){L.hat=WEAR[w.hat].hat;L.hatc=WEAR[w.hat].hatc;}else if(top.ts==='hoodie'&&S.hood)L.hat='hood';
   if(w.acc)L.acc=WEAR[w.acc].acc;
   plCache={sig,L};return L;
@@ -518,7 +531,7 @@ function wardrobe(){
     <div style="flex:1;min-width:260px">${slots}</div></div>
     <p class="k" style="margin-top:10px">Clothes in your backpack</p>${list||'<p>None. Megan\'s, at the south end of town, sells clothes and has a barber chair.</p>'}
     <p class="k" style="margin-top:14px">Trinkets (3 slots)</p>${trs}${tlist?'<p class="k" style="margin-top:8px">Trinkets in your backpack</p>'+tlist:''}`,
-   [{l:S.hood?'Hood down':'Hood up',dis:!(top&&top.ts==='hoodie')||!!S.wear.hat,f:()=>{S.hood=!S.hood;wardrobe();}},{l:'Close',f:closeModal}],acts);
+   [{l:S.hood?'Hood down':'Hood up',dis:!(top&&top.ts==='hoodie')||!!S.wear.hat,f:()=>{S.hood=!S.hood;wardrobe();}},{l:'Mirror',f:()=>creator(false,wardrobe)},{l:'Close',f:closeModal}],acts);
   panelOpen=true;
 }
 function threadsMenu(){
@@ -752,7 +765,7 @@ function newState(){
     chests:{alley:emptyInv(36),apt:emptyInv(36),motel:emptyInv(36),wh:emptyInv(36),trap:emptyInv(36),cabin:emptyInv(36),mansion:emptyInv(36)},stashCash:0,
     props:{apt:false,laundry:false,wh:false,trap:false,cabin:false,mansion:false},laundry:{dep:0},
     room:false,unlockGlue:false,scene:'town',story:{ch:0,st:0},storyV:2,capsV:1,demand:{},unlock:{harbor:false,canyon:false,hill:false},flags:{},cred:0,trink:[null,null,null],visited:{down:true},home:{love:40,lastSeen:1,dinner:0,dinners:0,hug:0,play:0,fish:0,game:0,beach:0,got:{}},family:{rel:50,owed:0,due:0,next:3,strikes:0,visitDay:0,drawing:false,paid:0},lab:false,
-    wear:{top:'top_red_hoodie',pants:'pants_jeans',shoes:'shoes_white',hat:null,acc:null},hood:true,hair:{style:'short',color:'#3a2a22'},
+    wear:{top:'top_red_hoodie',pants:'pants_jeans',shoes:'shoes_white',hat:null,acc:null},hood:true,hair:{style:'short',color:'#3a2a22'},skin:'#e0a982',beard:null,names:{partner:'Jenn',kid:'Nathan'},looked:false,pets:[],petOut:-1,
     xp:{grow:0,hustle:0,player:0,fish:0,thief:0,chem:0},gear:{can:0,pots:0,lights:0,bag:0,shoes:0,phone:0,tent:0,rod:0},
     stats:{planted:0,harvested:0,sold:0,laundered:0,quests:0,chipsWon:0,bjNet:0,jackpots:0,stockGain:0,portPeak:0,fished:0,escapes:0,species:{},plantedIn:{},soldIn:{},harvIn:{},fishIn:{},violetIn:{}},
     chal:{},board:[],boardDay:0,active:[],
@@ -1005,6 +1018,10 @@ function drawChar(L,dir,fr){
       if(L.style==='bun'){R(6,0+hy,4,3,hr);R(7,0+hy,2,1,hrl);}
       if(L.style==='buzz'){R(3,2+hy,10,8,hrs);R(4,3+hy,4,1,hr);}
       if(L.style==='mohawk'){R(3,2+hy,10,8,shade(sk,-.1));R(6,0+hy,4,10,hr);R(7,0+hy,1,8,hrl);}
+      if(L.style==='curly'){R(2,1+hy,12,9,hr);for(const [a,b] of [[3,2],[6,1],[9,2],[4,5],[8,5],[11,4],[5,8],[10,8]])R(a+0,b+hy,1,1,hrl);}
+      if(L.style==='dreads'){R(2,4+hy,12,10,hr);for(let i=0;i<6;i++)R(3+i*2,6+hy,1,8,hrs);}
+      if(L.style==='ponytail'){R(7,10+hy,2,5,hr);R(7,10+hy,1,4,hrl);R(6,10+hy,4,1,'#c03a3a');}
+      if(L.style==='slick'){R(4,3+hy,8,1,hrl);R(5,5+hy,6,1,hrl);}
       if(L.hat)hatUp(R,L,hy);}
   }else if(side){
     R(5,4+hy,7,8,sk);R(4,6+hy,1,4,sk);R(12,7+hy,1,2,sk);R(5,11+hy,7,1,sks);R(11,5+hy,1,6,sks);
@@ -1017,8 +1034,13 @@ function drawChar(L,dir,fr){
       if(L.style==='bun')R(3,1+hy,3,3,hr);
       if(L.style==='buzz'){R(4,2+hy,8,3,hrs);R(3,3+hy,4,5,hrs);}
       if(L.style==='mohawk'){R(3,3+hy,5,5,shade(sk,-.1));R(5,0+hy,5,3,hr);R(6,0+hy,2,1,hrl);}
+      if(L.style==='curly'){R(3,1+hy,9,3,hr);R(2,3+hy,4,6,hr);R(5,1+hy,1,1,hrl);R(8,1+hy,1,1,hrl);R(3,4+hy,1,1,hrl);R(3,7+hy,1,1,hrl);}
+      if(L.style==='dreads'){R(2,4+hy,5,10,hr);R(3,6+hy,1,8,hrs);R(5,6+hy,1,8,hrs);}
+      if(L.style==='ponytail'){R(1,5+hy,3,2,hr);R(1,7+hy,2,5,hr);R(1,7+hy,1,4,hrl);R(3,5+hy,1,2,'#c03a3a');}
+      if(L.style==='slick'){R(5,2+hy,6,1,hrl);R(3,4+hy,3,1,hrl);}
       if(L.hat)hatSide(R,L,hy);
     }
+    beardSide(R,L,hy);
     if(L.acc==='shades'){R(8,8+hy,4,2,'#1a1418');R(10,8+hy,1,1,'#6a8ab8');}
   }else{
     R(4,4+hy,8,8,sk);R(3,6+hy,1,4,sk);R(12,6+hy,1,4,sk);R(11,5+hy,1,7,sks);R(4,11+hy,8,1,sks);
@@ -1035,13 +1057,29 @@ function drawChar(L,dir,fr){
         if(st==='long'){R(2,5+hy,2,9,hr);R(12,5+hy,2,9,hr);R(2,13+hy,2,1,hrs);R(13,5+hy,1,9,hrs);}
         if(st==='afro'){R(1,0+hy,14,6,hr);R(1,6+hy,3,4,hr);R(12,6+hy,3,4,hr);R(3,1+hy,5,1,hrl);R(13,2+hy,1,7,hrs);}
         if(st==='bun'){R(6,0+hy,4,2,hr);R(7,0+hy,2,1,hrl);}
+        if(st==='curly'){R(2,1+hy,12,5,hr);R(2,6+hy,2,3,hr);R(12,6+hy,2,3,hr);for(const [a,b] of [[3,2],[6,1],[9,1],[12,3],[5,4],[10,4]])R(a,b+hy,1,1,hrl);}
+        if(st==='dreads'){R(2,5+hy,2,9,hr);R(12,5+hy,2,9,hr);R(2,7+hy,1,7,hrs);R(13,7+hy,1,7,hrs);R(5,2+hy,1,4,hrs);R(8,2+hy,1,4,hrs);}
+        if(st==='ponytail'){R(12,4+hy,2,3,hr);}
+        if(st==='slick'){R(4,2+hy,8,1,hrl);R(5,3+hy,6,1,hrl);R(4,6+hy,3,1,sk);R(9,6+hy,2,1,sk);}
       }
       if(L.hat)hatDown(R,L,hy);
     }
+    beardFront(R,L,hy);
     if(L.acc==='shades'){R(4,8+hy,8,2,'#1a1418');R(7,8+hy,2,1,'#3a3040');R(5,8+hy,1,1,'#6a8ab8');R(10,8+hy,1,1,'#6a8ab8');}
   }
   return outline(c);
 }
+function beardFront(R,L,hy){const b=L.beard;if(!b)return;const h=L.hair,hs=shade(h,-.3);
+  if(b==='stubble'){const c=mixCol(L.skin,h,.45);R(4,10+hy,8,2,c);R(5,10+hy,1,1,L.skin);R(10,10+hy,1,1,L.skin);R(7,10+hy,2,1,shade(L.skin,-.35));return;}
+  if(b==='mustache'||b==='goatee'||b==='full'){R(6,10+hy,4,1,h);R(6,10+hy,1,1,hs);}
+  if(b==='goatee'){R(7,11+hy,2,2,h);R(8,12+hy,1,1,hs);}
+  if(b==='full'){R(3,8+hy,1,3,h);R(12,8+hy,1,3,hs);R(4,10+hy,2,2,h);R(10,10+hy,2,2,hs);R(4,11+hy,8,1,h);R(5,12+hy,6,1,hs);R(7,11+hy,2,1,shade(L.skin,-.35));}}
+function beardSide(R,L,hy){const b=L.beard;if(!b)return;const h=L.hair,hs=shade(h,-.3);
+  if(b==='stubble'){R(6,10+hy,5,2,mixCol(L.skin,h,.45));return;}
+  if(b==='mustache'||b==='goatee'||b==='full')R(9,10+hy,3,1,h);
+  if(b==='goatee')R(10,11+hy,2,2,h);
+  if(b==='full'){R(5,9+hy,2,3,h);R(6,11+hy,6,1,h);R(7,12+hy,4,1,hs);R(11,10+hy,1,2,h);}}
+function mixCol(a,b,t){const p=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');}
 function hatDown(R,L,hy){
   if(L.hat==='cap'){const h=L.hatc;R(3,2+hy,10,3,h);R(4,2+hy,4,1,shade(h,.25));R(3,5+hy,10,1,shade(h,-.35));R(7,3+hy,2,1,'#f3ead8');}
   if(L.hat==='beanie'){const h=L.hatc;R(3,1+hy,10,4,h);R(3,4+hy,10,2,shade(h,-.25));R(7,0+hy,2,1,shade(h,.3));}
@@ -1743,7 +1781,7 @@ function getInteractable(){
   let best=null,bd=1e9;
   const consider=(x,y,label,fn,r=22)=>{const d=Math.hypot(S.px-x,S.py-y);if(d<r&&d<bd){bd=d;best={label,fn};}};
   const hd=heldDef(),hid=held()?held().id:null;
-  decorInteract(consider);
+  decorInteract(consider);petInteract(consider);
   for(const [loc,pos,arr] of potSets())pos.forEach(([tx,ty],i)=>{
     const p=arr[i];let label;
     const pl=loc==='lot'||loc==='clear'?'plot':'pot';
@@ -1890,7 +1928,7 @@ function bust0(){
 }
 function endDay(where){
   S.restedFor=(where&&where!=='town'&&decorOK(where)&&comfortOf(where)>=10)?S.day+1:0;if(S.restedFor)setTimeout(()=>toast('Well rested in your own place: +10% XP today.','good'),1600);
-  if(S.fam&&famOut())famSendHome();
+  if(S.fam&&famOut())famSendHome();petNight();
   for(const q of [...S.active])if(q.type==='lowheat'&&!q.failed&&where!=='jail')completeQuest(q);
   if(S.active.length)toast(`${S.active.length} unfinished quest${S.active.length>1?'s':''} expired.`,'bad');S.active=[];
   if(fishing)fishing=null;
@@ -1964,6 +2002,7 @@ function booneMenu(){
     {l:`Fertilizer ${fmt(25)}`,c:25,id:'fert'},
     ...(sq('fair').st===2&&!countItem('poster')?[{l:`Poster kit ${fmt(20)}`,c:20,id:'poster'}]:[]),
     {l:`Groceries ${fmt(8)}`,c:8,id:'groceries'},
+    {l:`Pet food ${fmt(4)}`,c:4,id:'petfood'},
     {l:`Energy drink ${fmt(8)}`,c:8,id:'drink'},
     {l:`Flower pot ${fmt(50)}`,c:50,pot:true,lock:S.potsOwned>=S.potsMax},
   ];
@@ -3089,7 +3128,7 @@ function slSpin(){
 
 function pauseMenu(){
   openModal('Paused',`<p>Day ${S.day}. Progress saves automatically every time you sleep.</p>`,
-    [{l:'Resume',f:closeModal},{l:'Backpack',f:invMenu},{l:'Wardrobe',f:wardrobe},{l:'Journal',f:()=>journal('story')},{l:'Map',f:()=>worldMap()},{l:'How to play',f:guideModal},{l:'Export save',f:()=>{save();exportSave();}},{l:'Show all panels',f:()=>{UI.all=false;UI.hud=false;UI.q=false;UI.help=false;UI.tut=false;uiSave();closeModal();}},{l:'Restart tutorial',f:()=>{closeModal();tutStart();tutSig='';}},{l:'Save now',f:()=>{save();toast('Saved');closeModal();}},{l:'Start over',f:()=>{closeModal();startNew();}}]);
+    [{l:'Resume',f:closeModal},{l:'Backpack',f:invMenu},{l:'Wardrobe',f:wardrobe},{l:'Mirror & names',f:()=>creator(false)},{l:'Journal',f:()=>journal('story')},{l:'Map',f:()=>worldMap()},{l:'How to play',f:guideModal},{l:'Export save',f:()=>{save();exportSave();}},{l:'Show all panels',f:()=>{UI.all=false;UI.hud=false;UI.q=false;UI.help=false;UI.tut=false;uiSave();closeModal();}},{l:'Restart tutorial',f:()=>{closeModal();tutStart();tutSig='';}},{l:'Save now',f:()=>{save();toast('Saved');closeModal();}},{l:'Start over',f:()=>{closeModal();startNew();}}]);
 }
 
 // ---------- UPDATE ----------
@@ -3126,7 +3165,7 @@ function update(dt){
   npcs=npcs.filter(n=>n.type==='contact'||n.type==='kid'||n.type==='side'||n.chase||Math.hypot(n.x-S.px,n.y-S.py)<40*T);
   if(npcs.filter(n=>n.type==='cop'&&!n.chase).length<wantCops&&rnd()<dt*0.2)spawnCop();
   const inTown=S.scene==='town';
-  famTick(dt);
+  famTick(dt);petFollowTick(dt);petHomeTick(dt);
   if(inTown&&h>=8&&h<23&&npcs.filter(n=>n.type==='civ').length<3&&rnd()<dt*0.3)spawnCiv();
   for(const n of npcs){
     if(n.type==='kid'){n.face=S.px<n.x?-1:1;n.bob=Math.sin(anim*4);continue;}
@@ -3932,7 +3971,7 @@ function renderTown(dark){
   const ents=npcs.map(n=>({y:n.y,f:()=>drawEnt(n.look,n.x-ox,n.y-oy+(n.type==='kid'?Math.round(n.bob||0):0),n.dir||'down',n.face,n.moving,n.wd||0,n.type==='kid'?0.72:1)}));
   if(S.driving&&myCar())ents.push({y:S.py,f:()=>drawCarAt(S.px-ox,S.py-oy-4,myCar().col,S.dir||'down',S.face||1)});else ents.push({y:S.py,f:()=>{drawEnt(playerLook(),S.px-ox,S.py-oy,S.dir||'down',S.face||1,S.moving,S.wd||0);drawRod(S.px-ox,S.py-oy);drawHeldItem(S.px-ox,S.py-oy);}});
   if(S.car&&S.car.px!=null&&myCar())ents.push({y:S.car.py,f:()=>drawCarAt(S.car.px-ox,S.car.py-oy-4,myCar().col,S.car.dir||'side',1)});
-  dukeSpotsDraw(ox,oy);drawSpots(ox,oy);drawCrabPots(ox,oy);if(!S.driving)famDraw(ents,ox,oy);
+  dukeSpotsDraw(ox,oy);drawSpots(ox,oy);drawCrabPots(ox,oy);if(!S.driving)famDraw(ents,ox,oy);petDrawTown(ents,ox,oy);
   ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
   vx.drawImage(canopy,ox,oy,VW,VH,0,0,VW,VH);drawSeasonFX();
   for(const n of npcs){const x=n.x-ox,y=n.y-oy-34+Math.round(Math.sin(anim*3+n.x)*1);
@@ -3964,6 +4003,7 @@ function renderInterior(dark){
   decorEnts(ents,ox,oy);
   for(const [loc,pos,arr] of ps)pos.forEach(([tx,ty],i)=>ents.push({y:ty*T+14,f:()=>drawPotAt(tx*T-ox,ty*T-oy,arr[i],true)}));
   for(const [pid,px_,py_] of peopleIn(S.scene)){const L=pid==='jenn'?JENN:NATHAN,X=px_*T+8,Y=py_*T+8;ents.push({y:Y,f:()=>drawEnt(L,X-ox,Y-oy+(pid==='nathan'?Math.round(Math.sin(anim*3)):0),'down',S.px<X?-1:1,false,0,pid==='nathan'?0.78:1)});}
+  petDrawInterior(ents,ox,oy);
   ents.push({y:S.py,f:()=>{drawEnt(playerLook(),S.px-ox,S.py-oy,S.dir||'down',S.face||1,S.moving,S.wd||0);drawHeldItem(S.px-ox,S.py-oy);}});
   ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());
   if(dark>0){vx.fillStyle=`rgba(12,8,32,${dark*0.35})`;vx.fillRect(0,0,VW,VH);}
@@ -4000,7 +4040,8 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 function begin(){$('title').style.display='none';if(S.car&&(!S.garage||!S.garage.length))S.garage=[S.car.id];if(S.car&&!carDef(S.car.id))S.car=null;if(S.case&&!S.case.parts){S.case.raw=S.case.sev;S.case.sev=Math.min(7,S.case.sev);S.case.parts=[['Charges from your arrest',S.case.raw]];}running=true;seedSeen();npcs=[];spawnContacts();for(let i=0;i<3;i++)spawnCop();if(S.boardDay!==S.day)genBoard();hotSig='';last=performance.now();}
-function startNew(){S=newState();S.flags.metFamily=true;begin();csPlay('intro',()=>setTimeout(tutOffer,200));setTimeout(()=>toast('Jenn texts: "Dinner is at 7. Nathan made you a card." Home is at the south end of Fifth Street (press M).','lvl'),25000);}
+function startNew(){S=newState();S.flags.metFamily=true;if(!navigator.webdriver&&!S.looked){S.looked=true;return creator(true,()=>{closeModal();startNew2();});}startNew2();}
+function startNew2(){begin();csPlay('intro',()=>setTimeout(tutOffer,200));setTimeout(()=>toast('Jenn texts: "Dinner is at 7. Nathan made you a card." Home is at the south end of Fifth Street (press M).','lvl'),25000);}
 buildWorld();for(const k in INTERIORS)buildInterior(k);
 $('hudTog').onclick=()=>{UI.hud=!UI.hud;uiSave();};$('qTog').onclick=()=>{UI.q=!UI.q;uiSave();};$('helpX').onclick=()=>{UI.help=true;uiSave();toast('Controls bar hidden. Pause menu (Esc) → Show all panels brings it back.');};
 {const c=$('tblc');const pos=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*TW/r.width,(e.clientY-r.top)*TH/r.height];};
@@ -4171,7 +4212,7 @@ Object.assign(SIDE,{duke:{gen:true,t:'The Duke',need:'Reach Chapter 4.',avail:()
 ]}});
 SKEYS2.push('duke');
 function dukeNight(){const q=S.side&&S.side.duke;if(!q||q.st<0||sideDoneK('duke')||q.path==='peace')return;if(q.st===0&&!q.warned){q.warned=1;sms('Unknown','Nice little operation. Be a shame if something happened to it.','bad');return;}
-  if(rnd()<0.15){const r=rnd();if(r<0.5){for(const loc of ['lot','alley','clear']){const arr=S.plants[loc];const i=arr?arr.findIndex(p=>p):-1;if(i>=0){arr[i]=null;sms('Unknown',`Your plants in ${loc==='alley'?'the alley':loc==='lot'?'the Flats lot':'the clearing'} had an accident.`,'bad');break;}}}
+  if(rnd()<0.15*petGuard()){const r=rnd();if(r<0.5){for(const loc of ['lot','alley','clear']){const arr=S.plants[loc];const i=arr?arr.findIndex(p=>p):-1;if(i>=0){arr[i]=null;sms('Unknown',`Your plants in ${loc==='alley'?'the alley':loc==='lot'?'the Flats lot':'the clearing'} had an accident.`,'bad');break;}}}
     else if(r<0.8){S.heat=clamp(S.heat+10,0,100);sms('Unknown','Somebody called in a tip about you. Heat +10.','bad');}
     else if(S.crew&&S.crew.length){const c=pick(S.crew);c.loyal-=20;sms(c.name,'Some guy in a white suit offered me double. Just saying.','bad');}}}
 function dukeSpotsInteract(consider){const q=S.side&&S.side.duke;if(!q||q.st!==1||S.scene!=='town')return;const h=hr();if(!(h>=20||h<2))return;
@@ -4201,10 +4242,11 @@ const APPS={
  DropBox:{bg:'linear-gradient(#ffb04a,#d8701a)',svg:()=>SV('<path fill="#fff" d="M3 7.8l9-4 9 4v10.4l-9 4-9-4z"/><path d="M3 7.8l9 4 9-4M12 11.8v10.4" stroke="#d8701a" stroke-width="1.5" fill="none"/><path d="M7.5 5.8l9 4" stroke="#d8701a" stroke-width="1.2"/>'),f:()=>deliveryMenu(),need:2},
  Stocks:{bg:'linear-gradient(#2a2a3a,#0e0e16)',svg:()=>SV('<path d="M3 18l5-6.2 4 3 7.5-9" fill="none" stroke="#5be07a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.2 5.6h4.6v4.6" fill="none" stroke="#5be07a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'),f:()=>{const ok=lvl('player')>=3&&(S.gear.phone||0)>=2;phoneExit();netMenu();stkView=!ok;}},
  Memories:{bg:'linear-gradient(135deg,#ffcf5a,#ff5a8a 55%,#7a5aff)',svg:()=>SV('<rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="9" cy="10" r="2" fill="#fff"/><path fill="#fff" d="M4.5 17.5l4.6-4.8 3 3 3.4-4.2 4 6z"/>'),f:()=>memoriesApp()},
+ Paws:{bg:'linear-gradient(#ffb0c8,#e05a8a)',svg:()=>SV('<g fill="#fff"><ellipse cx="12" cy="15.5" rx="4.6" ry="3.8"/><circle cx="6.6" cy="10.4" r="2"/><circle cx="17.4" cy="10.4" r="2"/><circle cx="9.4" cy="6.6" r="2"/><circle cx="14.6" cy="6.6" r="2"/></g>'),f:pawsApp},
  Journal:{bg:'linear-gradient(#e8c070,#a8743a)',svg:()=>SV('<rect x="5" y="3" width="14" height="18" rx="2" fill="#fff"/><rect x="5" y="3" width="3" height="18" fill="#7a4a2a"/><path d="M10.5 8h6M10.5 11h6M10.5 14h4" stroke="#a8743a" stroke-width="1.5"/>'),f:()=>{phoneExit();journal('story');}},
  Guide:{bg:'linear-gradient(#5aa8ff,#2a5ad8)',svg:()=>SV('<circle cx="12" cy="12" r="8.5" fill="none" stroke="#fff" stroke-width="2"/><text x="12" y="16.4" text-anchor="middle" font-size="12" font-weight="900" font-family="Nunito,sans-serif" fill="#fff">?</text>'),f:()=>{phoneExit();guideModal();}},
 };
-const PH_GRID=['Calendar','Bank','Crew','Garage','Lawyer','DropBox','Memories','Guide'],PH_DOCK=['Texts','Map','Stocks','Journal'];
+const PH_GRID=['Calendar','Bank','Crew','Garage','Lawyer','DropBox','Paws','Memories','Guide'],PH_DOCK=['Texts','Map','Stocks','Journal'];
 const PH_WALL=['linear-gradient(180deg,#2a1a4a 0%,#8a3a7a 38%,#ff8a5a 62%,#ffd27a 70%,#2a6a8a 71%,#123048 100%)','linear-gradient(180deg,#7ac8f0 0%,#bfe8ff 55%,#f5e0a0 66%,#2a8aa8 67%,#145a7a 100%)','linear-gradient(180deg,#3a2a4a 0%,#c8602a 45%,#f0a040 62%,#5a3a2a 63%,#2a1a14 100%)','linear-gradient(180deg,#0a1028 0%,#2a3a6a 50%,#8aa0c8 70%,#e8f0ff 71%,#c8d8f0 100%)'];
 function phoneAppOK(n){const A=APPS[n];return !A.need||(S.gear.phone||0)>=A.need;}
 function phoneStatus(){const b=Math.max(8,100-Math.floor((S.min-390)/12));return `<div class="ph-status"><span>${clockStr()}</span><span class="ph-ind"><i class="sig"><b></b><b></b><b></b><b></b></i>5G<i class="bat"><b style="width:${b}%"></b></i></span></div>`;}
@@ -4381,7 +4423,190 @@ function wikiData(){const icons={},info={};for(const id in ITEMS){try{icons[id]=
   chals:CHALS.map(c=>({id:c.id,name:c.name,unit:c.unit,tiers:c.tiers,sk:c.sk})),coll:COLL.map(c=>({name:c.name,rw:c.rw,n:c.ids().length})),
   stocks:STOCKS2,marks:MARKS,fest:FEST,guide:GUIDE,keepsakes:KEEPSAKES,cs:CS_LIST,deliv:DELIV,racers:RACERS,famM:FAM_M}));}
 $('cs').onclick=()=>csNext();
-window.__g={get S(){return S;},wikiData,csPlay,get CS(){return CS;},csNext,csEnd,closeModal,phoneMenu,cookMenu,crewMenu,carMenu,toggleDrive,raceMenu,lawyerMenu,courtCase,bankMenu,deliveryMenu,calendarApp,bust,dukeNight,seasonName,endDay,genBoard,get npcs(){return npcs;},get fishing(){return fishing;},set fishing(v){fishing=v;},startFishing,fishPress,goInside,addItem,syncSide,copStop,netMenu,peteMenu,familyMenu,famGoOut:w=>famGoOut(w),casino:()=>{closeModal();tblOpen("bj");},casinoRL:()=>{closeModal();tblOpen("rl");},casinoCR:()=>{closeModal();tblOpen("cr");},casinoSL:()=>{closeModal();tblOpen("sl");},sideTalk,heistRun,pawnMenu,slyMenu,journal,mugEvent,CAR_SPOTS,HOUSE_SPOTS,collCount,townFree,findWalk,getInteractable};
+
+
+// ---------- pets ----------
+const PET_TYPES={
+ dog:{name:'Dog',price:250,follow:true,perk:'Walks with you. Growls when a cop is close and sniffs out stuff people dropped or buried.',
+  coats:[['Mutt','#c08a50','#e8d0a8'],['Shepherd','#9a6a34','#1a1418'],['Husky','#8a8a96','#f2f2f2'],['Pit','#6a7080','#e8e0d0'],['Corgi','#e08a3a','#fff4e0'],['Black lab','#2a2228','#3a3440']]},
+ cat:{name:'Cat',price:150,perk:'Purrs you to sleep: heat cools 2 extra each night it\'s happy.',
+  coats:[['Orange tabby','#e08a3a','#f6c080'],['Tuxedo','#2a2228','#f2f2f2'],['Grey','#8a8a96','#b8b8c4'],['Calico','#f2ece0','#d8803a']]},
+ rabbit:{name:'Rabbit',price:90,perk:'The kids adore it: an extra +1 family bond every day it\'s happy.',
+  coats:[['Snow','#f2ece4','#e8a8a8'],['Cocoa','#8a6040','#f2e0c8'],['Spotted','#f2ece4','#3a3034']]},
+ parrot:{name:'Parrot',price:800,perk:'Screams bloody murder at strangers: halves the odds of night-time break-ins and sabotage.',
+  coats:[['Green','#3aa84a','#e83a3a'],['Blue','#3a7ae8','#f0c040'],['Scarlet','#e83a3a','#3a7ae8']]},
+};
+const PET_NAMES=['Biscuit','Tank','Lucky','Pepper','Bandit','Rocco','Mochi','Peanut','Ziggy','Nugget','Duke Jr.','Scrap','Ollie','Lola','Bean','Taco'];
+const petSprCache=new Map();
+function petSprite(p,fr){const k=p.kind+p.c1+p.c2+fr;let s=petSprCache.get(k);if(s)return s;
+  const [c,g]=mk(16,12),R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};const a=p.c1,b=p.c2,as=shade(a,-.25),al=shade(a,.2),D='#1a1210';
+  if(p.kind==='dog'){const t=fr===1?-1:0;R(1,2+t,2,2,a);R(2,3,1,1,as);R(3,4,9,4,a);R(4,7,7,1,b);R(4,4,6,1,al);
+    if(b!==a&&p.coat==='Shepherd')R(5,4,5,2,b);
+    R(11,1,4,4,a);R(14,3,2,2,b===a?al:b);R(15,3,1,1,D);R(12,2,1,1,D);R(11,0,2,2,as);
+    if(fr===2){R(3,8,2,3,as);R(10,8,2,3,as);R(5,8,2,2,a);R(8,8,2,2,a);}else{R(4,8,2,3,as);R(9,8,2,3,as);R(5,8,1,2,a);R(10,8,1,2,a);}}
+  else if(p.kind==='cat'){const t=fr===1?1:0;R(1+t,0,1,5,a);R(2,4,1,1,a);R(3,5,8,3,a);R(4,7,6,1,b);R(4,5,5,1,al);
+    R(10,2,4,4,a);R(10,1,1,1,a);R(13,1,1,1,a);R(11,4,2,1,b);R(11,3,1,1,'#6ad04a');R(13,3,1,1,'#6ad04a');
+    if(fr===2){R(3,8,1,3,as);R(10,8,1,3,as);R(5,8,1,2,a);R(8,8,1,2,a);}else{R(4,8,1,3,as);R(9,8,1,3,as);}}
+  else if(p.kind==='rabbit'){const h=fr===2?-1:0;R(3,6+h,2,2,'#fff');R(4,5+h,7,5,a);R(5,5+h,4,1,al);R(9,3+h,4,4,a);R(10,0+h,1,3,a);R(12,0+h,1,3,a);R(10,1+h,1,1,b);R(12,1+h,1,1,b);R(12,4+h,1,1,D);R(13,5+h,1,1,'#e88aa0');R(5,10+h,2,1,as);R(9,10+h,2,1,as);}
+  else{R(7,1,4,4,a);R(11,2,2,2,'#f0c040');R(12,3,1,1,'#2a2228');R(9,2,1,1,D);R(6,4,5,5,a);R(6,5,2,4,b);R(5,8,2,3,shade(b,-.2));R(7,9,1,1,'#7a6a5a');R(9,9,1,2,'#7a6a5a');if(fr===1)R(4,4,2,2,b);}
+  s=outline(c);petSprCache.set(k,s);return s;}
+function drawPetAt(p,x,y,face,moving,wd){const fr=moving?[1,0,2,0][Math.floor((wd||0)/4)%4]:(Math.floor(anim*2+(p.seed||0))%5===0?1:0);
+  vx.fillStyle='rgba(10,5,15,.3)';vx.beginPath();vx.ellipse(Math.round(x),Math.round(y+5),5,2,0,0,7);vx.fill();
+  vx.save();vx.translate(Math.round(x),Math.round(y-8));if(face<0)vx.scale(-1,1);vx.drawImage(petSprite(p,fr),-9,0);vx.restore();}
+const petHappy=p=>p&&p.fed>=S.day-1&&p.bond>=30;
+const petMax=()=>S.flags.movedIn?6:4;
+const petOut=()=>S.pets&&S.petOut>=0?S.pets[S.petOut]:null;
+function petPortrait(p){const [c,g]=mk(54,42);g.imageSmoothingEnabled=false;g.drawImage(petSprite(p,0),0,0,54,42);return c.toDataURL();}
+function newPet(kind,coatI,name){const t=PET_TYPES[kind],co=t.coats[coatI];return {kind,coat:co[0],c1:co[1],c2:co[2],name:name||pick(PET_NAMES),bond:25,fed:S.day-1,pet:0,play:0,seed:Math.floor(rnd()*9),born:S.day};}
+function namePet(p,done){if(phoneOn)phoneExit();
+  openModal('Name your '+PET_TYPES[p.kind].name.toLowerCase(),`<div class="dlg"><img class="por" alt="" src="${petPortrait(p)}" style="image-rendering:pixelated;width:90px;height:70px;object-fit:contain"><div><p>A ${p.coat.toLowerCase()} ${PET_TYPES[p.kind].name.toLowerCase()}. What do you call it?</p><div class="cre-names"><label>Name <input id="petNm" maxlength="14" value="${esc(p.name)}" autocomplete="off"></label></div></div></div>`,
+   [{l:'That\'s the one',f:()=>{p.name=nmClean($('petNm').value,p.name);closeModal();if(done)done();}}]);
+  const el=$('petNm');el.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){p.name=nmClean(el.value,p.name);closeModal();if(done)done();}});el.addEventListener('keyup',e=>e.stopPropagation());setTimeout(()=>{el.focus();el.select();},30);}
+// home positions (wander inside your home)
+const PETPOS=[];
+function petHomeTick(dt){if(!S.pets||!S.pets.length)return;const sc=homeScene();if(S.scene!==sc)return;const d=INTERIORS[sc];
+  S.pets.forEach((p,i)=>{if(i===S.petOut)return;let q=PETPOS[i];if(!q||q.sc!==sc){q=PETPOS[i]={sc,x:(2+((i*3)%(d.w-4)))*T+8,y:(3+(i%(d.h-5)))*T+8,tx:0,ty:0,wait:rnd()*3,face:1,moving:false,wd:0};q.tx=q.x;q.ty=q.y;}
+    if(q.wait>0){q.wait-=dt;q.moving=false;return;}
+    const dx=q.tx-q.x,dy=q.ty-q.y,dd=Math.hypot(dx,dy);
+    if(dd<1.5){q.wait=2+rnd()*5;q.tx=(1.5+rnd()*(d.w-3))*T;q.ty=(2.5+rnd()*(d.h-4))*T;q.moving=false;return;}
+    const sp=Math.min(dd,(p.kind==='parrot'?14:22)*dt);q.x+=dx/dd*sp;q.y+=dy/dd*sp;q.face=dx>=0?1:-1;q.moving=true;q.wd+=sp;});}
+// the companion
+const PFOL={x:0,y:0,face:1,moving:false,wd:0,sc:'',trail:[]};
+let petCool={cop:0,walk:0,dist:0};
+function petFollowTick(dt){const p=petOut();if(!p)return;
+  if(PFOL.sc!==S.scene){PFOL.sc=S.scene;PFOL.x=S.px-12;PFOL.y=S.py+4;PFOL.trail=[];}
+  if(S.driving){PFOL.x=S.px;PFOL.y=S.py;PFOL.trail=[];return;}
+  const tr=PFOL.trail,L=tr[tr.length-1];if(!L||Math.hypot(S.px-L.x,S.py-L.y)>3)tr.push({x:S.px,y:S.py});if(tr.length>60)tr.shift();
+  const slot=famOut()?(S.fam.jenn&&S.fam.nathan?21:14):6;
+  const tp=tr[Math.max(0,tr.length-1-slot)]||{x:S.px,y:S.py};const dx=tp.x-PFOL.x,dy=tp.y-PFOL.y,d=Math.hypot(dx,dy);
+  if(d>2){const sp=Math.min(d,(d>50?150:70)*dt);PFOL.x+=dx/d*sp;PFOL.y+=dy/d*sp;PFOL.moving=true;PFOL.wd+=sp;PFOL.face=dx>=0?1:-1;if(S.scene==='town')petCool.dist+=sp;}else PFOL.moving=false;
+  if(S.scene!=='town')return;
+  petCool.cop-=dt;petCool.walk+=dt;
+  if(petCool.walk>120){petCool.walk=0;const W=S.petWalk&&S.petWalk.day===S.day?S.petWalk:(S.petWalk={day:S.day,n:0,f:0});if(W.n<5){W.n++;p.bond=Math.min(100,p.bond+1);if(famOut())loveUp(1);}}
+  if(petCool.cop<=0){const c=copNearPlayer(9+Math.floor(p.bond/25));if(c&&!c.chase){petCool.cop=45;PFOL.bark=1.2;toast(`${p.name} growls low. Cop close by.`,'bad');}}
+  if(PFOL.bark>0)PFOL.bark-=dt;
+  if(petCool.dist>900){petCool.dist=0;const W=S.petWalk&&S.petWalk.day===S.day?S.petWalk:(S.petWalk={day:S.day,n:0,f:0});
+    if(W.f<6&&!modalOpen&&rnd()<0.22+p.bond*0.004){W.f++;petFind(p);}}
+}
+function petFind(p){PFOL.bark=1.5;const r=rnd(),bb=p.bond/100;
+  if(r<0.04+bb*0.03){S.cred+=1;flashFind('LEGENDARY',`${p.name} digs up a rusted lockbox. Inside: a marker worth 1 Cred.`,'#ffb020');}
+  else if(r<0.16){const pool=Object.keys(LOOT);const id=pick(pool);giveItem(id,1);flashFind('RARE',`${p.name} drags a ${LOOT[id][0]} out of the bushes.`,'#a86aff');}
+  else if(r<0.34){const ks=SKEYS.filter(k=>strainOK(k));const k=pick(ks);giveItem('seed_'+k,1);flashFind('',`${p.name} sniffs out a dropped packet of ${STRAINS[k].name} seeds.`,'#3a9a3a');}
+  else if(r<0.52){giveItem('bait',3);flashFind('',`${p.name} digs up a can of worms. +3 bait.`,'#3a8ac0');}
+  else{const g=8+Math.floor(rnd()*(30+p.bond*0.6));S.dirty+=g;flashFind('',`${p.name} noses a crumpled ${fmt(g)} out of the gutter.`,'#3a9a3a');}
+  S.stats.petFinds=(S.stats.petFinds||0)+1;}
+function flashFind(tier,msg,col){toast((tier?tier+' FIND · ':'')+msg,tier?'lvl':'good');if(tier){const el=document.createElement('div');el.className='findflash';el.style.setProperty('--fc',col);el.textContent=tier+' FIND';document.body.appendChild(el);setTimeout(()=>el.remove(),1600);}}
+function petDrawTown(ents,ox,oy){const p=petOut();if(p&&!S.driving)ents.push({y:PFOL.y,f:()=>{drawPetAt(p,PFOL.x-ox,PFOL.y-oy,PFOL.face,PFOL.moving,PFOL.wd);if(PFOL.bark>0)bubble(PFOL.x-ox,PFOL.y-oy-16,'!','#e0a020');}});
+  if(S.scene==='town'&&strayHere())ents.push({y:STRAY.y,f:()=>drawPetAt(STRAY_P,STRAY.x-ox,STRAY.y-oy,-1,false,0)});}
+function petDrawInterior(ents,ox,oy){petDrawTown(ents,ox,oy);if(!S.pets||S.scene!==homeScene())return;S.pets.forEach((p,i)=>{if(i===S.petOut)return;const q=PETPOS[i];if(!q)return;ents.push({y:q.y,f:()=>drawPetAt(p,q.x-ox,q.y-oy,q.face,q.moving,q.wd)});});}
+function petInteract(consider){
+  const p=petOut();if(p&&!S.driving)consider(PFOL.x,PFOL.y,`${p.name}`,()=>petMenu(S.petOut),12);
+  if(S.scene==='town'&&strayHere())consider(STRAY.x,STRAY.y,'A scruffy stray dog',strayMenu,18);
+  if(S.pets&&S.scene===homeScene())S.pets.forEach((pp,i)=>{if(i===S.petOut)return;const q=PETPOS[i];if(q)consider(q.x,q.y,`${pp.name} the ${PET_TYPES[pp.kind].name.toLowerCase()}`,()=>petMenu(i),14);});}
+function petMenu(i){const p=S.pets[i];if(!p)return;const t=PET_TYPES[p.kind],acts=[];
+  const status=p.fed===S.day?(p.bond>=70?'Over the moon.':p.bond>=30?'Happy and fed.':'Fed, but still warming up to you.'):p.fed===S.day-1?'Getting hungry.':'Starving. Feed it.';
+  const food=countItem('petfood')>0?'petfood':(p.kind==='cat'?fishIds()[0]:null);
+  const btns=[
+   {l:food?(food==='petfood'?'Feed (pet food)':'Feed it a fish'):'Feed (needs pet food)',dis:!food||p.fed===S.day,f:()=>{removeItem(food,1);p.fed=S.day;p.bond=Math.min(100,p.bond+3);toast(`${p.name} inhales it.`,'good');petMenu(i);}},
+   {l:'Pet',dis:p.pet===S.day,f:()=>{p.pet=S.day;p.bond=Math.min(100,p.bond+2);toast(pick([`${p.name} leans into it.`,`${p.name} rolls over for belly rubs.`,`${p.name} looks at you like you hung the moon.`]),'good');petMenu(i);}},
+   {l:p.kind==='dog'?'Play fetch':p.kind==='cat'?'Laser pointer':p.kind==='parrot'?'Teach it a word':'Playtime',dis:p.play===S.day,f:()=>{closeModal();
+     lockGame({title:p.kind==='dog'?'Fetch':p.kind==='cat'?'Laser pointer':p.kind==='parrot'?'Teach a word':'Playtime',text:`${p.name} is ready. Hit the green each time.`,pins:3,speed:0.9,zone:0.2,misses:2,steady:true},(ok,ab)=>{if(ab)return;p.play=S.day;p.bond=Math.min(100,p.bond+(ok?6:3));
+       if(p.kind==='parrot'&&ok)p.word=pick(['"Cash only!"','"Five-oh! Five-oh!"','"Who\'s a good boy?"','"Dinner\'s at seven!"','"Snitches get stitches!"']);
+       toast(ok?`${p.name} had the best day ever.${p.word&&p.kind==='parrot'?' It now says '+p.word:''}`:`${p.name} had fun anyway.`,'good');});}},
+  ];
+  if(t.follow)btns.push(i===S.petOut?{l:'Head home, '+p.name,f:()=>{S.petOut=-1;PETPOS[i]=null;toast(`${p.name} trots home.`);closeModal();}}:{l:'Come with me',dis:S.petOut>=0,f:()=>{S.petOut=i;PFOL.sc='';closeModal();toast(`${p.name} falls in beside you.`,'good');}});
+  btns.push({l:'Rename',f:()=>namePet(p,()=>petMenu(i))},{l:'Close',f:closeModal});
+  openModal(`${p.name}`,`<div class="dlg"><img class="por" alt="" src="${petPortrait(p)}" style="image-rendering:pixelated;width:90px;height:70px;object-fit:contain"><div><p style="font-size:18px;margin:0">${p.word&&p.kind==='parrot'?p.name+' squawks: '+p.word:status}</p>
+    <div class="lbl" style="margin-top:8px">Bond</div>${bar(p.bond,'linear-gradient(#ffb0c8,#e05a8a)')}
+    <p class="k">${p.coat} ${t.name.toLowerCase()} · ${t.perk}${petHappy(p)?' <b style="color:var(--green)">Active.</b>':' <b style="color:var(--red)">Needs feeding and a bond of 30 to work.</b>'}<br>Feed it every day. A happy pet raises your family bond every day; a hungry one makes the kids sad.</p></div></div>`,btns);}
+// stray dog in the alley
+const STRAY={x:7*T+4,y:11*T+8};const STRAY_P={kind:'dog',coat:'Mutt',c1:'#b07a44',c2:'#e8d0a8',seed:3};
+const strayHere=()=>!S.flags.strayDone&&S.day>=2&&hr()>=7&&hr()<20&&!(S.pets||[]).some(p=>p.kind==='dog');
+function strayMenu(){const food=['petfood','groceries'].find(id=>countItem(id)>0)||fishIds()[0];
+  openModal('A stray',`<div class="dlg"><img class="por" alt="" src="${petPortrait(STRAY_P)}" style="image-rendering:pixelated;width:90px;height:70px;object-fit:contain"><div><p style="font-size:18px;margin:0">A scruffy dog has been hanging around your alley. Ribs showing, one ear up, tail going like crazy every time you look at it.</p><p class="k">${food?'You could share some food.':'You have nothing to give it. Boone\'s sells pet food, or groceries and fish would do.'}</p></div></div>`,
+   [{l:food?`Share your ${ITEMS[food].name.toLowerCase()}`:'Nothing to share',dis:!food,f:()=>{removeItem(food,1);S.flags.strayDone=true;S.pets=S.pets||[];const p=newPet('dog',0);p.c1=STRAY_P.c1;p.c2=STRAY_P.c2;p.bond=35;p.fed=S.day;S.pets.push(p);S.petOut=S.pets.length-1;PFOL.sc='';
+      dialog('',['The dog eats like it hasn\'t in a week. Then it sits on your foot and refuses to move.','Looks like you have a dog now.'],0,()=>namePet(p,()=>{toast(`${p.name} is yours. Talk to it to feed, play or send it home. It lives at home when it's not out with you.`,'lvl');}));}},
+    {l:'Leave it',f:closeModal}]);}
+// adoption (phone app)
+function pawsApp(){const acts=[];S.pets=S.pets||[];
+  if(!S.paws||S.paws.day!==S.day){const ks=Object.keys(PET_TYPES);S.paws={day:S.day,list:Array.from({length:4},(_,i)=>{const k=i===0?'dog':pick(ks);return {k,c:Math.floor(rnd()*PET_TYPES[k].coats.length),n:pick(PET_NAMES)};})};}
+  const full=S.pets.length>=petMax();
+  const rows=S.paws.list.map((a,i)=>{if(a.taken)return '';const t=PET_TYPES[a.k],pp={kind:a.k,coat:t.coats[a.c][0],c1:t.coats[a.c][1],c2:t.coats[a.c][2]};
+    acts.push(()=>{if(full)return toast(`Your place is full (${petMax()} pets).`,'bad');if(!pay(t.price))return toast('Not enough cash.','bad');a.taken=true;const p=newPet(a.k,a.c,a.n);S.pets.push(p);namePet(p,()=>{toast(`${p.name} is waiting for you at home.`,'good');});});
+    return `<div class="item"><img class="ic" alt="" src="${petPortrait(pp)}" style="width:54px;height:42px;image-rendering:pixelated"><div><b>${a.n}</b> <span class="k">· ${pp.coat} ${t.name.toLowerCase()}</span><br><span class="k">${t.perk}</span></div><button class="mini" data-a="${acts.length-1}" ${full||S.dirty+S.clean<t.price?'disabled':''}>Adopt ${fmt(t.price)}</button></div>`;}).join('');
+  openModal('Paws Rescue',`<p class="k">New animals every day. They're delivered to your home. You have ${S.pets.length}/${petMax()} pets.${S.flags.movedIn?'':' The mansion has room for more.'}</p>${rows||'<p>Everyone found a home today. Check back tomorrow.</p>'}`,[{l:'Back',f:phoneMenu}],acts);}
+// nightly upkeep
+function petNight(){if(!S.pets||!S.pets.length)return;let happy=0,hungry=[];
+  for(const p of S.pets){if(p.fed===S.day){p.bond=Math.min(100,p.bond+1);if(petHappy(p)){happy++;if(p.kind==='rabbit')happy++;if(p.kind==='cat')S.heat=clamp(S.heat-2,0,100);}}else{p.bond=Math.max(0,p.bond-4);hungry.push(p);}}
+  if(happy)loveUp(Math.min(3,happy));
+  if(hungry.length){for(const p of hungry)p.fed=S.day;loveUp(-2);setTimeout(()=>toast(`Nathan fed ${hungry.map(p=>p.name).join(' and ')} last night because you didn't. He's not happy about it.`,'bad'),2200);}}
+const petGuard=()=>(S.pets||[]).some(p=>p.kind==='parrot'&&petHappy(p))?0.5:1;
+ITEMS.petfood={name:'Pet food',type:'tool',desc:'A day of kibble for one pet. Talk to your pet to feed it.',p:4};
+{const [c,g]=mk(16,16),R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};R(3,3,10,12,'#2a2228');R(4,4,8,10,'#e8483a');R(4,4,8,2,'#b8241a');R(6,7,4,4,'#f2ece0');R(7,8,1,1,'#8a5a3a');R(8,9,1,1,'#8a5a3a');R(5,12,6,1,'#f5c66a');iconURL.petfood=c.toDataURL();}
+
+// ---------- names + character creator ----------
+const NM_DEF={partner:'Jenn',kid:'Nathan'};
+let nmOn=false,nmMap=null;
+function nmSync(){const n=(typeof S!=='undefined'&&S&&S.names)||NM_DEF;const p=n.partner||'Jenn',k=n.kid||'Nathan';nmOn=p!=='Jenn'||k!=='Nathan';nmMap={Jenn:p,Nathan:k};}
+const NM_RX=/\b(Jenn|Nathan)\b/g;
+function nmFix(t){if(!nmOn||typeof t!=='string'||t.indexOf('Jenn')<0&&t.indexOf('Nathan')<0)return t;return t.replace(NM_RX,m=>nmMap[m]);}
+{const P=CanvasRenderingContext2D.prototype,fT=P.fillText,sT=P.strokeText;
+  P.fillText=function(t,...a){return fT.call(this,nmOn?nmFix(String(t)):t,...a);};
+  P.strokeText=function(t,...a){return sT.call(this,nmOn?nmFix(String(t)):t,...a);};}
+function nmWalk(root){if(!nmOn)return;const skip=n=>{const p=n.parentNode;return !p||/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(p.nodeName);};
+  if(root.nodeType===3){if(!skip(root)){const v=nmFix(root.nodeValue);if(v!==root.nodeValue)root.nodeValue=v;}return;}
+  if(root.nodeType!==1||/^(SCRIPT|STYLE|TEXTAREA)$/.test(root.nodeName))return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(skip(n))continue;const v=nmFix(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}}
+const nmObs=new MutationObserver(ms=>{if(!nmOn)return;for(const m of ms){if(m.type==='characterData')nmWalk(m.target);else m.addedNodes.forEach(nmWalk);}nmObs.takeRecords();});
+nmObs.observe(document.body,{childList:true,subtree:true,characterData:true});
+setInterval(nmSync,500);
+function nmClean(v,d){v=String(v||'').replace(/[^A-Za-z\u00C0-\u024F' -]/g,'').replace(/\s+/g,' ').trim().slice(0,14);return v||d;}
+function setNames(p,k){S.names={partner:nmClean(p,'Jenn'),kid:nmClean(k,'Nathan')};nmSync();nmWalk(document.body);}
+const LOOK_PRESETS=[
+ {n:'Classic',skin:'#e0a982',style:'short',color:'#3a2a22',beard:null},
+ {n:'Fade & beard',skin:'#8a5a3a',style:'buzz',color:'#1a1210',beard:'full'},
+ {n:'Locs',skin:'#5e3a24',style:'dreads',color:'#1a1210',beard:'goatee'},
+ {n:'Surfer',skin:'#f0c8a0',style:'long',color:'#d8b060',beard:'stubble'},
+ {n:'Slick',skin:'#c98a6a',style:'slick',color:'#1a1210',beard:'mustache'},
+ {n:'Curls',skin:'#a86a48',style:'curly',color:'#6a3a1a',beard:null},
+];
+const BEARDS=[[null,'Clean'],['stubble','Stubble'],['mustache','Mustache'],['goatee','Goatee'],['full','Full beard']];
+function creator(isNew,back){
+  const D={skin:S.skin||'#e0a982',style:S.hair.style,color:S.hair.color,beard:S.beard||null,p:(S.names||NM_DEF).partner,k:(S.names||NM_DEF).kid};
+  const draw=()=>{
+    const L={...playerLook(),id:'cre'+JSON.stringify(D),skin:D.skin,hair:D.color,style:D.style,beard:D.beard,hat:null};
+    const por=charSprite(L,'down',0).toDataURL(),side=charSprite(L,'side',0).toDataURL();
+    const acts=[];const B=(lbl,on,f,st='')=>{acts.push(()=>{f();draw();});return `<button class="mini ${on?'on':''}" data-a="${acts.length-1}" style="${st}">${lbl}</button>`;};
+    const hairFree=isNew;
+    const presets=LOOK_PRESETS.map(pr=>{const PL={...L,id:'pr'+pr.n,skin:pr.skin,hair:pr.color,style:pr.style,beard:pr.beard};acts.push(()=>{D.skin=pr.skin;D.beard=pr.beard;if(hairFree){D.style=pr.style;D.color=pr.color;}draw();});
+      return `<button class="cre-pre" data-a="${acts.length-1}" title="${pr.n}"><img alt="" src="${charSprite(PL,'down',0).toDataURL()}"><span>${pr.n}</span></button>`;}).join('');
+    const skins=SKINS.map(c=>B('',D.skin===c,()=>{D.skin=c;},`background:${c};width:34px;height:28px`)).join(' ');
+    const styles=hairFree?HAIR_STYLES.map(h=>B(h,D.style===h,()=>{D.style=h;})).join(' '):`<span class="k">Haircuts and color are at the barber chair in Megan's.</span>`;
+    const cols=hairFree?HAIR_COLORS.map(c=>B('',D.color===c,()=>{D.color=c;},`background:${c};width:34px;height:28px`)).join(' '):'';
+    const beards=BEARDS.map(([v,l])=>B(l,D.beard===v,()=>{D.beard=v;})).join(' ');
+    openModal(isNew?'Who are you?':'Mirror',`<div class="cre">
+      <div class="cre-prev"><img alt="Your character" src="${por}"><img alt="" src="${side}"></div>
+      <div class="cre-opts">
+        <div class="lbl">Quick looks</div><div class="cre-pres">${presets}</div>
+        <div class="lbl">Skin tone</div><p>${skins}</p>
+        <div class="lbl">Hair</div><p>${styles}</p>${cols?`<p>${cols}</p>`:''}
+        <div class="lbl">Facial hair</div><p>${beards}</p>
+        <div class="lbl">Your family</div>
+        <div class="cre-names"><label>Partner <input id="nmP" maxlength="14" value="${esc(D.p)}" autocomplete="off"></label><label>Kid <input id="nmK" maxlength="14" value="${esc(D.k)}" autocomplete="off"></label></div>
+        ${isNew?'':'<p class="k">Changes are free. Your partner and kid keep everything they had, just with the new names.</p>'}
+      </div></div>`,
+      [{l:isNew?'Start your story':'Done',f:()=>{S.skin=D.skin;S.beard=D.beard;S.hair.style=D.style;S.hair.color=D.color;setNames(D.p,D.k);plCache.sig='';sprCache.clear();if(back)back();else closeModal();}},
+       ...(isNew?[]:[{l:'Cancel',f:()=>back?back():closeModal()}])],acts);
+    const ip=$('nmP'),ik=$('nmK');
+    for(const el of [ip,ik]){el.addEventListener('keydown',e=>e.stopPropagation());el.addEventListener('keyup',e=>e.stopPropagation());}
+    ip.oninput=()=>{D.p=ip.value;};ik.oninput=()=>{D.k=ik.value;};
+    panelOpen=!isNew;
+  };
+  draw();
+}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+window.__g={creator,setNames,nmFix,pawsApp,petMenu,petNight,petFind,petSprite,newPet,PET_TYPES,get S(){return S;},wikiData,csPlay,get CS(){return CS;},csNext,csEnd,closeModal,phoneMenu,cookMenu,crewMenu,carMenu,toggleDrive,raceMenu,lawyerMenu,courtCase,bankMenu,deliveryMenu,calendarApp,bust,dukeNight,seasonName,endDay,genBoard,get npcs(){return npcs;},get fishing(){return fishing;},set fishing(v){fishing=v;},startFishing,fishPress,goInside,addItem,syncSide,copStop,netMenu,peteMenu,familyMenu,famGoOut:w=>famGoOut(w),casino:()=>{closeModal();tblOpen("bj");},casinoRL:()=>{closeModal();tblOpen("rl");},casinoCR:()=>{closeModal();tblOpen("cr");},casinoSL:()=>{closeModal();tblOpen("sl");},sideTalk,heistRun,pawnMenu,slyMenu,journal,mugEvent,CAR_SPOTS,HOUSE_SPOTS,collCount,townFree,findWalk,getInteractable};
 })();
 </script>
 </body>

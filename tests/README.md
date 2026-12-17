@@ -20,6 +20,8 @@ Run them after every change. Key ones:
 | `t35`–`t37b`, `t42` | Stocks, fishing, crab pots, fish difficulty tiers |
 | `t38`–`t41` | Phone, crew, cars, cooking, court, seasons, the Duke, cutscenes |
 | `t45` | Severity cap, court debt, lawyer on credit |
+| `t47` | Character creator, mirror, custom family names |
+| `t48` | Pets: alley stray, adoption, care, companion finds |
 
 `sims/` holds the Node simulations used to tune fishing difficulty (`node sims/fishing_difficulty.js`).
 
