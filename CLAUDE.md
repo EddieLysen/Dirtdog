@@ -31,7 +31,7 @@ Full steps are in the `dirtdog-deploy` skill (`.claude/skills/dirtdog-deploy/SKI
 
 - Never commit or push straight to `main` or `dev`. Branch from `dev`, and open a pull request into `dev`.
 - Tests run on every PR. Once they pass, merge into `dev` (Claude may merge its own PRs into `dev`).
-- Merging into `dev` publishes staging at https://eddielysen.github.io/Dirtdog/dev/. Check the change there; signed-in admins can use the Dev panel to jump to the right game state (`dirtdog-admin` skill).
+- Merging into `dev` publishes staging at https://eddielysen.github.io/Dirtdog/dev/. Check the change there; signed-in admins can use the Dev panel to jump to the right game state (`dirtdog-admin` skill). On the live site admins play normally and only get the Dev panel with `?dev=1` in the address; keep that gate (`devWanted()` in `js/test-hook.js`).
 - Players get changes only through a release. A person checks staging, then merges the bot's release PR into `dev`. That's the go-live step: once tests pass, the Ship release workflow merges `dev` into `main`, deploys live, tags `vX.Y.Z` and creates the GitHub release. Nobody opens a `dev` → `main` PR, and Claude never merges the release PR or pushes to `main` unless a person asks.
 - Versions and patch notes: the version is in `package.json`, notes in `CHANGELOG.md`, managed by Changesets. Never bump the version or write `CHANGELOG.md` entries by hand: every player-facing PR adds a changeset (step 3), and the bot PR "Release the next version (patch notes)" into `dev` turns them into the version bump and notes. Merging that PR ships the release. Details in `docs/releasing.md`.
 

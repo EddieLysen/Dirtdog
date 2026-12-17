@@ -28,7 +28,7 @@ Screenshots go to `tests/shots/` (git-ignored) however a test is run.
 
 ## Dev tools
 
-Open `index.html?dev=1` (local file, localhost or the `/dev/` staging build) to get `window.__dev` in the console: named scenarios (`__dev.load('harbor')`), story and skill jumps, time skips, fixed seeds and snapshots. Use it in new tests instead of setting `window.__g.S` field by field. Every command is listed at the top of `js/dev/dev.js`.
+Open `index.html?dev=1` (local file or localhost; a signed-in admin on `/dev/` gets it without the parameter, and on the live site only with it) to get `window.__dev` in the console: named scenarios (`__dev.load('harbor')`), story and skill jumps, time skips, fixed seeds and snapshots. Use it in new tests instead of setting `window.__g.S` field by field. Every command is listed at the top of `js/dev/dev.js`.
 
 `sims/` holds the Node simulations used to tune fishing difficulty (`node sims/fishing_difficulty.js`).
 

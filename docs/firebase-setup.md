@@ -41,7 +41,11 @@ set up (`window.__fbEmu`), so local test runs never reach the real project.
 ## Admins
 
 Admins get the dev tools (`js/dev/`: the Dev panel and `window.__dev`) right after they
-sign in, on the live site and on `/dev/`. Players never download those files.
+sign in on `/dev/` staging. On the live site admins play like everyone else (no DEV badge, no
+panel, no sandbox) unless the address ends in `?dev=1`, e.g.
+https://eddielysen.github.io/Dirtdog/?dev=1. The parameter only matters for whitelisted admins
+(`devWanted()` in `js/test-hook.js`, checked in `afterSignIn` in `js/main.js`). Players never
+download those files.
 
 Whitelist a Google account in **Firestore Database → Data** of each project:
 
