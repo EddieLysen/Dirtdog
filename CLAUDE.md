@@ -4,7 +4,7 @@ The game is the single file `index.html`. The player wiki (`wiki/index.html`) is
 
 ## After every code change
 
-1. Run the tests: `python tests/run_all.py` (no page errors; `tmig` confirms old saves still load). Add a test for any new system.
+1. Run the tests: `python tests/run_all.py` (no page errors; `tmig` confirms old saves still load). GitHub Actions runs the same suite on every PR. Add a test for any new system.
 2. If items, fish, cars, skills, quests or rules changed, rebuild the wiki:
    `python tools/wiki/export_data.py && python tools/wiki/gen.py`
 3. Commit with a short message that says what changed, and push to `dev`. That publishes the staging copy at https://eddielysen.github.io/Dirtdog/dev/. Check it there, then open a pull request from `dev` to `main`; merging it publishes to players.

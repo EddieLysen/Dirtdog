@@ -3,12 +3,13 @@
 Browser tests drive the real game (`../index.html`) with Playwright and fail on any page error.
 
 ```bash
-pip install playwright && playwright install chromium
-python tests/run_all.py            # everything (about 8 minutes)
+pip install -r tests/requirements.txt && playwright install chromium
+python tests/run_all.py            # everything (about 2.5 minutes, 4 at a time)
 python tests/run_all.py t38 tmig   # just some
+python tests/run_all.py -j 1       # one at a time
 ```
 
-Run them after every change. Key ones:
+Run them after every change. GitHub Actions also runs them on every pull request and on pushes to `main` and `dev` (`.github/workflows/tests.yml`); a failed run uploads `tests/shots/` as an artifact. Key ones:
 
 | Test | Covers |
 |---|---|
@@ -29,6 +30,7 @@ Run them after every change. Key ones:
 | `t52` | Map expansion: new districts, ferry, Teal's Tavern, new shops |
 | `t53` | Act II play-through (chapters 8-13), karma, Pit ladder, Rook's runs, endings |
 | `t54` | Achievements, crates and rarity, trinket effects, daily big score, payday, mastery |
+| `t55` | Cloud saves: sign-in, moving old saves in, pick-one prompt, two-device pause (fake Cloud) |
 
 ## Dev tools
 
