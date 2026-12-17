@@ -24,9 +24,12 @@ async def main():
         await pg.screenshot(path='run_smuggle.png')
         # standing in a beam fills suspicion and gets you caught
         await ev(f"(()=>{{const R={g}.RUN,gd=R.guards[0];gd.wait=99;gd.ang=0;{S}.px=gd.x+40;{S}.py=gd.y;}})()")
+        # a waiting guard sweeps his flashlight, so keep it on the player while suspicion fills
+        # (left alone, the sweep could carry the beam off him before he was caught: a flaky test)
         for i in range(30):
             await pg.wait_for_timeout(100)
             if await ev("document.getElementById('modal').style.display")=='flex': break
+            await ev(f"{g}.RUN&&({g}.RUN.guards[0].ang=0)")
         assert 'Hey' in await pg.inner_text('#mt'), await pg.inner_text('#mt')
         await pg.screenshot(path='run_caught.png')
         # pay him off and he's out of the run
