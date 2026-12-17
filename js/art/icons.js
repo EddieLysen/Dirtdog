@@ -84,6 +84,31 @@ function icon(id) {
     R(7, 9, 1, 3, '#e88aa0');
     R(8, 11, 2, 1, '#e88aa0');
     R(6, 6, 1, 1, '#fff');
+  } else if (id === 'bait_shrimp' || id === 'bait_squid') {
+    // the bait tub, with a shrimp or a squid inside
+    R(4, 4, 8, 11, '#2a2228');
+    R(5, 5, 6, 9, '#c8d8d0');
+    R(4, 3, 8, 2, id === 'bait_shrimp' ? '#2a5a7a' : '#4a2a6a');
+    if (id === 'bait_shrimp') {
+      R(6, 7, 4, 2, '#ff8a6a');
+      R(9, 9, 1, 3, '#ff8a6a');
+      R(6, 11, 3, 1, '#ff8a6a');
+      R(6, 7, 1, 1, '#2a2228');
+    } else {
+      R(6, 6, 4, 4, '#c88ae0');
+      R(6, 10, 1, 3, '#c88ae0');
+      R(8, 10, 1, 3, '#c88ae0');
+      R(9, 10, 1, 2, '#c88ae0');
+      R(7, 7, 1, 1, '#2a2228');
+    }
+  } else if (id === 'crabpot') {
+    // a wire cage on a rope
+    R(7, 1, 1, 3, '#c8a868');
+    R(2, 4, 12, 10, '#3a4a58');
+    for (let x = 3; x < 13; x += 2) R(x, 5, 1, 8, '#8aa0b0');
+    for (let y = 6; y < 13; y += 3) R(3, y, 10, 1, '#8aa0b0');
+    R(2, 13, 12, 1, '#2a3440');
+    R(6, 9, 4, 2, '#e05a3a');
   } else if (id === 'trash_can') {
     R(5, 4, 6, 10, '#2a2228');
     R(6, 5, 4, 8, '#c03a3a');

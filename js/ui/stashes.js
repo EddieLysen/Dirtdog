@@ -94,41 +94,98 @@ function stashGo(sp) {
   closeModal();
   toast(`The arrow points to your ${sp.name.toLowerCase().replace(/^the /, '')}.`);
 }
+// The Stashes screen: a summary strip, then either every spot grouped by district ("By place") or every
+// item with where it's kept ("By item"). Empty spots fold into one row of chips at the bottom.
+let stView = 'place';
 function stashesMenu(back) {
   const spots = stashSpots(),
     acts = [];
-  const rows = spots
-    .map((sp) => {
-      const items = sp.items.length
-        ? sp.items
-            .map(
-              (s) =>
-                `<span class="sv" data-id="${s.id}" data-n="${s.n}"><img class="ic" src="${icon(s.id)}" alt="">${s.n > 1 ? s.n : ''} ${ITEMS[s.id].name}</span>`,
-            )
-            .join('')
-        : sp.chest
-          ? '<span class="k">Chest is empty.</span>'
-          : '';
-      const p = sp.plants,
-        grow =
-          p && (p.n || !sp.chest)
-            ? `<p class="k st-grow">${p.n ? `${p.n}/${p.slots} ${sp.chest ? 'pots' : 'plots'} growing` : `${p.slots} empty ${sp.chest ? 'pots' : 'plots'}`}${p.ready ? ` · <b class="up">${p.ready} ready to harvest</b>` : ''}${p.dry ? ` · <b class="down">${p.dry} need water</b>` : ''}${p.bugs ? ` · <b class="down">${p.bugs} with bugs</b>` : ''}</p>`
-            : '';
-      const where = sp.k === 'car' ? carWhere() : sp.dist;
-      let btn = '';
-      if (sp.pos) {
-        acts.push(() => stashGo(sp));
-        btn = `<button class="mini" data-a="${acts.length - 1}">Show the way</button>`;
+  const go = (sp, label) => {
+    if (!sp.pos) return '';
+    acts.push(() => stashGo(sp));
+    return `<button class="mini st-go" data-a="${acts.length - 1}">${label || 'Show the way'}</button>`;
+  };
+  const items = spots.reduce((a, sp) => a + sp.count, 0),
+    cash = spots.reduce((a, sp) => a + sp.cash, 0),
+    ready = spots.reduce((a, sp) => a + (sp.plants ? sp.plants.ready : 0), 0),
+    dry = spots.reduce((a, sp) => a + (sp.plants ? sp.plants.dry : 0), 0);
+  const stat = (n, t, cls = '') => `<div class="st-stat ${cls}"><b>${n}</b><span>${t}</span></div>`;
+  let html = `<div class="st-sum">${stat(items, items === 1 ? 'item stashed' : 'items stashed')}${stat(fmt(cash), 'cash hidden')}${stat(ready, 'plants ready', ready ? 'good' : '')}${stat(dry, 'need water', dry ? 'bad' : '')}</div>`;
+  const row = (id, n, right) =>
+    `<div class="st-row" data-id="${id}" data-n="${n}"><img class="ic" src="${icon(id)}" alt=""><span class="st-nm">${ITEMS[id].name}</span><span class="st-n">${right}</span></div>`;
+  if (stView === 'item') {
+    const all = {};
+    for (const sp of spots)
+      for (const s of sp.items) {
+        const e = (all[s.id] = all[s.id] || { n: 0, at: {} });
+        e.n += s.n;
+        e.at[sp.name] = (e.at[sp.name] || 0) + s.n;
       }
-      return `<div class="st-spot"><div class="st-hd"><div><b>${sp.name}</b>${where ? `<br><span class="k">${where}</span>` : ''}</div>${btn}</div>
-        ${sp.cash ? `<p class="k">Cash behind the brick: <b>${fmt(sp.cash)}</b></p>` : ''}${sp.items.length || sp.chest ? `<div class="svrow">${items}</div>` : ''}${grow}</div>`;
-    })
-    .join('');
-  const total = spots.reduce((a, sp) => a + sp.count, 0);
+    const ids = Object.keys(all).sort((a, b) => all[b].n - all[a].n);
+    html += ids.length
+      ? `<div class="st-list">${ids
+          .map(
+            (id) =>
+              `<div class="st-it">${row(id, all[id].n, '×' + all[id].n)}<div class="st-at">${Object.entries(
+                all[id].at,
+              )
+                .sort((a, b) => b[1] - a[1])
+                .map(([nm, n]) => `<span>${nm} <b>${n}</b></span>`)
+                .join('')}</div></div>`,
+          )
+          .join('')}</div>`
+      : '<p class="k">Nothing stashed yet. Open a stash chest and click an item to put it away.</p>';
+  } else {
+    const full = spots.filter((sp) => sp.count || sp.cash || (sp.plants && sp.plants.n)),
+      empty = spots.filter((sp) => !full.includes(sp));
+    // One grid of cards, ordered by district, so a few cards fill the width instead of one per row
+    const dOrder = (sp) => (sp.k === 'car' ? 99 : DISTRICTS.findIndex((d) => d.name === sp.dist));
+    full.sort((a, b) => dOrder(a) - dOrder(b));
+    if (full.length) html += '<div class="st-grid">';
+    for (const sp of full) {
+      const p = sp.plants,
+        pills = [];
+      if (sp.cash) pills.push(`<span class="st-pill cash">${fmt(sp.cash)} cash</span>`);
+      if (p && p.n) {
+        pills.push(`<span class="st-pill">${p.n}/${p.slots} growing</span>`);
+        if (p.ready) pills.push(`<span class="st-pill good">${p.ready} ready</span>`);
+        if (p.dry) pills.push(`<span class="st-pill bad">${p.dry} need water</span>`);
+        if (p.bugs) pills.push(`<span class="st-pill bad">${p.bugs} with bugs</span>`);
+      }
+      const sub =
+        sp.k === 'car'
+          ? carWhere()
+          : [sp.dist || '', sp.count ? `${sp.count} item${sp.count > 1 ? 's' : ''}` : '']
+              .filter(Boolean)
+              .join(' · ');
+      html += `<div class="st-card"><div class="st-top"><div><b>${sp.name}</b>${sub ? `<small>${sub}</small>` : ''}</div>${go(sp, 'Go')}</div>${pills.length ? `<div class="st-pills">${pills.join('')}</div>` : ''}${sp.items.map((s) => row(s.id, s.n, s.n > 1 ? '×' + s.n : '')).join('')}</div>`;
+    }
+    if (full.length) html += '</div>';
+    if (!full.length)
+      html += '<p class="k">Nothing stashed yet. Open a stash chest and click an item to put it away.</p>';
+    if (empty.length)
+      html += `<h4 class="st-h">Empty spots</h4><div class="st-empty">${empty
+        .map((sp) => {
+          if (!sp.pos) return `<span class="st-chip">${sp.name}</span>`;
+          acts.push(() => stashGo(sp));
+          return `<button class="st-chip" data-a="${acts.length - 1}" title="Show the way">${sp.name}<small>${sp.k === 'car' ? '' : sp.dist || ''}</small></button>`;
+        })
+        .join('')}</div>`;
+  }
+  const view = (v) => () => {
+    stView = v;
+    stashesMenu(back);
+    $('box').scrollTop = 0;
+  };
   openModal(
     'Stashes',
-    `<p class="k">${total ? `${total} item${total > 1 ? 's' : ''} stashed` : 'Nothing stashed yet'} across ${spots.length} spot${spots.length > 1 ? 's' : ''}. Stashes with stuff in them are marked on the map (M).</p>${rows}`,
-    [back || { l: 'Backpack', f: invMenu }, { l: 'Close', f: closeModal }],
+    html,
+    [
+      { l: 'By place', on: stView === 'place', f: view('place') },
+      { l: 'By item', on: stView === 'item', f: view('item') },
+      back || { l: 'Backpack', f: invMenu },
+      { l: 'Close', f: closeModal },
+    ],
     acts,
   );
   panelOpen = true;

@@ -357,22 +357,27 @@ function wardrobe() {
 }
 function threadsMenu() {
   const acts = [];
-  const rows = Object.keys(WEAR)
+  const cards = Object.keys(WEAR)
     .filter((k) => WEAR[k].p > 0 && !WEAR[k].lux)
     .map((id) => {
       const w = WEAR[id];
-      acts.push(() => {
-        if (addItem(id, 1) > 0) return toast('Backpack full.', 'bad');
-        if (!pay(w.p)) {
-          removeItem(id, 1);
-          return toast('Not enough cash.', 'bad');
-        }
-        toast('Bought ' + w.name);
-        threadsMenu();
-      });
-      return `<div class="item"><img class="ic" src="${icon(id)}" alt=""><div>${w.name} ${haveTag(id)} <span class="k">${SLOT_NAMES[w.slot]}${w.style ? ` · +${w.style} drip` : ''}</span></div><button class="mini" data-a="${acts.length - 1}" ${S.dirty + S.clean < w.p ? 'disabled' : ''}>${fmt(w.p)}</button></div>`;
-    })
-    .join('');
+      return {
+        id,
+        name: w.name,
+        desc: `${SLOT_NAMES[w.slot]}${w.style ? ` · +${w.style} drip` : ''}`,
+        price: w.p,
+        f: () => {
+          if (addItem(id, 1) > 0) return toast('Backpack full.', 'bad');
+          if (!pay(w.p)) {
+            removeItem(id, 1);
+            return toast('Not enough cash.', 'bad');
+          }
+          toast('Bought ' + w.name);
+          threadsMenu();
+        },
+      };
+    });
+  const rows = shopWallet() + shopGrid(cards, acts);
   openModal(
     "Megan's · Clothing & Barber",
     `<p>"Look like money and people pay like you got money."</p><p class="k">Drip from your outfit raises the price buyers pay, up to +15%. Clothes go in your backpack; open your wardrobe with C to put them on.</p>${rows}`,

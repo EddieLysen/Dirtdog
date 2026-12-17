@@ -292,19 +292,27 @@ function decorEnts(ents, ox, oy) {
 }
 function furnMenu() {
   const acts = [];
-  const rows = Object.keys(FURN)
-    .map((k) => {
-      const F = FURN[k];
-      acts.push(() => {
-        if (S.dirty + S.clean < F.c) return toast('Not enough cash.', 'bad');
-        if (addItem(k, 1) > 0) return toast('Backpack full.', 'bad');
-        pay(F.c);
-        toast(`Bought the ${F.name}. Hold it at home and press E to place it.`, 'good');
-        furnMenu();
-      });
-      return `<div class="item"><img class="ic" src="${icon(k)}" alt=""><div><b>${F.name}</b> ${haveTag(k)} <span class="k">· comfort +${F.cf}${F.w > 1 || F.h > 1 ? ` · ${F.w}×${F.h}` : ''}</span><br><span class="k">${F.d}</span></div><button class="mini" data-a="${acts.length - 1}">${fmt(F.c)}</button></div>`;
-    })
-    .join('');
+  const rows =
+    shopWallet() +
+    shopGrid(
+      Object.keys(FURN).map((k) => {
+        const F = FURN[k];
+        return {
+          id: k,
+          name: F.name,
+          desc: `Comfort +${F.cf}${F.w > 1 || F.h > 1 ? ` · ${F.w}×${F.h}` : ''}. ${F.d}`,
+          price: F.c,
+          f: () => {
+            if (S.dirty + S.clean < F.c) return toast('Not enough cash.', 'bad');
+            if (addItem(k, 1) > 0) return toast('Backpack full.', 'bad');
+            pay(F.c);
+            toast(`Bought the ${F.name}. Hold it at home and press E to place it.`, 'good');
+            furnMenu();
+          },
+        };
+      }),
+      acts,
+    );
   openModal(
     "Logan's furniture floor",
     `<p>"Secondhand, but solid. Delivered to your backpack, somehow."</p><p class="k">Place furniture in your family's house, the motel room or any property you own: hold it and press E facing open floor. Press E on placed furniture to pick it up. Comfort at home raises your family bond every day. Sleeping somewhere with 10+ comfort gives you +10% XP the next day.</p>${rows}`,

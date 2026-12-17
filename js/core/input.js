@@ -18,8 +18,9 @@ const KEYMAP = {
   h: 'hud',
   n: 'music',
 };
+// Number keys press a menu's shop cards first (see shopGrid), then its footer buttons.
 function pressFoot(n) {
-  const b = document.querySelectorAll('#foot button')[n - 1];
+  const b = [...document.querySelectorAll('#body .sc, #foot button')][n - 1];
   if (b && !b.disabled) b.click();
 }
 addEventListener('keydown', (e) => {
