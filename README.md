@@ -7,7 +7,7 @@ The whole game is one self-contained HTML file. No install, no build step.
 ## Play
 
 - **In a browser:** open `index.html`.
-- **Online:** turn on GitHub Pages for this repo (Settings → Pages → Deploy from branch → `main` / root). The game will then be at `https://<your-user>.github.io/Dirtdog/` and the wiki at `.../Dirtdog/wiki/`.
+- **Online:** [play here](https://eddielysen.github.io/Dirtdog/) — the wiki is at [/wiki/](https://eddielysen.github.io/Dirtdog/wiki/). Every push to `main` republishes both automatically via GitHub Actions.
 
 ## Player wiki
 
