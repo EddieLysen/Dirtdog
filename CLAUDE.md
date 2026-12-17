@@ -30,7 +30,7 @@ The game is `index.html` (markup only) plus the styles in `css/` and the scripts
 - Live (`main`): https://eddielysen.github.io/Dirtdog/ and /wiki/
 - Staging (`dev`): https://eddielysen.github.io/Dirtdog/dev/ and /dev/wiki/
 
-Players see a `main` push within a minute or two, so only merge to `main` what has been checked on staging. The workflow publishes `index.html`, `css/`, `js/` and `wiki/` as committed, and adds `?v=<commit>` to every css/js link so browsers never mix old and new files. It does not rebuild the wiki, so run step 3 before pushing. Keep the game at the repo root and the repo named `Dirtdog` — saves are tied to that address, and changing it wipes everyone's progress.
+Players see a `main` push within a minute or two, so only merge to `main` what has been checked on staging. The workflow publishes `index.html`, `css/`, `js/`, `wiki/` and the installable-app files (`manifest.webmanifest`, `sw.js`, `icons/`) as committed, stamps the build into `sw.js`, and adds `?v=<commit>` to every css/js link so browsers never mix old and new files. It does not rebuild the wiki, so run step 3 before pushing. Keep the game at the repo root and the repo named `Dirtdog` — saves are tied to that address, and changing it wipes everyone's progress.
 
 Staging runs on the same origin as the live game, so the workflow renames the dev copy's storage keys in `index.html` and every `js/` file (`g2g_save` becomes `g2g_dev_save`, and so on). A dev build can never read or change a player's real save. Don't add a storage key that doesn't start with `g2g_` (in single quotes), or the dev copy will share it. Repo settings this needs are in `docs/deploy-setup.md`.
 
