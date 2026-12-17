@@ -8,6 +8,7 @@ function openModal(title, html, btns = [], acts = []) {
   modalOpen = true;
   panelOpen = false;
   for (const k in keys) keys[k] = false;
+  padClear();
   $('mt').textContent = title;
   $('body').innerHTML = html;
   const f = $('foot');
