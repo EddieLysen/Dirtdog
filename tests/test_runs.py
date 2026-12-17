@@ -69,7 +69,10 @@ async def main():
         await ev(f"{g}.closeModal()")
         # sirens at full alarm
         await ev(f"{S}.runs.last.cage=-99;{g}.runStart('heist',{{h:{g}.HEISTS[0],crew:[{S}.crew[1]]}})"); await pg.wait_for_timeout(200)
-        await ev(f"{g}.RUN.alarm=99.9"); await pg.wait_for_timeout(400)
+        await ev(f"{g}.RUN.guards.forEach(x=>x.down=true);{g}.RUN.alarm=99.9")
+        for _ in range(30):
+            await pg.wait_for_timeout(100)
+            if 'Sirens' in await pg.inner_text('#mt'): break
         assert 'Sirens' in await pg.inner_text('#mt')
         await pg.click("#foot button:has-text('Grab what you can')"); await pg.wait_for_timeout(100)
         assert await ev(f"!{g}.RUN")

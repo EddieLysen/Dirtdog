@@ -804,3 +804,13 @@ button.pm-danger {
     animation: none;
   }
 }
+/* Fight buttons (js/systems/punchout.js) */
+#brc {
+  width: min(92vw, 960px, 118vh);
+}
+.pob {
+  flex-wrap: wrap;
+}
+.pob button {
+  touch-action: none;
+}

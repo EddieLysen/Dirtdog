@@ -34,7 +34,7 @@ function pmPage(page, acts) {
       <div class="pm-g">Gameplay</div>
       ${pmSeg(
         'Fights',
-        'Real-time brawls, or quick dice with the odds shown',
+        'Boxing matches where you read and dodge, or quick dice with the odds shown',
         [
           [false, 'Action'],
           [true, 'Quick'],
