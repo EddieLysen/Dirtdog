@@ -22,6 +22,7 @@ const ER_LIST = [
     `Get dropped in any district you've unlocked. ${fmt(RIDE_FARE)} and ${RIDE_MIN} minutes.`,
     () => rideMenu(),
   ],
+  ['Big order', 'When a regular texts a big order, see it and hand it over here.', () => bulkMenu()],
   ['Crew jobs', 'Send your crew on a drop or have them bring product from a stash.', () => crewJobs()],
   ['Check the stash', 'What is in every stash, fridge and trunk, from anywhere.', () => stashView()],
 ];

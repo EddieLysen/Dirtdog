@@ -126,6 +126,7 @@ function navFrame() {
   }
   const g = NAV.tgt;
   bar.style.display = hide || !g ? 'none' : 'flex';
+  goalFrame(hide);
   const n = navRewards();
   rw.style.display = hide || !n || TOUCH ? 'none' : 'flex';
   if (TOUCH && $('tMenu')) $('tMenu').classList.toggle('rw', !!n);

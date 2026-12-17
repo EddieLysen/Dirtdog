@@ -18,7 +18,7 @@ async def main():
         await pg.screenshot(path='errands_phone.png')
         await ev(f"{g}.closeModal();window.phoneExit&&phoneExit()")
         await ev(f"{g}.errandsApp()"); await pg.wait_for_timeout(150)
-        assert await pg.locator('#body .item').count()==6
+        assert await pg.locator('#body .item').count()==7
         # bills: Jess and court debt
         await ev(f"{S}.family.owed=300;{S}.family.due={S}.day+2;{S}.courtDebt=400;{g}.billsMenu()"); await pg.wait_for_timeout(100)
         await pg.click("#body button:has-text('Pay $300')"); await pg.wait_for_timeout(100)

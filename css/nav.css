@@ -921,3 +921,83 @@ button.pm-danger {
   font-weight: 700;
   color: var(--amber);
 }
+
+/* Pinned goal (js/ui/goal-pin.js): a slim chip under the objective bar */
+#goalPin {
+  position: fixed;
+  left: 50%;
+  top: 66px;
+  transform: translateX(-50%);
+  z-index: 12;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 8px;
+  border-radius: 999px;
+  border: 1px solid #34284f;
+  background: #120c1fe6;
+  color: #efe8ff;
+  font: 700 13px var(--ui);
+  cursor: pointer;
+  white-space: nowrap;
+}
+#goalPin small {
+  color: #ffd56a;
+  font-weight: 900;
+  letter-spacing: 2px;
+  font-size: 10px;
+}
+#goalPin span {
+  color: #a397c4;
+}
+#goalPin i {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 3px;
+  height: 3px;
+  border-radius: 2px;
+  background: #ffffff1f;
+  overflow: hidden;
+}
+#goalPin u {
+  display: block;
+  height: 100%;
+  background: #ffd56a;
+}
+#goalPin.ok {
+  border-color: #7cf0a0;
+  box-shadow: 0 0 14px #7cf0a066;
+}
+#goalPin.ok span,
+#goalPin.ok small {
+  color: #7cf0a0;
+}
+#goalPin.ok u {
+  background: #7cf0a0;
+}
+body:not(.noir) #goalPin {
+  background: #f3e6c8f2;
+  border: 2px solid #8a5a2a;
+  color: #3a2a1a;
+}
+body:not(.noir) #goalPin small,
+body:not(.noir) #goalPin span {
+  color: #8a5a2a;
+}
+body:not(.noir) #goalPin.ok span,
+body:not(.noir) #goalPin.ok small {
+  color: #2a7a2a;
+}
+@media (max-width: 760px), (max-height: 520px) {
+  #goalPin {
+    left: 12px;
+    top: 96px;
+    transform: none;
+    font-size: 11px;
+    padding: 3px 10px 7px;
+  }
+  #goalPin small {
+    display: none;
+  }
+}

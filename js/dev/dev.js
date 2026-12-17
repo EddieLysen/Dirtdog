@@ -108,6 +108,7 @@
       g('storyAdvance')();
       n++;
     }
+    if (typeof celClear === 'function') celClear();
     return done(`story ${ch},${st}`, { steps: n, at: where() });
   }
   // Steps whose check is about what you own or wear: forcing them sets that up too,
