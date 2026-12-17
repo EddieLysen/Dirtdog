@@ -1,6 +1,8 @@
 """Touch stick pace: a small push walks slowly, most of the way walks at full
 speed without running, and only dragging past the ring runs (lit ring, 1.6x).
-Keyboard walking speed is unchanged."""
+Running holds until the thumb comes back inside the ring, so a thumb near
+the edge doesn't flicker between walking and running. Keyboard walking speed
+is unchanged."""
 import asyncio,sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from fonts import setup, GAME
@@ -27,6 +29,14 @@ async def main():
         x,run,lit=await ev(f"({push})(1.0)"); assert not run, 'edge of the ring should still walk'
         await ev(up)
         x,run,lit=await ev(f"({push})(1.5)"); assert abs(x-1)<1e-6 and run and lit, (x,run,lit)
+        # no flicker: easing back to the edge keeps running, inside the ring walks
+        move="""(f)=>{const s=document.getElementById('tStick'),r=s.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+          s.dispatchEvent(new PointerEvent('pointermove',{pointerId:7,clientX:cx+r.width/2*f,clientY:cy,bubbles:true,cancelable:true}));
+          return [window.__g.PAD.run,s.classList.contains('run')]}"""
+        assert await ev(f"({move})(1.05)")==[True,True]
+        assert await ev(f"({move})(0.8)")==[False,False]
+        assert await ev(f"({move})(1.1)")==[False,False], 'should need to go past the ring again'
+        assert await ev(f"({move})(1.3)")==[True,True]
         await ev(up)
         assert await ev(f"{g}.PAD.x")==0 and not await ev(f"{g}.PAD.run")
         assert not await ev("document.getElementById('tStick').classList.contains('run')")

@@ -50,14 +50,16 @@ function touchInit() {
     knob = st.firstElementChild;
   let sid = null;
   // How far the thumb is from the centre (1 = the ring's edge) sets the pace:
-  // a small push walks slowly, most of the way walks at full speed, and only
-  // dragging clearly past the ring runs (like holding Shift).
-  const STICK = { dead: 0.2, full: 0.8, slow: 0.35, run: 1.25 };
+  // a small push walks slowly, most of the way walks at full speed, and
+  // dragging past the ring runs (like holding Shift). Running then holds until
+  // the thumb comes back inside the ring, so a thumb resting near the edge
+  // doesn't flicker between walking and running.
+  const STICK = { dead: 0.18, full: 0.65, slow: 0.4, runOn: 1.2, runOff: 0.95 };
+  let ring = null; // the ring's centre and radius, measured once per touch
   const stickMove = (e) => {
-    const r = st.getBoundingClientRect(),
-      R = r.width / 2;
-    let x = (e.clientX - r.left - R) / R,
-      y = (e.clientY - r.top - R) / R;
+    const { cx, cy, R } = ring;
+    let x = (e.clientX - cx) / R,
+      y = (e.clientY - cy) / R;
     const m = Math.hypot(x, y);
     if (m > 1) ((x /= m), (y /= m));
     const k = Math.min(1, m);
@@ -67,8 +69,11 @@ function touchInit() {
         : STICK.slow + (1 - STICK.slow) * Math.min(1, (m - STICK.dead) / (STICK.full - STICK.dead));
     PAD.x = pace ? (x / k) * pace : 0;
     PAD.y = pace ? (y / k) * pace : 0;
-    PAD.run = m > STICK.run;
-    st.classList.toggle('run', PAD.run);
+    const run = PAD.run ? m > STICK.runOff : m > STICK.runOn;
+    if (run !== PAD.run) {
+      PAD.run = run;
+      st.classList.toggle('run', run);
+    }
     knob.style.transform = `translate(${x * R * 0.6}px,${y * R * 0.6}px)`;
   };
   const stickEnd = (e) => {
@@ -82,6 +87,8 @@ function touchInit() {
   st.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     sid = e.pointerId;
+    const r = st.getBoundingClientRect();
+    ring = { cx: r.left + r.width / 2, cy: r.top + r.height / 2, R: r.width / 2 };
     try {
       st.setPointerCapture(sid);
     } catch (er) {}
