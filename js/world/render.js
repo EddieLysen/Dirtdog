@@ -262,6 +262,43 @@ function drawHome(ox, oy) {
       vx.fillRect(X + 2, Y + 2, 8, 1);
     }
 }
+// A neon sign's lettering never changes, so it's drawn once into two small canvases
+// instead of as hundreds of fillRects every night frame: `txt` is the lit letters
+// (the rects never overlap) and `glow` the halo, each rect one pixel wider on both
+// sides and added with 'lighter'. Halo rects overlap up to 3 deep, so the glow is
+// built at 1/3 alpha (no clipping) and drawn at 3x the alpha.
+const signArt = new Map();
+function signSprites(s) {
+  if (signArt.has(s)) return signArt.get(s);
+  let sp = null;
+  if (s.txt.length) {
+    let x0 = Infinity,
+      y0 = Infinity,
+      x1 = -Infinity,
+      y1 = -Infinity;
+    for (const [a, b, c, d] of s.txt) {
+      x0 = Math.min(x0, a - 1);
+      y0 = Math.min(y0, b);
+      x1 = Math.max(x1, a + c + 1);
+      y1 = Math.max(y1, b + d);
+    }
+    const [tc, tg] = mk(x1 - x0, y1 - y0),
+      [gc, gg] = mk(x1 - x0, y1 - y0);
+    const n1 = s.n1 || 0,
+      small = shade(s.col, 0.6);
+    s.txt.forEach(([a, b, c, d], i) => {
+      tg.fillStyle = s.big ? (i < n1 ? '#ffd77a' : '#ffd6f0') : small;
+      tg.fillRect(a - x0, b - y0, c, d);
+    });
+    gg.globalCompositeOperation = 'lighter';
+    gg.globalAlpha = 1 / 3;
+    gg.fillStyle = s.col;
+    for (const [a, b, c, d] of s.txt) gg.fillRect(a - x0 - 1, b - y0, c + 2, d);
+    sp = { txt: tc, glow: gc, x: x0, y: y0 };
+  }
+  signArt.set(s, sp);
+  return sp;
+}
 function drawLights(ox, oy, dark) {
   if (dark <= 0.02) return;
   vx.save();
@@ -326,22 +363,17 @@ function drawLights(ox, oy, dark) {
         vx.fillRect(x + k, y + s.h - 3, 2, 2);
       }
       vx.globalAlpha = A * fl;
-      const n1 = s.n1 || 0;
-      s.txt.forEach(([a, b2, c, d], i) => {
-        vx.fillStyle = i < n1 ? '#ffd77a' : '#ffd6f0';
-        vx.fillRect(a - ox, b2 - oy, c, d);
-      });
-    } else {
-      vx.fillStyle = shade(s.col, 0.6);
-      for (const [a, b2, c, d] of s.txt) vx.fillRect(a - ox, b2 - oy, c, d);
     }
+    const sp = signSprites(s);
+    if (sp) vx.drawImage(sp.txt, sp.x - ox, sp.y - oy);
   }
   vx.globalCompositeOperation = 'lighter';
   for (const s of vis) {
-    const fl = flick(s);
-    vx.globalAlpha = A * fl * (s.big ? 0.22 : 0.18);
-    vx.fillStyle = s.col;
-    for (const [a, b2, c, d] of s.txt) vx.fillRect(a - ox - 1, b2 - oy, c + 2, d);
+    const sp = signSprites(s);
+    if (!sp) continue;
+    // the glow sprite holds a third of the colour (see signSprites), so 3x the alpha
+    vx.globalAlpha = Math.min(1, 3 * A * flick(s) * (s.big ? 0.22 : 0.18));
+    vx.drawImage(sp.glow, sp.x - ox, sp.y - oy);
   }
   vx.globalAlpha = A;
   for (const [lx, ly] of lamps) {
