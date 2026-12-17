@@ -83,6 +83,8 @@ function navFromTalk(id) {
 }
 // The objective to point at: the story first, then the side story.
 function navTarget() {
+  // A stash picked with "Show the way" wins until you get there
+  if (NAV.pin) return { ...NAV.pin, kind: 'Stash' };
   const cands = [];
   const s = typeof curStep === 'function' ? curStep() : null;
   if (s) cands.push({ kind: 'Story', s });
@@ -148,6 +150,11 @@ function navFrame() {
     }
   }
   const dist = tx == null ? null : Math.round(Math.hypot(tx - S.px, ty - S.py) / T);
+  if (NAV.pin && g.kind === 'Stash' && (here || dist < 2)) {
+    NAV.pin = null;
+    NAV.t = 0;
+    toast(`You're at your ${g.place.toLowerCase()}.`);
+  }
   const sig = g.kind + g.label + place + dist;
   if (sig !== NAV.sig) {
     NAV.sig = sig;

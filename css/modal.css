@@ -176,3 +176,18 @@
   padding: 2px 8px 2px 2px;
   font-size: 14px;
 }
+
+/* Stashes screen (ui/stashes.js) */
+.st-spot {
+  border-top: 1px solid var(--paper2);
+  padding: 8px 0 2px;
+}
+.st-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.st-grow {
+  margin: 2px 0 8px;
+}

@@ -17,7 +17,7 @@ function invMenu() {
   html += '</div>';
   const s = pickSlot != null ? S.inv[pickSlot] : null;
   html += s
-    ? `<p><b style="color:var(--amber)">${ITEMS[s.id].name}</b> ×${s.n}<br><span class="k">${ITEMS[s.id].desc}</span></p>`
+    ? `<p><b style="color:var(--amber)">${ITEMS[s.id].name}</b> ×${s.n}<br><span class="k">${ITEMS[s.id].desc}</span>${stashWhereText(s.id) ? `<br><span class="k"><b>Also stashed:</b> ${stashWhereText(s.id)}</span>` : ''}</p>`
     : '<p class="k">Select an item to see what it does.</p>';
   openModal('Backpack', html, [
     {
@@ -27,6 +27,13 @@ function invMenu() {
         S.inv[pickSlot] = null;
         pickSlot = null;
         invMenu();
+      },
+    },
+    {
+      l: 'Stashes',
+      f: () => {
+        pickSlot = null;
+        stashesMenu();
       },
     },
     {
@@ -56,10 +63,33 @@ function invMenu() {
         }),
     );
 }
+// How much one click on a stash or backpack slot moves: 0 = the whole stack,
+// 'half' = half of it (rounded up), or a number of items.
+let chestAmt = 0;
+const CHEST_AMTS = [
+  [0, 'All'],
+  ['half', 'Half'],
+  [1, '1'],
+  [5, '5'],
+  [10, '10'],
+  [20, '20'],
+];
+function chestMoveN(have) {
+  if (!chestAmt) return have;
+  if (chestAmt === 'half') return Math.ceil(have / 2);
+  return Math.min(have, chestAmt);
+}
 function chestMenu(loc, title) {
   const ch = S.chests[loc],
     n = invSize();
-  let html = `<p class="k">Click an item to move the whole stack across.</p><p>Backpack</p><div class="grid">`;
+  const custom = typeof chestAmt === 'number' && chestAmt && !CHEST_AMTS.some(([v]) => v === chestAmt);
+  let html = `<p class="k">Click an item to move it across. Pick how many each click moves.</p>
+    <div class="amtrow"><span class="lbl">Move</span>${CHEST_AMTS.map(
+      ([v, l]) => `<button class="mini${chestAmt === v ? ' on' : ''}" data-amt="${v}">${l}</button>`,
+    ).join(
+      '',
+    )}<input id="chestAmt" class="amtin${custom ? ' on' : ''}" type="number" min="1" max="999" placeholder="#" value="${custom ? chestAmt : ''}" aria-label="Custom amount"></div>
+    <p>Backpack</p><div class="grid">`;
   for (let i = 0; i < 36; i++)
     html += i < n ? slotHTML(S.inv[i], '', i) : '<div class="slot" style="opacity:.25"></div>';
   html += `</div><p>${title}</p><div class="grid">`;
@@ -112,10 +142,11 @@ function chestMenu(loc, title) {
           const i = +el.dataset.s,
             s = S.inv[i];
           if (!s) return;
-          const left = addItem(s.id, s.n, ch, 36);
-          if (left === s.n) return toast('Chest is full.', 'bad');
-          if (left) s.n = left;
-          else S.inv[i] = null;
+          const want = chestMoveN(s.n),
+            left = addItem(s.id, want, ch, 36);
+          if (left === want) return toast('Chest is full.', 'bad');
+          s.n -= want - left;
+          if (s.n <= 0) S.inv[i] = null;
           chestMenu(loc, title);
         }),
     );
@@ -127,11 +158,31 @@ function chestMenu(loc, title) {
           const i = +el.dataset.c,
             s = ch[i];
           if (!s) return;
-          const left = addItem(s.id, s.n);
-          if (left === s.n) return toast('Backpack is full.', 'bad');
-          if (left) s.n = left;
-          else ch[i] = null;
+          const want = chestMoveN(s.n),
+            left = addItem(s.id, want);
+          if (left === want) return toast('Backpack is full.', 'bad');
+          s.n -= want - left;
+          if (s.n <= 0) ch[i] = null;
           chestMenu(loc, title);
         }),
     );
+  $('body')
+    .querySelectorAll('[data-amt]')
+    .forEach(
+      (el) =>
+        (el.onclick = () => {
+          const v = el.dataset.amt;
+          chestAmt = v === 'half' ? 'half' : +v;
+          chestMenu(loc, title);
+        }),
+    );
+  const amtIn = $('chestAmt');
+  amtIn.onchange = () => {
+    const v = Math.floor(+amtIn.value);
+    chestAmt = v > 0 ? Math.min(999, v) : 0;
+    chestMenu(loc, title);
+  };
+  amtIn.onkeydown = (e) => {
+    if (e.key === 'Enter') amtIn.blur();
+  };
 }

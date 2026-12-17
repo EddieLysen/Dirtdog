@@ -21,6 +21,7 @@ function openModal(title, html, btns = [], acts = [], sc = null) {
   btns.forEach((b, i) => {
     const el = document.createElement('button');
     el.textContent = (i < 9 && !TOUCH ? i + 1 + '. ' : '') + b.l;
+    if (b.have) el.insertAdjacentHTML('beforeend', haveTag(b.have));
     el.disabled = !!b.dis;
     if (b.on) el.className = 'on';
     el.onclick = () => {

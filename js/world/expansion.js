@@ -461,6 +461,7 @@ function dinerMenu(b) {
         : [
             {
               l: 'Worms ×10 $15',
+              have: 'bait',
               dis: S.dirty + S.clean < 15,
               f: () => {
                 if (addItem('bait', 10) > 0) return toast('Backpack full.', 'bad');
