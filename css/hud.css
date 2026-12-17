@@ -377,6 +377,78 @@
     animation: none;
   }
 }
+/* Stash and chest menu (ui/inventory-ui.js chestMenu) */
+#modal.chest #box {
+  width: min(700px, 96vw);
+}
+.ch-card {
+  background: #fbecc8;
+  border: 2px solid #c9a070;
+  border-radius: 8px;
+  padding: 10px 14px 4px;
+  margin: 0 0 12px;
+}
+.ch-card p {
+  margin: 2px 0 8px !important;
+  font-size: 14px;
+}
+.ch-hd,
+.ch-sub {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.ch-t {
+  font-family: var(--disp);
+  font-size: 19px;
+  color: var(--amber);
+}
+.ch-sum {
+  font-size: 15px;
+}
+.ch-sum b {
+  font-size: 17px;
+}
+.ch-sum .dirty {
+  color: var(--red);
+}
+.ch-sum .hid {
+  color: var(--green);
+}
+.ch-sum .sep {
+  margin: 0 8px;
+  opacity: 0.5;
+}
+.ch-sub {
+  margin-top: 6px;
+  font-weight: 800;
+  font-size: 15px;
+}
+.ch-sub .k {
+  font-size: 13px;
+}
+.ch-card .grid {
+  grid-template-columns: repeat(12, minmax(0, 46px));
+  margin: 4px 0 6px;
+}
+.ch-card .slot {
+  width: auto;
+  height: auto;
+  aspect-ratio: 1;
+}
+.ch-card .slot .ic {
+  max-width: 80%;
+}
+.ch-acts {
+  display: flex;
+  gap: 8px;
+  margin: 2px 0 10px;
+}
+.ch-acts button {
+  flex: 1;
+}
 .amtrow {
   display: flex;
   flex-wrap: wrap;
@@ -386,16 +458,31 @@
 }
 .amtrow .lbl {
   margin-right: 4px;
+  min-width: 52px;
 }
 .amtin {
-  width: 64px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   font-family: var(--ui);
   font-weight: 800;
   font-size: 14px;
-  padding: 5px 6px;
-  border: 3px solid var(--wood2);
+  padding: 2px 6px;
+  background: #fff8ea;
+  color: var(--ink);
+  border: 2px solid #c9a070;
   border-radius: 6px;
 }
+.amtin input {
+  width: 64px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  padding: 3px 0;
+}
 .amtin.on {
-  outline: 3px solid #4f8a2a;
+  border-color: #4f8a2a;
+  box-shadow: 0 0 0 2px #4f8a2a;
 }

@@ -231,3 +231,11 @@ body.noir .cgbeats i.no:not(#phone *) {
   background: #ff6f9a;
   border-color: #8a2a4a;
 }
+
+/* Stash menu cash totals keep their money colors */
+body.noir #body .ch-sum .dirty {
+  color: var(--red);
+}
+body.noir #body .ch-sum .hid {
+  color: var(--green);
+}

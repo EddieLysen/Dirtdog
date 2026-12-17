@@ -514,3 +514,17 @@ body.phone #tblbar .tt {
     font-size: 13px;
   }
 }
+
+/* Stash menu on phones: tighter cards and a smaller cash note */
+body.phone .ch-card {
+  padding: 6px 8px 2px;
+  margin-bottom: 8px;
+}
+body.phone .ch-cash p {
+  font-size: 12px;
+  line-height: 1.35;
+}
+body.phone .ch-acts button {
+  padding: 5px 10px 6px;
+  font-size: 14px;
+}
