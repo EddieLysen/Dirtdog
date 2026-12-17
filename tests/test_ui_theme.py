@@ -19,9 +19,9 @@ async def main():
         assert await ev("document.body.classList.contains('noir')")
         bg=await ev("getComputedStyle(document.getElementById('hud')).backgroundImage")
         assert '23, 16, 38' in bg or '26, 18, 41' in bg, bg
-        await ev(f"{g}.pauseMenu()"); await pg.click("#foot button:has-text('Look:')"); await pg.wait_for_timeout(100)
+        await ev(f"{g}.pauseMenu('settings')"); await pg.locator(".pm-row", has_text='Look').locator("button:has-text('Parchment')").click(); await pg.wait_for_timeout(100)
         assert not await ev("document.body.classList.contains('noir')")
-        assert 'parchment' in await pg.inner_text('#foot')
+        assert await pg.locator(".pm-row", has_text='Look').locator("button.on").inner_text()=='Parchment'
         await pg.reload(); await pg.wait_for_timeout(900)
         assert not await ev("document.body.classList.contains('noir')")
         await ev(f"{g}.AU.set.theme='noir';applyTheme()")

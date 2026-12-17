@@ -20,9 +20,10 @@ async def run(b,cloud):
     await pg.evaluate("window.__g.closeModal();window.__g.S.dirty=4242;window.__g.S.day=5")
     await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
     print('menu',await pg.inner_text('#mt'))
-    labels=await pg.inner_text('#foot'); assert 'Save and quit' in labels and 'Export save' not in labels, labels
+    await pg.click("#foot button:has-text('Save & quit')"); await pg.wait_for_timeout(150)
+    labels=await pg.inner_text('#foot')+await pg.inner_text('#body'); assert 'Save and quit' in labels and 'Export save' not in labels, labels
     async with pg.expect_navigation():
-        await pg.evaluate("[...document.querySelectorAll('#foot button')].find(b=>/Save and quit/.test(b.textContent)).click()")
+        await pg.evaluate("[...document.querySelectorAll('#body button')].find(b=>/Save and quit/.test(b.textContent)).click()")
     await pg.wait_for_timeout(700)
     assert await pg.evaluate("getComputedStyle(document.getElementById('title')).display!=='none'"), 'title not shown'
     v=await pg.evaluate(BTNS); print('after quit',v); assert v=='btnNew,btnLoad,btnHow',v

@@ -38,7 +38,8 @@ async def main():
         await pg.click('#btnNew'); await pg.wait_for_timeout(500)
         await pg.evaluate("window.__g.csEnd&&window.__g.csEnd()"); await pg.wait_for_timeout(300)
         await pg.evaluate("closeModal();pauseMenu()"); await pg.wait_for_timeout(150)
-        await pg.click("#foot button:has-text('Patch notes')"); await pg.wait_for_timeout(150)
+        await pg.click("#foot button:has-text('Help')"); await pg.wait_for_timeout(150)
+        await pg.click("#body button:has-text('Patch notes')"); await pg.wait_for_timeout(150)
         assert (await pg.text_content('#mt')).startswith('Patch notes')
         await pg.click("#foot button:has-text('Back')"); await pg.wait_for_timeout(150)
         assert await pg.text_content('#mt')=='Paused'

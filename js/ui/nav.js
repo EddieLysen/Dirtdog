@@ -117,7 +117,7 @@ function navFrame() {
   const bar = $('navBar'),
     mk = $('navMark'),
     rw = $('navRw');
-  const hide = modalOpen || UI.all || CS || (typeof RUN !== 'undefined' && RUN) || fishing;
+  const hide = modalOpen || UI.all || UI.nonav || CS || (typeof RUN !== 'undefined' && RUN) || fishing;
   NAV.t -= 1;
   if (NAV.t <= 0) {
     NAV.t = 20;
