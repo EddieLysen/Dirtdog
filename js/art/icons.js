@@ -648,24 +648,31 @@ function icon(id) {
     R(8, 1, 2, 5, '#e8c040');
     R(10, 3, 1, 3, '#c03a3a');
   } else if (id.startsWith('meal_')) {
+    const gold = id.endsWith('_gold'),
+      base = id.replace('_gold', '');
     const mc = {
       meal_grill: '#c88a4a',
       meal_tacos: '#e8c070',
       meal_boil: '#e0603a',
       meal_stew: '#a86a3a',
       meal_bar: '#8a5a3a',
-    }[id];
-    if (id === 'meal_bar') {
+    }[base];
+    if (base === 'meal_bar') {
       R(2, 5, 12, 6, '#2a2228');
       R(3, 6, 10, 4, mc);
       R(3, 6, 10, 1, '#c9a070');
       R(6, 6, 1, 4, '#e8e0d0');
     } else {
       R(1, 8, 14, 6, '#2a2228');
-      R(2, 9, 12, 4, '#e8e8f0');
+      R(2, 9, 12, 4, gold ? '#ffd56a' : '#e8e8f0');
       R(4, 6, 8, 5, '#2a2228');
       R(5, 7, 6, 3, mc);
       R(6, 7, 2, 1, '#fff8');
+    }
+    if (gold) {
+      R(12, 1, 1, 3, '#fff3a0');
+      R(11, 2, 3, 1, '#fff3a0');
+      R(2, 3, 1, 1, '#ffe070');
     }
   }
   iconURL[id] = c.toDataURL();
