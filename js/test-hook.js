@@ -134,6 +134,8 @@ window.__g = {
   save,
   saveText,
   storeBackup,
+  pauseMenu,
+  newState,
   openCrate,
   giveCrate,
   bigScore,

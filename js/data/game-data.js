@@ -14,45 +14,20 @@ const SKILLS = {
   grow: {
     name: 'Grower',
     ab: 'Gr',
-    perks: [
-      'Lv2 +1 harvest yield',
-      'Lv4 plants grow 1 day faster, Velvet Violet seeds',
-      'Lv6 +1 harvest yield',
-      'Lv9 +1 harvest yield',
-    ],
   },
   hustle: {
     name: 'Hustler',
     ab: 'Hu',
-    perks: [
-      '+5% sale price per level',
-      'Lv3 cops notice you less',
-      'Lv5 sell up to 5 bags at once',
-      'Lv7 sales make half the heat',
-    ],
   },
   player: {
     name: 'Player',
     ab: 'Pl',
-    perks: [
-      '+$500 cage limit per level',
-      'Lv3 count cards at blackjack (running and true count)',
-      'Lv4 cashier needs less play to wash',
-      'Lv6 casino comps: 1% of what you wager comes back clean each morning',
-    ],
   },
-  thief: { name: 'Thief', ab: 'Th', perks: [] },
-  chem: { name: 'Chemist', ab: 'Ch', perks: [] },
+  thief: { name: 'Thief', ab: 'Th' },
+  chem: { name: 'Chemist', ab: 'Ch' },
   fish: {
     name: 'Angler',
     ab: 'An',
-    perks: [
-      'Slightly bigger catch bar every level',
-      'Lv3 rare fish bite more often',
-      'Lv5 The Kingfish can bite (★6 rod)',
-      'Lv6 Old Gus can bite (★7 rod)',
-      'Lv7 The Blue Ghost can bite (★7 rod)',
-    ],
   },
 };
 const GEAR = [
@@ -201,14 +176,6 @@ const PROPS = {
     d: 'Marble floors, a grand piano and a 10-pot grow wing. The final word in getting out of the gutter.',
   },
 };
-const STOCKS = [
-  { s: 'PGRD', n: 'Pacific Grid', sec: 'Utilities', p: 42, vol: 0.012, mu: 0.0003 },
-  { s: 'NMBS', n: 'Nimbus Cloud', sec: 'Tech', p: 118, vol: 0.03, mu: 0.0008 },
-  { s: 'GCR', n: 'Golden Coast Resorts', sec: 'Casinos', p: 64, vol: 0.022, mu: 0.0004 },
-  { s: 'BYLN', n: 'Bayline Shipping', sec: 'Industrials', p: 27, vol: 0.02, mu: 0.0003 },
-  { s: 'SNPH', n: 'Sunset Pharma', sec: 'Biotech', p: 9.5, vol: 0.05, mu: 0.0002 },
-  { s: 'WBF', n: 'Westbank Financial', sec: 'Banks', p: 53, vol: 0.018, mu: 0.0004 },
-];
 const NEWS_UP = [
   'beats earnings estimates',
   'wins a major contract',

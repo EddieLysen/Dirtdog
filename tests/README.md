@@ -19,7 +19,8 @@ Run them after every change. GitHub Actions also runs them on every pull request
 | Phone-era systems | `test_phone_era_tour`, `test_car_driving_cooking`, `test_cutscenes_garage`, `test_court_debt_lawyer_credit`, `test_pets`, `test_achievements_crates_payday`, `test_batch_cooking_farming` |
 | Fishing | `test_fishing_spots_sterling`, `test_fishing_crab_pots`, `test_fishing_difficulty_tiers` |
 | Casino, arcade, fights, money | `test_casino_blackjack_roulette`, `test_casino_craps_slots`, `test_arcade`, `test_brawler`, `test_stocks_news` |
-| World and presentation | `test_map_expansion`, `test_journal_tabs`, `test_journal_progress_tab`, `test_hud_toggles`, `test_music_sound`, `test_installable_app`, `test_file_layout` (every `css/` and `js/` file is linked and deployed; no browser) |
+| World and presentation | `test_map_expansion`, `test_journal_tabs`, `test_journal_progress_tab`, `test_hud_toggles`, `test_music_sound`, `test_installable_app`, `test_pause_start_over`, `test_file_layout` (every `css/` and `js/` file is linked and deployed; no browser) |
+| Releases | `test_release_patch_notes` (generated patch notes match `CHANGELOG.md`; title screen and pause menu open them; deploy publishes them) |
 | Screenshot passes | `test_screens_*`: take screenshots and fail only on page errors |
 | Tools | `test_tools_admin` (whitelist gate, sandbox save, snapshots, every Dev panel tab), `test_tools_dev_scenarios` (every scenario loads and round-trips; full story walk; seeds repeat) |
 

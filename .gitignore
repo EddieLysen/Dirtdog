@@ -3,3 +3,4 @@ tests/shots/
 __pycache__/
 claude
 /*.png
+node_modules/

@@ -1,0 +1,9 @@
+{
+  "$schema": "../node_modules/@changesets/config/schema.json",
+  "changelog": "../tools/release/changelog.mjs",
+  "commit": false,
+  "access": "restricted",
+  "baseBranch": "dev",
+  "privatePackages": { "version": true, "tag": false },
+  "format": false
+}

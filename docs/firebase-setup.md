@@ -11,7 +11,7 @@ The game picks its config by URL:
 | Live | https://eddielysen.github.io/Dirtdog/ | `CONFIGS.live` |
 | Dev  | https://eddielysen.github.io/Dirtdog/dev/ | `CONFIGS.dev` |
 
-Use two separate Firebase projects so dev testing never touches live saves.
+For now one Firebase project, `gutter-glory-9fab9`, serves both copies (Rusty's choice). It is in `CONFIGS.dev`; `CONFIGS.live` is still empty, so the live site has no sign-in yet. When live gets the same config, dev and live share the same `players/{uid}` saves, so a dev build can overwrite a live save. Two projects would remove that risk.
 
 ## One-time setup (per project, about 10 minutes each)
 

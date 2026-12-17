@@ -71,3 +71,12 @@
     font-size: 13px;
   }
 }
+/* Version number and patch notes link, under the buttons */
+#title #ver {
+  margin-top: 14px;
+  font-size: 13px;
+  color: #c9a8d8;
+}
+#title #ver a {
+  color: #5ac8d8;
+}
