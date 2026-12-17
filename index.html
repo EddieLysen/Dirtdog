@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gutter to Glory</title>
+<title>Dirtdogs</title>
 <meta name="claude:search" content="A top-down pixel-art street life sim played in the browser, in the spirit of cozy farming sims. You grow and sell product from an alley, hold items in a hotbar and backpack, buy properties and walk inside them, fish off a pier with a reeling minigame, take quests, level up skills, dodge cops, launder cash at a casino and trade fictional stocks. Warm colors by day turn to rainy neon at night.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Pixelify+Sans:wght@500;600;700&display=swap">
 <style>
@@ -205,16 +205,17 @@ button.rl i{position:absolute;right:-5px;top:-7px;background:#f5c66a;color:#1a10
 <div id="prompt" class="pnl"></div>
 <div id="toasts"></div>
 <div id="hotbar" class="pnl"></div>
-<div id="help">WASD move · Shift run · E/click interact · 1-0 - = pick slot · M map · P phone · V drive · I backpack · C wardrobe · J journal · H hide HUD · Esc menu <button id="helpX" title="Hide">×</button></div>
+<div id="help">WASD move · Shift run · E/click interact · 1-0 - = pick slot · M map · P phone · V drive · I backpack · C wardrobe · J journal · H hide HUD · N music · Esc menu <button id="helpX" title="Hide">×</button></div>
 <div id="phone"><div class="ph-body"><div class="ph-btn b1"></div><div class="ph-btn b2"></div><div class="ph-btn b3"></div><div class="ph-scr"><div class="ph-notch"></div><div id="phScreen"></div><div class="ph-bar-home"></div></div></div></div>
 <div id="cs"><canvas id="csc" width="320" height="180"></canvas><div id="csCard"></div><div id="csSub"><b id="csWho"></b><span id="csTxt"></span></div><div id="csHint">Click or Space to continue · Esc to skip</div></div>
 <div id="modal"><div id="box" class="pnl"><h2 id="mt"></h2><div id="body"></div><div id="foot"></div></div></div>
 <div id="cloudSt"></div>
 <div id="title"><div class="in">
-<h1>GUTTER TO GLORY</h1>
-<p class="tag">a street empire sim</p>
-<p>You're 24. You lost the job, then the lease. Jenn and your son Nathan are squeezed into a tiny rental at the end of Fifth Street, and there's no room on the lease for you. So it's the alley for now, with two cracked flower pots, a beat-up watering can and a couple of seeds.<br>Jenn still saves you a plate every night. Bring something home.</p>
-<p class="sub">Grow it. Sell it. Fish the pier. Dress the part. Buy the block. Stay out of a cell.</p>
+<h1>DIRTDOGS</h1>
+<p class="tag">a Port Paloma street empire sim</p>
+<p>You're 24, broke, and sleeping in an alley off Fifth Street. Jenn and Nathan are squeezed into a rental at the end of the block, and there's no room on the lease for you. You've got two cracked pots, a beat-up watering can, a couple of seeds, and a stray dog that won't leave you alone.</p>
+<p>Grow it, cook it, move it, wash it. Five districts, a casino, a stock market, a crew to run, and a man named Nicky Snorlax who wants you gone. Build the empire. Just make it home for dinner.</p>
+<p class="sub">Grow · Hustle · Fish · Gamble · Invest · Run a crew · Stay out of a cell</p>
 <div style="display:flex;gap:10px;justify-content:center;margin-top:18px">
 <button id="btnSignIn" style="display:none">Sign in with Google</button><button id="btnNew">New game</button><button id="btnLoad">Continue</button><button id="btnHow">How to play</button><button id="btnExp">Export save</button><button id="btnImp">Import save</button><input type="file" id="impFile" accept=".json,application/json" style="display:none">
 </div>
@@ -906,7 +907,7 @@ function storeBackup(t){if(!t)return Promise.resolve();if(CLOUD){let d=0;try{d=J
 let dlP=null;function dlCap(){if(!dlP)dlP=(window.claude&&window.claude.use)?Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),4000))]).catch(()=>null):Promise.resolve(undefined);return dlP;}
 setTimeout(dlCap,50);
 function saveText(){return (CLOUD?cloudSave:localStorage.getItem('g2g_save'))||(S?JSON.stringify(S):null);}
-async function exportSave(){const t=saveText();if(!t)return toast('No save yet.');let d='';try{d='-day'+JSON.parse(t).day;}catch(e){}const fn=`gutter-to-glory-save${d}.json`;
+async function exportSave(){const t=saveText();if(!t)return toast('No save yet.');let d='';try{d='-day'+JSON.parse(t).day;}catch(e){}const fn=`dirtdogs-save${d}.json`;
   const dl=await dlCap();
   if(dl){try{await dl.save({filename:fn,data:t});toast('Save file downloaded. Keep it somewhere safe.','good');return;}catch(e){return saveCodeModal(t,'The download was cancelled or blocked.');}}
   if(dl===null)return saveCodeModal(t);
@@ -915,7 +916,7 @@ function saveCodeModal(t,why){const code=btoa(unescape(encodeURIComponent(t)));
   openModal('Your save code',`${why?`<p class="k">${why}</p>`:''}<p>Copy this code and keep it somewhere safe (a note on your phone, a message to yourself). To restore, choose <b>Import save</b> on the title screen and paste it.</p><textarea id="saveCode" readonly style="width:100%;height:150px;font:12px monospace;border-radius:10px;padding:8px">${code}</textarea>`,
    [{l:'Copy code',f:()=>{const el=$('saveCode');el.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}if(navigator.clipboard)navigator.clipboard.writeText(code).then(()=>toast('Save code copied.','good'),()=>{if(!ok)toast('Select the text and copy it by hand.','bad');else toast('Save code copied.','good');});else toast(ok?'Save code copied.':'Select the text and copy it by hand.',ok?'good':'bad');}},closeBtn]);}
 function applySave(txt){let o;try{o=JSON.parse(txt);}catch(e){try{txt=decodeURIComponent(escape(atob(txt.trim())));o=JSON.parse(txt);}catch(e2){o=null;}}
-  if(!o||typeof o.day!=='number'||!Array.isArray(o.inv)){toast("That isn't a Gutter to Glory save.",'bad');return;}
+  if(!o||typeof o.day!=='number'||!Array.isArray(o.inv)){toast("That isn't a Dirtdogs save.",'bad');return;}
   let done=Promise.resolve();
   if(CLOUD){if(!Cloud.user)return toast('Sign in first.','bad');if(cloudSave)storeBackup(cloudSave);cloudSave=txt;done=Cloud.save(txt,o.day);}
   else{const cur=localStorage.getItem('g2g_save');if(cur)localStorage.setItem('g2g_save_backup',cur);localStorage.setItem('g2g_save',txt);}
@@ -982,7 +983,7 @@ function icon(id){
   else if(id==='trash_can'){R(5,4,6,10,'#2a2228');R(6,5,4,8,'#c03a3a');R(6,8,4,2,'#e8e0d0');R(7,5,1,8,'#e06a6a');R(9,10,2,2,'#2a2228');}
   else if(id==='trash_boot'){R(4,3,6,9,'#2a1a14');R(5,4,4,8,'#6a4a2a');R(4,11,10,4,'#2a1a14');R(5,12,8,2,'#6a4a2a');R(6,5,2,1,'#c9a070');R(6,7,2,1,'#c9a070');}
   else if(id==='driftwood'){for(let i=0;i<11;i++){R(2+i,9-Math.floor(i/3),2,3,'#2a2228');}for(let i=0;i<11;i++)R(3+i,10-Math.floor(i/3),1,1,'#d8c8a8');R(5,8,4,1,'#b8a888');}
-  else if(it.type==='trinket'){const ic={t_coin:['#e8c040','coin'],t_lure:['#e05a3a','lure'],t_gloves:['#5aa848','glove'],t_grill:['#d8dce0','grill'],t_vest:['#3a4a3a','vest'],t_foot:['#e8e0d0','foot'],t_fakeid:['#3a7ab8','card'],t_scanner:['#2a2a32','radio'],t_ghost:['#8a8aa8','hood'],t_compass:['#c9a54a','coin'],t_watch:['#e8c040','watch'],t_rollie:['#c0e8ff','watch'],t_ring:['#e8c040','ring'],t_hook:['#c0c8d0','hook'],t_photo:['#f8f4ec','photo'],t_locket:['#e8c040','locket'],t_pager:['#2a2a32','radio'],t_hat:['#2a3a5a','hat'],t_ribbon:['#3a6ac8','ribbon'],t_nribbon:['#e8c040','ribbon'],t_fang:['#5aa848','fang'],t_chip:['#c03a4a','coin'],t_masterkey:['#c9a54a','key'],t_trophy:['#e8c040','trophy'],t_style:['#ff6fd8','coin'],drawing:['#fffaf0','drawing']}[id];const c=ic[0],k=ic[1];
+  else if(it.type==='trinket'){const ic={t_coin:['#e8c040','coin'],t_lure:['#e05a3a','lure'],t_gloves:['#5aa848','glove'],t_grill:['#d8dce0','grill'],t_vest:['#3a4a3a','vest'],t_foot:['#e8e0d0','foot'],t_fakeid:['#3a7ab8','card'],t_scanner:['#2a2a32','radio'],t_ghost:['#8a8aa8','hood'],t_compass:['#c9a54a','coin'],t_watch:['#e8c040','watch'],t_rollie:['#c0e8ff','watch'],t_ring:['#e8c040','ring'],t_hook:['#c0c8d0','hook'],t_photo:['#f8f4ec','photo'],t_locket:['#e8c040','locket'],t_pager:['#2a2a32','radio'],t_hat:['#2a3a5a','hat'],t_ribbon:['#3a6ac8','ribbon'],t_nribbon:['#e8c040','ribbon'],t_fang:['#5aa848','fang'],t_chip:['#c03a4a','coin'],t_masterkey:['#c9a54a','key'],t_trophy:['#e8c040','trophy'],t_style:['#ff6fd8','coin'],t_signet:['#c0c8d8','ring'],drawing:['#fffaf0','drawing']}[id]||['#f5c66a','coin'];const c=ic[0],k=ic[1];
     if(k==='coin'){R(3,3,10,10,'#2a2228');R(4,4,8,8,c);R(5,5,4,1,shade(c,.4));R(6,7,4,2,shade(c,-.3));if(id==='t_compass'){R(7,5,2,6,'#c03a3a');R(5,7,6,2,'#2a2228');}}
     else if(k==='lure'){R(4,5,8,5,'#2a2228');R(5,6,6,3,c);R(5,6,2,1,'#fff');R(12,7,3,1,'#a0a0aa');R(3,9,2,3,'#a0a0aa');R(9,10,2,3,'#a0a0aa');}
     else if(k==='glove'){R(3,5,10,9,'#2a2228');R(4,6,8,7,c);R(4,2,2,5,c);R(7,1,2,5,c);R(10,2,2,5,c);R(4,10,8,2,shade(c,-.3));}
@@ -1632,6 +1633,7 @@ addEventListener('keydown',e=>{
   if(k==='c')wardrobe();
   if(k==='p')phoneMenu();
   if(k==='v')toggleDrive();
+  if(k==='n'){auInit();AU.set.music=!AU.set.music;auSave();auVol();toast(AU.set.music?'Music on.':'Music off. Press N to turn it back on.');}
   if(k==='i'||k==='tab')invMenu();
   if(k==='escape')pauseMenu();
 });
@@ -1647,13 +1649,13 @@ function openModal(title,html,btns=[],acts=[]){if(phoneOn)return phoneApp(title,
   modalOpen=true;panelOpen=false;for(const k in keys)keys[k]=false;
   $('mt').textContent=title;$('body').innerHTML=html;
   const f=$('foot');f.innerHTML='';
-  btns.forEach((b,i)=>{const el=document.createElement('button');el.textContent=(i<9?(i+1)+'. ':'')+b.l;el.disabled=!!b.dis;if(b.on)el.className='on';el.onclick=()=>b.f();f.appendChild(el);});
+  btns.forEach((b,i)=>{const el=document.createElement('button');el.textContent=(i<9?(i+1)+'. ':'')+b.l;el.disabled=!!b.dis;if(b.on)el.className='on';el.onclick=()=>{sfx('click');b.f();};f.appendChild(el);});
   $('body').querySelectorAll('[data-a]').forEach(el=>{el.onclick=()=>acts[+el.dataset.a]();});
   $('modal').style.display='flex';
 }
 function closeModal(){if(phoneOn){phoneOn=false;$('phone').style.display='none';}stkView=false;lockModal=false;modalOpen=false;panelOpen=false;$('modal').style.display='none';hotSig='';}
 const closeBtn={l:'Leave',f:closeModal};
-function toast(msg,cls=''){const box=$('toasts');for(const el of box.children)if(el.dataset.m===msg){el.remove();}
+function toast(msg,cls=''){if(cls==='lvl')sfx('level');else if(cls==='good')sfx('coin');else if(cls==='bad')sfx('bad');const box=$('toasts');for(const el of box.children)if(el.dataset.m===msg){el.remove();}
   const t=document.createElement('div');t.className='toast pnl '+cls;t.dataset.m=msg;const ic={bad:'!',good:'✓',lvl:'★'}[cls]||'•';
   t.innerHTML=`<span class="tic">${ic}</span><span></span>`;t.lastChild.textContent=msg;box.appendChild(t);
   setTimeout(()=>{t.style.opacity='0';t.style.transform='translateY(-6px)';setTimeout(()=>t.remove(),300);},cls==='lvl'?5200:3800);while(box.children.length>3)box.firstChild.remove();}
@@ -1837,7 +1839,7 @@ function inesMenu(){
     {l:`${r.name} ${fmt(r.cost)}`,dis:S.gear.rod>=2||lvl('fish')<r.req||!crossOK(r.cross)||S.dirty+S.clean<r.cost,f:()=>{pay(r.cost);S.gear.rod=2;if(!countItem('rod'))addItem('rod',1);toast('Carbon rod! Much bigger catch bar.','good');inesMenu();}},
     {l:'Bait ×10 $15',dis:S.dirty+S.clean<15,f:()=>{if(addItem('bait',10)>0)return toast('Backpack full.','bad');pay(15);inesMenu();}},closeBtn]);
 }
-function sellFish(who){
+function sellFish(who){sfx('cash');
   const idx=S.inv.slice(0,invSize()).map((s,i)=>s&&(ITEMS[s.id].type==='fish'||ITEMS[s.id].type==='trash')?i:-1).filter(i=>i>=0);
   const total=Math.round(idx.reduce((a,i)=>a+ITEMS[S.inv[i].id].p*S.inv[i].n*fishMult(S.inv[i].id),0)*(hasT('t_trophy')?1.25:1)*(lvl('fish')>=8?1.2:1)*(hasT('t_hat')?1.15:1)*(festToday()&&festToday().n==='Harvest Fair'?1.25:1));if(!total)return toast('No fish to sell.');
   for(const i of idx)S.inv[i]=null;S.clean+=total;gainXP('fish',Math.ceil(total/40));toast(`${who} paid ${fmt(total)} clean.`,'good');
@@ -1996,7 +1998,7 @@ function buyerMenu(n){
   [{l:'Haggle',dis:n.hag!=null||have<1,f:()=>{closeModal();haggle(n);}},{l:'Sell 1',dis:have<1,f:()=>sell(n,want,price,1)},{l:'Sell '+mx,dis:have<mx,f:()=>sell(n,want,price,mx)},{l:'Walk away',f:closeModal}]);
 }
 function sell(n,want,price,q){
-  if(famBlock('Take them home before you do business.'))return;
+  if(famBlock('Take them home before you do business.'))return;sfx('cash');
   const id=itemOf(want),hard=id.startsWith('hd_');
   closeModal();removeItem(id,q);
   if(n.undercover){S.heat=clamp(S.heat+(hard?60:45),0,100);npcs=npcs.filter(x=>x!==n);toast('It was an undercover cop. RUN.','bad');
@@ -2027,7 +2029,7 @@ function odEvent(n,id){
 }
 
 function bust(){if(!(S.cs&&S.cs.bust)){npcs=npcs.filter(n=>!n.chase);if(fishing)fishing=null;return csPlay('bust',bust0);}bust0();}
-function bust0(){
+function bust0(){sfx('busted');
   const vest=hasT('t_vest');let lost=0;const cash=Math.floor(S.dirty*(vest?0.3:0.6));
   const hardHeld=hardTotal()>0;for(const id of PRODUCT_IDS){const c=countItem(id),t=vest?Math.ceil(c/2):c;lost+=t;removeItem(id,t);}S.dirty-=cash;if(hardHeld){const ex=Math.floor(S.dirty*0.3);S.dirty-=ex;}S.heat=25;S.rep=Math.max(0,S.rep-5);
   let extra='';const lootN=Object.keys(LOOT).reduce((a,k)=>a+countItem(k),0);if(lootN){for(const k in LOOT)removeItem(k,countItem(k));extra+=`<p>They also took ${lootN} stolen item${lootN>1?'s':''}.</p>`;}
@@ -2165,7 +2167,7 @@ function motelMenu(){
 
 // ---------- FISHING ----------
 let fishing=null;
-function startFishing(w){
+function startFishing(w){sfx('splash');
   if(!useEnergy(2))return;
   const bt=baitPick();if(bt)removeItem(bt,1);const bait=!!bt;
   const dx=w.x-S.px,dy=w.y-S.py,l=Math.hypot(dx,dy)||1;
@@ -2333,7 +2335,7 @@ function familyMenu(who){
   btns.push(closeBtn);
   openModal(who==='jenn'?'Jenn':'Nathan',`<p style="font-size:18px">${homeLines(who)}</p><div class="lbl">Family bond</div>${bar(H.love,'linear-gradient(#ffd27a,#e0903a)')}<p class="k">${who==='jenn'?'Dinner is 5pm-9pm. Coming home often keeps the bond strong.':'Catch every day, fishing every other day (you need a rod), little league on Saturdays, the beach on Sundays.'}</p>`,btns);
 }
-function epilogue(){openModal('Gutter to Glory',`<p style="font-size:19px;line-height:1.55">A year ago you were sleeping behind a dumpster on Fifth Street.</p><p style="font-size:19px;line-height:1.55">Tonight Jenn is laughing in a kitchen with too many cabinets, and Nathan is in the yard trying to teach a sprinkler to play catch.</p><p style="font-size:19px;line-height:1.55">Whatever the city says about you, this is the part that counts.</p><p class="k">Story complete. Your family lives with you in the Hillcrest Mansion now. Keep playing as long as you like.</p>`,[{l:'Home',f:closeModal}]);}
+function epilogue(){openModal('Dirtdogs',`<p style="font-size:19px;line-height:1.55">A year ago you were sleeping behind a dumpster on Fifth Street.</p><p style="font-size:19px;line-height:1.55">Tonight Jenn is laughing in a kitchen with too many cabinets, and Nathan is in the yard trying to teach a sprinkler to play catch.</p><p style="font-size:19px;line-height:1.55">Whatever the city says about you, this is the part that counts.</p><p class="k">Story complete. Your family lives with you in the Hillcrest Mansion now. Keep playing as long as you like.</p>`,[{l:'Home',f:closeModal}]);}
 function homeDay(){const H=S.home;{const cf=comfortOf(S.flags.movedIn?'mansion':'home');if(cf>=4)H.love=Math.min(100,H.love+Math.min(4,Math.floor(cf/4)));}if(H.lastSeen<S.day-1){H.love=Math.max(0,H.love-2);}}
 // ---------- WORLD MAP ----------
 function worldMap(){
@@ -2693,7 +2695,7 @@ const bjTot=()=>BJS.bets.reduce((a,b)=>a+b,0);
 function bjAdd(spot,v){if(BJS.phase!=='bet')return;if(BJS.bets[spot]+v>BJ2.max)return toast('$500 max per spot.','bad');if(bjTot()+v>S.chips)return toast('Not enough chips. Buy more at the cage.','bad');BJS.bets[spot]+=v;BJS.sel=spot;tblBar();}
 function bjDrawC(){if(!BJS.shoe.length)bjNewShoe();const c=BJS.shoe.pop();BJS.count+=hiLo(c);return c;}
 function bjAnimCard(target,face=true){target.anim={t0:performance.now(),face};}
-async function bjDeal(){
+async function bjDeal(){sfx('card');
   if(BJS.phase!=='bet')return;const tot=bjTot();if(!tot)return toast('Put a bet on at least one spot.','bad');if(tot>S.chips)return toast('Not enough chips.','bad');
   if(BJS.bets.some(b=>b>0&&b<BJ2.min))return toast('$5 minimum per spot.','bad');
   if(BJS.shoe.length<=BJS.cutAt){bjNewShoe();BJS.msg='Cut card. The dealer shuffles two fresh decks.';toast('Fresh shoe. The count resets.');}
@@ -3232,7 +3234,7 @@ function slView(){
   [{l:'Bet 1 coin',on:sl.coins===1,f:()=>{sl.coins=1;slView();}},{l:'Bet 2 coins',on:sl.coins===2,f:()=>{sl.coins=2;slView();}},{l:'Bet max (3)',on:sl.coins===3,f:()=>{sl.coins=3;slView();}},
    {l:'SPIN',dis:S.chips<sl.coins*5,f:slSpin},{l:'Back',f:casinoMenu}]);
 }
-function slSpin(){
+function slSpin(){sfx('slots');
   const bet=sl.coins*5;wager(bet);
   sl.reels=[slSpinSym(),slSpinSym(),slSpinSym()];
   const won=slPay(sl.reels,sl.coins)*5;S.chips+=won;if(won>bet)S.stats.chipsWon+=won-bet;if(won>=bet*25)S.stats.jackpots++;
@@ -3241,7 +3243,7 @@ function slSpin(){
 
 function pauseMenu(){
   openModal('Paused',`<p>Day ${S.day}. Progress saves automatically every time you sleep.</p>`,
-    [{l:'Resume',f:closeModal},{l:'Backpack',f:invMenu},{l:'Wardrobe',f:wardrobe},{l:'Mirror & names',f:()=>creator(false)},{l:'Journal',f:()=>journal('story')},{l:'Map',f:()=>worldMap()},{l:'How to play',f:guideModal},{l:'Export save',f:()=>{save();exportSave();}},{l:'Show all panels',f:()=>{UI.all=false;UI.hud=false;UI.q=false;UI.help=false;UI.tut=false;uiSave();closeModal();}},{l:'Restart tutorial',f:()=>{closeModal();tutStart();tutSig='';}},{l:'Save now',f:()=>{save();toast('Saved');closeModal();}},{l:'Start over',f:()=>{closeModal();startNew();}}]);
+    [{l:'Resume',f:closeModal},{l:'Backpack',f:invMenu},{l:'Wardrobe',f:wardrobe},{l:'Mirror & names',f:()=>creator(false)},{l:'Sound',f:soundMenu},{l:'Journal',f:()=>journal('story')},{l:'Map',f:()=>worldMap()},{l:'How to play',f:guideModal},{l:'Export save',f:()=>{save();exportSave();}},{l:'Show all panels',f:()=>{UI.all=false;UI.hud=false;UI.q=false;UI.help=false;UI.tut=false;uiSave();closeModal();}},{l:'Restart tutorial',f:()=>{closeModal();tutStart();tutSig='';}},{l:'Save now',f:()=>{save();toast('Saved');closeModal();}},{l:'Start over',f:()=>{closeModal();startNew();}}]);
 }
 
 // ---------- UPDATE ----------
@@ -3342,6 +3344,7 @@ function fightOdds(diff){const w=bestWeapon();return {w,c:clamp(0.2+w.p*0.11+lvl
 function fight(en,cb){
   const {w,c}=fightOdds(en.diff);
   const btns=[{l:`Fight (${Math.round(c*100)}%)`,f:()=>{closeModal();S.energy=Math.max(0,S.energy-10);
+    sfx('whiff');setTimeout(()=>sfx('punch'),120);
     if(rnd()<c){S.stats.fightsWon=(S.stats.fightsWon||0)+1;gainXP('hustle',12+Math.round(en.diff*40));addRep(2);
       if(w.n==='Pistol'){S.heat=clamp(S.heat+15,0,100);toast('The shot echoes down the block. Heat +15.','bad');}
       cb('win');}
@@ -3383,7 +3386,7 @@ function spawnCiv(){const p=randomSpot([1,5,6,9,13,14],S.px,S.py,14);if(!p)retur
 const civOpen=n=>!n.moving||((n.tx-n.x)*(S.px-n.x)+(n.ty-n.y)*(S.py-n.y))<0;
 function copNearPlayer(r=9){return npcs.find(c=>c.type==='cop'&&Math.hypot(c.x-S.px,c.y-S.py)<T*r);}
 function raiseAlarm(heat,msg){S.heat=clamp(S.heat+heat,0,100);toast(msg,'bad');const c=copNearPlayer(10);
-  if(c){c.chase=6*(hasT('t_pager')?0.8:1);c.spd=[50,46,42][S.gear.shoes||0];}
+  if(c){sfx('siren');c.chase=6*(hasT('t_pager')?0.8:1);c.spd=[50,46,42][S.gear.shoes||0];}
   else if(S.heat>55){const p=randomSpot([1,2,9,14],S.px,S.py,7);if(p)npcs.push({type:'cop',x:p[0],y:p[1],tx:S.px,ty:S.py,spd:44,cool:0,face:1,dir:'down',chase:8,look:randLook(true)});}}
 const thiefHeat=h=>Math.round(h*(lvl('thief')>=8?0.5:1));
 function lootDrop(pool,cnt=1){const got=[];for(let i=0;i<cnt;i++){const id=pick(pool);giveItem(id,1);got.push(ITEMS[id].name);}return got;}
@@ -3425,7 +3428,7 @@ function houseJob(hs){
     else{raiseAlarm(thiefHeat(30),`The house alarm goes off. Private security is on the way. Heat +${thiefHeat(30)}.`);}});
 }
 function fenceValue(){let v=0;for(const k in LOOT)v+=countItem(k)*LOOT[k][1];return v;}
-function sellLoot(mult,clean,who){const v=Math.round(fenceValue()*mult);if(!v)return toast('Nothing to fence.');for(const k in LOOT)removeItem(k,countItem(k));
+function sellLoot(mult,clean,who){sfx('cash');const v=Math.round(fenceValue()*mult);if(!v)return toast('Nothing to fence.');for(const k in LOOT)removeItem(k,countItem(k));
   if(clean)S.clean+=v;else S.dirty+=v;S.stats.fenced=(S.stats.fenced||0)+v;gainXP('hustle',Math.ceil(v/80));toast(`${who} paid ${fmt(v)} ${clean?'clean':'dirty'}.`,'good');}
 function buyOne(id,cost,cred,again){if(countItem(id)>0)return toast('You already have one.');if(cred&&S.cred<cred)return toast('Not enough Cred.','bad');
   if(cost&&S.dirty+S.clean<cost)return toast('Not enough cash.','bad');if(addItem(id,1)>0)return toast('Backpack full.','bad');if(cost)pay(cost);if(cred)S.cred-=cred;toast('Got the '+ITEMS[id].name+'.','good');again();}
@@ -3762,7 +3765,7 @@ const GUIDE=[
  ['Seasons',`<p>Each season lasts 20 days. <b>Spring</b> is rainy; <b>Summer</b> brings tourists (pickpockets pay more); <b>Fall</b> and <b>Winter</b> have their own fish, and in winter outdoor plants (alley, lot, clearing) grow on only about half their watered days. Indoor grows don't care. Festivals: Opening Day (Spring 7), Boardwalk Festival (Summer 14, product +20%), Harvest Fair (Fall 14, fish +25%), Holiday Eve (Winter 18, sleep at home).</p>`],
  ['Cooking',`<p>Buy <b>Groceries</b> at Boone's and a <b>Kitchen stove</b> on Logan's Furniture floor (or cook family dinner at Jenn's). Meals give energy, and some give an XP boost for the rest of the day: fish tacos (Hustler), seafood boil (Angler), fisherman's stew (Grower). A perfect cook makes an extra portion.</p>`],
  ['Crew',`<p>Hire from the phone. Crew size grows with your rank. <b>Lookout</b> (Hustler 2): heat cools faster. <b>Grower</b> (Hustler 3, Grower 3): tends one grow spot each morning using seeds in its chest. <b>Runner</b> (Hustler 4): sells up to 6 bags a day from a chest at 75%. <b>Cook</b> (Hustler 4, Chemist 3): one lab batch a day. Wages come out every morning. Unpaid or ignored crew skim, quit or snitch.</p>`],
- ['Cars and racing',`<p><b>Garage app</b> on the phone. Street cars from Coastline Motors, then exotics you have to earn: the '69 Thunderhawk (3 race wins), Bulwark Armored SUV (cops can't stop or bust you while driving it), Vesuvio Tempesta (8 wins), '57 Silvermoon Gullwing (+10 drip) and the Kaiser Nachtfalke (every skill at 8, 15 wins, the Duke finished). Your active car adds its drip to your style. Swap cars from the garage. Once Hillcrest is open, Valentina runs Midnight Runs there at night for $10k–$50k (sport car or faster).</p><p>Buy a car with clean money from the phone. Press <kbd>V</kbd> in town to get in or out. You move much faster but can't deal, steal or fish from the car. Park next to it to use the trunk. At night, Dez races in the Flats for dirty cash: a shifting timing game, easier in faster cars.</p>`],
+ ['Cars and racing',`<p><b>Garage app</b> on the phone. Street cars from Coastline Motors, then exotics you have to earn: the '69 Thunderhawk (3 race wins), Bulwark Armored SUV (cops can't stop or bust you while driving it), Vesuvio Tempesta (8 wins), '57 Silvermoon Gullwing (+10 drip) and the Kaiser Nachtfalke (every skill at 8, 15 wins, Nicky Snorlax finished). Your active car adds its drip to your style. Swap cars from the garage. Once Hillcrest is open, Valentina runs Midnight Runs there at night for $10k–$50k (sport car or faster).</p><p>Buy a car with clean money from the phone. Press <kbd>V</kbd> in town to get in or out. You move much faster but can't deal, steal or fish from the car. Park next to it to use the trunk. At night, Dez races in the Flats for dirty cash: a shifting timing game, easier in faster cars.</p>`],
  ['Busts and court',`<p>A bust sets a <b>court date</b> 4 days later with a <b>severity from 1 to 7</b>: base 1, hard product +2, weapon +1, each prior conviction +1 (max +3), open warrant +2, probation +2, unpaid court debt +1. Busted again before court? It stacks on the open case. The <b>Lawyer</b> app on your phone shows the full breakdown, your trial odds and what each choice costs.</p><p><b>Marisol Vega</b> costs $400 × severity in clean money, or 25% more on credit (added to your court debt, up to $6,000). She adds +40% to trial odds. Odds start at 25%, drop 7% per severity point above 1 and 4% per prior, and always land between 5% and 85%.</p><p>On court day: <b>plead</b> ($300 × severity, 7 days probation, +1 prior), <b>trial</b> (walk free, or pay double, +1 prior and community service; 2 days in county at severity 4+), or <b>skip</b> (7-day warrant, heat stays 45+).</p><p><b>Court debt:</b> any fine you can't cover (after clean, dirty and savings) becomes debt. It grows 2% a day and the court takes a quarter of your cash every morning until it's paid.</p>`],
  ['Decorating',`<p>Logan's sells furniture on his <b>Furniture floor</b>. Hold a piece inside your family's house, the motel room or a property you own, face open floor and press <kbd>E</kbd>. Press <kbd>E</kbd> on it again to pick it up.</p><p><b>Comfort</b> at home raises your family bond every day. Sleeping somewhere with 10+ comfort gives +10% XP the next day.</p>`],
  ['Getting around',`<p>Press <kbd>M</kbd> for the map. Districts open through the story: the Flats, the Harbor, Pinewood Canyon and Hillcrest. Hillcrest also needs 6+ drip (clothes and trinkets in your wardrobe). Bus stops take you to any district you've visited for $5.</p>`],
@@ -4350,22 +4353,22 @@ function courtDay(){const C=S.case;if(!C||S.day<C.day)return;S.case=null;
     {l:'Skip court',f:()=>{closeModal();S.warrant=S.day+7;S.heatFloor={until:S.day+7,min:45};toast('Bench warrant issued. Cops are looking for you.','bad');}}]);lockModal=true;},1500);}
 function payFine(f){let left=f;const a=Math.min(S.clean,left);S.clean-=a;left-=a;const b=Math.min(S.dirty,left);S.dirty-=b;left-=b;if(left>0&&S.bank){const c=Math.min(S.bank.bal,left);S.bank.bal-=c;left-=c;}if(left>0){left=Math.round(left);S.courtDebt=(S.courtDebt||0)+left;setTimeout(()=>toast(`You couldn't cover ${fmt(left)}. It's now court debt (Lawyer app).`,'bad'),600);}}
 function debtDay(){if(!(S.courtDebt>0))return;S.courtDebt*=1.02;const take=Math.min(S.courtDebt,Math.max(0,Math.floor((S.clean+S.dirty)*0.25)));if(take>0){const a=Math.min(S.clean,take);S.clean-=a;S.dirty-=take-a;S.courtDebt-=take;}if(S.courtDebt<1){S.courtDebt=0;setTimeout(()=>toast('Court debt paid off.','good'),2600);}else setTimeout(()=>toast(`The court took ${fmt(take)}. Still owed: ${fmt(Math.round(S.courtDebt))}.`,'bad'),2600);}
-// ---------- rival: the Duke ----------
+// ---------- rival: Nicky Snorlax ----------
 LK.duke={id:'duke',skin:'#d8a880',hair:'#c8c8c8',style:'short',top:'#e8e0d0',ts:'jacket',inner:'#1a1418',pants:'#e8e0d0',shoes:'#5a3a2a',acc:'shades'};
-TRINKETS.t_signet={name:"Duke's Signet",d:'All product sells for 10% more.',src:'Side story: The Duke'};ITEMS.t_signet={name:"Duke's Signet",type:'trinket',desc:TRINKETS.t_signet.d+' Equip it in your wardrobe (C).',p:0};
+TRINKETS.t_signet={name:"Snorlax's Signet",d:'All product sells for 10% more.',src:'Side story: Nicky Snorlax'};ITEMS.t_signet={name:"Snorlax's Signet",type:'trinket',desc:TRINKETS.t_signet.d+' Equip it in your wardrobe (C).',p:0};
 const DUKE_SPOTS=[{x:110,y:50,n:'a container behind the Harbor office'},{x:80,y:6,n:'a boarded garage in the Flats'},{x:118,y:30,n:'a pool house in Hillcrest'}];
-Object.assign(SIDE,{duke:{gen:true,t:'The Duke',need:'Reach Chapter 4.',avail:()=>S.story.ch>=3,rw:"Duke's Signet (+10% product prices)",steps:[
- {t:'A warning',d:'Someone is sending you threats. Ask Sly who it is.',talk:'sly',lines:['"Marcus Vance. They call him the Duke."','"Owns Golden Coast Resorts on paper. Owns half the product in this county off paper."','"You\'re cutting into his money. He doesn\'t send a second warning."','"He keeps stash spots all over town. Find them and you find his weak spot."'],onDone:q=>{q.found=[];}},
- {t:'Find his stash spots',d:'Search three of the Duke\'s spots at night: the Harbor, the Flats and Hillcrest (look for a ! marker).',chk:q=>(q.found||[]).length>=3},
- {t:'Make your move',d:'Tell Sly what you found and decide how to deal with the Duke.',talk:'sly',fn:done=>{openModal('Make your move',`<p style="font-size:18px">"Three spots, a ledger, and a phone number. What do you want to do with it?"</p><p class="k">Burn his product (a fight with his guards, heat +20). Leak the ledger (needs Player Lv 3: his Golden Coast Resorts stock crashes; short it first if you're clever). Or make peace ($10,000 and he backs off for good).</p>`,
-   [{l:'Burn it',f:()=>{fight({name:'Duke\'s guards',look:LK.kane,diff:0.38,leave:true,run:false,line:'"Wrong warehouse, kid."'},r=>{if(r==='win'){S.heat=clamp(S.heat+20,0,100);sq('duke').path='burn';toast('You torch a fortune in the Duke\'s product.','lvl');done();}});}},
+Object.assign(SIDE,{duke:{gen:true,t:'Nicky Snorlax',need:'Reach Chapter 4.',avail:()=>S.story.ch>=3,rw:"Snorlax's Signet (+10% product prices)",steps:[
+ {t:'A warning',d:'Someone is sending you threats. Ask Sly who it is.',talk:'sly',lines:['"Nicky Snorlax. Big as a parked truck, never seems to get up, and somehow he\'s everywhere."','"Owns Golden Coast Resorts on paper. Owns half the product in this county off paper."','"You\'re cutting into his money. He doesn\'t send a second warning."','"He keeps stash spots all over town. Find them and you find his weak spot."'],onDone:q=>{q.found=[];}},
+ {t:'Find his stash spots',d:'Search three of Snorlax\'s spots at night: the Harbor, the Flats and Hillcrest (look for a ! marker).',chk:q=>(q.found||[]).length>=3},
+ {t:'Make your move',d:'Tell Sly what you found and decide how to deal with Nicky Snorlax.',talk:'sly',fn:done=>{openModal('Make your move',`<p style="font-size:18px">"Three spots, a ledger, and a phone number. What do you want to do with it?"</p><p class="k">Burn his product (a fight with his guards, heat +20). Leak the ledger (needs Player Lv 3: his Golden Coast Resorts stock crashes; short it first if you're clever). Or make peace ($10,000 and he backs off for good).</p>`,
+   [{l:'Burn it',f:()=>{fight({name:'Snorlax\'s guards',look:LK.kane,diff:0.38,leave:true,run:false,line:'"Wrong warehouse, kid."'},r=>{if(r==='win'){S.heat=clamp(S.heat+20,0,100);sq('duke').path='burn';toast('You torch a fortune in Snorlax\'s product.','lvl');done();}});}},
     {l:'Leak the ledger',dis:lvl('player')<3,f:()=>{closeModal();stockEvent('GCR',-0.3,'faces a federal money-laundering probe');sq('duke').path='leak';toast('The ledger hits a reporter\'s inbox. Watch Golden Coast Resorts tomorrow.','lvl');done();}},
-    {l:'Make peace ($10,000)',dis:S.dirty+S.clean<10000,f:()=>{closeModal();pay(10000);sq('duke').path='peace';giveItem('t_signet',1);sms('The Duke','Smart. We\'re partners now. My buyers are your buyers.','good');sideAdvance('duke',SIDE.duke.steps.length);}},
+    {l:'Make peace ($10,000)',dis:S.dirty+S.clean<10000,f:()=>{closeModal();pay(10000);sq('duke').path='peace';giveItem('t_signet',1);sms('Nicky Snorlax','Smart. We\'re partners now. My buyers are your buyers.','good');sideAdvance('duke',SIDE.duke.steps.length);}},
     {l:'Not yet',f:closeModal}]);}},
- {t:'The gala',d:'The Duke will be at the Hillcrest charity gala. Find Victoria outside the Boutique in the evening (6pm to midnight). Requires Chapter 6.',talk:'vic',when:()=>(hr()>=18||hr()<0.1)&&S.story.ch>=5,notNow:'"The gala is in the evening, darling. And you\'re not on the list yet."',fn:done=>{
-   dialog('The Duke',['A silver-haired man in a white suit turns around with a glass of champagne.','"So you\'re the little problem. You know what I see when I look at you? Me, thirty years ago."','"I\'m going to give you one chance to walk away."'],0,()=>{
-     openModal('The Duke',`<p style="font-size:18px">The whole gala is watching.</p>`,[{l:'Fight him',f:()=>{fight({name:'The Duke',look:LK.duke,diff:0.5,leave:true,run:false,line:'"I was hoping you\'d say that."'},r=>{if(r==='win'){S.heat=clamp(S.heat+25,0,100);giveItem('t_signet',1);S.cred+=8;addRep(20);done();toast('The Duke is finished in this town.','lvl');csWant('duke');}});}},
-       {l:'Expose him (Player 6)',dis:lvl('player')<6,f:()=>{closeModal();sq('duke').path='expose';csWant('duke');stockEvent('GCR',-0.4,'chairman arrested at charity gala');giveItem('t_signet',1);S.cred+=8;addRep(15);done();toast('Federal agents walk the Duke out in handcuffs. You don\'t even spill your drink.','lvl');}},{l:'Walk away for now',f:closeModal}]);});}},
+ {t:'The gala',d:'Nicky Snorlax will be at the Hillcrest charity gala. Find Victoria outside the Boutique in the evening (6pm to midnight). Requires Chapter 6.',talk:'vic',when:()=>(hr()>=18||hr()<0.1)&&S.story.ch>=5,notNow:'"The gala is in the evening, darling. And you\'re not on the list yet."',fn:done=>{
+   dialog('Nicky Snorlax',['A huge man in a white suit is sunk into a velvet chair like he grew there. He doesn\'t get up. He never gets up.','"So you\'re the little problem. You know what I see when I look at you? Me, thirty years ago."','"I\'m going to give you one chance to walk away."'],0,()=>{
+     openModal('Nicky Snorlax',`<p style="font-size:18px">The whole gala is watching.</p>`,[{l:'Fight him',f:()=>{fight({name:'Nicky Snorlax',look:LK.duke,diff:0.5,leave:true,run:false,line:'"I was hoping you\'d say that."'},r=>{if(r==='win'){S.heat=clamp(S.heat+25,0,100);giveItem('t_signet',1);S.cred+=8;addRep(20);done();toast('Nicky Snorlax is finished in this town.','lvl');csWant('duke');}});}},
+       {l:'Expose him (Player 6)',dis:lvl('player')<6,f:()=>{closeModal();sq('duke').path='expose';csWant('duke');stockEvent('GCR',-0.4,'chairman arrested at charity gala');giveItem('t_signet',1);S.cred+=8;addRep(15);done();toast('Federal agents walk Nicky Snorlax out in handcuffs. You don\'t even spill your drink.','lvl');}},{l:'Walk away for now',f:closeModal}]);});}},
 ]}});
 SKEYS2.push('duke');
 function dukeNight(){const q=S.side&&S.side.duke;if(!q||q.st<0||sideDoneK('duke')||q.path==='peace')return;if(q.st===0&&!q.warned){q.warned=1;sms('Unknown','Nice little operation. Be a shame if something happened to it.','bad');return;}
@@ -4373,7 +4376,7 @@ function dukeNight(){const q=S.side&&S.side.duke;if(!q||q.st<0||sideDoneK('duke'
     else if(r<0.8){S.heat=clamp(S.heat+10,0,100);sms('Unknown','Somebody called in a tip about you. Heat +10.','bad');}
     else if(S.crew&&S.crew.length){const c=pick(S.crew);c.loyal-=20;sms(c.name,'Some guy in a white suit offered me double. Just saying.','bad');}}}
 function dukeSpotsInteract(consider){const q=S.side&&S.side.duke;if(!q||q.st!==1||S.scene!=='town')return;const h=hr();if(!(h>=20||h<2))return;
-  DUKE_SPOTS.forEach((sp,i)=>{if((q.found||[]).includes(i))return;consider(sp.x*T+8,sp.y*T+8,'Search the Duke\'s stash spot',()=>{lockGame({title:'Stash spot',text:`You slip into ${sp.n}. Pick the padlock before the guard comes back.`,pins:3,speed:1.0,zone:0.15,misses:1},ok=>{if(ok){(q.found=q.found||[]).push(i);gainXP('thief',15);toast(`Found a ledger page and a burner phone. ${q.found.length}/3.`,'good');}else raiseAlarm(12,'A guard spots you. Heat +12.');});},22);});}
+  DUKE_SPOTS.forEach((sp,i)=>{if((q.found||[]).includes(i))return;consider(sp.x*T+8,sp.y*T+8,'Search Snorlax\'s stash spot',()=>{lockGame({title:'Stash spot',text:`You slip into ${sp.n}. Pick the padlock before the guard comes back.`,pins:3,speed:1.0,zone:0.15,misses:1},ok=>{if(ok){(q.found=q.found||[]).push(i);gainXP('thief',15);toast(`Found a ledger page and a burner phone. ${q.found.length}/3.`,'good');}else raiseAlarm(12,'A guard spots you. Heat +12.');});},22);});}
 function dukeSpotsDraw(ox,oy){const q=S.side&&S.side.duke;if(!q||q.st!==1||S.scene!=='town')return;const h=hr();if(!(h>=20||h<2))return;DUKE_SPOTS.forEach((sp,i)=>{if((q.found||[]).includes(i))return;bubble(sp.x*T+8-ox,sp.y*T-oy-12+Math.sin(anim*3),'!','#c03a3a');});}
 // ---------- phone ----------
 function calendarApp(){const ev=[];const sd=seasonDay();
@@ -4442,7 +4445,7 @@ const CARS=[
  {id:'bulwark',name:'Bulwark Armored SUV',cost:120000,spd:2.2,col:'#2a302a',shape:'suv',drip:3,armor:true,req:{hustle:8,thief:6,grow:5},cls:'Exotic',d:'Bulletproof glass and run-flat tires. Cops can\'t stop or bust you while you drive it.'},
  {id:'tempesta',name:'Vesuvio Tempesta',cost:240000,spd:2.95,col:'#f0d020',shape:'super',drip:6,req:{hustle:8,player:7,grow:6},races:8,cls:'Exotic',d:'Italian, yellow and furious. Biggest shift window in the game short of the Kaiser.'},
  {id:'silvermoon',name:"'57 Silvermoon Gullwing",cost:380000,spd:2.4,col:'#c8ccd4',shape:'classic',drip:10,req:{player:9,fish:6,thief:6},need:()=>S.unlock.hill,needTxt:'Hillcrest unlocked',cls:'Collector',d:'Doors open like wings. +10 drip just for owning it.'},
- {id:'kaiser',name:'Kaiser Nachtfalke',cost:750000,spd:3.3,col:'#16161c',glow:'#5ff2ff',shape:'hyper',drip:8,req:{grow:8,hustle:8,player:8,thief:8,chem:8,fish:8},races:15,need:()=>sideDoneK('duke'),needTxt:"the Duke's story finished",cls:'Hypercar',d:'One of three in the world. The last car you\'ll ever want.'},
+ {id:'kaiser',name:'Kaiser Nachtfalke',cost:750000,spd:3.3,col:'#16161c',glow:'#5ff2ff',shape:'hyper',drip:8,req:{grow:8,hustle:8,player:8,thief:8,chem:8,fish:8},races:15,need:()=>sideDoneK('duke'),needTxt:"Snorlax's story finished",cls:'Hypercar',d:'One of three in the world. The last car you\'ll ever want.'},
 ];
 const carDef=id=>CARS.find(c=>c.id===id);
 const myCar=()=>S.car&&carDef(S.car.id);
@@ -4497,7 +4500,7 @@ function raceMenu(who){who=RACERS[who]?who:'dez';const R=RACERS[who],mc=myCar();
 
 // =================== CUTSCENES ===================
 const CS_W=320,CS_H=180;let CS=null;const csQ=[];
-const CS_LIST=[['intro','Port Paloma'],['ch1','Corner Kid'],['ch2','The Flats'],['ch3','The Harbor'],['ch4','Pinewood'],['ch5','Hillcrest'],['ch6','Home'],['end','Glory'],['bust','Cuffed'],['car','First wheels'],['exotic','Dream garage'],['prop','Keys to the door'],['heist','The Tidewater Job'],['duke','The Duke']];
+const CS_LIST=[['intro','Port Paloma'],['ch1','Corner Kid'],['ch2','The Flats'],['ch3','The Harbor'],['ch4','Pinewood'],['ch5','Hillcrest'],['ch6','Home'],['end','Glory'],['bust','Cuffed'],['car','First wheels'],['exotic','Dream garage'],['prop','Keys to the door'],['heist','The Tidewater Job'],['duke','Nicky Snorlax']];
 const csAt=(id)=>{const c=CONTACTS[id];return [c.x,c.y];};
 const csMe=()=>[S.px/T,S.py/T];
 const CUTS={
@@ -4506,7 +4509,7 @@ const CUTS={
   {bg:[7,8.5],night:.85,fx:['rain'],pan:[-2,0],actors:[{L:'player',x:3.2,y:8.6,dir:'down'}],lines:[['','Twenty-four years old. Two seeds in your pocket, forty dollars, and a cardboard roof.'],['','Every city has a gutter. This one has an ocean view.']]},
   {bg:[56,39],night:.7,glow:true,actors:[{L:'jenn',x:56,y:38.6,dir:'down'}],lines:[['','At the south end of Fifth Street, a porch light is still on.'],['Jenn','"Come home when you\'re ready. Just come home."']]},
   {bg:[7,8.5],night:0,pan:[1,0],actors:[{L:'player',x:3.2,y:8.6,to:[8.5,8.8],dir:'side',t1:3}],lines:[['','Morning. Time to grow something.']]},
-  {card:['GUTTER TO GLORY',''],dur:2.6}],
+  {card:['DIRTDOGS',''],dur:2.6}],
  ch1:()=>[{card:['CHAPTER 2','Corner Kid'],dur:2.6},
   {bg:[22,21],night:0,pan:[2,0],actors:[{L:'player',x:16,y:21.6,to:[22.5,21.6],dir:'side',t1:3.2},{L:CONTACTS.dee.look,x:24.5,y:21.5,dir:'side',face:-1}],lines:[['',STORY[1].intro],['Lil Dee','"You\'re that alley kid. Heard your stuff is clean. Heard you\'re hungry."']]}],
  ch2:()=>[{card:['CHAPTER 3','The Flats'],dur:2.6},
@@ -4519,13 +4522,13 @@ const CUTS={
   {bg:[120,24],night:.15,fx:['gold'],pan:[3,0],actors:[{L:'player',x:115,y:25.5,to:[120.5,25],dir:'side',t1:3.5},{L:CONTACTS.vic.look,x:122,y:24.6,dir:'side',face:-1}],lines:[['',STORY[5].intro],['Victoria','"Darling, you look like money that hasn\'t been washed yet. We can fix that."']]}],
  ch6:()=>[{card:['CHAPTER 7','Home'],dur:2.6},
   {bg:[56,39],night:.4,glow:true,actors:[{L:'player',x:50,y:40,to:[55.4,39.4],dir:'side',t1:3.6},{L:'jenn',x:56.4,y:38.8,dir:'down'},{L:'nathan',x:57.6,y:39.2,dir:'down',hop:true}],lines:[['',STORY[6].intro],['Nathan','"Dad! You came! You actually came!"'],['Jenn','"Whatever you\'ve been doing out there... it was for this, right? Then stay."']]}],
- end:()=>[{bg:[33,46],night:.1,fx:['sunset'],pan:[2,0],actors:[{L:'player',x:31,y:46.5,dir:'down'},{L:'jenn',x:32.2,y:46.5,dir:'down'},{L:'nathan',x:33.4,y:46.7,dir:'down',hop:true}],lines:[['','The money, the houses, the Tidewater, the Duke. None of it is what you remember.'],['','You remember the pier, and Nathan yelling that he caught one.']]},{card:['FROM THE GUTTER','TO GLORY'],dur:3.6}],
+ end:()=>[{bg:[33,46],night:.1,fx:['sunset'],pan:[2,0],actors:[{L:'player',x:31,y:46.5,dir:'down'},{L:'jenn',x:32.2,y:46.5,dir:'down'},{L:'nathan',x:33.4,y:46.7,dir:'down',hop:true}],lines:[['','The money, the houses, the Tidewater, Nicky Snorlax. None of it is what you remember.'],['','You remember the pier, and Nathan yelling that he caught one.']]},{card:['FROM THE GUTTER','TO GLORY'],dur:3.6}],
  bust:()=>{const [x,y]=csMe();return [{bg:[x,y],night:Math.max(.35,darkness()),fx:['police'],actors:[{L:'player',x,y,dir:'down'},{L:'cop',x:x-1.6,y:y-.4,to:[x-.9,y],dir:'side',t1:1.2},{L:'cop2',x:x+1.8,y:y+.3,to:[x+1,y],dir:'side',face:-1,t1:1.2}],lines:[['Officer','"Hands where I can see \'em! On the ground!"'],['','The cuffs are cold. The back seat smells like old coffee and bad decisions.'],['','A court date is coming. Better call somebody.']]}];},
  car:()=>{const [x,y]=csMe(),c=myCar()||CARS[0];return [{bg:[x,y],night:darkness(),actors:[{L:'player',x,y,dir:'side'}],cars:[{c,x:x-14,y:y+1.5,to:[x+2,y+1.5],t1:2.2,dir:'side'}],lines:[['','A guy from Coastline Motors drops the keys in your hand and doesn\'t ask where the cash came from.'],['',`${c.name}. Yours. Your legs thank you.`]]}];},
  exotic:()=>{const [x,y]=csMe(),c=myCar()||CARS[0];return [{bg:[x,y],night:Math.max(.5,darkness()),fx:['gold','glow'],actors:[{L:'player',x:x-1.5,y,dir:'side'}],cars:[{c,x:x+12,y:y+1.4,to:[x+1.5,y+1.4],t1:2.6,dir:'side',face:-1}],lines:[['','It rolls off the trailer like it owns the street.'],['',`The ${c.name}. A kid who slept in an alley is holding the keys.`]]}];},
  prop:()=>{const [x,y]=csMe();return [{bg:[x,y-1],night:darkness(),fx:['gold'],actors:[{L:'player',x,y,dir:'up'}],lines:[['','A set of keys and a deed with your name on it.'],['','Nobody can kick you out of this one.']]}];},
  heist:()=>[{bg:[52,27],night:.8,fx:['money'],cars:[{c:CARS[1],x:40,y:27.5,to:[62,27.5],t0:2.5,t1:5,dir:'side'}],actors:[{L:'player',x:52,y:25.5,to:[52,27],dir:'down',t1:1.5}],lines:[['','Midnight. The alarm never even rings.'],['','By the time the count room notices, you\'re three districts away and twenty-five grand heavier.']]}],
- duke:()=>{const p=(S.side.duke||{}).path;return [{bg:[121,25],night:.75,fx:['gold'],actors:[{L:'player',x:119,y:25.4,dir:'side'},{L:LK.duke,x:122.4,y:25.2,dir:'side',face:-1}],lines:[['The Duke','"Thirty years I built this town. You think you can just take it?"'],['',p==='leak'||p==='peace'||p==='expose'?'The flashbulbs start before the handcuffs do.':'The champagne tower comes down with him.'],['','By morning, the Duke is a headline. By the weekend, nobody says his name.']]}];},
+ duke:()=>{const p=(S.side.duke||{}).path;return [{bg:[121,25],night:.75,fx:['gold'],actors:[{L:'player',x:119,y:25.4,dir:'side'},{L:LK.duke,x:122.4,y:25.2,dir:'side',face:-1}],lines:[['Nicky Snorlax','"Thirty years I built this town. You think you can just take it?"'],['',p==='leak'||p==='peace'||p==='expose'?'The flashbulbs start before the handcuffs do.':'The champagne tower comes down with him.'],['','By morning, Nicky Snorlax is a headline. By the weekend, nobody says his name.']]}];},
 };
 function csWant(id){S.cs=S.cs||{};if(S.cs[id]||!CUTS[id])return;if(!csQ.includes(id))csQ.push(id);}
 function csTick(){if(!CS&&csQ.length&&!modalOpen&&running&&$('tbl').style.display!=='flex'&&!fishing)csPlay(csQ.shift());}
@@ -4576,11 +4579,107 @@ function wikiData(){const icons={},info={};for(const id in ITEMS){try{icons[id]=
   side:SKEYS2.map(k=>({k,t:SIDE[k].t,need:SIDE[k].need,rw:SIDE[k].rw,steps:SIDE[k].steps.map(s=>({t:s.t,d:s.d}))})),
   story:STORY.map(c=>({t:c.t,intro:c.intro,prod:c.prod,steps:c.steps.map(s=>({t:s.t,d:s.d}))})),
   districts:DISTRICTS,gates:GATE_INFO,contacts:Object.entries(CONTACTS).map(([k,c])=>({k,name:c.name,spot:c.spot,por:por({...c.look,id:'w'+k})})),
-  fam:{Jenn:por(JENN),Nathan:por(NATHAN),'The Duke':por(LK.duke),Candy:por(LK.candy),Rex:por(LK.rex),Kane:por(LK.kane),Dez:por(RACERS.dez.look),Valentina:por(RACERS.val.look)},
+  fam:{Jenn:por(JENN),Nathan:por(NATHAN),'Nicky Snorlax':por(LK.duke),Candy:por(LK.candy),Rex:por(LK.rex),Kane:por(LK.kane),Dez:por(RACERS.dez.look),Valentina:por(RACERS.val.look)},
   chals:CHALS.map(c=>({id:c.id,name:c.name,unit:c.unit,tiers:c.tiers,sk:c.sk})),coll:COLL.map(c=>({name:c.name,rw:c.rw,n:c.ids().length})),
   stocks:STOCKS2,marks:MARKS,fest:FEST,guide:GUIDE,keepsakes:KEEPSAKES,cs:CS_LIST,deliv:DELIV,racers:RACERS,famM:FAM_M}));}
 $('cs').onclick=()=>csNext();
 
+
+
+// ---------- audio: music + sound effects ----------
+const AU={on:false,ctx:null,master:null,mus:null,fx:null,noise:null,set:{music:true,mvol:0.45,sfx:true,svol:0.7},cur:null,want:null,step:0,next:0,timer:null,playFor:0,rest:0,loops:0,seed:1,last:{}};
+try{Object.assign(AU.set,JSON.parse(localStorage.getItem('g2g_audio')||'{}'));}catch(e){}
+function auSave(){try{localStorage.setItem('g2g_audio',JSON.stringify(AU.set));}catch(e){}}
+function auInit(){if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume();return;}
+  try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const a=AU.ctx=new C();AU.master=a.createGain();const comp=a.createDynamicsCompressor();AU.master.connect(comp).connect(a.destination);
+    AU.mus=a.createGain();AU.fx=a.createGain();AU.mus.connect(AU.master);AU.fx.connect(AU.master);auVol();
+    AU.noise=a.createBuffer(1,a.sampleRate,a.sampleRate);const d=AU.noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    AU.on=true;AU.timer=setInterval(auTick,25);}catch(e){}}
+function auVol(){if(!AU.ctx)return;const t=AU.ctx.currentTime;AU.mus.gain.setTargetAtTime(AU.set.music?AU.set.mvol:0,t,0.3);AU.fx.gain.setTargetAtTime(AU.set.sfx?AU.set.svol:0,t,0.05);}
+addEventListener('pointerdown',auInit,true);addEventListener('keydown',auInit,true);
+const amf=m=>440*Math.pow(2,(m-69)/12);
+function tn(t,f,dur,type,vol,o={}){const a=AU.ctx,os=a.createOscillator(),g=a.createGain();os.type=type;os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+(o.gl||dur));if(o.det)os.detune.value=o.det;
+  let node=os;if(o.lp){const fl=a.createBiquadFilter();fl.type='lowpass';fl.frequency.value=o.lp;fl.Q.value=o.q||.7;os.connect(fl);node=fl;}
+  const at=o.a||.005,r=o.r||.06;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+at);g.gain.setValueAtTime(vol,t+Math.max(at,dur*.6));g.gain.exponentialRampToValueAtTime(.0001,t+dur+r);node.connect(g).connect(o.dest||AU.fx);os.start(t);os.stop(t+dur+r+.05);}
+function nz(t,dur,vol,type,freq,q=1,dest){const a=AU.ctx,s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=AU.noise;f.type=type;f.frequency.value=freq;f.Q.value=q;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f).connect(g).connect(dest||AU.fx);s.start(t,Math.random()*.5);s.stop(t+dur+.02);}
+function akick(t,v,deep,dest){tn(t,deep?95:150,deep?.5:.16,'sine',v,{to:deep?32:45,gl:deep?.4:.12,r:.05,dest});}
+// sound effects (pack B: punchy and modern)
+const SFXB={
+ cash:t=>{nz(t,.05,.3,'highpass',3000);tn(t+.03,2093,.25,'sine',.16,{r:.3});tn(t+.03,2637,.2,'sine',.1,{r:.3});tn(t+.12,3136,.25,'sine',.08,{r:.4});},
+ coin:t=>{tn(t,1760,.12,'triangle',.12,{r:.2});tn(t+.06,2637,.18,'sine',.08,{r:.3});},
+ level:t=>{[60,64,67,72].forEach((n,i)=>{tn(t+i*.09,amf(n+12),.4,'triangle',.12,{r:.5});tn(t+i*.09,amf(n),.4,'sine',.08,{r:.5});});nz(t+.3,.6,.05,'highpass',8000);},
+ rare:t=>{[84,88,91,96,100].forEach((n,i)=>tn(t+i*.07,amf(n),.5,'sine',.1,{r:.8}));tn(t,amf(48),.6,'triangle',.12,{r:.6});},
+ punch:t=>{akick(t,1);nz(t,.12,.45,'bandpass',900,.7);nz(t+.01,.05,.2,'highpass',4000);},
+ whiff:t=>{const a=AU.ctx,s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=AU.noise;f.type='bandpass';f.Q.value=3;f.frequency.setValueAtTime(600,t);f.frequency.exponentialRampToValueAtTime(3500,t+.18);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.3,t+.08);g.gain.exponentialRampToValueAtTime(.001,t+.22);s.connect(f).connect(g).connect(AU.fx);s.start(t);s.stop(t+.25);},
+ step:t=>{nz(t,.05,.07,'lowpass',500+Math.random()*250);},
+ bark:t=>{for(const o of [0,.2]){tn(t+o,420,.11,'sawtooth',.13,{to:220,lp:1400,q:3});nz(t+o,.08,.1,'bandpass',1200,1.5);}},
+ siren:t=>{const a=AU.ctx,o=a.createOscillator(),g=a.createGain(),f=a.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(700,t);for(let i=0;i<3;i++){o.frequency.linearRampToValueAtTime(1300,t+i*.6+.3);o.frequency.linearRampToValueAtTime(700,t+i*.6+.6);}f.type='lowpass';f.frequency.value=1800;g.gain.setValueAtTime(.06,t);g.gain.linearRampToValueAtTime(.0001,t+1.8);o.connect(f).connect(g).connect(AU.fx);o.start(t);o.stop(t+1.85);},
+ splash:t=>{nz(t,.35,.3,'bandpass',1200,.6);nz(t+.05,.4,.12,'highpass',5000);},
+ bite:t=>{tn(t,1568,.08,'sine',.12);tn(t+.08,1568,.08,'sine',.12);},
+ card:t=>{nz(t,.05,.28,'bandpass',4500,.8);nz(t+.02,.04,.1,'lowpass',800);},
+ paper:t=>{nz(t,.12,.22,'bandpass',3200,.6);nz(t+.05,.08,.12,'highpass',6000);},
+ slots:t=>{for(let i=0;i<14;i++)nz(t+i*.05,.02,.1,'bandpass',2500+(i%3)*500,4);},
+ win:t=>{[76,79,84].forEach((n,i)=>tn(t+i*.08,amf(n),.3,'triangle',.12,{r:.3}));},
+ click:t=>{tn(t,1400,.03,'sine',.06);nz(t,.015,.05,'highpass',6000);},
+ bad:t=>{tn(t,220,.12,'triangle',.08,{to:170,r:.1});},
+ busted:t=>{[55,54,53,48].forEach((n,i)=>tn(t+i*.22,amf(n),.3,'sawtooth',.08,{lp:900}));akick(t+.88,1,true);},
+};
+const SFX_GAP={step:.06,coin:.35,bad:.5,level:1.2,click:.04,siren:4};
+function sfx(k){if(!AU.on||!AU.set.sfx||!SFXB[k])return;const now=AU.ctx.currentTime;if(AU.last[k]&&now-AU.last[k]<(SFX_GAP[k]||.05))return;AU.last[k]=now;try{SFXB[k](now+.01);}catch(e){}}
+// music: picked themes, with variations and rests so it doesn't loop forever
+const CHD={m7:[0,3,7,10],M7:[0,4,7,11],d7:[0,4,7,10],m:[0,3,7],M:[0,4,7]};
+const SONGS={
+ lofi:{n:'Fifth Street lo-fi',bpm:80,swing:.18,prog:[[[57,'m7'],[62,'m7'],[55,'d7'],[60,'M7']],[[53,'M7'],[52,'m7'],[50,'m7'],[55,'d7']]],k:'x.....x...x.....',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.',
+  pad:{type:'triangle',vol:.06,lp:1400},bass:{pat:'x.....x.x.......',type:'sine',vol:.28},lead:{type:'triangle',vol:.06,lp:2200}},
+ chip:{n:'Cozy chiptune',bpm:116,swing:0,prog:[[[60,'M'],[67,'M'],[57,'m'],[65,'M']],[[65,'M'],[60,'M'],[62,'m'],[67,'M']]],k:'x.......x.......',s:'....x.......x...',h:'..x...x...x...x.',
+  pad:{type:'square',vol:.03,lp:2200,arp:true},bass:{pat:'x...x...x...x...',type:'triangle',vol:.2},lead:{type:'square',vol:.055,lp:3200}},
+ neon:{n:'Neon noir synthwave',bpm:100,swing:0,prog:[[[53,'m'],[49,'M'],[56,'M'],[51,'M']],[[58,'m'],[53,'m'],[49,'M'],[51,'M']]],k:'x...x...x...x...',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.',clap:true,
+  pad:{type:'sawtooth',vol:.035,lp:1800,det:12},bass:{pat:'xxxxxxxxxxxxxxxx',type:'sawtooth',vol:.11,lp:700,oct:true},lead:{type:'sawtooth',vol:.045,lp:2600}},
+ trap:{n:'Gritty trap',bpm:140,swing:0,half:true,prog:[[[52,'m'],[52,'m'],[48,'M'],[50,'M']],[[52,'m'],[55,'M'],[48,'M'],[47,'M']]],k:'x......x..x.....',s:'........x.......',h:'x.x.x.x.xxx.x.xx',clap:true,deep:true,
+  pad:{type:'sine',vol:.05,lp:900},bass:{pat:'x......x..x.....',type:'sine',vol:.3,slide:true},lead:{type:'square',vol:.03,lp:1200}},
+ lounge:{n:'Casino lounge',bpm:124,swing:.22,brush:true,prog:[[[62,'m7'],[55,'d7'],[60,'M7'],[57,'d7']],[[65,'M7'],[64,'m7'],[62,'m7'],[55,'d7']]],k:'x.......x.......',s:'....x.......x...',h:'x..xx..xx..xx..x',
+  pad:{type:'sine',vol:.065,lp:3000,vib:true},bass:{pat:'x...x...x...x...',type:'triangle',vol:.24,walk:true},lead:{type:'sine',vol:.07}},
+};
+function musicWant(){if(!running)return 'neon';if(S.scene==='jail')return null;const h=hr();
+  if($('tbl').style.display==='flex'||/Tidewater/.test($('mt').textContent||'')&&modalOpen)return 'lounge';
+  if(S.scene==='home'||S.scene==='mansion'||S.scene==='apt'||S.scene==='motel')return h>=6&&h<11?'chip':'lofi';
+  if(S.scene!=='town')return h>=20||h<5?'trap':'lofi';
+  const d=curDist().id,night=h>=20||h<5;
+  if(d==='canyon')return night?'lofi':'chip';
+  if(d==='flats'||d==='harbor')return night?'trap':(d==='harbor'?'neon':'trap');
+  if(d==='hill')return night?'neon':'lounge';
+  return night?'neon':h<11?'chip':'lofi';}
+let mLead=[];
+function genLead(sg){const out=[];let deg=0;const r=()=>{AU.seed=(AU.seed*9301+49297)%233280;return AU.seed/233280;};
+  for(let i=0;i<16;i++){if(r()<(sg.half?0.28:0.42)){deg=Math.max(-2,Math.min(9,deg+[-2,-1,1,2,0,3][Math.floor(r()*6)]));out.push(deg);}else out.push(null);}return out;}
+const MSCALE=[0,2,3,5,7,8,10,12,14,15,17,19];
+function auTick(){if(!AU.on)return;const a=AU.ctx;const dt=0.025;
+  if(typeof S==='undefined'||!S){}
+  const want=AU.set.music?musicWant():null;
+  if(AU.rest>0){AU.rest-=dt;if(AU.rest>0&&want===AU.restFor)return;AU.rest=0;}
+  if(want!==AU.cur){AU.cur=want;AU.step=0;AU.next=a.currentTime+.1;AU.loops=0;AU.playFor=90+Math.random()*60;AU.var=0;if(want)mLead=genLead(SONGS[want]);}
+  if(!AU.cur)return;const sg=SONGS[AU.cur];const spb=60/sg.bpm/4*(sg.half?2:1);
+  while(AU.next<a.currentTime+.15){mSched(sg,AU.step,AU.next,spb);AU.next+=spb*(AU.step%2===0?1+sg.swing:1-sg.swing);AU.step++;
+    if(AU.step%64===0){AU.loops++;AU.var=(AU.var+1)%4;if(AU.var===0||AU.var===2)mLead=genLead(sg);}}
+  AU.playFor-=dt;if(AU.playFor<=0&&AU.step%64===0){AU.restFor=AU.cur;AU.rest=25+Math.random()*35;AU.cur='__rest';}}
+function mSched(sg,st,t,spb){const D=AU.mus,s=st%16,bar=Math.floor(st/16)%4,v=AU.var,prog=sg.prog[v>=2?1:0],[root,ty]=prog[bar],ch=CHD[ty];
+  const drums=!(v===3&&bar<2);
+  if(drums&&sg.k[s]==='x')akick(t,.8,sg.deep,D);
+  if(drums&&sg.s[s]==='x'){if(sg.brush)nz(t,.2,.1,'bandpass',3000,.5,D);else{nz(t,sg.clap?.16:.12,.3,'bandpass',sg.clap?1400:1800,sg.clap?1.4:.8,D);if(!sg.clap)tn(t,190,.06,'triangle',.2,{dest:D});}}
+  if(sg.h[s]==='x')nz(t,.04,sg.brush?.04:.08,'highpass',7000,1,D);
+  if(sg.half&&s%4===3&&Math.random()<.3)for(let i=0;i<3;i++)nz(t+i*spb/3,.04,.05,'highpass',7000,1,D);
+  const P=sg.pad;if(P.arp)tn(t,amf(root+ch[s%ch.length]+12),spb*.9,P.type,P.vol,{lp:P.lp,dest:D});
+  else if(s===0)ch.forEach(n=>tn(t,amf(root+n),spb*15,P.type,P.vol,{lp:P.lp,det:P.det?(Math.random()-.5)*P.det*2:0,a:.08,r:.4,dest:D}));
+  if(P.vib&&s===8)ch.forEach(n=>tn(t,amf(root+n+12),spb*4,'sine',P.vol*.7,{a:.003,r:.6,dest:D}));
+  const B=sg.bass;if(B.pat[s]==='x'){let n=root-24;if(B.oct&&s%2)n+=12;if(B.walk)n=root-24+[0,4,7,9][s/4|0];
+    tn(t,amf(n),B.slide?spb*6:spb*1.6,B.type,B.vol,{lp:B.lp,to:B.slide&&s>0?amf(n-5):0,gl:spb*5,r:B.slide?.2:.05,dest:D});}
+  const L=sg.lead,ln=mLead[s];if(ln!=null&&v!==3&&(bar%2===1||v===1||v===2))tn(t,amf(root+MSCALE[Math.max(0,ln+2)]+12),spb*1.8,L.type,L.vol,{lp:L.lp,a:.01,r:.12,dest:D});}
+function soundMenu(){const A=AU.set,acts=[];const B=(l,on,f)=>{acts.push(()=>{f();auSave();auVol();soundMenu();});return `<button class="mini ${on?'on':''}" data-a="${acts.length-1}">${l}</button>`;};
+  const vols=(k)=>[0.15,0.3,0.45,0.6,0.8,1].map(v=>B(Math.round(v*100)+'%',Math.abs(A[k]-v)<0.01,()=>{A[k]=v;})).join(' ');
+  openModal('Sound',`<div class="lbl">Music</div><p>${B('On',A.music,()=>{A.music=true;})} ${B('Off',!A.music,()=>{A.music=false;})}</p><p>${vols('mvol')}</p>
+   <p class="k">Now playing: ${AU.cur&&SONGS[AU.cur]?SONGS[AU.cur].n:AU.cur==='__rest'?'a quiet break':'nothing'}. Each district has its own theme, and it changes with the time of day. Every couple of minutes the music takes a break so it doesn't get repetitive. Press <kbd>N</kbd> anytime to turn music on or off.</p>
+   <div class="lbl" style="margin-top:10px">Sound effects</div><p>${B('On',A.sfx,()=>{A.sfx=true;})} ${B('Off',!A.sfx,()=>{A.sfx=false;})}</p><p>${vols('svol')}</p>
+   ${AU.on?'':'<p class="k">Sound starts after your first click or key press.</p>'}`,[{l:'Back',f:pauseMenu},closeBtn],acts);}
 
 // ---------- pets ----------
 const PET_TYPES={
@@ -4593,7 +4692,7 @@ const PET_TYPES={
  parrot:{name:'Parrot',price:800,perk:'Screams bloody murder at strangers: halves the odds of night-time break-ins and sabotage.',
   coats:[['Green','#3aa84a','#e83a3a'],['Blue','#3a7ae8','#f0c040'],['Scarlet','#e83a3a','#3a7ae8']]},
 };
-const PET_NAMES=['Biscuit','Tank','Lucky','Pepper','Bandit','Rocco','Mochi','Peanut','Ziggy','Nugget','Duke Jr.','Scrap','Ollie','Lola','Bean','Taco'];
+const PET_NAMES=['Biscuit','Tank','Lucky','Pepper','Bandit','Rocco','Mochi','Peanut','Ziggy','Nugget','Biggie','Scrap','Ollie','Lola','Bean','Taco'];
 const petSprCache=new Map();
 function petSprite(p,fr){const k=p.kind+p.c1+p.c2+fr;let s=petSprCache.get(k);if(s)return s;
   const [c,g]=mk(16,12),R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};const a=p.c1,b=p.c2,as=shade(a,-.25),al=shade(a,.2),D='#1a1210';
@@ -4640,7 +4739,7 @@ function petFollowTick(dt){const p=petOut();if(!p)return;
   if(S.scene!=='town')return;
   petCool.cop-=dt;petCool.walk+=dt;
   if(petCool.walk>120){petCool.walk=0;const W=S.petWalk&&S.petWalk.day===S.day?S.petWalk:(S.petWalk={day:S.day,n:0,f:0});if(W.n<5){W.n++;p.bond=Math.min(100,p.bond+1);if(famOut())loveUp(1);}}
-  if(petCool.cop<=0){const c=copNearPlayer(9+Math.floor(p.bond/25));if(c&&!c.chase){petCool.cop=45;PFOL.bark=1.2;toast(`${p.name} growls low. Cop close by.`,'bad');}}
+  if(petCool.cop<=0){const c=copNearPlayer(9+Math.floor(p.bond/25));if(c&&!c.chase){petCool.cop=45;PFOL.bark=1.2;sfx('bark');toast(`${p.name} growls low. Cop close by.`,'bad');}}
   if(PFOL.bark>0)PFOL.bark-=dt;
   if(petCool.dist>900){petCool.dist=0;const W=S.petWalk&&S.petWalk.day===S.day?S.petWalk:(S.petWalk={day:S.day,n:0,f:0});
     if(W.f<6&&!modalOpen&&rnd()<0.22+p.bond*0.004){W.f++;petFind(p);}}
@@ -4652,7 +4751,7 @@ function petFind(p){PFOL.bark=1.5;const r=rnd(),bb=p.bond/100;
   else if(r<0.52){giveItem('bait',3);flashFind('',`${p.name} digs up a can of worms. +3 bait.`,'#3a8ac0');}
   else{const g=8+Math.floor(rnd()*(30+p.bond*0.6));S.dirty+=g;flashFind('',`${p.name} noses a crumpled ${fmt(g)} out of the gutter.`,'#3a9a3a');}
   S.stats.petFinds=(S.stats.petFinds||0)+1;}
-function flashFind(tier,msg,col){toast((tier?tier+' FIND · ':'')+msg,tier?'lvl':'good');if(tier){const el=document.createElement('div');el.className='findflash';el.style.setProperty('--fc',col);el.textContent=tier+' FIND';document.body.appendChild(el);setTimeout(()=>el.remove(),1600);}}
+function flashFind(tier,msg,col){sfx(tier?'rare':'coin');toast((tier?tier+' FIND · ':'')+msg,tier?'lvl':'good');if(tier){const el=document.createElement('div');el.className='findflash';el.style.setProperty('--fc',col);el.textContent=tier+' FIND';document.body.appendChild(el);setTimeout(()=>el.remove(),1600);}}
 function petDrawTown(ents,ox,oy){const p=petOut();if(p&&!S.driving)ents.push({y:PFOL.y,f:()=>{drawPetAt(p,PFOL.x-ox,PFOL.y-oy,PFOL.face,PFOL.moving,PFOL.wd);if(PFOL.bark>0)bubble(PFOL.x-ox,PFOL.y-oy-16,'!','#e0a020');}});
   if(S.scene==='town'&&strayHere())ents.push({y:STRAY.y,f:()=>drawPetAt(STRAY_P,STRAY.x-ox,STRAY.y-oy,-1,false,0)});}
 function petDrawInterior(ents,ox,oy){petDrawTown(ents,ox,oy);if(!S.pets||S.scene!==homeScene())return;S.pets.forEach((p,i)=>{if(i===S.petOut)return;const q=PETPOS[i];if(!q)return;ents.push({y:q.y,f:()=>drawPetAt(p,q.x-ox,q.y-oy,q.face,q.moving,q.wd)});});}
@@ -4767,7 +4866,7 @@ function creator(isNew,back){
 }
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-window.__g={save,saveText,storeBackup,spr:(L,d,f)=>charSprite(L,d,f).toDataURL(),creator,setNames,nmFix,pawsApp,petMenu,petNight,petFind,petSprite,newPet,PET_TYPES,get S(){return S;},wikiData,csPlay,get CS(){return CS;},csNext,csEnd,closeModal,phoneMenu,cookMenu,crewMenu,carMenu,toggleDrive,raceMenu,lawyerMenu,courtCase,bankMenu,deliveryMenu,calendarApp,bust,dukeNight,seasonName,endDay,genBoard,get npcs(){return npcs;},get fishing(){return fishing;},set fishing(v){fishing=v;},startFishing,fishPress,goInside,addItem,syncSide,copStop,netMenu,peteMenu,familyMenu,famGoOut:w=>famGoOut(w),casino:()=>{closeModal();tblOpen("bj");},casinoRL:()=>{closeModal();tblOpen("rl");},casinoCR:()=>{closeModal();tblOpen("cr");},casinoSL:()=>{closeModal();tblOpen("sl");},sideTalk,heistRun,pawnMenu,slyMenu,journal,mugEvent,CAR_SPOTS,HOUSE_SPOTS,collCount,townFree,findWalk,getInteractable};
+window.__g={save,saveText,storeBackup,AU,soundMenu,musicWant,sfx,spr:(L,d,f)=>charSprite(L,d,f).toDataURL(),creator,setNames,nmFix,pawsApp,petMenu,petNight,petFind,petSprite,newPet,PET_TYPES,get S(){return S;},wikiData,csPlay,get CS(){return CS;},csNext,csEnd,closeModal,phoneMenu,cookMenu,crewMenu,carMenu,toggleDrive,raceMenu,lawyerMenu,courtCase,bankMenu,deliveryMenu,calendarApp,bust,dukeNight,seasonName,endDay,genBoard,get npcs(){return npcs;},get fishing(){return fishing;},set fishing(v){fishing=v;},startFishing,fishPress,goInside,addItem,syncSide,copStop,netMenu,peteMenu,familyMenu,famGoOut:w=>famGoOut(w),casino:()=>{closeModal();tblOpen("bj");},casinoRL:()=>{closeModal();tblOpen("rl");},casinoCR:()=>{closeModal();tblOpen("cr");},casinoSL:()=>{closeModal();tblOpen("sl");},sideTalk,heistRun,pawnMenu,slyMenu,journal,mugEvent,CAR_SPOTS,HOUSE_SPOTS,collCount,townFree,findWalk,getInteractable};
 })();
 </script>
 </body>

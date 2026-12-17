@@ -17,7 +17,7 @@ async def main():
         await pg.wait_for_timeout(300); print('prompt',await pg.inner_text('#prompt'))
         await pg.keyboard.press('e'); await pg.wait_for_timeout(300); print('mt',await pg.inner_text('#mt'),(await pg.inner_text('#foot')).replace('\n',' '))
         for i in range(8):
-            await ev("const b=[...document.querySelectorAll('#foot button')].find(b=>/Duke|Next|Continue|›|…/.test(b.textContent))||document.querySelector('#foot button');b&&b.click()"); await pg.wait_for_timeout(150)
+            await ev("const b=[...document.querySelectorAll('#foot button')].find(b=>/Snorlax|Duke|Next|Continue|›|…/.test(b.textContent))||document.querySelector('#foot button');b&&b.click()"); await pg.wait_for_timeout(150)
         await ev(f"{W}.closeModal()")
         print('duke',await ev(f"JSON.stringify({G}.side.duke)"))
         await ev(f"{G}.side.duke.found=[0,1,2]"); await pg.wait_for_timeout(1500)
