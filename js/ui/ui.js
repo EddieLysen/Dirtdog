@@ -262,6 +262,21 @@ function pauseMenu() {
         pauseMenu();
       },
     },
+    {
+      l: `Cutscenes: ${{ all: 'all', story: 'story only', off: 'off' }[csMode()]}`,
+      f: () => {
+        AU.set.cutscenes = { all: 'story', story: 'off', off: 'all' }[csMode()];
+        auSave();
+        toast(
+          {
+            all: 'Every cutscene plays once.',
+            story: 'Only chapter scenes play. Rewatch any of them in the Memories app.',
+            off: 'Cutscenes are off. Rewatch any of them in the Memories app.',
+          }[csMode()],
+        );
+        pauseMenu();
+      },
+    },
     { l: 'Journal', f: () => journal('story') },
     { l: 'Map', f: () => worldMap() },
     { l: 'How to play', f: guideModal },
