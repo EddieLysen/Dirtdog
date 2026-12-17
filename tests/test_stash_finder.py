@@ -29,11 +29,17 @@ async def main():
         await pg.click("#foot button:has-text('Stashes')"); await pg.wait_for_timeout(150)
         assert await pg.inner_text('#mt')=='Stashes'
         body=await pg.inner_text('#body')
-        for t in ['Alley stash','Trap House','Vacant lot garden','Car trunk','1 ready to harvest','$250']: assert t in body,(t,body)
+        for t in ['Alley stash','Trap House','Vacant lot garden','Car trunk','1 ready','$250']: assert t in body,(t,body)
         assert 'Parked · ' in body
         await pg.screenshot(path='stash_finder.png')
+        # By item: one card per item with where it's kept; empty spots fold into chips
+        await pg.click("#foot button:has-text('By item')"); await pg.wait_for_timeout(100)
+        it=await pg.locator('.st-it',has_text='Alley Kush').inner_text()
+        assert '×19' in it and 'Trap House' in it and 'Car trunk' in it, it
+        await pg.click("#foot button:has-text('By place')"); await pg.wait_for_timeout(100)
+        assert await pg.locator('.st-chip').count()==0, 'no empty spots in this setup'
         # Show the way points the arrow at the Trap House, and clears once you're there
-        await pg.locator('.st-spot',has_text='Trap House').locator("button:has-text('Show the way')").click()
+        await pg.locator('.st-card',has_text='Trap House').locator("button:has-text('Go')").click()
         await pg.wait_for_timeout(100)
         t=await ev(f"{g}.navTarget()")
         assert t['kind']=='Stash' and t['place']=='Trap House', t
