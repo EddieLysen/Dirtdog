@@ -210,19 +210,19 @@ function drawHUD() {
   }
   setHTML('quests', q);
 }
-// Same safeguard as the title screen's New game: confirm, offer an export, and back up the current run first.
+// Saves, waits for the write (up to 4 s), then reloads to the title screen.
+function saveAndQuit() {
+  openModal('Saving…', '<p style="font-size:18px">Saving your game, then back to the title screen.</p>', []);
+  lockModal = true;
+  running = false;
+  Promise.race([save(), new Promise((r) => setTimeout(r, 4000))]).then(() => location.reload());
+}
+// Same safeguard as the title screen's New game: confirm and back up the current run first.
 function startOverMenu() {
   openModal(
     'Start over?',
-    `<p style="font-size:18px">You're on Day ${S.day}. A new game replaces this one.</p><p class="k">Your current game is backed up first. Want your own copy too? Export your save.</p>`,
+    `<p style="font-size:18px">You're on Day ${S.day}. A new game replaces this one.</p><p class="k">Your current game is backed up first.</p>`,
     [
-      {
-        l: 'Export save first',
-        f: () => {
-          save();
-          exportSave();
-        },
-      },
       {
         l: 'Start a new game',
         f: () => {
@@ -260,13 +260,6 @@ function pauseMenu() {
     { l: 'How to play', f: guideModal },
     { l: 'Patch notes', f: () => patchNotes(pauseMenu) },
     {
-      l: 'Export save',
-      f: () => {
-        save();
-        exportSave();
-      },
-    },
-    {
       l: 'Show all panels',
       f: () => {
         UI.all = false;
@@ -294,6 +287,7 @@ function pauseMenu() {
         closeModal();
       },
     },
+    { l: 'Save and quit', f: saveAndQuit },
     { l: 'Start over', f: startOverMenu },
   ]);
 }

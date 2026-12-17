@@ -28,7 +28,7 @@ async def main():
         errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.add_init_script("window.claude={use:async n=>null}"); await pg.add_init_script(FAKE)
         await setup(pg); await pg.goto(GAME); await pg.wait_for_timeout(600)
-        vis=lambda: pg.evaluate("['btnSignIn','btnNew','btnLoad','btnImp'].filter(i=>getComputedStyle(document.getElementById(i)).display!=='none').join(',')")
+        vis=lambda: pg.evaluate("['btnSignIn','btnNew','btnLoad'].filter(i=>getComputedStyle(document.getElementById(i)).display!=='none').join(',')")
         v=await vis(); print('signed out shows',v); assert v=='btnSignIn',v
         # An old browser save from before cloud saves.
         # Build a real pre-cloud save: start a local-mode game in a second page without the fake
@@ -38,7 +38,7 @@ async def main():
         await pg.evaluate("t=>{localStorage.clear();localStorage.setItem('g2g_save',t);localStorage.setItem('g2g_ui',JSON.stringify({q:true}))}",old)
         await pg.reload(); await pg.wait_for_timeout(600)
         await pg.click('#btnSignIn'); await pg.wait_for_timeout(500)
-        v=await vis(); print('signed in shows',v); assert v=='btnNew,btnLoad,btnImp',v
+        v=await vis(); print('signed in shows',v); assert v=='btnNew,btnLoad',v
         st=await pg.evaluate("({fake:JSON.parse(localStorage.getItem('__fake')),old:localStorage.getItem('g2g_save'),ui:localStorage.getItem('g2g_ui')})")
         print('imported day',st['fake']['main']['day'],'local cleared',st['old'] is None and st['ui'] is None,'ui moved',st['fake'].get('ui'))
         assert st['fake']['main']['day']==9 and st['old'] is None and st['fake'].get('ui')=={'q':True}
@@ -61,9 +61,9 @@ async def main():
         await pg.evaluate("[...document.querySelectorAll('#foot button')].find(b=>/This browser/.test(b.textContent)).click()"); await pg.wait_for_timeout(300)
         f=await pg.evaluate("JSON.parse(localStorage.getItem('__fake'))")
         print('picked day',f['main']['day'],'backup day',f['prev']['day']); assert f['main']['day']==3 and f['prev']['day']==9
-        v=await vis(); assert v=='btnNew,btnLoad,btnImp',v
+        v=await vis(); assert v=='btnNew,btnLoad',v
         # Sign out hides the game again.
         await pg.evaluate("[...document.querySelectorAll('#acct a')].find(a=>a.textContent==='Sign out').click()"); await pg.wait_for_timeout(200)
         v=await vis(); print('after sign out',v); assert v=='btnSignIn',v
         print('errs',errs); await b.close()
-asyncio.run(main())
+if __name__=="__main__": asyncio.run(main())

@@ -39,7 +39,7 @@ Players sign in with Google and their progress is saved to their account in Fire
 
 How saves are stored: [docs/firebase-setup.md](docs/firebase-setup.md). What's in a save: [docs/save-format.md](docs/save-format.md).
 
-Use **Export save** (title screen or Esc menu) to get a save file or a copy-and-paste save code, and **Import save** to restore it.
+Use **Save and quit** in the Esc menu to save and go back to the title screen. Save files and save codes (export/import) were removed once saves moved to the player's Google account.
 
 ## Rebuilding the wiki
 
