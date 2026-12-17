@@ -55,7 +55,7 @@ function gainXP(k, n) {
   const a = lvl(k);
   if (a > b) {
     toast(`${SKILLS[k].name} reached level ${a}!`, 'lvl');
-    if (typeof celLevel === 'function') celLevel(k, a);
+    if (typeof celLevel === 'function') celLevel(k, a, b);
   }
 }
 const growDays = (st) => Math.max(2, STRAINS[st].days - (lvl('grow') >= 4 ? 1 : 0) - (S.gear.lights || 0));
