@@ -175,6 +175,21 @@ button.rl i{position:absolute;right:-5px;top:-7px;background:#f5c66a;color:#1a10
 
 .findflash{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%) scale(.6);font:900 54px Nunito,sans-serif;color:var(--fc);text-shadow:0 4px 0 #1a100c,0 0 24px var(--fc);letter-spacing:3px;pointer-events:none;z-index:60;animation:ff 1.6s ease-out forwards}
 @keyframes ff{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}30%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
+
+.cork{background:#b07a44 radial-gradient(#94602e 1px,transparent 1.6px) 0 0/7px 7px;border:10px solid #5a3018;border-radius:6px;box-shadow:inset 0 0 0 2px #3a1e0c,inset 0 6px 14px #0005;padding:18px 14px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px 14px}
+.qnote{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;gap:4px;background:var(--pap);color:#3a2414;padding:14px 12px 30px;min-height:132px;box-shadow:2px 5px 0 #0006;transform:rotate(var(--rot));transition:transform .12s,box-shadow .12s;font:700 14px/1.35 Nunito,sans-serif}
+.qnote::before{content:"";position:absolute;top:-7px;left:50%;width:13px;height:13px;margin-left:-6px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff8,var(--pin) 45%,#0006);box-shadow:0 2px 0 #0007}
+.qnote:hover:not([disabled]),.qnote:focus-visible{transform:rotate(0) translateY(-3px) scale(1.03);box-shadow:3px 9px 0 #0006;outline:none}
+.qnote:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
+.qnote[disabled]{cursor:not-allowed;filter:saturate(.6) brightness(.92)}
+.qnote b{font:900 15px Nunito,sans-serif;color:#2a160c}
+.qnote em{font-style:normal;align-self:flex-start;color:#fff;font-size:11px;font-weight:900;padding:1px 7px;border-radius:4px;margin-top:auto}
+.qnote .stamp{position:absolute;right:8px;bottom:7px;font-style:normal;font-weight:900;font-size:12px;color:#2f7a2f;border:2px solid #2f7a2f;padding:0 5px;border-radius:3px;transform:rotate(-7deg);max-width:62%;text-align:right;background:#ffffff70}
+.qnote.torn{animation:tear .28s ease-in forwards}
+@keyframes tear{to{transform:rotate(14deg) translate(30px,-50px) scale(.85);opacity:0}}
+.qempty{grid-column:1/-1;text-align:center;color:#3a1e0c;font-weight:900;background:#f6e8c8cc;border-radius:6px;padding:14px}
+.qfoot{display:flex;justify-content:space-between;margin-top:8px;font-weight:800;color:#7a5a3a;font-size:14px}
+.qmines{display:flex;gap:8px;flex-wrap:wrap}.qmine{background:#fff8dc;border:2px dashed #a8743a;border-radius:6px;padding:6px 10px;font-size:13px;display:flex;flex-direction:column}.qmine b{font-size:14px}
 </style>
 </head>
 <body>
@@ -1348,8 +1363,13 @@ function drawProps(){
   for(let x=21;x<41;x+=3){if(x>=27&&x<=34)continue;const bx=x*T+4,by=15*T-6;R(bx,by+6,12,3,'rgba(0,0,0,.25)');g.fillStyle='#3f7a35';g.beginPath();g.arc(bx+6,by+3,6,0,7);g.fill();g.fillStyle='#5a9a44';g.beginPath();g.arc(bx+4,by+1,3,0,7);g.fill();}
   {const x=31*T-8,y=20*T-6;R(x,y,32,20,'#5a5a6a');R(x+1,y+1,30,18,'#8a8a9a');R(x+3,y+3,26,14,'#3a6a98');R(x+4,y+4,24,4,'#5a8ac0');R(x+14,y+6,4,6,'#9a9aaa');R(x+15,y+2,2,4,'#c0e0ff');addSolid(x,y,32,20);}
   for(const [bx,by] of [[23.5,20.6],[37,21],[30,23.6]]){const x=bx*T,y=by*T;R(x,y+8,18,2,'rgba(0,0,0,.25)');R(x+1,y,16,3,'#8a5a3a');R(x+1,y,16,1,'#b07a4a');R(x+1,y+4,16,3,'#7a4a2a');R(x+2,y+7,2,3,'#2a2a2a');R(x+14,y+7,2,3,'#2a2a2a');}
-  {const x=BOARD.x*T,y=BOARD.y*T;R(x+1,y+14,20,3,'rgba(0,0,0,.3)');R(x+2,y+4,2,12,'#5a3a2a');R(x+18,y+4,2,12,'#5a3a2a');R(x,y-6,22,14,'#5a3a2a');R(x+1,y-5,20,12,'#b88a5a');
-    for(const [px,py,c] of [[3,-4,'#f3ead8'],[10,-3,'#f5e08a'],[15,-5,'#f3ead8'],[5,1,'#ffd6e8'],[13,1,'#f3ead8']]){R(x+px,y+py,5,5,c);R(x+px+2,y+py,1,1,'#c03a3a');R(x+px+1,y+py+2,3,1,'#8a8a8a');}
+  {const x=BOARD.x*T,y=BOARD.y*T;R(x,y+14,22,3,'rgba(0,0,0,.3)');
+    R(x+2,y+2,3,14,'#4a2a18');R(x+17,y+2,3,14,'#4a2a18');R(x+3,y+2,1,14,'#6a4028');R(x+18,y+2,1,14,'#6a4028');
+    R(x-2,y-15,26,4,'#3a2014');R(x-1,y-15,24,1,'#6a4028');R(x-3,y-12,28,1,'#2a160c');
+    R(x-1,y-11,24,15,'#4a2a18');R(x,y-10,22,13,'#b07a44');
+    for(let k=0;k<26;k++)R(x+1+((k*7)%20),y-9+((k*5)%11),1,1,'#94602e');
+    for(const [px,py,c,pc] of [[2,-9,'#fff8dc','#d8302a'],[8,-8,'#d8f0ff','#2a7ae0'],[14,-9,'#ffe0e8','#e0a020'],[3,-3,'#e8ffd8','#d8302a'],[11,-2,'#fff8dc','#2a7ae0']]){R(x+px,y+py,6,5,c);R(x+px,y+py+4,6,1,shade(c,-.12));R(x+px+1,y+py+2,4,1,'#8a7a6a');R(x+px+2,y+py,1,1,pc);}
+    R(x+17,y-3,4,4,'#f5c66a');R(x+18,y-2,2,2,'#c8641e');
     addSolid(x,y,22,12);}
   for(const [tx,ty] of [[17,10.3],[33,11],[44,14],[20,27],[41,30],[7,27]]){const x=tx*T+4,y=ty*T;R(x,y+9,9,2,'rgba(0,0,0,.3)');R(x,y,8,10,'#3a5a4a');R(x,y,8,2,'#5a7a6a');R(x+2,y+3,1,6,'#2a4a3a');R(x+5,y+3,1,6,'#2a4a3a');addSolid(x,y+4,8,6);}
   for(const [tx,ty] of [[16,14],[44,10.6],[40,27],[20,30.4]]){const x=tx*T+6,y=ty*T+2;R(x-1,y+8,7,2,'rgba(0,0,0,.3)');R(x,y,5,9,'#c03030');R(x-1,y+3,7,2,'#a02020');R(x+1,y,3,1,'#e86060');}
@@ -1663,10 +1683,16 @@ function checkQuests(){
 }
 function boardMenu(){
   if(S.boardDay!==S.day)genBoard();
-  const acts=[];
-  const rows=S.board.map(q=>{acts.push(()=>{if(S.active.length>=3)return toast('You can only juggle 3 quests at once.','bad');baseline(q);S.active.push(q);S.board=S.board.filter(x=>x!==q);toast('Quest accepted: '+q.title);boardMenu();});
-    return `<div class="item"><div><b style="color:var(--amber)">${q.title}</b><br>${q.short}<br><span class="k">Reward: ${rewardStr(q.rw)}, +${q.xp[1]} ${SKILLS[q.xp[0]].name} XP</span></div><button class="mini" data-a="${acts.length-1}" ${S.active.length>=3?'disabled':''}>Take it</button></div>`;}).join('');
-  openModal('Quest board',`<p class="k">Notes pinned up overnight. New ones every morning. Active: ${S.active.length}/3.</p>${rows||'<p>Nothing left today. Check back tomorrow.</p>'}`,[closeBtn],acts);
+  const acts=[];const SC={grow:'#3a9a3a',hustle:'#c8641e',player:'#8a5ab8',thief:'#4a6a8a',chem:'#c03a8a',fish:'#2a7ac0'};
+  const PAP=['#fff8dc','#e2f2ff','#ffe4ea','#eaffdc','#fff0c8','#efe6ff'],PIN=['#d8302a','#2a7ae0','#e0a020','#3a9a3a'];
+  const full=S.active.length>=3;
+  const notes=S.board.map((q,i)=>{acts.push(()=>{if(S.active.length>=3)return toast('You can only juggle 3 quests at once.','bad');const el=document.querySelector(`.qnote[data-a="${i}"]`);if(el)el.classList.add('torn');
+      setTimeout(()=>{baseline(q);S.active.push(q);S.board=S.board.filter(x=>x!==q);toast('Quest accepted: '+q.title,'good');typeof sfx==='function'&&sfx('paper');boardMenu();},260);});
+    const rot=((i*37)%7-3)*0.9;const sk=q.xp[0];
+    return `<button class="qnote" data-a="${acts.length-1}" ${full?'disabled':''} style="--rot:${rot}deg;--pap:${PAP[i%PAP.length]};--pin:${PIN[i%PIN.length]}"><b>${q.title}</b><span>${q.short}</span><em style="background:${SC[sk]||'#7a5a3a'}">${SKILLS[sk].name} +${q.xp[1]}</em><i class="stamp">${rewardStr(q.rw)}</i></button>`;}).join('');
+  const mine=S.active.map(q=>`<div class="qmine"><b>${q.title}</b><span>${q.short}</span></div>`).join('');
+  openModal('Quest board',`<div class="cork">${notes||'<div class="qempty">Nothing pinned up. New notes go up every morning.</div>'}</div>
+    <div class="qfoot"><span>${full?'Your pockets are full: finish a job first.':'Click a note to tear it off.'}</span><span>Taken ${S.active.length}/3</span></div>${mine?`<div class="lbl" style="margin-top:10px">In your pocket</div><div class="qmines">${mine}</div>`:''}`,[closeBtn],acts);
 }
 const LOOKS=()=>({...Object.fromEntries(Object.entries(CONTACTS).map(([k,c])=>[c.name,c.look])),Jenn:JENN,Nathan:NATHAN,Candy:LK.candy,Rex:LK.rex,Kane:LK.kane});
 function portraitOf(name){const L=LOOKS()[name];if(!L)return '';try{return `<img class="por" alt="" src="${charSprite(L,'down',0).toDataURL()}">`;}catch(e){return '';}}
