@@ -142,7 +142,7 @@ function updateFishing(dt) {
     return;
   }
   if (F.phase === 'game') {
-    const hold = keys.e || keys[' '] || mouseDown,
+    const hold = holdInput(),
       f = F.fish,
       d = f.diff,
       dm = d <= 5 ? d : 5 + (d - 5) * 0.12;

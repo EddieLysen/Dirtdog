@@ -62,10 +62,11 @@ function update(dt) {
     updateFishing(dt);
     S.moving = false;
   } else {
-    let dx = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0),
-      dy = (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0);
+    const mv = moveInput();
+    let dx = mv.x,
+      dy = mv.y;
     const driving = S.driving && S.scene === 'town' && myCar();
-    const wantRun = !driving && keys.shift && (dx || dy);
+    const wantRun = !driving && runInput() && (dx || dy);
     if (wantRun && S.energy < 15 && !MV.tiredWarn) {
       MV.tiredWarn = true;
       toast('Too tired to run. Eat something or get some sleep.', 'bad');

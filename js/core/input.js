@@ -1,72 +1,58 @@
 'use strict';
 // ---------- INPUT ----------
+// Keyboard and mouse. Keys map to the action names in actions.js; held keys
+// stay in `keys` for moveInput(), runInput() and holdInput().
 const keys = {};
 let mouseDown = false;
+const KEYMAP = {
+  e: 'use',
+  ' ': 'use',
+  escape: 'back',
+  p: 'phone',
+  i: 'backpack',
+  tab: 'backpack',
+  j: 'journal',
+  m: 'map',
+  c: 'wardrobe',
+  v: 'drive',
+  h: 'hud',
+  n: 'music',
+};
+function pressFoot(n) {
+  const b = document.querySelectorAll('#foot button')[n - 1];
+  if (b && !b.disabled) b.click();
+}
 addEventListener('keydown', (e) => {
   if ($('title').style.display !== 'none') return;
-  const k = e.key.toLowerCase();
+  const k = e.key.toLowerCase(),
+    a = KEYMAP[k];
   if (CS) {
-    if (k === 'escape') csEnd();
-    else if ([' ', 'enter', 'e'].includes(k)) csNext();
+    act(k === 'enter' ? 'use' : a);
     e.preventDefault();
     return;
   }
-  if (phoneOn && !lockModal && (k === 'p' || k === 'escape')) {
-    closeModal();
+  if (phoneOn && !lockModal && (a === 'phone' || a === 'back')) {
+    act(a);
     e.preventDefault();
     return;
   }
   if (modalOpen) {
-    if (lockModal) {
-      if (/^[1-9]$/.test(k)) {
-        const b = document.querySelectorAll('#foot button')[+k - 1];
-        if (b && !b.disabled) b.click();
-      }
-      return;
-    }
-    if (k === 'escape' || ((k === 'j' || k === 'i' || k === 'tab' || k === 'c' || k === 'm') && panelOpen)) {
-      closeModal();
+    if (!lockModal && (a === 'back' || (PANEL_ACTS.includes(a) && panelOpen))) {
+      act(a);
       e.preventDefault();
-    } else if (/^[1-9]$/.test(k)) {
-      const b = document.querySelectorAll('#foot button')[+k - 1];
-      if (b && !b.disabled) b.click();
-    }
+    } else if (/^[1-9]$/.test(k)) pressFoot(+k);
     return;
   }
-  if (e.repeat && (k === 'e' || k === ' ')) return;
+  if (e.repeat && a === 'use') return;
   keys[k] = true;
   if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ', 'tab'].includes(k)) e.preventDefault();
   if (fishing) {
-    if (k === 'e' || k === ' ') fishPress();
-    if (k === 'escape') endFishing('You reel in.');
+    if (a === 'use' || a === 'back') act(a);
     return;
   }
   const ki = KB.indexOf(e.key);
-  if (ki >= 0) {
-    S.hot = ki;
-    return;
-  }
-  if (k === 'e' || k === ' ') interact();
-  if (k === 'h') {
-    UI.all = !UI.all;
-    if (!UI.all) UI.help = false;
-    uiSave();
-    toast(UI.all ? 'HUD hidden. Press H to bring it back.' : 'HUD shown.');
-  }
-  if (k === 'j') journal('story');
-  if (k === 'm') worldMap();
-  if (k === 'c') wardrobe();
-  if (k === 'p') phoneMenu();
-  if (k === 'v') toggleDrive();
-  if (k === 'n') {
-    auInit();
-    AU.set.music = !AU.set.music;
-    auSave();
-    auVol();
-    toast(AU.set.music ? 'Music on.' : 'Music off. Press N to turn it back on.');
-  }
-  if (k === 'i' || k === 'tab') invMenu();
-  if (k === 'escape') pauseMenu();
+  if (ki >= 0) return act('slot', ki);
+  if (a) act(a);
 });
 addEventListener('keyup', (e) => {
   keys[e.key.toLowerCase()] = false;
@@ -74,12 +60,12 @@ addEventListener('keyup', (e) => {
 addEventListener('blur', () => {
   for (const k in keys) keys[k] = false;
   mouseDown = false;
+  padClear();
 });
 cv.addEventListener('mousedown', (e) => {
   if (modalOpen || !running) return;
   mouseDown = true;
-  if (fishing) fishPress();
-  else interact();
+  act('use');
 });
 addEventListener('mouseup', () => {
   mouseDown = false;
@@ -88,7 +74,7 @@ cv.addEventListener(
   'wheel',
   (e) => {
     if (modalOpen || !running) return;
-    S.hot = (S.hot + (e.deltaY > 0 ? 1 : 11)) % 12;
+    act('slotStep', e.deltaY > 0 ? 1 : -1);
     e.preventDefault();
   },
   { passive: false },

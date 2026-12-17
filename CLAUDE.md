@@ -6,7 +6,7 @@ The game is `index.html` (markup only) plus the styles in `css/` and the scripts
 
 - `css/`: one file per part of the screen (base, hud, modal, phone, tables, cutscene, title...).
 - `js/`: plain scripts, not ES modules, loaded in the order listed in `index.html`. They share one global scope, so a name defined in one file can be used in any other. There is no build step, and the game still runs straight from disk.
-  - `core/` cloud saves (`cloud.js`, loads first), canvas setup, helpers, time, input, audio · `data/` map, items, wardrobe and other tables · `state/` save state, migrations, inventory, skills, perks
+  - `core/` cloud saves (`cloud.js`, loads first), canvas setup, helpers, time, actions (every player command, shared by keyboard and touch), input, audio · `data/` map, items, wardrobe and other tables · `state/` save state, migrations, inventory, skills, perks
   - `art/` all pixel art, drawn in code (there are no image files) · `world/` entities, interactions, buildings, update, render
   - `systems/` quests, fishing, crime, stocks, side stories and other gameplay · `life/` phone-era systems: seasons, cooking, crew, cars, court, the rival boss, pets
   - `casino/` the casino, its full-screen tables and classic slots · `ui/` menus, journal, tutorial, guide, phone UI, cutscenes, character creator
