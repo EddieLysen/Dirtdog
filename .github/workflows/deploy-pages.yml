@@ -60,9 +60,12 @@ jobs:
           stage() {  # stage <checkout> <dest>
             mkdir -p "$2"
             cp "$1/index.html" "$2/"
-            for d in css js; do [ -d "$1/$d" ] && cp -r "$1/$d" "$2/"; done
+            for d in css js icons; do [ -d "$1/$d" ] && cp -r "$1/$d" "$2/"; done
+            for f in manifest.webmanifest sw.js; do [ -f "$1/$f" ] && cp "$1/$f" "$2/"; done
             cp -r "$1/wiki" "$2/wiki"
             v="$(git -C "$1" rev-parse --short=8 HEAD)"
+            # the service worker's cache is named for the build, so each deploy starts a fresh one
+            [ -f "$2/sw.js" ] && sed -i "s/__BUILD__/$v/" "$2/sw.js"
             sed -E -i "s#(href=\"css/[^\"?]+\.css|src=\"js/[^\"?]+\.js)\"#\1?v=$v\"#g" "$2/index.html"
           }
           declare -f stage > stage.sh
@@ -81,6 +84,7 @@ jobs:
           { echo _site/dev/index.html; [ -d _site/dev/js ] && find _site/dev/js -name '*.js'; } \
             | xargs sed -i -e "s/'g2g_/'g2g_dev_/g"
           sed -i -e "s|<title>|<title>[DEV] |" _site/dev/index.html
+          [ -f _site/dev/manifest.webmanifest ] && sed -i -e 's/"name": "Dirtdogs"/"name": "Dirtdogs DEV"/; s/"short_name": "Dirtdogs"/"short_name": "Dirtdogs DEV"/' _site/dev/manifest.webmanifest
           if grep -rq --include='*.js' --include='*.html' --exclude-dir=wiki "'g2g_save'" _site/dev; then
             echo "::error::dev build still uses the live save key"; exit 1
           fi
