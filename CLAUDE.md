@@ -12,6 +12,7 @@ The game is `index.html` (markup only) plus the styles in `css/` and the scripts
   - `casino/` the casino, its full-screen tables and classic slots · `ui/` menus, journal, tutorial, guide, phone UI, cutscenes, character creator, touch controls (`touch.js`, styles in `css/touch.css`; add `?touch=1` to the address to try them on a desktop)
   - `test-hook.js` exposes `window.__g` for the tests and the wiki exporter. Keep its names working.
   - `main.js` starts the game. It loads last.
+- `css/theme-noir.css` is generated from the parchment CSS by `python tools/theme/gen_noir.py` (hand-written noir rules live in `tools/theme/noir-base.css`). Rerun it after changing colors in `css/`; `test_ui_theme` fails if it's stale.
 - Load order matters only for code that runs as a file loads (top-level statements). A function can call anything, but top-level code can only use files listed before it.
 - New file: start it with `'use strict';` and add a `<script src>` line to `index.html` in the right place. `tests/test_file_layout.py` fails if a file isn't linked.
 

@@ -50,6 +50,11 @@ function closeModal() {
   hotSig = '';
 }
 const closeBtn = { l: 'Leave', f: closeModal };
+// Menus and HUD: neon noir by default, the original parchment look as a setting.
+const uiTheme = () => (AU.set.theme === 'parchment' ? 'parchment' : 'noir');
+function applyTheme() {
+  document.body.classList.toggle('noir', uiTheme() === 'noir');
+}
 function toast(msg, cls = '') {
   if (performance.now() < devQuietUntil) return;
   if (cls === 'lvl') sfx('level');
@@ -287,6 +292,15 @@ function pauseMenu() {
             ? 'Fights resolve instantly with the odds shown.'
             : 'Fights are real-time brawls.',
         );
+        pauseMenu();
+      },
+    },
+    {
+      l: `Look: ${uiTheme() === 'noir' ? 'neon noir' : 'parchment'}`,
+      f: () => {
+        AU.set.theme = uiTheme() === 'noir' ? 'parchment' : 'noir';
+        auSave();
+        applyTheme();
         pauseMenu();
       },
     },
