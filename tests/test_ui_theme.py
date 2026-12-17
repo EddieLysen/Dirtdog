@@ -19,6 +19,13 @@ async def main():
         assert await ev("document.body.classList.contains('noir')")
         bg=await ev("getComputedStyle(document.getElementById('hud')).backgroundImage")
         assert '23, 16, 38' in bg or '26, 18, 41' in bg, bg
+        # timing bars (pickpocket, locks, cooking heat) keep a gold zone and a white marker in noir
+        await ev("lockGame({title:'Pick',text:'x',pins:3},()=>{})"); await pg.wait_for_timeout(100)
+        z=await ev("getComputedStyle(document.getElementById('lkz')).backgroundImage")
+        m=await ev("getComputedStyle(document.getElementById('lkm')).backgroundColor")
+        assert '255, 223, 138' in z, z
+        assert m=='rgb(255, 255, 255)', m
+        await ev(f"{g}.closeModal()"); await pg.wait_for_timeout(100)
         await ev(f"{g}.pauseMenu('settings')"); await pg.locator(".pm-row", has_text='Look').locator("button:has-text('Parchment')").click(); await pg.wait_for_timeout(100)
         assert not await ev("document.body.classList.contains('noir')")
         assert await pg.locator(".pm-row", has_text='Look').locator("button.on").inner_text()=='Parchment'

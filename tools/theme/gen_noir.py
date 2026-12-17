@@ -5,6 +5,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 FILES = ['base', 'controls', 'hud', 'modal', 'panels', 'overlays', 'touch', 'tables']
 HEX = re.compile(r'#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b')
 RGBA = re.compile(r'rgba?\(([^)]*)\)')
+# Minigame parts whose colors are the mechanic (gold zone, marker, hit/miss lights). The recolor would turn
+# them dark and unreadable, so they are left out here and styled by hand in noir-base.css.
+KEEP = {'.lockbar.good', '.lockbar.bad', '.lkzone', '.lkmark', '.pin', '.pin.on', '.cgbeats i.ok', '.cgbeats i.no'}
 
 def parse(h):
     h = h.lstrip('#')
@@ -108,7 +111,7 @@ def convert(css):
             inner = convert(body)
             if inner.strip(): res.append(f'{sel} {{\n{inner}}}\n')
             continue
-        if sel.startswith('@'): continue
+        if sel.startswith('@') or sel in KEEP: continue
         decls = []
         for d in body.split(';'):
             if ':' not in d: continue
