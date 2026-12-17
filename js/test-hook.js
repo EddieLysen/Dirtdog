@@ -1,0 +1,208 @@
+'use strict';
+function wikiData() {
+  const icons = {},
+    info = {};
+  for (const id in ITEMS) {
+    try {
+      icons[id] = icon(id);
+    } catch (e) {}
+    try {
+      const I = itemInfo(id);
+      info[id] = { cat: I.cat[0], col: I.cat[1], what: I.what, help: I.help, where: I.where, value: I.value };
+    } catch (e) {}
+  }
+  const por = (L) => charSprite(L, 'down', 0).toDataURL();
+  const rtx = (c) =>
+    [crossTxt(c.req), c.races ? c.races + ' street races won' : '', c.needTxt || '']
+      .filter(Boolean)
+      .join(' · ');
+  return JSON.parse(
+    JSON.stringify({
+      items: ITEMS,
+      icons,
+      info,
+      strains: STRAINS,
+      hard: HARD,
+      unl: UNL,
+      fish: FISH,
+      rods: RODS,
+      baits: BAITS,
+      gear: GEAR,
+      props: PROPS,
+      skills: SKILLS,
+      perks: PERKS,
+      caps: CAPS,
+      xpl: XPL,
+      ranks: RANKS,
+      trinkets: TRINKETS,
+      weapons: WEAPONS,
+      loot: LOOT,
+      wear: WEAR,
+      furn: FURN,
+      cars: CARS.map((c) => ({ ...c, pic: carPic(c), reqTxt: rtx(c) })),
+      meals: MEALS,
+      crew: CREW_ROLES,
+      side: SKEYS2.map((k) => ({
+        k,
+        t: SIDE[k].t,
+        need: SIDE[k].need,
+        rw: SIDE[k].rw,
+        steps: SIDE[k].steps.map((s) => ({ t: s.t, d: s.d })),
+      })),
+      story: STORY.map((c) => ({
+        t: c.t,
+        intro: c.intro,
+        prod: c.prod,
+        steps: c.steps.map((s) => ({ t: s.t, d: s.d })),
+      })),
+      districts: DISTRICTS,
+      gates: GATE_INFO,
+      contacts: Object.entries(CONTACTS).map(([k, c]) => ({
+        k,
+        name: c.name,
+        spot: c.spot,
+        por: por({ ...c.look, id: 'w' + k }),
+      })),
+      fam: {
+        Jenn: por(JENN),
+        Nathan: por(NATHAN),
+        'Nicky Snorlax': por(LK.duke),
+        Candy: por(LK.candy),
+        Rex: por(LK.rex),
+        Kane: por(LK.kane),
+        Dez: por(RACERS.dez.look),
+        Valentina: por(RACERS.val.look),
+      },
+      chals: CHALS.map((c) => ({ id: c.id, name: c.name, unit: c.unit, tiers: c.tiers, sk: c.sk })),
+      coll: COLL.map((c) => ({ name: c.name, rw: c.rw, n: c.ids().length })),
+      stocks: STOCKS2,
+      marks: MARKS,
+      fest: FEST,
+      guide: GUIDE,
+      keepsakes: KEEPSAKES,
+      cs: CS_LIST,
+      deliv: DELIV,
+      racers: RACERS,
+      famM: FAM_M,
+    }),
+  );
+}
+$('cs').onclick = () => csNext();
+
+window.__g = {
+  save,
+  saveText,
+  storeBackup,
+  openCrate,
+  giveCrate,
+  bigScore,
+  paydayModal,
+  achTab,
+  ACH,
+  NEWT,
+  hangarMenu,
+  tealMenu,
+  ferryMenu,
+  FERRY,
+  dinerMenu: () => dinerMenu({ name: 'ROUTE 9 DINER' }),
+  chopMenu,
+  resortMenu,
+  yachtMenu,
+  pitMenu,
+  hangarMenu,
+  prizeMenu,
+  poolGame,
+  dartGame,
+  jukebox,
+  frenzyMult,
+  DISTRICTS,
+  AU,
+  soundMenu,
+  musicWant,
+  sfx,
+  spr: (L, d, f) => charSprite(L, d, f).toDataURL(),
+  creator,
+  setNames,
+  nmFix,
+  pawsApp,
+  petMenu,
+  petNight,
+  petFind,
+  petSprite,
+  newPet,
+  PET_TYPES,
+  get S() {
+    return S;
+  },
+  wikiData,
+  csPlay,
+  get CS() {
+    return CS;
+  },
+  csNext,
+  csEnd,
+  closeModal,
+  phoneMenu,
+  cookMenu,
+  crewMenu,
+  carMenu,
+  toggleDrive,
+  raceMenu,
+  lawyerMenu,
+  courtCase,
+  bankMenu,
+  deliveryMenu,
+  calendarApp,
+  bust,
+  dukeNight,
+  seasonName,
+  endDay,
+  genBoard,
+  get npcs() {
+    return npcs;
+  },
+  get fishing() {
+    return fishing;
+  },
+  set fishing(v) {
+    fishing = v;
+  },
+  startFishing,
+  fishPress,
+  goInside,
+  addItem,
+  syncSide,
+  copStop,
+  netMenu,
+  peteMenu,
+  familyMenu,
+  famGoOut: (w) => famGoOut(w),
+  casino: () => {
+    closeModal();
+    tblOpen('bj');
+  },
+  casinoRL: () => {
+    closeModal();
+    tblOpen('rl');
+  },
+  casinoCR: () => {
+    closeModal();
+    tblOpen('cr');
+  },
+  casinoSL: () => {
+    closeModal();
+    tblOpen('sl');
+  },
+  sideTalk,
+  heistRun,
+  pawnMenu,
+  slyMenu,
+  journal,
+  mugEvent,
+  CAR_SPOTS,
+  HOUSE_SPOTS,
+  collCount,
+  townFree,
+  findWalk,
+  getInteractable,
+};

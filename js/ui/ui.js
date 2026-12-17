@@ -1,0 +1,262 @@
+'use strict';
+// ---------- UI ----------
+let modalOpen = false,
+  panelOpen = false,
+  lockModal = false;
+function openModal(title, html, btns = [], acts = []) {
+  if (phoneOn) return phoneApp(title, html, btns, acts);
+  modalOpen = true;
+  panelOpen = false;
+  for (const k in keys) keys[k] = false;
+  $('mt').textContent = title;
+  $('body').innerHTML = html;
+  const f = $('foot');
+  f.innerHTML = '';
+  btns.forEach((b, i) => {
+    const el = document.createElement('button');
+    el.textContent = (i < 9 ? i + 1 + '. ' : '') + b.l;
+    el.disabled = !!b.dis;
+    if (b.on) el.className = 'on';
+    el.onclick = () => {
+      sfx('click');
+      b.f();
+    };
+    f.appendChild(el);
+  });
+  $('body')
+    .querySelectorAll('[data-a]')
+    .forEach((el) => {
+      el.onclick = () => acts[+el.dataset.a]();
+    });
+  $('modal').style.display = 'flex';
+}
+function closeModal() {
+  if (phoneOn) {
+    phoneOn = false;
+    $('phone').style.display = 'none';
+  }
+  stkView = false;
+  lockModal = false;
+  modalOpen = false;
+  panelOpen = false;
+  $('modal').style.display = 'none';
+  hotSig = '';
+}
+const closeBtn = { l: 'Leave', f: closeModal };
+function toast(msg, cls = '') {
+  if (cls === 'lvl') sfx('level');
+  else if (cls === 'good') sfx('coin');
+  else if (cls === 'bad') sfx('bad');
+  const box = $('toasts');
+  for (const el of box.children)
+    if (el.dataset.m === msg) {
+      el.remove();
+    }
+  const t = document.createElement('div');
+  t.className = 'toast pnl ' + cls;
+  t.dataset.m = msg;
+  const ic = { bad: '!', good: '✓', lvl: '★' }[cls] || '•';
+  t.innerHTML = `<span class="tic">${ic}</span><span></span>`;
+  t.lastChild.textContent = msg;
+  box.appendChild(t);
+  setTimeout(
+    () => {
+      t.style.opacity = '0';
+      t.style.transform = 'translateY(-6px)';
+      setTimeout(() => t.remove(), 300);
+    },
+    cls === 'lvl' ? 5200 : 3800,
+  );
+  while (box.children.length > 3) box.firstChild.remove();
+}
+function pay(n) {
+  if (S.dirty >= n) {
+    S.dirty -= n;
+    return true;
+  }
+  if (S.dirty + S.clean >= n) {
+    S.clean -= n - S.dirty;
+    S.dirty = 0;
+    return true;
+  }
+  return false;
+}
+const bar = (v, c) => `<div class="bar"><i style="width:${clamp(v, 0, 100)}%;background:${c}"></i></div>`;
+let hudSig = {};
+function setHTML(id, h) {
+  if (hudSig[id] !== h) {
+    hudSig[id] = h;
+    $(id).innerHTML = h;
+  }
+}
+const UI = (() => {
+  if (CLOUD) return {};
+  try {
+    return JSON.parse(localStorage.getItem('g2g_ui')) || {};
+  } catch (e) {
+    return {};
+  }
+})(); // cloud settings arrive after sign-in
+function uiSave() {
+  if (CLOUD) return Cloud.saveUI({ ...UI });
+  try {
+    localStorage.setItem('g2g_ui', JSON.stringify(UI));
+  } catch (e) {}
+}
+function uiApply() {
+  const all = !!UI.all;
+  const show = (id, v) => {
+    const el = $(id);
+    const d = v ? '' : 'none';
+    if (el.style.display !== d) el.style.display = d;
+  };
+  show('hud', !all && !UI.hud);
+  show('quests', !all && !UI.q);
+  show('clock', !all);
+  show('help', !all && !UI.help);
+  show('hudTog', !all);
+  show('qTog', !all);
+  const ht = $('hudTog'),
+    qt = $('qTog');
+  ht.classList.toggle('min', !!UI.hud);
+  qt.classList.toggle('min', !!UI.q);
+  const hTxt = UI.hud
+    ? `▸ <b style="color:var(--red)">${fmt(S.dirty)}</b> · <b style="color:var(--green)">${fmt(S.clean)}</b> · Heat ${Math.round(S.heat)}`
+    : '–';
+  if (ht.dataset.t !== hTxt) {
+    ht.dataset.t = hTxt;
+    ht.innerHTML = hTxt;
+  }
+  const qTxt = UI.q ? 'Goals ◂' : '–';
+  if (qt.dataset.t !== qTxt) {
+    qt.dataset.t = qTxt;
+    qt.innerHTML = qTxt;
+  }
+}
+function drawHUD() {
+  uiApply();
+  tutTick();
+  setHTML(
+    'hud',
+    `
+  <div class="row"><span class="lbl">Dirty</span><span class="money" style="color:var(--red)">${fmt(S.dirty)}</span></div>
+  <div class="row"><span class="lbl">Clean</span><span class="money" style="color:var(--green)">${fmt(S.clean)}</span></div>
+  ${S.chips ? `<div class="row"><span class="lbl">Chips</span><span class="money" style="color:var(--amber)">${fmt(S.chips)}</span></div>` : ''}
+  <div class="lbl" style="margin-top:8px">Energy</div>${bar(Math.round(S.energy), 'linear-gradient(#9ae86a,#4fa832)')}
+  <div class="lbl">Heat${S.heatFloor && S.day <= S.heatFloor.until ? ' <span style="color:var(--red)">· wanted</span>' : ''}</div>${bar(Math.round(S.heat), S.heat > 60 ? 'linear-gradient(#ff7a5a,#d0301e)' : S.heat > 30 ? 'linear-gradient(#ffb05a,#e0702a)' : 'linear-gradient(#ffe08a,#e0b040)')}
+  <div class="sk">${Object.keys(SKILLS)
+    .map(
+      (k) =>
+        `<div><b>${lvl(k)}</b><span>${{ grow: 'Grow', hustle: 'Hustle', player: 'Player', fish: 'Fish', thief: 'Thief', chem: 'Chem' }[k]}</span></div>`,
+    )
+    .join('')}</div>
+  <div class="row" style="margin-top:8px"><span class="lbl">Completion</span><span style="font-weight:900;font-size:15px;color:var(--wood2)">${completion().toFixed(1)}%</span></div>${bar(completion(), 'linear-gradient(90deg,#e8a040,#ff6fd8,#5ac8d8)')}`,
+  );
+  setHTML(
+    'clock',
+    `<div class="lbl">${seasonName()} ${seasonDay()} · Day ${S.day}${S.unread ? ` · <span style="color:var(--cyan)">✉${S.unread}</span>` : ''}</div><div class="big">${clockStr()}</div><div style="color:var(--pink);font-weight:700">${RANKS[rankIdx()][1]}${S.cred ? ` <span style="color:var(--cyan)">· ${S.cred} Cred</span>` : ''}</div><div class="k" style="font-weight:600">${S.scene === 'town' ? curDist().name : INTERIORS[S.scene].name}${S.rain && darkness() > 0.2 ? ' · rain' : ''}</div>`,
+  );
+  const m = curStep(),
+    ch = STORY[S.story.ch];
+  const row = (tag, col, title, desc) =>
+    `<div class="q"><div class="lbl" style="color:${col}">${tag}</div><div style="font-weight:700">${title}</div>${desc ? `<div class="qd">${desc}</div>` : ''}</div>`;
+  let q = m
+    ? row(`Chapter ${S.story.ch + 1} · ${ch.t}`, 'var(--amber)', m.t, m.d)
+    : row('Story', 'var(--amber)', 'Story complete', 'The city is yours. Keep stacking.');
+  const sq = typeof sideCurrent === 'function' ? sideCurrent() : null;
+  if (sq) q += row(`Side · ${sq.q.t}`, 'var(--cyan)', sq.s.t, sq.s.d);
+  {
+    const bs = bigScore();
+    if (bs)
+      q += row(
+        `Today's big score${bs.streak > 1 ? ` · ${bs.streak} day streak` : ''}`,
+        '#c8641e',
+        bs.done ? 'Done! Crate earned.' : `${bs.label} (${Math.min(bs.prog, bs.target)}/${bs.target})`,
+        bs.done
+          ? 'Open it in Journal → Achievements.'
+          : `Reward: ${bs.crate} crate. Streaks give better crates.`,
+      );
+  }
+  {
+    const fm = famMissionCur();
+    if (fm) q += row('Family', '#2a8a7a', fm.def.t, fm.def.d);
+    else if (famOut())
+      q += row(
+        'Family',
+        '#2a8a7a',
+        `Out with ${famWho()}`,
+        "They head home at 9pm. No business while they're with you.",
+      );
+  }
+  if (S.family.owed > 0)
+    q += row(
+      'Child support',
+      'var(--red)',
+      `${fmt(S.family.owed)} due Day ${S.family.due}`,
+      'Pay Jess on Fifth Street or she calls the police.',
+    );
+  for (const a of S.active) {
+    const [p, goal] = qProg(a);
+    q += row(
+      'Quest',
+      'var(--wood)',
+      `${a.title}${goal > 1 ? ` · ${Math.min(p, goal)}/${goal}` : ''}`,
+      a.short,
+    );
+  }
+  setHTML('quests', q);
+}
+function pauseMenu() {
+  openModal('Paused', `<p>Day ${S.day}. Progress saves automatically every time you sleep.</p>`, [
+    { l: 'Resume', f: closeModal },
+    { l: 'Backpack', f: invMenu },
+    { l: 'Wardrobe', f: wardrobe },
+    { l: 'Mirror & names', f: () => creator(false) },
+    { l: 'Sound', f: soundMenu },
+    { l: 'Journal', f: () => journal('story') },
+    { l: 'Map', f: () => worldMap() },
+    { l: 'How to play', f: guideModal },
+    {
+      l: 'Export save',
+      f: () => {
+        save();
+        exportSave();
+      },
+    },
+    {
+      l: 'Show all panels',
+      f: () => {
+        UI.all = false;
+        UI.hud = false;
+        UI.q = false;
+        UI.help = false;
+        UI.tut = false;
+        uiSave();
+        closeModal();
+      },
+    },
+    {
+      l: 'Restart tutorial',
+      f: () => {
+        closeModal();
+        tutStart();
+        tutSig = '';
+      },
+    },
+    {
+      l: 'Save now',
+      f: () => {
+        save();
+        toast('Saved');
+        closeModal();
+      },
+    },
+    {
+      l: 'Start over',
+      f: () => {
+        closeModal();
+        startNew();
+      },
+    },
+  ]);
+}
