@@ -47,13 +47,13 @@ Object.assign(SIDE, {
   teal: {
     gen: true,
     t: "Last Call at Teal's",
-    need: 'Meet Teal (Chapter 8), or visit her tavern after Chapter 5.',
+    need: 'Meet Teal (Chapter 8), or visit his tavern after Chapter 5.',
     avail: () => S.story.ch >= 5 && !!(S.visited && S.visited.board),
     rw: "Co-ownership of Teal's (clean income, launders cash), Teal's Bottle Opener",
     steps: [
       {
         t: 'Trouble at the bar',
-        d: "Teal looks like she hasn't slept. Talk to her at Teal's Tavern.",
+        d: "Teal looks like he hasn't slept. Talk to him at Teal's Tavern.",
         talk: 'teal',
         lines: [
           'Teal is counting the register for the third time.',
@@ -73,7 +73,7 @@ Object.assign(SIDE, {
       },
       {
         t: 'Anniversary party',
-        d: "Teal's turns 35 this week. Teal wants a party that brings people back. Bring her 10 bags of Gutter Glue and 5 fish for the fry.",
+        d: "Teal's turns 35 this week. Teal wants a party that brings people back. Bring him 10 bags of Gutter Glue and 5 fish for the fry.",
         talk: 'teal',
         need: { id: 'bag_glue', n: 10 },
         needLine: '"Ten bags of Glue and five fish, any kind. That\'s a party."',

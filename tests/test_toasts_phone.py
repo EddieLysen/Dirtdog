@@ -60,6 +60,8 @@ async def phone(p,dev):
     await ev("closeModal();window.__g.journal()"); await pg.wait_for_timeout(300)
     await ev("toast('One','good');toast('Two','good');toast('Three, which is a much longer notification that would wrap onto more lines than one','good')"); await pg.wait_for_timeout(300)
     assert await vis()==1, ('one at a time in a menu', await vis())
+    # let the toast's pop-in finish (it starts 6px lower), or a slow runner measures it mid-slide
+    await pg.wait_for_function("[...document.querySelectorAll('#toasts .toast')].every(e=>e.getAnimations().every(a=>a.playState!=='running'))", timeout=3000)
     t=[x for x in await ev(RECTS,'#toasts .toast') ][-1]
     assert t[3]<=vh and t[1]>vh*0.75 and t[3]-t[1]<40, (dev,'menu notification should be one line at the bottom',t,vh)
     await pg.screenshot(path=os.path.join(SHOTS,f'toasts_phone_{tag}_menu.png'))

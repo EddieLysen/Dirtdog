@@ -16,7 +16,7 @@ async def main():
         await ev("[...document.querySelectorAll('#foot button')].find(b=>b.textContent.includes('Furniture')).click()"); await pg.wait_for_timeout(300)
         await pg.screenshot(path='h_shop.png')
         for nm in ['Sofa','TV stand','Woven rug','Aquarium','Arcade','Floor lamp','Potted fern','Neon sign']:
-            await ev(f"[...document.querySelectorAll('#body .item')].find(d=>d.textContent.includes('{nm}')).querySelector('button').click()"); await pg.wait_for_timeout(80)
+            await ev(f"[...document.querySelectorAll('#body .sc')].find(d=>d.textContent.includes('{nm}')).click()"); await pg.wait_for_timeout(80)
         await ev("document.querySelector('#foot button:last-child').click()")
         await ev(f"{G}.min=14*60;{G}.props.mansion=true;{W}.goInside('mansion')"); await pg.wait_for_timeout(300)
         inv=await ev(f"{G}.inv.map((s,i)=>s?i+':'+s.id:'').filter(Boolean).join(' ')"); print(inv)

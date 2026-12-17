@@ -100,6 +100,7 @@ function newState() {
     pity: { e: 0, l: 0 },
     cfound: {},
     csets: {},
+    celLog: [],
     runs: { smug: 0, heists: 0, best: 0, last: {} },
     drops: [],
     regText: {},

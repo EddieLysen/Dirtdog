@@ -16,11 +16,14 @@ function openModal(title, html, btns = [], acts = [], sc = null) {
   if (!wasOpen || $('mt').textContent !== title) $('box').scrollTop = 0;
   $('mt').textContent = title;
   $('body').innerHTML = tw(html);
+  // Shops get a wider box for their card grid; footer numbers continue after the cards
+  const cards = $('body').querySelectorAll('.sc').length;
+  $('modal').classList.toggle('shopm', cards > 0);
   const f = $('foot');
   f.innerHTML = '';
   btns.forEach((b, i) => {
     const el = document.createElement('button');
-    el.textContent = (i < 9 && !TOUCH ? i + 1 + '. ' : '') + b.l;
+    el.textContent = (i + cards < 9 && !TOUCH ? i + cards + 1 + '. ' : '') + b.l;
     if (b.have) el.insertAdjacentHTML('beforeend', haveTag(b.have));
     el.disabled = !!b.dis;
     if (b.on) el.className = 'on';
@@ -48,7 +51,7 @@ function closeModal() {
   modalOpen = false;
   panelOpen = false;
   $('modal').style.display = 'none';
-  $('modal').classList.remove('jr', 'pm', 'chest');
+  $('modal').classList.remove('jr', 'pm', 'shopm', 'chest');
   sceneReset();
   hotSig = '';
 }
@@ -225,6 +228,7 @@ function uiApply() {
 function drawHUD() {
   uiApply();
   tutTick();
+  const pc = completion();
   setHTML(
     'hud',
     `
@@ -239,7 +243,7 @@ function drawHUD() {
         `<div><b>${lvl(k)}</b><span>${{ grow: 'Grow', hustle: 'Hustle', player: 'Player', fish: 'Fish', thief: 'Thief', chem: 'Chem' }[k]}</span></div>`,
     )
     .join('')}</div>
-  <div class="row" style="margin-top:8px"><span class="lbl">Completion</span><span style="font-weight:900;font-size:15px;color:var(--wood2)">${completion().toFixed(1)}%</span></div>${bar(completion(), 'linear-gradient(90deg,#e8a040,#ff6fd8,#5ac8d8)')}`,
+  <div class="row" style="margin-top:8px"><span class="lbl">Completion</span><span style="font-weight:900;font-size:15px;color:var(--wood2)">${pc.toFixed(1)}%</span></div>${bar(pc, 'linear-gradient(90deg,#e8a040,#ff6fd8,#5ac8d8)')}`,
   );
   setHTML(
     'clock',

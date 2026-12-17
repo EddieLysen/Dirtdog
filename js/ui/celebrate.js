@@ -5,8 +5,32 @@
 const CEL_Q = [];
 let CEL = null;
 function celebrate(o) {
+  celLog(o);
   CEL_Q.push(o);
   if (!CEL) celNext();
+}
+// How long a banner stays: the big burst, then a smaller card at the top until it times out.
+// Time only counts while nothing covers it (a menu or modal), so you never miss one.
+const CEL_DUR = { lvl: 8000, ach: 7000 };
+const CEL_LOG_MAX = 60;
+function celLog(o) {
+  if (!S || !Array.isArray(S.celLog)) return;
+  S.celLog.unshift({
+    d: S.day,
+    k: o.kind || 'lvl',
+    kicker: o.kicker,
+    title: o.title,
+    sub: o.sub || '',
+    list: (o.list || []).slice(0, 6),
+    next: o.next || '',
+    col: o.col,
+    seen: false,
+  });
+  S.celLog.length = Math.min(S.celLog.length, CEL_LOG_MAX);
+}
+const celUnseen = () => (S && Array.isArray(S.celLog) ? S.celLog.filter((e) => !e.seen).length : 0);
+function celHtml(o) {
+  return `<div class="cel-k" style="color:${o.col}">${o.kicker}</div><div class="cel-t">${o.title}</div>${o.sub ? `<div class="cel-s">${o.sub}</div>` : ''}<div class="cel-u"><small>${o.listHead || 'YOU GOT'}</small>${o.list && o.list.length ? o.list.map((t) => `<b>${t}</b>`).join('') : o.kind === 'lvl' ? '<b class="cel-none">No new perk at this level</b>' : ''}${o.next ? `<em>${o.next}</em>` : ''}<span class="cel-j">Saved in Journal → Unlocks (J)</span><span class="cel-tm"><i></i></span></div>`;
 }
 function celNext() {
   if (modalOpen && CEL_Q.length) {
@@ -28,9 +52,15 @@ function celNext() {
   const c = $('celc');
   c.width = innerWidth;
   c.height = innerHeight;
-  el.querySelector('.cel-in').innerHTML =
-    `<div class="cel-k" style="color:${o.col}">${o.kicker}</div><div class="cel-t">${o.title}</div>${o.sub ? `<div class="cel-s">${o.sub}</div>` : ''}${o.list && o.list.length ? `<div class="cel-u"><small>${o.listHead || 'UNLOCKED'}</small>${o.list.map((t) => `<b>${t}</b>`).join('')}</div>` : ''}`;
+  const box = el.querySelector('.cel-in');
+  box.innerHTML = celHtml(o);
+  box.onclick = () => {
+    CEL.done = true;
+    journal('unlk');
+  };
   el.style.setProperty('--cc', o.col);
+  const dur = o.dur || CEL_DUR[o.kind] || 7000;
+  el.style.setProperty('--dur', dur + 'ms');
   el.className = 'show';
   sfx(o.sound || 'level');
   const cx = innerWidth / 2,
@@ -52,51 +82,69 @@ function celNext() {
         };
       })
     : [];
-  const g = c.getContext('2d'),
-    t0 = performance.now(),
-    dur = o.dur || 2600;
+  const g = c.getContext('2d');
+  let t = 0,
+    last = performance.now();
   CEL = { o };
   const step = (now) => {
-    const t = (now - t0) / 1000;
-    el.style.visibility = modalOpen ? 'hidden' : '';
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    const hide = !!(modalOpen || CEL.done);
+    el.style.visibility = hide ? 'hidden' : '';
+    el.classList.toggle('pause', hide);
+    if (!hide) t += dt;
+    if (t > 2.4) el.classList.add('dock');
     g.clearRect(0, 0, c.width, c.height);
-    for (const p of P) {
-      const dt = 1 / 60;
-      p.vy += 700 * dt;
-      p.vx *= 0.985;
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.r += p.vr * dt;
-      g.save();
-      g.globalAlpha = Math.max(0, 1 - t / (dur / 1000));
-      g.translate(p.x, p.y);
-      g.rotate(p.r);
-      g.fillStyle = p.c;
-      g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
-      g.restore();
-    }
-    if (now - t0 < dur) requestAnimationFrame(step);
+    const burst = 2.6;
+    if (t < burst && !hide)
+      for (const p of P) {
+        p.vy += 700 * dt;
+        p.vx *= 0.985;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.r += p.vr * dt;
+        g.save();
+        g.globalAlpha = Math.max(0, 1 - t / burst);
+        g.translate(p.x, p.y);
+        g.rotate(p.r);
+        g.fillStyle = p.c;
+        g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+        g.restore();
+      }
+    if (t * 1000 < dur && !CEL.done) requestAnimationFrame(step);
     else {
       el.className = '';
+      el.style.visibility = '';
       g.clearRect(0, 0, c.width, c.height);
       setTimeout(celNext, 250);
     }
   };
   requestAnimationFrame(step);
 }
-function celLevel(k, lv) {
+function celLevel(k, lv, from = lv - 1) {
   const perks = (typeof PERKS !== 'undefined' && PERKS[k]) || [];
-  const got = perks.filter(([l]) => l === lv).map(([, t]) => t);
+  const got = perks
+    .filter(([l]) => l > from && l <= lv)
+    .map(([l, t]) => (lv - from > 1 ? `${t} (Lv ${l})` : t));
+  // bonuses that grow every level count as something you got too
+  perks
+    .filter(([l, t]) => l <= from && /per level|every level/i.test(t))
+    .forEach(([, t]) => got.push(`${t.replace(/ ?(per|every) level/i, '')} (now Lv ${lv})`));
+  const nx = perks.find(([l]) => l > lv);
   celebrate({
+    kind: 'lvl',
     kicker: SKILLS[k].name.toUpperCase(),
     title: `LEVEL ${lv}`,
+    sub: lv - from > 1 ? `Up ${lv - from} levels at once` : '',
     col: '#ffd56a',
     list: got,
+    next: nx ? `Next at Lv ${nx[0]}: ${nx[1]}` : lv >= 10 ? 'Maxed. XP now earns mastery stars.' : '',
   });
 }
 const TIER_COL = ['#d89a5a', '#d8dde8', '#ffd56a'];
 function celAch(a, tier, reward) {
   celebrate({
+    kind: 'ach',
     kicker: `ACHIEVEMENT · ${TIERN[tier].toUpperCase()}`,
     title: a.n,
     sub: a.d,

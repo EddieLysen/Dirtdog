@@ -193,6 +193,29 @@ body.noir #phone kbd {
 body.noir #phone button.on {
   background: #1f8a3a;
 }
+/* Shop cards */
+body.noir button.sc:not(#phone *) {
+  background: linear-gradient(#1f1632, #181027);
+  border: 1px solid #34284f;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+body.noir button.sc:not(#phone *):hover:not(:disabled) {
+  background: linear-gradient(#271c40, #1c132f);
+  border-color: #ff4fae;
+  box-shadow: 0 0 0 1px #ff4fae55, 0 6px 18px rgba(255, 79, 174, 0.18);
+}
+body.noir .sc-pic {
+  background: #0f0a1a;
+  border-color: #2a2042;
+}
+body.noir .sc-pic i {
+  background: #241a3a;
+  border-color: #4a3a6a;
+}
+body.noir .shop-cash {
+  background: #120c1f;
+  border-color: #2a2042;
+}
 /* Timing bars (lockpicking, pickpocketing, heists, cooking heat, races): the gold zone, the white marker
    and the hit/miss lights carry the mechanic, so they stay bright on the dark track. */
 body.noir .lockbar:not(#phone *) {
@@ -232,6 +255,16 @@ body.noir .cgbeats i.no:not(#phone *) {
   border-color: #8a2a4a;
 }
 
+/* mastery: skill name, number and one star */
+body.noir .mst:not(#phone *) {
+  background: #171026;
+  border-color: #34284f;
+  color: #a396c4;
+}
+body.noir .mst.on:not(#phone *) {
+  color: #efe8ff;
+  border-color: #6a5420;
+}
 /* Stash menu cash totals keep their money colors */
 body.noir #body .ch-sum .dirty {
   color: var(--red);
