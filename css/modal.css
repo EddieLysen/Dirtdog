@@ -1,8 +1,78 @@
-#modal{position:fixed;inset:0;background:rgba(5,4,10,.6);display:none;align-items:center;justify-content:center;z-index:30}
-#box{width:min(840px,96vw);max-height:92vh;overflow:auto;padding:0 24px 20px}
-#box h2{margin:0 -24px 16px;padding:12px 24px 10px;font-family:var(--disp);font-weight:700;font-size:26px;letter-spacing:.5px;color:#fff3d8;line-height:1.2;background:linear-gradient(#9a5a2c,#7a4522);border-bottom:4px solid var(--wood2);text-shadow:2px 2px 0 #3b2414;border-radius:6px 6px 0 0}
-#body{font-size:17px;font-weight:600;line-height:1.5}
-#body p{margin:0 0 10px}
-#body b{font-weight:800}
-#foot{display:flex;flex-wrap:wrap;gap:8px;margin:16px -24px -20px;padding:12px 24px 14px;position:sticky;bottom:-20px;background:linear-gradient(#f1dcae,#ead09a);border-top:2px dotted #c9a070}
-#hud .sk{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:4px}#hud .sk div{background:#efd8a8;border:2px solid #c9a070;border-radius:5px;text-align:center;padding:2px 0 3px;line-height:1.05}#hud .sk b{display:block;font-size:17px;font-weight:900;color:var(--wood2)}#hud .sk span{font-size:9.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}
+#modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 4, 10, 0.6);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 30;
+}
+#box {
+  width: min(840px, 96vw);
+  max-height: 92vh;
+  overflow: auto;
+  padding: 0 24px 20px;
+}
+#box h2 {
+  margin: 0 -24px 16px;
+  padding: 12px 24px 10px;
+  font-family: var(--disp);
+  font-weight: 700;
+  font-size: 26px;
+  letter-spacing: 0.5px;
+  color: #fff3d8;
+  line-height: 1.2;
+  background: linear-gradient(#9a5a2c, #7a4522);
+  border-bottom: 4px solid var(--wood2);
+  text-shadow: 2px 2px 0 #3b2414;
+  border-radius: 6px 6px 0 0;
+}
+#body {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+#body p {
+  margin: 0 0 10px;
+}
+#body b {
+  font-weight: 800;
+}
+#foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px -24px -20px;
+  padding: 12px 24px 14px;
+  position: sticky;
+  bottom: -20px;
+  background: linear-gradient(#f1dcae, #ead09a);
+  border-top: 2px dotted #c9a070;
+}
+#hud .sk {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin-top: 4px;
+}
+#hud .sk div {
+  background: #efd8a8;
+  border: 2px solid #c9a070;
+  border-radius: 5px;
+  text-align: center;
+  padding: 2px 0 3px;
+  line-height: 1.05;
+}
+#hud .sk b {
+  display: block;
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--wood2);
+}
+#hud .sk span {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--dim);
+}

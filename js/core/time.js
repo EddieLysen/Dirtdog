@@ -1,10 +1,34 @@
 'use strict';
 // ---------- TIME ----------
-function darkness(){const h=S.min/60;if(h>=7&&h<17)return 0;if(h>=17&&h<20.5)return (h-17)/3.5*0.8;if(h>=5&&h<7)return (7-h)/2*0.8;return 0.8;}
-const isWeekday=()=>((S.day-1)%7)<5;
-const marketOpen=()=>isWeekday()&&S.min>=9.5*60&&S.min<16*60;
-function clockStr(m=S.min){let h=Math.floor(m/60)%24,mm=Math.floor(m%60);const ap=h<12?'am':'pm';const hh=h%12===0?12:h%12;return hh+':'+String(mm).padStart(2,'0')+ap;}
+function darkness() {
+  const h = S.min / 60;
+  if (h >= 7 && h < 17) return 0;
+  if (h >= 17 && h < 20.5) return ((h - 17) / 3.5) * 0.8;
+  if (h >= 5 && h < 7) return ((7 - h) / 2) * 0.8;
+  return 0.8;
+}
+const isWeekday = () => (S.day - 1) % 7 < 5;
+const marketOpen = () => isWeekday() && S.min >= 9.5 * 60 && S.min < 16 * 60;
+function clockStr(m = S.min) {
+  let h = Math.floor(m / 60) % 24,
+    mm = Math.floor(m % 60);
+  const ap = h < 12 ? 'am' : 'pm';
+  const hh = h % 12 === 0 ? 12 : h % 12;
+  return hh + ':' + String(mm).padStart(2, '0') + ap;
+}
 
-const MV={vx:0,vy:0,run:false,dust:0,step:0,puffs:[],tiredWarn:false};
-function drawPuffs(ox,oy,dt){for(const p of MV.puffs){p.t+=dt;}MV.puffs=MV.puffs.filter(p=>p.t<0.45&&p.sc===S.scene);
-  for(const p of MV.puffs){const a=1-p.t/0.45,r=2+p.t*9;vx.fillStyle=`rgba(225,210,185,${(a*0.55).toFixed(2)})`;vx.beginPath();vx.arc(Math.round(p.x-ox),Math.round(p.y-oy-p.t*6),r,0,7);vx.fill();}}
+const MV = { vx: 0, vy: 0, run: false, dust: 0, step: 0, puffs: [], tiredWarn: false };
+function drawPuffs(ox, oy, dt) {
+  for (const p of MV.puffs) {
+    p.t += dt;
+  }
+  MV.puffs = MV.puffs.filter((p) => p.t < 0.45 && p.sc === S.scene);
+  for (const p of MV.puffs) {
+    const a = 1 - p.t / 0.45,
+      r = 2 + p.t * 9;
+    vx.fillStyle = `rgba(225,210,185,${(a * 0.55).toFixed(2)})`;
+    vx.beginPath();
+    vx.arc(Math.round(p.x - ox), Math.round(p.y - oy - p.t * 6), r, 0, 7);
+    vx.fill();
+  }
+}

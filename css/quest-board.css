@@ -1,20 +1,191 @@
-.cork{background:#b07a44 radial-gradient(#94602e 1px,transparent 1.6px) 0 0/7px 7px;border:10px solid #5a3018;border-radius:6px;box-shadow:inset 0 0 0 2px #3a1e0c,inset 0 6px 14px #0005;padding:18px 14px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px 14px}
-.qnote{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;gap:4px;background:var(--pap);color:#3a2414;padding:14px 12px 30px;min-height:132px;box-shadow:2px 5px 0 #0006;transform:rotate(var(--rot));transition:transform .12s,box-shadow .12s;font:700 14px/1.35 Nunito,sans-serif}
-.qnote::before{content:"";position:absolute;top:-7px;left:50%;width:13px;height:13px;margin-left:-6px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff8,var(--pin) 45%,#0006);box-shadow:0 2px 0 #0007}
-.qnote:hover:not([disabled]),.qnote:focus-visible{transform:rotate(0) translateY(-3px) scale(1.03);box-shadow:3px 9px 0 #0006;outline:none}
-.qnote:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
-.qnote[disabled]{cursor:not-allowed;filter:saturate(.6) brightness(.92)}
-.qnote b{font:900 15px Nunito,sans-serif;color:#2a160c}
-.qnote em{font-style:normal;align-self:flex-start;color:#fff;font-size:11px;font-weight:900;padding:1px 7px;border-radius:4px;margin-top:auto}
-.qnote .stamp{position:absolute;right:8px;bottom:7px;font-style:normal;font-weight:900;font-size:12px;color:#2f7a2f;border:2px solid #2f7a2f;padding:0 5px;border-radius:3px;transform:rotate(-7deg);max-width:62%;text-align:right;background:#ffffff70}
-.qnote.torn{animation:tear .28s ease-in forwards}
-@keyframes tear{to{transform:rotate(14deg) translate(30px,-50px) scale(.85);opacity:0}}
-.qempty{grid-column:1/-1;text-align:center;color:#3a1e0c;font-weight:900;background:#f6e8c8cc;border-radius:6px;padding:14px}
-.qfoot{display:flex;justify-content:space-between;margin-top:8px;font-weight:800;color:#7a5a3a;font-size:14px}
-.qmines{display:flex;gap:8px;flex-wrap:wrap}.qmine{background:#fff8dc;border:2px dashed #a8743a;border-radius:6px;padding:6px 10px;font-size:13px;display:flex;flex-direction:column}.qmine b{font-size:14px}
+.cork {
+  background: #b07a44 radial-gradient(#94602e 1px, transparent 1.6px) 0 0/7px 7px;
+  border: 10px solid #5a3018;
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 2px #3a1e0c,
+    inset 0 6px 14px #0005;
+  padding: 18px 14px 14px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 18px 14px;
+}
+.qnote {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--pap);
+  color: #3a2414;
+  padding: 14px 12px 30px;
+  min-height: 132px;
+  box-shadow: 2px 5px 0 #0006;
+  transform: rotate(var(--rot));
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+  font:
+    700 14px/1.35 Nunito,
+    sans-serif;
+}
+.qnote::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 13px;
+  height: 13px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff8, var(--pin) 45%, #0006);
+  box-shadow: 0 2px 0 #0007;
+}
+.qnote:hover:not([disabled]),
+.qnote:focus-visible {
+  transform: rotate(0) translateY(-3px) scale(1.03);
+  box-shadow: 3px 9px 0 #0006;
+  outline: none;
+}
+.qnote:focus-visible {
+  outline: 3px solid #ffd27a;
+  outline-offset: 3px;
+}
+.qnote[disabled] {
+  cursor: not-allowed;
+  filter: saturate(0.6) brightness(0.92);
+}
+.qnote b {
+  font:
+    900 15px Nunito,
+    sans-serif;
+  color: #2a160c;
+}
+.qnote em {
+  font-style: normal;
+  align-self: flex-start;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 1px 7px;
+  border-radius: 4px;
+  margin-top: auto;
+}
+.qnote .stamp {
+  position: absolute;
+  right: 8px;
+  bottom: 7px;
+  font-style: normal;
+  font-weight: 900;
+  font-size: 12px;
+  color: #2f7a2f;
+  border: 2px solid #2f7a2f;
+  padding: 0 5px;
+  border-radius: 3px;
+  transform: rotate(-7deg);
+  max-width: 62%;
+  text-align: right;
+  background: #ffffff70;
+}
+.qnote.torn {
+  animation: tear 0.28s ease-in forwards;
+}
+@keyframes tear {
+  to {
+    transform: rotate(14deg) translate(30px, -50px) scale(0.85);
+    opacity: 0;
+  }
+}
+.qempty {
+  grid-column: 1/-1;
+  text-align: center;
+  color: #3a1e0c;
+  font-weight: 900;
+  background: #f6e8c8cc;
+  border-radius: 6px;
+  padding: 14px;
+}
+.qfoot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-weight: 800;
+  color: #7a5a3a;
+  font-size: 14px;
+}
+.qmines {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.qmine {
+  background: #fff8dc;
+  border: 2px dashed #a8743a;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+}
+.qmine b {
+  font-size: 14px;
+}
 
-.medal{display:inline-block;width:12px;height:12px;border-radius:50%;margin-left:3px;border:1px solid #3a2414;vertical-align:-1px}
-.crbtn{border-width:3px!important}
-.crate{text-align:center;padding:10px 0}.crRoll{font:900 40px Nunito,sans-serif;letter-spacing:3px;text-shadow:0 3px 0 #1a100c}
-.crHit{animation:crh .5s ease-out}@keyframes crh{0%{transform:scale(1.5)}100%{transform:scale(1)}}
-.payday{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.payday div{background:#fff8dc;border:2px solid #c9a070;border-radius:8px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:800}.payday span{color:#7a5a3a;font-size:14px}.payday b{font-size:18px}
+.medal {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-left: 3px;
+  border: 1px solid #3a2414;
+  vertical-align: -1px;
+}
+.crbtn {
+  border-width: 3px !important;
+}
+.crate {
+  text-align: center;
+  padding: 10px 0;
+}
+.crRoll {
+  font:
+    900 40px Nunito,
+    sans-serif;
+  letter-spacing: 3px;
+  text-shadow: 0 3px 0 #1a100c;
+}
+.crHit {
+  animation: crh 0.5s ease-out;
+}
+@keyframes crh {
+  0% {
+    transform: scale(1.5);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.payday {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px;
+}
+.payday div {
+  background: #fff8dc;
+  border: 2px solid #c9a070;
+  border-radius: 8px;
+  padding: 8px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 800;
+}
+.payday span {
+  color: #7a5a3a;
+  font-size: 14px;
+}
+.payday b {
+  font-size: 18px;
+}

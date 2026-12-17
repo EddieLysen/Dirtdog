@@ -1,2 +1,37 @@
-.findflash{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%) scale(.6);font:900 54px Nunito,sans-serif;color:var(--fc);text-shadow:0 4px 0 #1a100c,0 0 24px var(--fc);letter-spacing:3px;pointer-events:none;z-index:60;animation:ff 1.6s ease-out forwards}
-@keyframes ff{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}30%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
+.findflash {
+  position: fixed;
+  left: 50%;
+  top: 34%;
+  transform: translate(-50%, -50%) scale(0.6);
+  font:
+    900 54px Nunito,
+    sans-serif;
+  color: var(--fc);
+  text-shadow:
+    0 4px 0 #1a100c,
+    0 0 24px var(--fc);
+  letter-spacing: 3px;
+  pointer-events: none;
+  z-index: 60;
+  animation: ff 1.6s ease-out forwards;
+}
+@keyframes ff {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.15);
+  }
+  30% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -80%) scale(1);
+  }
+}
