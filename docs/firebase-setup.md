@@ -64,5 +64,5 @@ What admins can do, all enforced by `firestore.rules`:
 
 ## Testing
 
-- `tests/t55.py` runs the cloud flow against a fake `Cloud` object; it's part of `tests/run_all.py`.
+- `tests/test_save_cloud.py` runs the cloud flow against a fake `Cloud` object; it's part of `tests/run_all.py`.
 - End to end against the Firebase emulators: `firebase emulators:start --only auth,firestore --project demo-g2g` (needs Java 21+; firebase-tools 15+ needs Java 25), then load the game on `http://localhost` with a `demo-g2g` config and `window.__fbEmu={auth:'http://127.0.0.1:9099',fs:8080}` set before the page loads.

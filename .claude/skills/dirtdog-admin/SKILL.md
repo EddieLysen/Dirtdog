@@ -80,7 +80,7 @@ Treat player saves as private: don't commit them; strip names/emails if one beco
 - New scenario: add it to `SC` in `js/dev/dev.js` as a recipe of the levers (`D.story`, `D.skill`, ...),
   not a saved blob, so it stays valid when `newState()` gains fields.
 - New lever: add the function, put it in `API`, and add a panel control in `js/dev/panel.js`.
-- Tests: `python tests/run_all.py tadmin tdev` (whitelist gate, sandbox, snapshots, player
+- Tests: `python tests/run_all.py tools_` (whitelist gate, sandbox, snapshots, player
   load, every panel tab; every scenario loads, sleeps and round-trips clean). Then the full
   suite as in CLAUDE.md.
 
@@ -88,7 +88,7 @@ Treat player saves as private: don't commit them; strip names/emails if one beco
 
 1. Edit `firestore.rules`. Keep `admins/` write-protected and keep player saves writable only by
    their owner (`me(uid)`); admins get read only.
-2. Test against the emulator (see "Testing" in `docs/firebase-setup.md`) and run `tadmin`.
+2. Test against the emulator (see "Testing" in `docs/firebase-setup.md`) and run `test_tools_admin`.
 3. Ship the rules change in a PR like any other change (`dirtdog-deploy` skill).
 4. Deploying rules is a separate, manual step that hits the one shared project, dev and live at
    once. Only after the PR is merged and the person says go:
