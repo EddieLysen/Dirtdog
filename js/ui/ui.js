@@ -173,6 +173,10 @@ function drawHUD() {
   const sq = typeof sideCurrent === 'function' ? sideCurrent() : null;
   if (sq) q += row(`Side · ${sq.q.t}`, 'var(--cyan)', sq.s.t, sq.s.d);
   {
+    const sv = serviceRow();
+    if (sv) q += row(sv.t, '#c03a3a', `${S.cserv.done}/${S.cserv.need} bags`, sv.d);
+  }
+  {
     const bs = bigScore();
     if (bs)
       q += row(
@@ -254,6 +258,21 @@ function pauseMenu() {
           AU.set.quickFight
             ? 'Fights resolve instantly with the odds shown.'
             : 'Fights are real-time brawls.',
+        );
+        pauseMenu();
+      },
+    },
+    {
+      l: `Cutscenes: ${{ all: 'all', story: 'story only', off: 'off' }[csMode()]}`,
+      f: () => {
+        AU.set.cutscenes = { all: 'story', story: 'off', off: 'all' }[csMode()];
+        auSave();
+        toast(
+          {
+            all: 'Every cutscene plays once.',
+            story: 'Only chapter scenes play. Rewatch any of them in the Memories app.',
+            off: 'Cutscenes are off. Rewatch any of them in the Memories app.',
+          }[csMode()],
         );
         pauseMenu();
       },

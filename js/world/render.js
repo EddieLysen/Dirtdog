@@ -463,6 +463,7 @@ function renderTown(dark) {
   drawCrabPots(ox, oy);
   if (!S.driving) famDraw(ents, ox, oy);
   petDrawTown(ents, ox, oy);
+  serviceDraw(ents, ox, oy);
   drawPuffs(ox, oy, 1 / 60);
   drawCopCones(ox, oy);
   ents.sort((a, b) => a.y - b.y).forEach((e) => e.f());

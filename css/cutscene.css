@@ -79,3 +79,22 @@
   color: rgba(255, 255, 255, 0.4);
   font: 700 12px var(--ui);
 }
+#csSkip {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  font: 800 14px var(--ui);
+  color: #fff;
+  background: rgba(20, 12, 8, 0.55);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 8px;
+  padding: 8px 14px;
+  min-height: 40px;
+  cursor: pointer;
+}
+#csSkip:hover,
+#csSkip:focus-visible {
+  background: rgba(200, 100, 30, 0.8);
+  border-color: #ffd27a;
+  outline: none;
+}

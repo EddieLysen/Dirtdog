@@ -80,6 +80,7 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | `texts`, `unread` | array, number | Phone messages, newest first. Bounded: last 40. |
 | `case`, `record`, `courtDebt` | object, number | Open court case, criminal record, unpaid court costs. |
 | `regs` | object | Regular buyers by id (`<district>_<n>`): `{name, dist, look, deals, burned, gone, met, last}`. |
+| `cserv` | object or null | Community service sentence: `{need, done, due, spots}` (trash piles in the Fifth Street park, by tile). |
 
 ### Markets and records
 

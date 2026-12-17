@@ -58,10 +58,19 @@ async def main():
         print('crew after',await ev(f"JSON.stringify({G}.crew.map(c=>c.name+':'+c.last))"))
         await ev(f"{G}.min=10*60;{W}.lawyerMenu()"); await pg.wait_for_timeout(100); await pg.screenshot(path='l_law.png')
         await ev("[...document.querySelectorAll('button')].find(b=>/Retain her/.test(b.textContent)).click()")
-        for i in range(4): await ev(f"{W}.closeModal();{W}.endDay('shelter')"); await pg.wait_for_timeout(200)
+        for i in range(6):
+            if await ev(f"{G}.day>={G}.case.day"): break
+            await ev(f"{W}.closeModal();{W}.endDay('shelter')"); await pg.wait_for_timeout(200)
         await pg.wait_for_timeout(1800); print('court modal',(await pg.inner_text('#mt')),(await pg.inner_text('#body'))[:200].replace('\n',' '))
         await pg.screenshot(path='l_court.png')
-        await ev("[...document.querySelectorAll('#foot button')].find(b=>/Plead/.test(b.textContent)).click()")
+        # the summons sends you to the courthouse, where the judge asks for a plea
+        await ev("[...document.querySelectorAll('#foot button')].find(b=>/Head to court/.test(b.textContent)).click()"); await pg.wait_for_timeout(700)
+        for _ in range(12):
+            if await ev("[...document.querySelectorAll('#foot button')].some(b=>/^\\d*\\.? ?Plead guilty$/.test(b.textContent.trim())||/Plead/.test(b.textContent))"): break
+            await ev("document.querySelector('#foot button')&&document.querySelector('#foot button').click()"); await pg.wait_for_timeout(150)
+        await ev("[...document.querySelectorAll('#foot button')].find(b=>/Plead/.test(b.textContent)).click()"); await pg.wait_for_timeout(200)
+        for _ in range(3):
+            await ev("document.querySelector('#foot button')&&document.querySelector('#foot button').click()"); await pg.wait_for_timeout(150)
         print('record',await ev(f"{G}.record"),await ev(f"{G}.probation"))
         # seasons
         await ev(f"{G}.day=86;{W}.calendarApp()"); print('cal',(await pg.inner_text('#body'))[:200].replace('\n',' '))

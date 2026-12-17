@@ -24,7 +24,14 @@ async def main():
         # court day: lose trial with no money -> debt
         await ev(f"{G}.clean=0;{G}.dirty=0;{G}.bank.bal=0;Math.random=()=>0.99;{G}.case.day={G}.day+1;{W}.endDay('shelter')"); await pg.wait_for_timeout(2300)
         print('court',await pg.inner_text('#mt'))
-        await ev("[...document.querySelectorAll('#foot button')].find(b=>/trial/.test(b.textContent)).click()"); await pg.wait_for_timeout(800)
+        # the summons sends you to the courthouse; the bailiff calls you up, then the judge hears the case
+        await ev("[...document.querySelectorAll('#foot button')].find(b=>/Head to court/.test(b.textContent)).click()"); await pg.wait_for_timeout(700)
+        for _ in range(12):
+            if await ev("[...document.querySelectorAll('#foot button')].some(b=>/trial/.test(b.textContent))"): break
+            await ev("document.querySelector('#foot button')&&document.querySelector('#foot button').click()"); await pg.wait_for_timeout(150)
+        await ev("[...document.querySelectorAll('#foot button')].find(b=>/trial/.test(b.textContent)).click()"); await pg.wait_for_timeout(300)
+        for _ in range(4):
+            await ev("document.querySelector('#foot button')&&document.querySelector('#foot button').click()"); await pg.wait_for_timeout(150)
         print('debt after trial',await ev(f"Math.round({G}.courtDebt)"),'record',await ev(f"{G}.record"),'day',await ev(f"{G}.day"))
         await ev(f"{G}.clean=10000;{W}.endDay('shelter')"); await pg.wait_for_timeout(2900)
         print('after morning garnish clean',await ev(f"{G}.clean"),'debt',await ev(f"Math.round({G}.courtDebt)"))

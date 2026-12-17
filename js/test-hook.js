@@ -88,6 +88,10 @@ function wikiData() {
   );
 }
 $('cs').onclick = () => csNext();
+$('csSkip').onclick = (e) => {
+  e.stopPropagation();
+  csEnd();
+};
 
 // ---------- DEV TOOLS (js/dev/dev.js) ----------
 // Loads for whitelisted admins after Google sign-in (admins/{email or uid} in Firestore), on the
@@ -116,6 +120,15 @@ window.__g = {
   regPick,
   buyerMenu,
   odEvent,
+  csMode,
+  csWant,
+  courtHearing,
+  courtSummons,
+  clerkMenu,
+  servicePick,
+  startService,
+  goCourt,
+  courtTick,
   tavRegister,
   trivia,
   TRIVIA,
