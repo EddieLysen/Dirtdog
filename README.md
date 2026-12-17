@@ -28,6 +28,7 @@ The whole game is one self-contained HTML file. No install, no build step.
 | C | Wardrobe |
 | J | Journal |
 | H | Hide the HUD |
+| N | Music on/off (volume in Esc → Sound) |
 | Esc | Menu |
 
 ## Saves
