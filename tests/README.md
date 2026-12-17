@@ -22,6 +22,8 @@ Run them after every change. Key ones:
 | `t45` | Severity cap, court debt, lawyer on credit |
 | `t47` | Character creator, mirror, custom family names |
 | `t48` | Pets: alley stray, adoption, care, companion finds |
+| `t49` | Running and movement easing |
+| `t50` | Every journal tab opens |
 
 `sims/` holds the Node simulations used to tune fishing difficulty (`node sims/fishing_difficulty.js`).
 
