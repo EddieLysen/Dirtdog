@@ -54,9 +54,6 @@ function bjDrawC() {
   BJS.count += hiLo(c);
   return c;
 }
-function bjAnimCard(target, face = true) {
-  target.anim = { t0: performance.now(), face };
-}
 async function bjDeal() {
   sfx('card');
   if (BJS.phase !== 'bet') return;
