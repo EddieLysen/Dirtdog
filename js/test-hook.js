@@ -115,6 +115,12 @@ if (
 
 window.__g = {
   copSees,
+  cookIt,
+  cookGame,
+  mealSets,
+  get CG() {
+    return CG;
+  },
   packMenu,
   packStart,
   pkEnd,
