@@ -7,8 +7,6 @@
 //   top: a thin status strip; tap it to open the full HUD (the game pauses)
 // Phones play in landscape only. In portrait a card asks to turn the phone, and
 // the game pauses behind it.
-const TOUCH = matchMedia('(pointer: coarse)').matches || /[?&]touch=1/.test(location.search);
-const PHONE = TOUCH && Math.min(screen.width, screen.height) < 600;
 let hudOpen = false;
 const touchBlocked = () => hudOpen || (PHONE && innerHeight > innerWidth);
 
