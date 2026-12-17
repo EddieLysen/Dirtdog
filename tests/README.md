@@ -25,6 +25,7 @@ Run them after every change. Key ones:
 | `t49` | Running and movement easing |
 | `t50` | Every journal tab opens |
 | `t51` | Music themes, rests, N toggle, Sound menu, every sound effect |
+| `t52` | Map expansion: new districts, ferry, Teal's Tavern, new shops |
 
 `sims/` holds the Node simulations used to tune fishing difficulty (`node sims/fishing_difficulty.js`).
 
