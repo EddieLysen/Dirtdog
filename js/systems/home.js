@@ -21,7 +21,8 @@ const NATHAN = {
   pants: '#3a3a4a',
   shoes: '#e83a3a',
 };
-const peopleIn = (sc) =>
+const peopleIn = (sc) => (flAway() ? [] : peopleIn0(sc));
+const peopleIn0 = (sc) =>
   famOut && S.fam && (S.fam.jenn || S.fam.nathan)
     ? (sc === 'home' && !S.flags.movedIn
         ? INTERIORS.home.people
@@ -208,7 +209,7 @@ function familyMenu(who) {
   btns.push(closeBtn);
   openModal(
     who === 'jenn' ? 'Jenn' : 'Nathan',
-    `<p style="font-size:18px">${homeLines(who)}</p><div class="lbl">Family bond</div>${bar(H.love, 'linear-gradient(#ffd27a,#e0903a)')}<p class="k">${who === 'jenn' ? 'Dinner is 5pm-9pm. Coming home often keeps the bond strong.' : 'Catch every day, fishing every other day (you need a rod), little league on Saturdays, the beach on Sundays.'}</p>`,
+    `<p style="font-size:18px">${homeLines(who)}</p><div class="lbl">Family bond</div>${bar(H.love, 'linear-gradient(#ffd27a,#e0903a)')}${who === 'jenn' ? flSusHtml() : ''}<p class="k">${who === 'jenn' ? 'Dinner is 5pm-9pm. Coming home often keeps the bond strong.' : 'Catch every day, fishing every other day (you need a rod), little league on Saturdays, the beach on Sundays.'}</p>`,
     btns,
   );
 }

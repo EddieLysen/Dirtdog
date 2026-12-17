@@ -15,6 +15,7 @@ function goInside(id) {
   S.py = (d.h - 1) * T + 2;
   S.dir = 'up';
   toast(d.name);
+  if (id === homeScene()) flHome();
 }
 function leaveInside() {
   const d = INTERIORS[S.scene];
