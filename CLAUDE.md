@@ -21,7 +21,17 @@ The game is `index.html` (markup only) plus the styles in `css/` and the scripts
 2. Run the tests: `python tests/run_all.py` (no page errors; `tmig` confirms old saves still load). GitHub Actions runs the same suite on every PR. Add a test for any new system.
 3. If items, fish, cars, skills, quests or rules changed, rebuild the wiki:
    `python tools/wiki/export_data.py && python tools/wiki/gen.py`
-4. Commit with a short message that says what changed, and push to `dev`. That publishes the staging copy at https://eddielysen.github.io/Dirtdog/dev/. Check it there, then open a pull request from `dev` to `main`; merging it publishes to players.
+4. Commit with a short message that says what changed, then ship it as in "Branches and releases" below.
+
+## Branches and releases
+
+Full steps are in the `dirtdog-deploy` skill (`.claude/skills/dirtdog-deploy/SKILL.md`).
+
+- Never commit or push straight to `main` or `dev`. Branch from `dev`, and open a pull request into `dev`.
+- Tests run on every PR. Once they pass, merge into `dev` (Claude may merge its own PRs into `dev`).
+- Merging into `dev` publishes staging at https://eddielysen.github.io/Dirtdog/dev/. Check the change there; signed-in admins can use the Dev panel to jump to the right game state (`dirtdog-admin` skill).
+- Players get changes only through a release: a pull request from `dev` to `main` with a version number and patch notes. Only a person merges into `main`, and only what has been checked on staging.
+- Versioning and patch notes: see the release section of the `dirtdog-deploy` skill.
 
 ## Deploying
 
@@ -41,3 +51,15 @@ Staging runs on the same origin as the live game, so the workflow renames the de
 - Keep minigames as hard as they are unless asked; smooth them, don't make them easier.
 - Keep the economy grindy and cross-skill gated.
 - Use fictional names for drugs, casinos, brands and cars.
+
+## Documentation
+
+- `README.md`: what the game is, controls, repo layout, rebuilding the wiki.
+- `tests/README.md`: running tests and what each one covers.
+- `docs/deploy-setup.md`: one-time GitHub settings for the live and staging deploys.
+- `docs/firebase-setup.md`: cloud saves, Firestore layout, the admin whitelist, emulator testing.
+- `firestore.rules`: who can read and write what. Deploy with `firebase deploy --only firestore --project gutter-glory-9fab9`, only with the go-ahead of a person; that one project serves dev and live.
+- `.claude/skills/dirtdog-deploy`: branch, PR, staging check, release, rollback.
+- `.claude/skills/dirtdog-admin`: Dev panel and `window.__dev`, player saves, snapshots, admins, rules.
+
+Keep these up to date in the same PR as the change they describe.
