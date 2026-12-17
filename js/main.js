@@ -318,7 +318,8 @@ async function afterSignIn() {
   saved = load();
   titleMsg('');
   titleButtons();
-  if (Cloud.isAdmin)
+  // On live, admins play like everyone else unless the address has ?dev=1 (devWanted, test-hook.js).
+  if (Cloud.isAdmin && devWanted(Cloud.env))
     Cloud.isAdmin().then(
       (a) => {
         if (a) devTools();

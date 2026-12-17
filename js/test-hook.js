@@ -94,9 +94,15 @@ $('csSkip').onclick = (e) => {
 };
 
 // ---------- DEV TOOLS (js/dev/dev.js) ----------
-// Loads for whitelisted admins after Google sign-in (admins/{email or uid} in Firestore), on the
-// live site and on /dev/ staging. Tests and local copies (file://, localhost) load it with ?dev=1.
+// Loads for whitelisted admins after Google sign-in (admins/{email or uid} in Firestore). On /dev/
+// staging admins always get it; on the live site only with ?dev=1 in the address, so admins can
+// play the real game normally. Tests and local copies (file://, localhost) load it with ?dev=1.
 // Players never download it. The bridge lets dev.js read and set the game's script-level state.
+const DEV_PARAM = /[?&]dev=1(&|$)/.test(location.search);
+// Should a signed-in admin get the Dev panel here? Live needs ?dev=1; staging and tests always.
+function devWanted(env) {
+  return env !== 'live' || DEV_PARAM;
+}
 function devTools() {
   if (window.__devBridge) return;
   window.__devBridge = (src) => (0, eval)(src);
@@ -107,10 +113,7 @@ function devTools() {
   el.src = 'js/dev/dev.js' + window.__devVersion;
   document.head.appendChild(el);
 }
-if (
-  /[?&]dev=1(&|$)/.test(location.search) &&
-  (location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))
-)
+if (DEV_PARAM && (location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)))
   devTools();
 
 window.__g = {
