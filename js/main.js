@@ -149,6 +149,7 @@ $('btnNew').onclick = () => {
   );
 };
 $('btnHow').onclick = guideModal;
+showVersion();
 addEventListener('keydown', (e) => {
   if (!running && modalOpen && !lockModal && e.key === 'Escape') closeModal();
 });
