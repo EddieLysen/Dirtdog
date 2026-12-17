@@ -1,6 +1,6 @@
 # Tests
 
-Browser tests drive the real game (`../index.html`) with Playwright and fail on any page error.
+Browser tests drive the real game (`../index.html`, which loads `../css/` and `../js/`) with Playwright and fail on any page error.
 
 ```bash
 pip install -r tests/requirements.txt && playwright install chromium
@@ -30,6 +30,7 @@ Run them after every change. GitHub Actions also runs them on every pull request
 | `t53` | Act II play-through (chapters 8-13), karma, Pit ladder, Rook's runs, endings |
 | `t54` | Achievements, crates and rarity, trinket effects, daily big score, payday, mastery |
 | `t55` | Cloud saves: sign-in, moving old saves in, pick-one prompt, two-device pause (fake Cloud) |
+| `tlayout` | Every `css/` and `js/` file is linked from `index.html` and deployed (no browser) |
 
 `sims/` holds the Node simulations used to tune fishing difficulty (`node sims/fishing_difficulty.js`).
 
