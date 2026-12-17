@@ -233,7 +233,9 @@ window.Cloud=window.Cloud||(()=>{
   // Firebase web configs are public by design: access is controlled by firestore.rules.
   const CONFIGS={
     live:null, // https://eddielysen.github.io/Dirtdog/
-    dev:null,  // https://eddielysen.github.io/Dirtdog/dev/
+    dev:{ // https://eddielysen.github.io/Dirtdog/dev/
+      apiKey:'AIzaSyCs-K65FYj4sPlhtAqQDpCOwB4OerwsW28',authDomain:'gutter-glory-9fab9.firebaseapp.com',projectId:'gutter-glory-9fab9',
+      storageBucket:'gutter-glory-9fab9.firebasestorage.app',messagingSenderId:'966997292001',appId:'1:966997292001:web:381ef1b65512ed55a718a0'},
   };
   const env=/\/dev\//.test(location.pathname)?'dev':'live';
   const cfg=CONFIGS[env];
