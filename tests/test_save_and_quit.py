@@ -6,7 +6,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from fonts import setup, GAME
 from test_save_cloud import FAKE
 from playwright.async_api import async_playwright
-BTNS="[...document.querySelectorAll('#title button')].filter(b=>getComputedStyle(b).display!=='none').map(b=>b.id).join(',')"
+BTNS="[...document.querySelectorAll('#title button[id]')].filter(b=>getComputedStyle(b).display!=='none').map(b=>b.id).join(',')"
 async def run(b,cloud):
     pg=await b.new_page(viewport={'width':1280,'height':800})
     errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))

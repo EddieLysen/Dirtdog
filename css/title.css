@@ -80,3 +80,75 @@
 #title #ver a {
   color: #5ac8d8;
 }
+/* Volume: speaker button (click to mute) and slider. Top right of the title screen, and in the Sound menu */
+.volctl {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 4px;
+  border-radius: 999px;
+  background: #0b0712b0;
+  border: 1px solid #ffffff22;
+}
+#titleVol {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+}
+.volctl .volBtn,
+#title .volctl .volBtn {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffd77a;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  cursor: pointer;
+}
+.volctl .volBtn:hover:not(:disabled) {
+  background: #ffffff18;
+  transform: none;
+}
+.volctl .volBtn:active:not(:disabled) {
+  box-shadow: none;
+  transform: scale(0.94);
+}
+.volctl .volBtn.muted,
+#title .volctl .volBtn.muted {
+  color: #c9a8d8;
+}
+.volctl .volRange {
+  --p: 80%;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 120px;
+  height: 6px;
+  margin: 0;
+  border-radius: 3px;
+  background: linear-gradient(to right, #ffd77a var(--p), #ffffff30 var(--p));
+  cursor: pointer;
+  touch-action: none;
+}
+.volctl .volRange::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffd77a;
+  border: 2px solid #b5601c;
+}
+.volctl .volRange::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffd77a;
+  border: 2px solid #b5601c;
+}

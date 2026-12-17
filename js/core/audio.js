@@ -7,7 +7,7 @@ const AU = {
   mus: null,
   fx: null,
   noise: null,
-  set: { music: true, mvol: 0.45, sfx: true, svol: 0.7 },
+  set: { music: true, mvol: 0.45, sfx: true, svol: 0.7, vol: 0.8, mute: false },
   cur: null,
   want: null,
   step: 0,
@@ -29,9 +29,14 @@ function auSave() {
 }
 function auInit() {
   if (AU.ctx) {
-    if (AU.ctx.state === 'suspended') AU.ctx.resume();
+    // 'interrupted' is iOS Safari's state after a call or switching apps
+    if (AU.ctx.state !== 'running' && AU.ctx.state !== 'closed') AU.ctx.resume().catch(() => {});
     return;
   }
+  // iOS: play through the ring/silent switch, like a game or video does (Safari 16.4+)
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
+  } catch (e) {}
   try {
     const C = window.AudioContext || window.webkitAudioContext;
     if (!C) return;
@@ -49,16 +54,84 @@ function auInit() {
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     AU.on = true;
     AU.timer = setInterval(auTick, 25);
+    if (a.state !== 'running') a.resume().catch(() => {});
   } catch (e) {}
 }
 function auVol() {
   if (!AU.ctx) return;
   const t = AU.ctx.currentTime;
+  AU.master.gain.setTargetAtTime(AU.set.mute ? 0 : AU.set.vol, t, 0.05);
   AU.mus.gain.setTargetAtTime(AU.set.music ? AU.set.mvol : 0, t, 0.3);
   AU.fx.gain.setTargetAtTime(AU.set.sfx ? AU.set.svol : 0, t, 0.05);
 }
-addEventListener('pointerdown', auInit, true);
-addEventListener('keydown', auInit, true);
+// Browsers only let audio start inside a user gesture. A touch's pointerdown doesn't count
+// as one (only its pointerup/touchend/click do), so phones need those too or sound never starts.
+for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'])
+  addEventListener(ev, auInit, true);
+// Coming back to the tab or app: wake the audio up again
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && AU.ctx && AU.ctx.state !== 'running') AU.ctx.resume().catch(() => {});
+});
+// Master volume control: a speaker button (click to mute or unmute) and a slider.
+// Used on the title screen and in the Sound menu; both share AU.set.vol and AU.set.mute.
+const VOL_ICON = (m, v) =>
+  `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/>${
+    m || v <= 0
+      ? '<path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+      : `<path d="M15.5 9a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>${
+          v > 0.5
+            ? '<path d="M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+            : ''
+        }`
+  }</svg>`;
+function volCtlHTML() {
+  return `<div class="volctl"><button type="button" class="volBtn"></button><input type="range" class="volRange" min="0" max="100" step="1" aria-label="Volume"></div>`;
+}
+function volCtlSync() {
+  const A = AU.set,
+    pct = Math.round(A.vol * 100);
+  document.querySelectorAll('.volctl').forEach((el) => {
+    const b = el.querySelector('.volBtn'),
+      r = el.querySelector('.volRange'),
+      off = A.mute || A.vol <= 0;
+    b.innerHTML = VOL_ICON(A.mute, A.vol);
+    b.title = off ? 'Unmute' : 'Mute';
+    b.setAttribute('aria-label', b.title);
+    b.classList.toggle('muted', off);
+    if (document.activeElement !== r) r.value = A.mute ? 0 : pct;
+    r.style.setProperty('--p', (A.mute ? 0 : pct) + '%');
+  });
+}
+function volSet(v) {
+  AU.set.vol = Math.max(0, Math.min(1, v));
+  AU.set.mute = AU.set.vol <= 0;
+  auSave();
+  auVol();
+  volCtlSync();
+}
+function volToggleMute() {
+  const A = AU.set;
+  if (A.mute || A.vol <= 0) {
+    A.mute = false;
+    if (A.vol <= 0) A.vol = 0.8; // muted by dragging to zero: come back at a usable level
+  } else A.mute = true;
+  auSave();
+  auVol();
+  volCtlSync();
+}
+document.addEventListener('click', (e) => {
+  if (e.target.closest && e.target.closest('.volctl .volBtn')) volToggleMute();
+});
+document.addEventListener('input', (e) => {
+  if (e.target.classList && e.target.classList.contains('volRange')) volSet(e.target.value / 100);
+});
+(() => {
+  const t = document.getElementById('title');
+  if (t) {
+    t.insertAdjacentHTML('beforeend', volCtlHTML().replace('class="volctl"', 'class="volctl" id="titleVol"'));
+    volCtlSync();
+  }
+})();
 const amf = (m) => 440 * Math.pow(2, (m - 69) / 12);
 function tn(t, f, dur, type, vol, o = {}) {
   const a = AU.ctx,
@@ -522,11 +595,12 @@ function soundMenu() {
       .join(' ');
   openModal(
     'Sound',
-    `<div class="lbl">Music</div><p>${B('On', A.music, () => {
-      A.music = true;
-    })} ${B('Off', !A.music, () => {
-      A.music = false;
-    })}</p><p>${vols('mvol')}</p>
+    `<div class="lbl">Volume</div>${volCtlHTML()}
+   <div class="lbl" style="margin-top:10px">Music</div><p>${B('On', A.music, () => {
+     A.music = true;
+   })} ${B('Off', !A.music, () => {
+     A.music = false;
+   })}</p><p>${vols('mvol')}</p>
    <p class="k">Now playing: ${AU.cur && SONGS[AU.cur] ? SONGS[AU.cur].n : AU.cur === '__rest' ? 'a quiet break' : 'nothing'}. Each district has its own theme, and it changes with the time of day. Every couple of minutes the music takes a break so it doesn't get repetitive. Press <kbd>N</kbd> anytime to turn music on or off.</p>
    <div class="lbl" style="margin-top:10px">Sound effects</div><p>${B('On', A.sfx, () => {
      A.sfx = true;
@@ -537,4 +611,5 @@ function soundMenu() {
     [{ l: 'Back', f: pauseMenu }, closeBtn],
     acts,
   );
+  volCtlSync();
 }
