@@ -1,1 +1,3 @@
 tools/wiki/data.json
+tests/shots/
+__pycache__/

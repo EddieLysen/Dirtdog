@@ -1,0 +1,26 @@
+# Tests
+
+Browser tests drive the real game (`../index.html`) with Playwright and fail on any page error.
+
+```bash
+pip install playwright && playwright install chromium
+python tests/run_all.py            # everything (about 8 minutes)
+python tests/run_all.py t38 tmig   # just some
+```
+
+Run them after every change. Key ones:
+
+| Test | Covers |
+|---|---|
+| `tmig` | A save made in an older build (`fixtures/old_build.html`) loads in the current game with nothing lost |
+| `t19`, `t46` | Old-save migration and older open court cases |
+| `t33`, `t44` | Export/import saves (file and save code) |
+| `t29`, `t30` | Blackjack, roulette, crapless craps, slots |
+| `t31`, `t32` | Family outings, decorating |
+| `t35`–`t37b`, `t42` | Stocks, fishing, crab pots, fish difficulty tiers |
+| `t38`–`t41` | Phone, crew, cars, cooking, court, seasons, the Duke, cutscenes |
+| `t45` | Severity cap, court debt, lawyer on credit |
+
+`sims/` holds the Node simulations used to tune fishing difficulty (`node sims/fishing_difficulty.js`).
+
+Fonts: the game loads Google Fonts. Set `FONTS_DIR` to a local `@fontsource` folder to serve them offline; otherwise the tests use fallback fonts, which is fine.
