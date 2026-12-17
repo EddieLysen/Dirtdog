@@ -284,23 +284,7 @@ function crewPickup(c, k, nm) {
   crewJobs();
 }
 // ----- stash overview -----
+// The same screen as the Backpack's Stashes (ui/stashes.js), with Back returning to Errands.
 function stashView() {
-  const spots = chestLocs().concat(S.chests.car ? [['car', 'Car trunk']] : []);
-  const rows = spots
-    .map(([k, nm]) => {
-      const ch = (S.chests[k] || []).filter(Boolean);
-      const items = ch.length
-        ? ch
-            .map(
-              (s) =>
-                `<span class="sv"><img class="ic" src="${icon(s.id)}" alt="">${s.n > 1 ? s.n : ''} ${ITEMS[s.id].name}</span>`,
-            )
-            .join('')
-        : '<span class="k">empty</span>';
-      return `<div class="lbl">${nm}</div><div class="svrow">${items}</div>`;
-    })
-    .join('');
-  openModal('Check the stash', `${rows}<p class="k">Cash behind the alley brick: ${fmt(S.stashCash)}</p>`, [
-    erBack,
-  ]);
+  stashesMenu(erBack);
 }

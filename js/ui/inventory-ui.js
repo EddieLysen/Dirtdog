@@ -17,7 +17,7 @@ function invMenu() {
   html += '</div>';
   const s = pickSlot != null ? S.inv[pickSlot] : null;
   html += s
-    ? `<p><b style="color:var(--amber)">${ITEMS[s.id].name}</b> ×${s.n}<br><span class="k">${ITEMS[s.id].desc}</span></p>`
+    ? `<p><b style="color:var(--amber)">${ITEMS[s.id].name}</b> ×${s.n}<br><span class="k">${ITEMS[s.id].desc}</span>${stashWhereText(s.id) ? `<br><span class="k"><b>Also stashed:</b> ${stashWhereText(s.id)}</span>` : ''}</p>`
     : '<p class="k">Select an item to see what it does.</p>';
   openModal('Backpack', html, [
     {
@@ -27,6 +27,13 @@ function invMenu() {
         S.inv[pickSlot] = null;
         pickSlot = null;
         invMenu();
+      },
+    },
+    {
+      l: 'Stashes',
+      f: () => {
+        pickSlot = null;
+        stashesMenu();
       },
     },
     {

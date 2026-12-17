@@ -281,3 +281,9 @@ kbd {
   white-space: nowrap;
   border-radius: 4px;
 }
+
+/* "Also stashed" line on item cards */
+.tips {
+  font-size: 13px;
+  color: var(--dim);
+}
