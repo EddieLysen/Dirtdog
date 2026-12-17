@@ -40,30 +40,49 @@ notice the change, add a changeset (step 3).
    check the change. Staging has its own saves (`g2g_dev_*` keys) and uses Google sign-in;
    admins can jump straight to the right state with the Dev panel (`dirtdog-admin` skill).
 
-## 3. Release dev to main (versioned, with patch notes)
+## 3. Patch notes (changesets) and releases
 
 Full details: `docs/releasing.md`. The version lives in `package.json` (`"version"`), the notes in
 `CHANGELOG.md`, managed with Changesets. npm is only for release tools; the game has no build step.
 
-**Every player-facing PR into dev** adds a changeset:
+**Every player-facing PR into dev** adds a changeset (one patch note). People run
+`npm ci` once, then `npx changeset` and answer its prompts. Claude can't answer interactive
+prompts, so it writes the file directly, named for the change:
 
-```bash
-npm ci                 # once per checkout
-npx changeset          # pick patch / minor / major, write 1-2 sentences for players
-git add .changeset && git commit -m "Changeset: ..."
+```markdown
+<!-- .changeset/night-fishing-eels.md -->
+---
+"dirtdogs": minor
+---
+
+Fishing at night now catches eels at the pier, and the Kingfisher rod lands them more often.
 ```
 
-Write it for players ("Fishing at night now ..."), not for developers. The **Changeset** check
-warns (doesn't fail) when a PR has none; skip it only for changes players can't see
-(tests, docs, tooling).
+- The package name is always `"dirtdogs"`. Bump: **patch** for fixes and small tweaks,
+  **minor** for new things to do (a system, a district, a side story), **major** only for a big
+  release (a new act, a save reset) and only when a person asks for it.
+- Write for players, in a sentence or two: what changed in the game, in game words. No file
+  names, function names, PR numbers or "refactor". The text is copied word for word into
+  `CHANGELOG.md`, the in-game patch notes and `/patch-notes/`.
+- One changeset per player-visible change; a PR with two unrelated changes can add two files.
+  Fixing a change that hasn't been released yet: edit its existing `.changeset/*.md` instead
+  of adding another.
+- No changeset for changes players won't see (tests, tools, docs, refactors). The **Changeset**
+  check only warns; say in the PR body why there's none.
+- Never edit `package.json`'s version, `CHANGELOG.md`'s new entries, `js/data/patch-notes.js` or
+  `patch-notes/` by hand; the release PR does that. `tests/trelease.py` fails if the generated
+  files don't match `CHANGELOG.md`. To reword an already-released note, edit `CHANGELOG.md` and
+  run `npm run release:notes`.
 
 **Cutting a release** (no manual version bump):
 
 1. On every push to `dev`, `release-pr.yml` keeps a PR "Release the next version (patch notes)"
    open against `dev`. It bumps `package.json`, writes the dated `CHANGELOG.md` entry and
    regenerates `js/data/patch-notes.js` and `patch-notes/index.html`.
-2. Read its notes, fix wording in `CHANGELOG.md` if needed (then `npm run release:notes`), and
-   merge it into `dev`. Check the version and Patch notes on https://eddielysen.github.io/Dirtdog/dev/
+2. Read its notes and fix wording right in that PR if needed (edit `CHANGELOG.md`, then
+   `npm run release:notes`). Merging it decides that a version is cut, so a person merges it,
+   or Claude when the person asks. Tests don't run on bot PRs; they run on the `dev` push after
+   the merge, so check that run is green. Check the version and Patch notes on https://eddielysen.github.io/Dirtdog/dev/
    (title screen and pause menu).
 3. Open the release PR from `dev` to `main`, titled `Release vX.Y.Z`, with that version's notes in
    the body: `gh pr create --base main --head dev --title "Release vX.Y.Z"`. Only one at a time;
@@ -74,8 +93,9 @@ warns (doesn't fail) when a PR has none; skip it only for changes players can't 
    loads, an existing save continues, the version shows on the title screen, and /wiki/ and
    /patch-notes/ open.
 
-Never hand-edit `js/data/patch-notes.js` or `patch-notes/`; `tests/trelease.py` checks they match
-`CHANGELOG.md`. One-time repo setting: Settings → Actions → General → "Allow GitHub Actions to
+A push to `main` that doesn't change the version (an urgent fix with no release PR) still
+deploys but makes no new release; avoid it, and give the fix a changeset anyway so the next
+release lists it. One-time repo setting: Settings → Actions → General → "Allow GitHub Actions to
 create and approve pull requests".
 
 ## Redeploy, roll back, troubleshoot

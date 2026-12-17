@@ -19,9 +19,10 @@ The game is `index.html` (markup only) plus the styles in `css/` and the scripts
 
 1. Format: `npx prettier --write "css/**/*.css" "js/**/*.js"` (settings in `.prettierrc.json`).
 2. Run the tests: `python tests/run_all.py` (no page errors; `tmig` confirms old saves still load). GitHub Actions runs the same suite on every PR. Add a test for any new system.
-3. If items, fish, cars, skills, quests or rules changed, rebuild the wiki:
+3. If players will notice the change, add a patch note (a changeset): `npx changeset` (run `npm ci` once first), pick patch/minor/major, and write it for players. Claude can't answer the interactive prompts, so it writes the `.changeset/<topic>.md` file by hand (format in the `dirtdog-deploy` skill). See `docs/releasing.md`.
+4. If items, fish, cars, skills, quests or rules changed, rebuild the wiki:
    `python tools/wiki/export_data.py && python tools/wiki/gen.py`
-4. Commit with a short message that says what changed, then ship it as in "Branches and releases" below.
+5. Commit with a short message that says what changed, then ship it as in "Branches and releases" below.
 
 ## Branches and releases
 
@@ -31,7 +32,7 @@ Full steps are in the `dirtdog-deploy` skill (`.claude/skills/dirtdog-deploy/SKI
 - Tests run on every PR. Once they pass, merge into `dev` (Claude may merge its own PRs into `dev`).
 - Merging into `dev` publishes staging at https://eddielysen.github.io/Dirtdog/dev/. Check the change there; signed-in admins can use the Dev panel to jump to the right game state (`dirtdog-admin` skill).
 - Players get changes only through a release: a pull request from `dev` to `main` with a version number and patch notes. Only a person merges into `main`, and only what has been checked on staging.
-- Versioning and patch notes: the version is in `package.json`, notes in `CHANGELOG.md`, via Changesets. Every player-facing PR adds one with `npx changeset` (after `npm ci`). A bot PR into `dev` bumps the version and writes the notes; merge it before the `dev` → `main` release. Details in `docs/releasing.md`.
+- Versions and patch notes: the version is in `package.json`, notes in `CHANGELOG.md`, managed by Changesets. Never bump the version or write `CHANGELOG.md` entries by hand: every player-facing PR adds a changeset (step 3), and the bot PR "Release the next version (patch notes)" into `dev` turns them into the version bump and notes. Merge that PR before the `dev` → `main` release; deploying `main` tags `vX.Y.Z` and creates the GitHub release. Details in `docs/releasing.md`.
 
 ## Deploying
 
@@ -40,7 +41,9 @@ Full steps are in the `dirtdog-deploy` skill (`.claude/skills/dirtdog-deploy/SKI
 - Live (`main`): https://eddielysen.github.io/Dirtdog/ and /wiki/
 - Staging (`dev`): https://eddielysen.github.io/Dirtdog/dev/ and /dev/wiki/
 
-Players see a `main` push within a minute or two, so only merge to `main` what has been checked on staging. The workflow publishes `index.html`, `css/`, `js/`, `wiki/` and the installable-app files (`manifest.webmanifest`, `sw.js`, `icons/`) as committed, stamps the build into `sw.js`, and adds `?v=<commit>` to every css/js link so browsers never mix old and new files. It does not rebuild the wiki, so run step 3 before pushing. Keep the game at the repo root and the repo named `Dirtdog` — saves are tied to that address, and changing it wipes everyone's progress.
+Releases: a workflow keeps a release PR open against `dev` that turns the waiting changesets into a new version, `CHANGELOG.md` entry and patch notes (`js/data/patch-notes.js` and `patch-notes/` are generated; don't edit them by hand). When a new version reaches `main`, the deploy tags it and makes a GitHub release. Details in `docs/releasing.md`.
+
+Players see a `main` push within a minute or two, so only merge to `main` what has been checked on staging. The workflow publishes `index.html`, `css/`, `js/`, `wiki/` and the installable-app files (`manifest.webmanifest`, `sw.js`, `icons/`) and `patch-notes/` as committed, stamps the build into `sw.js` and the version line, and adds `?v=<commit>` to every css/js link so browsers never mix old and new files. It does not rebuild the wiki, so run step 4 before pushing. Keep the game at the repo root and the repo named `Dirtdog` — saves are tied to that address, and changing it wipes everyone's progress.
 
 Staging runs on the same origin as the live game, so the workflow renames the dev copy's storage keys in `index.html` and every `js/` file (`g2g_save` becomes `g2g_dev_save`, and so on). A dev build can never read or change a player's real save. Don't add a storage key that doesn't start with `g2g_` (in single quotes), or the dev copy will share it. Repo settings this needs are in `docs/deploy-setup.md`.
 

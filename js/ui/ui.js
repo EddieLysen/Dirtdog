@@ -233,6 +233,7 @@ function pauseMenu() {
     { l: 'Journal', f: () => journal('story') },
     { l: 'Map', f: () => worldMap() },
     { l: 'How to play', f: guideModal },
+    { l: 'Patch notes', f: () => patchNotes(pauseMenu) },
     {
       l: 'Export save',
       f: () => {
