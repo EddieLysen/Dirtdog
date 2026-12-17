@@ -1,6 +1,6 @@
 ---
 name: dirtdog-deploy
-description: Use when shipping a Dirtdogs change - branching, opening a PR into dev, checking the staging copy at /Dirtdog/dev/, cutting a versioned release with patch notes from dev to main, redeploying, rolling back, or fixing a failed Pages deploy.
+description: Use when shipping a Dirtdogs change - branching, opening a PR into dev, checking the staging copy at /Dirtdog/dev/, adding a changeset, cutting a versioned release with patch notes from dev to main, redeploying, rolling back, or fixing a failed Pages deploy.
 ---
 
 # Shipping Dirtdogs
@@ -23,8 +23,8 @@ git checkout -b <short-topic> origin/dev     # Claude cloud sessions use the cla
 ```
 
 Then follow "After every code change" in `CLAUDE.md`: Prettier, `python tests/run_all.py`,
-rebuild the wiki if game data changed, and add a test for any new system. If the change is
-player-visible, add its patch-notes entry (step 3).
+rebuild the wiki if game data changed, and add a test for any new system. If players will
+notice the change, add a changeset (step 3).
 
 ## 2. PR into dev, merge, check staging
 
@@ -42,21 +42,41 @@ player-visible, add its patch-notes entry (step 3).
 
 ## 3. Release dev to main (versioned, with patch notes)
 
-Only release what has been checked on staging. Players see a `main` merge in a minute or two.
+Full details: `docs/releasing.md`. The version lives in `package.json` (`"version"`), the notes in
+`CHANGELOG.md`, managed with Changesets. npm is only for release tools; the game has no build step.
 
-> **Placeholder:** the version number and patch-notes format are being built in a separate
-> change ("Add versioning and patch notes"). Until it lands, a release is: open a PR from `dev`
-> to `main` titled `Release: <summary>` and list the player-facing changes in its body. When
-> that change lands, replace this block with its exact steps (where the version lives, where
-> changeset / patch-notes files go, and how to bump and publish them).
+**Every player-facing PR into dev** adds a changeset:
 
-1. Open (or update) the release PR: `gh pr create --base main --head dev --title "Release vX.Y.Z"`.
-   Only one release PR at a time; if one is open, update its title and body instead.
-2. Body: the version, the patch notes for players, and the list of PRs it includes.
-3. Tests must pass on the release PR. A person (Rusty or Eddie) merges it; Claude never merges
-   into `main`.
-4. After the deploy run is green, open https://eddielysen.github.io/Dirtdog/ and check the game
-   loads, an existing save continues, and the wiki at /wiki/ opens.
+```bash
+npm ci                 # once per checkout
+npx changeset          # pick patch / minor / major, write 1-2 sentences for players
+git add .changeset && git commit -m "Changeset: ..."
+```
+
+Write it for players ("Fishing at night now ..."), not for developers. The **Changeset** check
+warns (doesn't fail) when a PR has none; skip it only for changes players can't see
+(tests, docs, tooling).
+
+**Cutting a release** (no manual version bump):
+
+1. On every push to `dev`, `release-pr.yml` keeps a PR "Release the next version (patch notes)"
+   open against `dev`. It bumps `package.json`, writes the dated `CHANGELOG.md` entry and
+   regenerates `js/data/patch-notes.js` and `patch-notes/index.html`.
+2. Read its notes, fix wording in `CHANGELOG.md` if needed (then `npm run release:notes`), and
+   merge it into `dev`. Check the version and Patch notes on https://eddielysen.github.io/Dirtdog/dev/
+   (title screen and pause menu).
+3. Open the release PR from `dev` to `main`, titled `Release vX.Y.Z`, with that version's notes in
+   the body: `gh pr create --base main --head dev --title "Release vX.Y.Z"`. Only one at a time;
+   if one is open, update it instead.
+4. Tests must pass. A person (Rusty or Eddie) merges it; Claude never merges into `main`.
+5. `deploy-pages.yml` deploys live and, if `vX.Y.Z` has no tag yet, tags it and creates the GitHub
+   release with that version's notes. Open https://eddielysen.github.io/Dirtdog/ and check the game
+   loads, an existing save continues, the version shows on the title screen, and /wiki/ and
+   /patch-notes/ open.
+
+Never hand-edit `js/data/patch-notes.js` or `patch-notes/`; `tests/trelease.py` checks they match
+`CHANGELOG.md`. One-time repo setting: Settings → Actions → General → "Allow GitHub Actions to
+create and approve pull requests".
 
 ## Redeploy, roll back, troubleshoot
 

@@ -31,7 +31,7 @@ Full steps are in the `dirtdog-deploy` skill (`.claude/skills/dirtdog-deploy/SKI
 - Tests run on every PR. Once they pass, merge into `dev` (Claude may merge its own PRs into `dev`).
 - Merging into `dev` publishes staging at https://eddielysen.github.io/Dirtdog/dev/. Check the change there; signed-in admins can use the Dev panel to jump to the right game state (`dirtdog-admin` skill).
 - Players get changes only through a release: a pull request from `dev` to `main` with a version number and patch notes. Only a person merges into `main`, and only what has been checked on staging.
-- Versioning and patch notes: see the release section of the `dirtdog-deploy` skill.
+- Versioning and patch notes: the version is in `package.json`, notes in `CHANGELOG.md`, via Changesets. Every player-facing PR adds one with `npx changeset` (after `npm ci`). A bot PR into `dev` bumps the version and writes the notes; merge it before the `dev` → `main` release. Details in `docs/releasing.md`.
 
 ## Deploying
 
@@ -57,6 +57,7 @@ Staging runs on the same origin as the live game, so the workflow renames the de
 - `README.md`: what the game is, controls, repo layout, rebuilding the wiki.
 - `tests/README.md`: running tests and what each one covers.
 - `docs/deploy-setup.md`: one-time GitHub settings for the live and staging deploys.
+- `docs/releasing.md`: versions, changesets, patch notes and tagging releases.
 - `docs/firebase-setup.md`: cloud saves, Firestore layout, the admin whitelist, emulator testing.
 - `firestore.rules`: who can read and write what. Deploy with `firebase deploy --only firestore --project gutter-glory-9fab9`, only with the go-ahead of a person; that one project serves dev and live.
 - `.claude/skills/dirtdog-deploy`: branch, PR, staging check, release, rollback.
