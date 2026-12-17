@@ -36,10 +36,16 @@ async def main():
         await ev(f"{S}.stats.pitWins=({S}.flags.a2pit0||0)+3"); await settle()
         await ev(f"{S}.stats.soldIn.board=({S}.flags.a2board0||0)+20"); await settle()
         assert await step()==[9,3],await step()
-        for i in range(45):
+        # The ladder's first fight shows "Fight (5%)", so pin the roll to a win (rnd() reads Math.random) while each fight resolves.
+        for i in range(25):
             await ev(f"{S}.min=22*60;{S}.energy=100;{S}.flags.liquid={S}.day;{g}.closeModal();{g}.pitMenu()"); await through()
-            if await pg.locator("#foot button:has-text('Fight')").count(): await pg.click("#foot button:has-text('Fight')",force=True); await pg.wait_for_timeout(200)
+            if await pg.locator("#foot button:has-text('Fight')").count():
+                await ev("window.__rand=Math.random;Math.random=()=>0")
+                try: await pg.click("#foot button:has-text('Fight')",force=True)
+                finally: await ev("Math.random=window.__rand")
+                await pg.wait_for_timeout(200)
             if await pg.locator("#foot button:has-text('message')").count(): await pg.click("#foot button:has-text('message')",force=True); break
+        else: raise AssertionError('never reached the Pit message after 25 fights')
         await settle(); assert await step()==[10,0],await step()
         # Pit ladder works on its own too
         await ev(f"{S}.min=22*60;{g}.closeModal();{g}.pitMenu()"); await pg.wait_for_timeout(150); assert 'The Pit' in await pg.inner_text('#mt'); await ev(f"{g}.closeModal()")

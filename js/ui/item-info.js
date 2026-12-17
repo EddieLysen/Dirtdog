@@ -170,6 +170,9 @@ function itemInfo(id) {
   return I;
 }
 function itemInfoHTML(id, n) {
+  return tw(itemInfoText(id, n));
+}
+function itemInfoText(id, n) {
   const it = ITEMS[id],
     I = itemInfo(id);
   if (!I) return '';
@@ -208,6 +211,31 @@ function itemInfoHTML(id, n) {
   });
   document.addEventListener('mousedown', () => {
     tip.style.display = 'none';
+  });
+  // Touch: press and hold an item to see its card. The hold doesn't also tap it.
+  let lp = null,
+    lpShown = false;
+  document.addEventListener(
+    'touchstart',
+    (e) => {
+      clearTimeout(lp);
+      lpShown = false;
+      tip.style.display = 'none';
+      const el = e.target.closest && e.target.closest('[data-id]');
+      if (!el || e.touches.length > 1) return;
+      const t = e.touches[0],
+        pt = { clientX: t.clientX, clientY: t.clientY };
+      lp = setTimeout(() => {
+        lpShown = true;
+        show(el, pt);
+      }, 450);
+    },
+    { passive: true },
+  );
+  document.addEventListener('touchmove', () => clearTimeout(lp), { passive: true });
+  document.addEventListener('touchend', (e) => {
+    clearTimeout(lp);
+    if (lpShown && e.cancelable) e.preventDefault();
   });
 })();
 let newQ = [],

@@ -27,7 +27,7 @@ function lockGame(o, done) {
     `<p>${o.text}</p>
     <div id="lk" class="lockbar"><div id="lkz" class="lkzone"></div><div id="lkm" class="lkmark"></div></div>
     <div class="lkinfo"><span id="lkp">${pinsHtml()}</span><span id="lkx" class="k">Mistakes left: ${maxMiss - miss}</span></div>
-    <p class="k" style="text-align:center"><kbd>E</kbd> or <kbd>Space</kbd> when the marker is in the gold zone</p>`,
+    <p class="k" style="text-align:center">${TOUCH ? 'Tap <b>Pick</b> or the bar' : '<kbd>E</kbd> or <kbd>Space</kbd>'} when the marker is in the gold zone</p>`,
     [
       { l: 'Pick', f: () => press() },
       { l: 'Back off', f: () => finish(false, true) },
@@ -43,6 +43,16 @@ function lockGame(o, done) {
   };
   setZone();
   $('lk').onclick = () => press();
+  if (TOUCH) {
+    // Touch fires on finger-down, like a key press, so timing matches the keyboard.
+    const fire = (e) => {
+      e.preventDefault();
+      press();
+    };
+    const pick = $('foot').querySelector('button');
+    $('lk').onclick = pick.onclick = null;
+    $('lk').onpointerdown = pick.onpointerdown = fire;
+  }
   function press() {
     if (over) return;
     const ok = Math.abs(pos - zc) <= zone / 2 + 0.008;

@@ -10,12 +10,12 @@ function openModal(title, html, btns = [], acts = []) {
   for (const k in keys) keys[k] = false;
   padClear();
   $('mt').textContent = title;
-  $('body').innerHTML = html;
+  $('body').innerHTML = tw(html);
   const f = $('foot');
   f.innerHTML = '';
   btns.forEach((b, i) => {
     const el = document.createElement('button');
-    el.textContent = (i < 9 ? i + 1 + '. ' : '') + b.l;
+    el.textContent = (i < 9 && !TOUCH ? i + 1 + '. ' : '') + b.l;
     el.disabled = !!b.dis;
     if (b.on) el.className = 'on';
     el.onclick = () => {
@@ -59,7 +59,9 @@ function toast(msg, cls = '') {
   t.dataset.m = msg;
   const ic = { bad: '!', good: '✓', lvl: '★' }[cls] || '•';
   t.innerHTML = `<span class="tic">${ic}</span><span></span>`;
-  t.lastChild.textContent = msg;
+  const safe = String(msg).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+  if (TOUCH && tw(safe) !== safe) t.lastChild.innerHTML = tw(safe);
+  else t.lastChild.textContent = msg;
   box.appendChild(t);
   setTimeout(
     () => {
@@ -88,7 +90,7 @@ let hudSig = {};
 function setHTML(id, h) {
   if (hudSig[id] !== h) {
     hudSig[id] = h;
-    $(id).innerHTML = h;
+    $(id).innerHTML = tw(h);
   }
 }
 const UI = (() => {
