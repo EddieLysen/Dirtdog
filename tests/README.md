@@ -28,6 +28,7 @@ Run them after every change. Key ones:
 | `t52` | Map expansion: new districts, ferry, Teal's Tavern, new shops |
 | `t53` | Act II play-through (chapters 8-13), karma, Pit ladder, Rook's runs, endings |
 | `t54` | Achievements, crates and rarity, trinket effects, daily big score, payday, mastery |
+| `t55` | Cloud saves: sign-in, moving old saves in, pick-one prompt, two-device pause (fake Cloud) |
 
 `sims/` holds the Node simulations used to tune fishing difficulty (`node sims/fishing_difficulty.js`).
 
