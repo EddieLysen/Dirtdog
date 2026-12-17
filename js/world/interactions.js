@@ -300,6 +300,7 @@ function eatHeld() {
   eatBuff(d);
   toast(`Ate ${d.name}. +${e} energy.`);
 }
+const motelRent = () => 200 + 100 * rankIdx();
 function useEnergy(n) {
   if (S.energy < n) {
     toast('Too tired. Get some sleep or eat something.', 'bad');
@@ -883,9 +884,10 @@ function endDay(where) {
     S.laundry.dep = 0;
   }
   if (S.room && (S.day - 1) % 7 === 0) {
-    if (S.clean >= 200) {
-      S.clean -= 200;
-      toast('Paid $200 motel rent (clean).');
+    const rent = motelRent();
+    if (S.clean >= rent) {
+      S.clean -= rent;
+      toast(`Paid ${fmt(rent)} motel rent (clean).`);
     } else {
       S.room = false;
       toast("Couldn't cover rent. The motel kicked you out.", 'bad');

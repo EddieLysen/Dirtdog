@@ -40,11 +40,11 @@ const HARD = {
   white: {
     name: 'White Line',
     d: 'A cut powder that sells high in Hillcrest and the Harbor.',
-    base: 170,
+    base: 190,
     od: 0.01,
     col: '#f4f4f8',
     recipe: [['raw_leaf', 5]],
-    make: 2,
+    make: 3,
   },
   tar: {
     name: 'Black Tar',
@@ -53,7 +53,7 @@ const HARD = {
     od: 0.035,
     col: '#2a1a12',
     recipe: [['raw_pod', 4]],
-    make: 2,
+    make: 3,
   },
   blue: {
     name: 'Blue Glass',
@@ -75,7 +75,7 @@ const HARD = {
       ['raw_pod', 2],
       ['labkit', 1],
     ],
-    make: 4,
+    make: 2,
     fumes: true,
   },
 };

@@ -441,7 +441,7 @@ function peteMenu() {
 function motelMenu() {
   openModal(
     'Seaview Motel',
-    `<p>The manager looks you up and down. "First week plus deposit, $400. Clean money. I don't want trouble."</p><p class="k">You get a room with a bed and a chest. $200 rent every Monday.</p>`,
+    `<p>The manager looks you up and down. "First week plus deposit, $400. Clean money. I don't want trouble."</p><p class="k">You get a room with a bed and a chest. ${fmt(motelRent())} rent every Monday.</p>`,
     [
       {
         l: 'Rent a room ($400 clean)',
