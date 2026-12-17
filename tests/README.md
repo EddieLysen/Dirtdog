@@ -15,7 +15,6 @@ Run them after every change. GitHub Actions also runs them on every pull request
 |---|---|
 | `tmig` | A save made in an older build (`fixtures/old_build.html`) loads in the current game with nothing lost |
 | `t19`, `t46` | Old-save migration and older open court cases |
-| `t33`, `t44` | Export/import saves (file and save code) |
 | `t29`, `t30` | Blackjack, roulette, crapless craps, slots |
 | `t31`, `t32` | Family outings, decorating |
 | `t35`–`t37b`, `t42` | Stocks, fishing, crab pots, fish difficulty tiers |
@@ -36,6 +35,7 @@ Run them after every change. GitHub Actions also runs them on every pull request
 | `t57` | Real-time brawler: arena, jab/heavy/block/dodge, KO, losing, running, quick-fight option |
 | `t58` | Batch cooking and bench upgrades, plant-a-row and harvest-all, the Mesa farm |
 | `t59` | Teal's Tavern: Last Call side story, co-ownership, register, event nights |
+| `t61` | Title screen buttons, pause menu Save and quit back to the title (fake Cloud and local) |
 | `tlayout` | Every `css/` and `js/` file is linked from `index.html` and deployed (no browser) |
 
 ## Dev tools

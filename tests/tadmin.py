@@ -46,7 +46,7 @@ async def main():
             await setup(pg)
             await pg.goto(GAME); await pg.wait_for_timeout(500)
             await pg.evaluate(f"localStorage.setItem('__fake',JSON.stringify({{admins:{json.dumps(admins)}}}))")
-            await pg.click('#btnSignIn'); await pg.wait_for_timeout(900)
+            await pg.click('#btnSignIn'); await pg.mouse.move(5,5); await pg.wait_for_timeout(900)
             return pg
 
         # A player who isn't on the whitelist never gets the tools.

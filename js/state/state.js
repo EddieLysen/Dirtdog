@@ -260,12 +260,12 @@ function save() {
   const t = JSON.stringify(S);
   if (CLOUD) {
     cloudSave = t;
-    Cloud.save(t, S.day);
-    return;
+    return Cloud.save(t, S.day);
   }
   try {
     localStorage.setItem('g2g_save', t);
   } catch (e) {}
+  return Promise.resolve(true);
 }
 function storeBackup(t) {
   if (!t) return Promise.resolve();
@@ -281,147 +281,8 @@ function storeBackup(t) {
   } catch (e) {}
   return Promise.resolve();
 }
-let dlP = null;
-function dlCap() {
-  if (!dlP)
-    dlP =
-      window.claude && window.claude.use
-        ? Promise.race([
-            window.claude.use('downloads'),
-            new Promise((r) => setTimeout(() => r(null), 4000)),
-          ]).catch(() => null)
-        : Promise.resolve(undefined);
-  return dlP;
-}
-setTimeout(dlCap, 50);
 function saveText() {
   return (CLOUD ? cloudSave : localStorage.getItem('g2g_save')) || (S ? JSON.stringify(S) : null);
-}
-async function exportSave() {
-  const t = saveText();
-  if (!t) return toast('No save yet.');
-  let d = '';
-  try {
-    d = '-day' + JSON.parse(t).day;
-  } catch (e) {}
-  const fn = `dirtdogs-save${d}.json`;
-  const dl = await dlCap();
-  if (dl) {
-    try {
-      await dl.save({ filename: fn, data: t });
-      toast('Save file downloaded. Keep it somewhere safe.', 'good');
-      return;
-    } catch (e) {
-      return saveCodeModal(t, 'The download was cancelled or blocked.');
-    }
-  }
-  if (dl === null) return saveCodeModal(t);
-  try {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([t], { type: 'application/json' }));
-    a.download = fn;
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => {
-      URL.revokeObjectURL(a.href);
-      a.remove();
-    }, 500);
-    toast('Save file downloaded. Keep it somewhere safe.', 'good');
-  } catch (e) {
-    saveCodeModal(t);
-  }
-}
-function saveCodeModal(t, why) {
-  const code = btoa(unescape(encodeURIComponent(t)));
-  openModal(
-    'Your save code',
-    `${why ? `<p class="k">${why}</p>` : ''}<p>Copy this code and keep it somewhere safe (a note on your phone, a message to yourself). To restore, choose <b>Import save</b> on the title screen and paste it.</p><textarea id="saveCode" readonly style="width:100%;height:150px;font:12px monospace;border-radius:10px;padding:8px">${code}</textarea>`,
-    [
-      {
-        l: 'Copy code',
-        f: () => {
-          const el = $('saveCode');
-          el.select();
-          let ok = false;
-          try {
-            ok = document.execCommand('copy');
-          } catch (e) {}
-          if (navigator.clipboard)
-            navigator.clipboard.writeText(code).then(
-              () => toast('Save code copied.', 'good'),
-              () => {
-                if (!ok) toast('Select the text and copy it by hand.', 'bad');
-                else toast('Save code copied.', 'good');
-              },
-            );
-          else toast(ok ? 'Save code copied.' : 'Select the text and copy it by hand.', ok ? 'good' : 'bad');
-        },
-      },
-      closeBtn,
-    ],
-  );
-}
-function applySave(txt) {
-  let o;
-  try {
-    o = JSON.parse(txt);
-  } catch (e) {
-    try {
-      txt = decodeURIComponent(escape(atob(txt.trim())));
-      o = JSON.parse(txt);
-    } catch (e2) {
-      o = null;
-    }
-  }
-  if (!o || typeof o.day !== 'number' || !Array.isArray(o.inv)) {
-    toast("That isn't a Dirtdogs save.", 'bad');
-    return;
-  }
-  let done = Promise.resolve();
-  if (CLOUD) {
-    if (!Cloud.user) return toast('Sign in first.', 'bad');
-    if (cloudSave) storeBackup(cloudSave);
-    cloudSave = txt;
-    done = Cloud.save(txt, o.day);
-  } else {
-    const cur = localStorage.getItem('g2g_save');
-    if (cur) localStorage.setItem('g2g_save_backup', cur);
-    localStorage.setItem('g2g_save', txt);
-  }
-  openModal(
-    'Save loaded',
-    `<p style="font-size:18px">Day ${o.day} save loaded. The game will restart to pick it up.</p>`,
-    [
-      {
-        l: 'Restart now',
-        f: () => Promise.race([done, new Promise((r) => setTimeout(r, 4000))]).then(() => location.reload()),
-      },
-    ],
-  );
-  lockModal = true;
-}
-function importSave(file) {
-  const r = new FileReader();
-  r.onload = () => applySave(r.result);
-  r.readAsText(file);
-}
-function importMenu() {
-  openModal(
-    'Import save',
-    `<p>Load a save file, or paste a save code.</p><textarea id="impCode" placeholder="Paste your save code here" style="width:100%;height:110px;font:12px monospace;border-radius:10px;padding:8px"></textarea><p class="k">Your current save is backed up first.</p>`,
-    [
-      {
-        l: 'Load pasted code',
-        f: () => {
-          const v = $('impCode').value.trim();
-          if (!v) return toast('Paste a code first.', 'bad');
-          applySave(v);
-        },
-      },
-      { l: 'Choose a file', f: () => $('impFile').click() },
-      closeBtn,
-    ],
-  );
 }
 function load() {
   try {

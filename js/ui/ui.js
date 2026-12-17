@@ -210,6 +210,13 @@ function drawHUD() {
   }
   setHTML('quests', q);
 }
+// Saves, waits for the write (up to 4 s), then reloads to the title screen.
+function saveAndQuit() {
+  openModal('Saving…', '<p style="font-size:18px">Saving your game, then back to the title screen.</p>', []);
+  lockModal = true;
+  running = false;
+  Promise.race([save(), new Promise((r) => setTimeout(r, 4000))]).then(() => location.reload());
+}
 function pauseMenu() {
   openModal('Paused', `<p>Day ${S.day}. Progress saves automatically every time you sleep.</p>`, [
     { l: 'Resume', f: closeModal },
@@ -233,13 +240,6 @@ function pauseMenu() {
     { l: 'Journal', f: () => journal('story') },
     { l: 'Map', f: () => worldMap() },
     { l: 'How to play', f: guideModal },
-    {
-      l: 'Export save',
-      f: () => {
-        save();
-        exportSave();
-      },
-    },
     {
       l: 'Show all panels',
       f: () => {
@@ -268,6 +268,7 @@ function pauseMenu() {
         closeModal();
       },
     },
+    { l: 'Save and quit', f: saveAndQuit },
     {
       l: 'Start over',
       f: () => {

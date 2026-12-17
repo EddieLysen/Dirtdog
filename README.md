@@ -35,7 +35,7 @@ The game is plain HTML, CSS and JavaScript. No install, no build step.
 
 Progress is saved in the browser (localStorage key `g2g_save`), not in the file. Updating the game files keeps everyone's progress as long as they open it at the same address in the same browser. Older saves are migrated automatically and backed up first (`g2g_save_backup`).
 
-Use **Export save** (title screen or Esc menu) to get a save file or a copy-and-paste save code, and **Import save** to restore it.
+Use **Save and quit** in the Esc menu to save and go back to the title screen. Save files and save codes (export/import) were removed once saves moved to the player's Google account.
 
 ## Rebuilding the wiki
 

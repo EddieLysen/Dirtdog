@@ -133,9 +133,8 @@ $('btnNew').onclick = () => {
   if (!saved) return startNew();
   openModal(
     'Start over?',
-    `<p style="font-size:18px">You already have a game on Day ${saved.day}. A new game replaces it.</p><p class="k">Want a copy first? Export your save, then start fresh.</p>`,
+    `<p style="font-size:18px">You already have a game on Day ${saved.day}. A new game replaces it.</p><p class="k">Your current game is kept as your backup save.</p>`,
     [
-      { l: 'Export save first', f: exportSave },
       {
         l: 'Start a new game',
         f: () => {
@@ -161,8 +160,6 @@ function titleButtons() {
   show('btnSignIn', !inn);
   show('btnNew', inn);
   show('btnLoad', inn && saved);
-  show('btnExp', inn && saved);
-  show('btnImp', inn);
   const a = $('acct');
   a.style.display = CLOUD && Cloud.user ? '' : 'none';
   if (CLOUD && Cloud.user) {
@@ -201,9 +198,8 @@ function titleMsg(t) {
 function deleteCloudModal() {
   openModal(
     'Delete cloud save?',
-    `<p style="font-size:18px">This deletes your saved game and settings from your Google account on every device. It can't be undone.</p><p class="k">Export your save first if you might want it back.</p>`,
+    `<p style="font-size:18px">This deletes your saved game and settings from your Google account on every device. It can't be undone.</p>`,
     [
-      { l: 'Export save first', f: exportSave },
       {
         l: 'Delete it',
         f: async () => {
@@ -358,12 +354,6 @@ if (CLOUD) {
   saved = load();
   titleButtons();
 }
-$('btnExp').onclick = exportSave;
-$('btnImp').onclick = importMenu;
-$('impFile').onchange = (e) => {
-  const f = e.target.files[0];
-  if (f) importSave(f);
-};
 $('btnLoad').onclick = () => {
   storeBackup(saveText());
   S = fromSave(saved);
