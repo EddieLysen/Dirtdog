@@ -95,6 +95,8 @@ function newState() {
     },
     cserv: null,
     pack: null,
+    drops: [],
+    regText: {},
     karma: 0,
     pets: [],
     petOut: -1,
