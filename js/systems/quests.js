@@ -272,6 +272,7 @@ const LOOKS = () => ({
   ...Object.fromEntries(Object.entries(CONTACTS).map(([k, c]) => [c.name, c.look])),
   Jenn: JENN,
   Nathan: NATHAN,
+  'Judge Holloway': LK_JUDGE,
   Teal: TEAL,
   Candy: LK.candy,
   Rex: LK.rex,
@@ -288,10 +289,14 @@ function portraitOf(name) {
 }
 function dialog(name, lines, i, done) {
   const last = i >= lines.length - 1;
-  openModal(
+  talk({
+    style: 'scene',
+    look: LOOKS()[name],
     name,
-    `<div class="dlg">${portraitOf(name)}<div><p style="font-size:19px;line-height:1.5;margin:0">${lines[i]}</p><p class="k" style="margin-top:8px">${i + 1} / ${lines.length}</p></div></div>`,
-    [
+    tag: lines.length > 1 ? `${i + 1} / ${lines.length}` : '',
+    title: S.scene === 'town' ? curDist().name : (INTERIORS[S.scene] || {}).name || name,
+    text: `<p>${lines[i]}</p>`,
+    choices: [
       {
         l: last ? 'Got it' : 'Next',
         f: () => {
@@ -302,7 +307,7 @@ function dialog(name, lines, i, done) {
         },
       },
     ],
-  );
+  });
 }
 function contactMenu(n) {
   const c = CONTACTS[n.id];

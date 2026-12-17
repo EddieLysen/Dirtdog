@@ -1,0 +1,221 @@
+'use strict';
+// ---------- CONVERSATION SCENES ----------
+// talk() shows a conversation in one of three styles, reusing the modal's #mt / #body / #foot so the keyboard,
+// touch and tests work the same as any menu:
+//   'scene'  big moments: portrait, name plate, typed text, choice cards with what each one costs
+//   'bubble' quick talks in the world: camera leans in, speech bubble over the speaker, choices around you
+//   'chat'   anything that starts as a text: a phone chat with reply bubbles
+// o = { style, look, name, tag, title, text, msgs, meter: {label, v}, at: {x, y} (world px), choices: [{l, fx, f, dis}] }
+// fx is a list of [text, 'up'|'dn'|'wa'] chips shown under a choice.
+let SCN = null;
+const TYPE_ON = typeof navigator === 'undefined' || !navigator.webdriver;
+function talk(o) {
+  const style = o.style === 'bubble' && (innerWidth < 760 || TOUCH) ? 'scene' : o.style || 'scene';
+  const btns = (o.choices || []).map((c) => ({ l: c.l, f: c.f, dis: c.dis, fx: c.fx }));
+  const body =
+    style === 'chat'
+      ? (o.msgs || [])
+          .map((m) =>
+            m.time
+              ? `<div class="scn-tm">${m.time}</div>`
+              : `<div class="scn-m ${m.me ? 'me' : m.alt ? 'alt' : ''}">${m.t}</div>`,
+          )
+          .join('') + (o.text ? `<div class="scn-m sys">${o.text}</div>` : '')
+      : o.text;
+  openModal(o.title || o.name || '', body, btns, o.acts || [], { style, o });
+}
+function sceneDecorate(style, o) {
+  const M = $('modal'),
+    box = $('box');
+  M.className = 'scn scn-' + style;
+  document.body.classList.add('scn-on');
+  SCN = { style, o };
+  for (const el of M.querySelectorAll('.scn-x')) el.remove();
+  const add = (cls, html, where) => {
+    const d = document.createElement('div');
+    d.className = 'scn-x ' + cls;
+    d.innerHTML = html;
+    (where || M).appendChild(d);
+    return d;
+  };
+  if (o.meter)
+    add(
+      'scn-meter',
+      `<small>${o.meter.label}</small><div class="scn-bar"><i style="width:${clamp(o.meter.v, 0, 100)}%"></i></div>`,
+    );
+  if (style === 'scene') {
+    if (o.tag) box.insertBefore(add('scn-tag', o.tag, box), $('mt'));
+    if (o.look) {
+      const p = add('scn-por', '');
+      p.appendChild(portraitCanvas(o.look));
+    }
+    if (o.name) $('body').insertAdjacentHTML('afterbegin', `<span class="scn-x scn-nm">${o.name}</span>`);
+    M.classList.toggle('scn-noface', !o.look);
+  }
+  if (style === 'chat') {
+    const h = add('scn-ch', '', box);
+    box.insertBefore(h, box.firstChild);
+    if (o.look) {
+      const a = document.createElement('div');
+      a.className = 'scn-av';
+      a.appendChild(portraitCanvas(o.look));
+      h.appendChild(a);
+    }
+    h.insertAdjacentHTML('beforeend', `<b>${o.name || ''}</b><small>${o.sub || ''}</small>`);
+    const ms = $('body').querySelectorAll('.scn-m,.scn-tm');
+    if (TYPE_ON) ms.forEach((m, i) => (m.style.animationDelay = i * 0.28 + 's'));
+  }
+  if (style === 'bubble') {
+    if (o.name) $('body').insertAdjacentHTML('afterbegin', `<span class="scn-x scn-who">${o.name}</span>`);
+    sceneBubble(o);
+  }
+  // choices: number key, label, and the cost chips
+  $('foot')
+    .querySelectorAll('button')
+    .forEach((b, i) => {
+      const c = (o.choices || [])[i];
+      const lab = b.textContent.replace(/^\d\. /, '');
+      b.innerHTML = `<span class="scn-k">${i + 1}</span><span class="scn-l">${lab}</span>${c && c.fx && c.fx.length ? `<span class="scn-fx">${c.fx.map(([t, k]) => `<i class="${k || ''}">${t}</i>`).join('')}</span>` : ''}`;
+    });
+  if (TYPE_ON && style !== 'chat') sceneType();
+}
+function portraitCanvas(look) {
+  const c = charSprite(look, 'down', 0),
+    o = document.createElement('canvas');
+  o.width = c.width;
+  o.height = c.height;
+  o.getContext('2d').drawImage(c, 0, 0);
+  return o;
+}
+// Type the body text out; any key or click finishes it. Choices fade in when it's done.
+function sceneType() {
+  const body = $('body'),
+    foot = $('foot');
+  const nodes = [];
+  const walk = (n) => {
+    for (const ch of n.childNodes) {
+      if (ch.nodeType === 3) nodes.push([ch, ch.nodeValue]);
+      else if (!(ch.classList && ch.classList.contains('scn-x'))) walk(ch);
+    }
+  };
+  walk(body);
+  const total = nodes.reduce((a, n) => a + n[1].length, 0);
+  if (total < 4) return;
+  for (const n of nodes) n[0].nodeValue = '';
+  foot.classList.add('scn-wait');
+  let shown = 0;
+  const finish = () => {
+    for (const n of nodes) n[0].nodeValue = n[1];
+    foot.classList.remove('scn-wait');
+    SCN && (SCN.typing = null);
+    removeEventListener('keydown', skip, true);
+    body.onclick = null;
+  };
+  const skip = (e) => {
+    if (!SCN || !SCN.typing) return;
+    if (e.key === 'Enter' || e.key === ' ' || e.key.toLowerCase() === 'e') {
+      e.preventDefault();
+      e.stopPropagation();
+      finish();
+    }
+  };
+  addEventListener('keydown', skip, true);
+  body.onclick = finish;
+  const step = () => {
+    if (!SCN || SCN.typing !== step) return;
+    shown += 2;
+    let left = shown;
+    for (const n of nodes) {
+      const k = Math.min(n[1].length, Math.max(0, left));
+      n[0].nodeValue = n[1].slice(0, k);
+      left -= n[1].length;
+    }
+    if (shown >= total) return finish();
+    setTimeout(step, 22);
+  };
+  SCN.typing = step;
+  setTimeout(step, 120);
+}
+// Where something in the world is on screen, in CSS pixels.
+function worldToScreen(x, y) {
+  let ox, oy;
+  if (S.scene === 'town') {
+    ox = Math.round(clamp(S.px - VW / 2, 0, Math.max(0, WW - VW)));
+    oy = Math.round(clamp(S.py - VH / 2, 0, Math.max(0, WH - VH)));
+  } else {
+    const d = INTERIORS[S.scene],
+      W = d.w * T,
+      H = d.h * T;
+    ox = W < VW ? Math.round((W - VW) / 2) : Math.round(clamp(S.px - VW / 2, 0, W - VW));
+    oy = H < VH ? Math.round((H - VH) / 2) : Math.round(clamp(S.py - VH / 2, 0, H - VH));
+  }
+  const r = $('c').getBoundingClientRect(),
+    k = r.width / (VW * SCALE);
+  return [r.left + (x - ox) * SCALE * k, r.top + (y - oy) * SCALE * k];
+}
+function sceneBubble(o) {
+  const at = o.at || { x: S.px, y: S.py - 20 };
+  let [sx, sy] = worldToScreen(at.x, at.y - 36);
+  let [px, py] = worldToScreen(S.px, S.py);
+  const z = 1.35,
+    cx = (sx + px) / 2,
+    cy = (sy + py) / 2;
+  const cv = $('c');
+  cv.style.transformOrigin = `${cx}px ${cy}px`;
+  cv.style.transform = `scale(${z})`;
+  cv.classList.add('scn-zoom');
+  const t = (x, y) => [cx + (x - cx) * z, cy + (y - cy) * z];
+  [sx, sy] = t(sx, sy);
+  [px, py] = t(px, py);
+  const M = $('modal');
+  M.style.setProperty('--fx', cx + 'px');
+  M.style.setProperty('--fy', cy + 'px');
+  const box = $('box');
+  const bw = Math.min(380, innerWidth - 40);
+  box.style.left = clamp(sx - 60, 20, innerWidth - bw - 20) + 'px';
+  box.style.top = '';
+  box.style.width = bw + 'px';
+  requestAnimationFrame(() => {
+    const h = box.getBoundingClientRect().height;
+    box.style.top = clamp(sy - h - 26, 16, innerHeight - h - 16) + 'px';
+    box.style.setProperty('--tail', clamp(sx - box.getBoundingClientRect().left, 24, bw - 24) + 'px');
+  });
+  // choices fan out around the player: left, below, right, then above-left / above-right
+  const spots = [
+    [-210, 6],
+    [0, 110],
+    [210, 6],
+    [-170, -90],
+    [170, -90],
+    [0, 190],
+  ];
+  const bs = $('foot').querySelectorAll('button');
+  const n = bs.length;
+  // up to four fan out around you; more stack in a column beside you, on the side away from the speaker
+  const side = sx > px ? -1 : 1;
+  bs.forEach((b, i) => {
+    let s;
+    if (n <= 4) s = n === 1 ? [0, 110] : n === 2 ? [i ? 170 : -170, 40] : spots[i];
+    else {
+      s = [side * 90, (i - (n - 1) / 2) * 52];
+      b.style.transform = side > 0 ? 'translate(0,-50%)' : 'translate(-100%,-50%)';
+    }
+    b.style.left = clamp(px + s[0], 120, innerWidth - 120) + 'px';
+    b.style.top = clamp(py + s[1], 40, innerHeight - 40) + 'px';
+  });
+}
+// openModal and closeModal call this to clear scene styling.
+function sceneReset() {
+  const M = $('modal');
+  if (!M.className) return;
+  M.className = '';
+  document.body.classList.remove('scn-on');
+  for (const el of M.querySelectorAll('.scn-x')) el.remove();
+  const box = $('box');
+  box.style.left = box.style.top = box.style.width = '';
+  const cv = $('c');
+  cv.style.transform = '';
+  cv.classList.remove('scn-zoom');
+  $('foot').classList.remove('scn-wait');
+  SCN = null;
+}

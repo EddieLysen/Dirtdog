@@ -3,8 +3,9 @@
 let modalOpen = false,
   panelOpen = false,
   lockModal = false;
-function openModal(title, html, btns = [], acts = []) {
+function openModal(title, html, btns = [], acts = [], sc = null) {
   if (phoneOn) return phoneApp(title, html, btns, acts);
+  sceneReset();
   const wasOpen = modalOpen;
   modalOpen = true;
   panelOpen = false;
@@ -33,6 +34,7 @@ function openModal(title, html, btns = [], acts = []) {
       el.onclick = () => acts[+el.dataset.a]();
     });
   $('modal').style.display = 'flex';
+  if (sc) sceneDecorate(sc.style, sc.o);
 }
 function closeModal() {
   if (phoneOn) {
@@ -44,6 +46,7 @@ function closeModal() {
   modalOpen = false;
   panelOpen = false;
   $('modal').style.display = 'none';
+  sceneReset();
   hotSig = '';
 }
 const closeBtn = { l: 'Leave', f: closeModal };

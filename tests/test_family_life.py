@@ -55,7 +55,7 @@ async def main():
         assert not await ev(f"{g}.flAway()") and await ev(f"{S}.fl.sus")==55
         await ev(f"{g}.closeModal()")
         # Jenn's menu shows the meter
-        await ev(f"{g}.familyMenu('jenn')"); assert 'worried' in (await pg.inner_text('#body')).lower()
+        await ev(f"{g}.familyMenu('jenn')"); assert 'worried' in (await pg.inner_text('.scn-meter')).lower()
         # every moment can play without errors
         await ev(f"{g}.closeModal();{S}.crew=[{{name:'x'}}];{S}.dirty=9000;{S}.clean=9000")
         for i in range(await ev(f"{g}.FL_EVENTS.length")):
