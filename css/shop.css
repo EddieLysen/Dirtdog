@@ -1,0 +1,214 @@
+/* Shop cards (js/ui/shop.js): a grid of items with icon, name, price and how many you carry */
+#modal.shopm #box {
+  width: min(1040px, 96vw);
+}
+.shop-cash {
+  display: inline-flex;
+  gap: 6px;
+  align-items: baseline;
+  margin: 0 0 10px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  color: var(--dim);
+  background: var(--paper2);
+  border: 1px solid var(--edge);
+}
+.shop-cash b {
+  color: var(--green);
+}
+.shop-cash b.d {
+  color: var(--red);
+}
+.shop-h {
+  margin: 14px 0 6px;
+  font: 900 12px var(--ui);
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.shop {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+button.sc {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  min-height: 92px;
+  padding: 10px 12px;
+  text-align: left;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--edge);
+  border-radius: 10px;
+  box-shadow: 0 2px 0 rgba(74, 40, 18, 0.25);
+}
+button.sc:hover:not(:disabled) {
+  background: var(--paper);
+  border-color: var(--amber);
+  transform: translateY(-2px);
+}
+button.sc:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: none;
+}
+button.sc:disabled {
+  filter: none;
+  opacity: 1;
+}
+button.sc:disabled .sc-pic,
+button.sc:disabled .sc-t b,
+button.sc:disabled small {
+  opacity: 0.5;
+}
+button.sc.locked {
+  border-style: dashed;
+}
+.sc-k {
+  margin-left: auto;
+  font: 800 11px var(--ui);
+  color: var(--dim);
+  opacity: 0.8;
+}
+.sc-pic {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  align-self: center;
+  border-radius: 8px;
+  background: var(--paper2);
+  border: 1px solid var(--edge);
+}
+.sc-pic .ic {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+}
+.sc-pic i {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  padding: 0 5px;
+  border-radius: 6px;
+  font: 900 11px var(--ui);
+  font-style: normal;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--edge);
+}
+.sc-t {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.sc-t b {
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.sc-t small {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--dim);
+}
+.sc-f {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+.sc-f .have {
+  margin-left: 0;
+}
+.sc-p {
+  font: 900 15px var(--ui);
+  color: var(--amber);
+}
+.sc-p.broke {
+  color: var(--red);
+}
+.sc-own {
+  font: 900 12px var(--ui);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--green);
+}
+.sc-lock {
+  font: 800 12px var(--ui);
+  color: var(--dim);
+}
+/* Phones: smaller cards, no description line, still two or three across */
+body.phone .shop {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
+}
+body.phone .shop-h {
+  margin: 8px 0 4px;
+}
+body.phone .shop-cash {
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+body.phone button.sc {
+  min-height: 0;
+  gap: 8px;
+  padding: 6px 8px;
+}
+body.phone .sc-pic {
+  width: 38px;
+  height: 38px;
+}
+body.phone .sc-pic .ic {
+  width: 28px;
+  height: 28px;
+}
+body.phone .sc-t b {
+  padding-right: 0;
+  font-size: 12.5px;
+  line-height: 1.15;
+}
+body.phone .sc-lock {
+  font-size: 11px;
+  line-height: 1.2;
+}
+body.phone #modal.shopm #body > p {
+  margin-bottom: 4px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+body.phone .sc-t small {
+  display: none;
+}
+body.phone .sc-f {
+  gap: 4px;
+  padding-top: 2px;
+}
+body.phone .sc-p {
+  font-size: 13px;
+}
+body.phone .sc-f .have {
+  font-size: 10px;
+  padding: 0 5px;
+}
+.shop-cash b.c {
+  color: var(--cyan);
+}
+.shop + .item,
+.shop-h + .item {
+  margin-top: 2px;
+}

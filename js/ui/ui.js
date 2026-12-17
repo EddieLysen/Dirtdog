@@ -16,11 +16,14 @@ function openModal(title, html, btns = [], acts = [], sc = null) {
   if (!wasOpen || $('mt').textContent !== title) $('box').scrollTop = 0;
   $('mt').textContent = title;
   $('body').innerHTML = tw(html);
+  // Shops get a wider box for their card grid; footer numbers continue after the cards
+  const cards = $('body').querySelectorAll('.sc').length;
+  $('modal').classList.toggle('shopm', cards > 0);
   const f = $('foot');
   f.innerHTML = '';
   btns.forEach((b, i) => {
     const el = document.createElement('button');
-    el.textContent = (i < 9 && !TOUCH ? i + 1 + '. ' : '') + b.l;
+    el.textContent = (i + cards < 9 && !TOUCH ? i + cards + 1 + '. ' : '') + b.l;
     if (b.have) el.insertAdjacentHTML('beforeend', haveTag(b.have));
     el.disabled = !!b.dis;
     if (b.on) el.className = 'on';
@@ -48,7 +51,7 @@ function closeModal() {
   modalOpen = false;
   panelOpen = false;
   $('modal').style.display = 'none';
-  $('modal').classList.remove('jr', 'pm');
+  $('modal').classList.remove('jr', 'pm', 'shopm');
   sceneReset();
   hotSig = '';
 }
