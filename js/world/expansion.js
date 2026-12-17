@@ -273,7 +273,7 @@ function tealMenu() {
   };
   openModal(
     'Teal',
-    `<div class="dlg">${portraitOf('Teal')}<div><p style="font-size:18px;margin:0">${pick(TEAL_LINES)}</p><p class="k" style="margin-top:8px">Teal owns the place. Drinks give energy (3 a day). Ask about rumors once a day: she knows which buyers are paying extra. ${S.frenzy && nowAbs() <= S.frenzy.until ? `<br><b style="color:var(--green)">Current tip: buyers in ${DIST[S.frenzy.d].name} pay 50% more for a few more hours.</b>` : ''}</p></div></div>`,
+    `<div class="dlg">${portraitOf('Teal')}<div><p style="font-size:18px;margin:0">${pick(TEAL_LINES)}</p><p class="k" style="margin-top:8px">Teal owns the place. Drinks give energy (3 a day). Ask about rumors once a day: he knows which buyers are paying extra. ${S.frenzy && nowAbs() <= S.frenzy.until ? `<br><b style="color:var(--green)">Current tip: buyers in ${DIST[S.frenzy.d].name} pay 50% more for a few more hours.</b>` : ''}</p></div></div>`,
     [
       ...(genWants('teal')
         ? [

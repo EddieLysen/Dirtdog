@@ -362,8 +362,11 @@ function achTab() {
     return `<div class="item"><div style="flex:1"><b>${a.n}</b> ${[0, 1, 2].map((i) => `<span class="medal" style="background:${i < h ? TIERC[i] : '#5a4a3a33'}"></span>`).join('')}<br><span class="k">${a.d}: ${Math.floor(v).toLocaleString()}${h < 3 ? ` / ${next.toLocaleString()} for ${TIERN[h]}` : ''} · Next reward: ${rwTxt}</span>${bar(pct, `linear-gradient(${TIERC[Math.min(h, 2)]},#a8743a)`)}</div></div>`;
   }).join('');
   const ms = Object.keys(SKILLS)
-    .map((k) => `${SKILLS[k].name} ${'★'.repeat(masteryStars(k)) || '·'}`)
-    .join(' · ');
+    .map((k) => {
+      const n = masteryStars(k);
+      return `<span class="mst${n ? ' on' : ''}">${SKILLS[k].name} <b>${n}</b><i>★</i></span>`;
+    })
+    .join('');
   setTimeout(
     () =>
       document
@@ -372,7 +375,7 @@ function achTab() {
     0,
   );
   return `${cratesHtml()}
-   <div class="item"><div><b>Mastery</b> <span class="k">· every 1,500 XP past level 9 earns a star. Each star across all skills adds +1% to sale prices (max +30%). Now: +${Math.round(masteryPrice() * 100)}%</span><br><span class="k">${ms}</span></div></div>
+   <div class="item"><div><b>Mastery</b> <span class="k">· every 1,500 XP past level 9 earns a star. Each star across all skills adds +1% to sale prices (max +30%). Now: +${Math.round(masteryPrice() * 100)}%</span><div class="msts">${ms}</div></div></div>
    <p class="k">${got} of ${ACH.length * 3} medals. Every medal pays a crate or a trinket. Trinkets go in your 3 wardrobe slots (C).</p>${rows}`;
 }
 // daily big score

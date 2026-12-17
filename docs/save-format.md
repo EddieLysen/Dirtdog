@@ -85,6 +85,7 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | `drops`, `regText` | array, object | Crew drops out overnight (`{name, bags, day}`), and the day each regular was last texted to meet. |
 | `runs` | object | The Tunnels: `smug` runs delivered, `heists` pulled, `best` heist cut, `last` day each route or target was last done. A save made mid-run loads in town (`scene` `run` is never kept). |
 | `keys`, `scrap`, `pity`, `cfound`, `csets` | number, number, object, object, object | Crates: keys for street crates, Scrap from duplicates, bad-luck counters `{e, l}`, best condition found per crate item (`id: quality + 1`), and which rarity sets have paid out. `crates` also has a `street` count. |
+| `celLog` | array | Journal → Unlocks: the last 60 level-ups and medals, newest first: `{d, k ('lvl'/'ach'), kicker, title, sub, list, next, col, seen}`. |
 | `cserv` | object or null | Community service sentence: `{need, done, due, spots}` (trash piles in the Fifth Street park, by tile). |
 
 ### Markets and records
