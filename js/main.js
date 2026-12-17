@@ -1,4 +1,5 @@
 'use strict';
+applyTheme();
 // ---------- LOOP ----------
 let running = false;
 function frame(now) {

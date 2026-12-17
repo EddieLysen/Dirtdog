@@ -23,9 +23,10 @@ async def main():
         await pg.screenshot(path='t56_swarm.png')
         await ev(f"{g}.ARC.lives=0;{g}.ARC.ship.dead=0.01"); await pg.wait_for_timeout(400)
         assert await ev(f"{g}.ARC.over")
+        fin=await ev(f"{g}.ARC.score"); assert fin>=sc
         await pg.keyboard.press('Enter'); await pg.wait_for_timeout(300)
         assert await ev(f"!{g}.ARC")
-        assert await ev(f"{S}.stats.swarmBest")==sc
+        assert await ev(f"{S}.stats.swarmBest")==fin
         # Maze Muncher
         await ev(f"{g}.arcadePlay('maze')"); await pg.click('#foot button >> nth=0'); await pg.wait_for_timeout(1900)
         for i,k in enumerate(['ArrowLeft','ArrowUp','ArrowRight','ArrowDown','ArrowLeft','ArrowUp']*3):

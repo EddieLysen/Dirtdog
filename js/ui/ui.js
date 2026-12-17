@@ -50,6 +50,11 @@ function closeModal() {
   hotSig = '';
 }
 const closeBtn = { l: 'Leave', f: closeModal };
+// Menus and HUD: neon noir by default, the original parchment look as a setting.
+const uiTheme = () => (AU.set.theme === 'parchment' ? 'parchment' : 'noir');
+function applyTheme() {
+  document.body.classList.toggle('noir', uiTheme() === 'noir');
+}
 // Every notification also goes into the phone's Alerts app (this session only, not saved).
 // On a phone they are small, sit under the status strip, and at most 2 show at once;
 // tap one to open it (a text opens its thread), swipe it sideways to dismiss it.
@@ -358,6 +363,15 @@ function pauseMenu() {
             ? 'Fights resolve instantly with the odds shown.'
             : 'Fights are real-time brawls.',
         );
+        pauseMenu();
+      },
+    },
+    {
+      l: `Look: ${uiTheme() === 'noir' ? 'neon noir' : 'parchment'}`,
+      f: () => {
+        AU.set.theme = uiTheme() === 'noir' ? 'parchment' : 'noir';
+        auSave();
+        applyTheme();
         pauseMenu();
       },
     },
