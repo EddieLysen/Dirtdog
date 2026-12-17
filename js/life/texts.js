@@ -6,5 +6,5 @@ function sms(from, msg, cls) {
   S.texts.unshift({ from, msg, day: S.day, t: Math.floor(S.min) });
   S.texts = S.texts.slice(0, 40);
   S.unread = (S.unread || 0) + 1;
-  toast(`${from}: ${msg}`, cls || '');
+  toast(`${from}: ${msg}`, cls || '', from);
 }
