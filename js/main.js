@@ -16,12 +16,14 @@ function frame(now) {
     if (fishing) {
       pr.style.display = 'block';
       pr.dataset.l = '';
-      pr.textContent =
+      setText(
+        pr,
         fishing.phase === 'wait'
           ? `Waiting for a bite... (${TOUCH ? 'Reel' : 'E'} to reel in)`
           : fishing.phase === 'bite'
             ? `! BITE! ${TOUCH ? 'Tap Reel' : 'Press E'} now!`
-            : 'Keep the fish in the green bar!';
+            : 'Keep the fish in the green bar!',
+      );
     } else if (it) {
       pr.style.display = 'block';
       if (pr.dataset.l !== it.label) {

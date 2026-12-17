@@ -18,7 +18,14 @@ const randn = () => {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const fmt = (n) => '$' + Math.floor(n).toLocaleString();
+// One shared formatter: same output as toLocaleString(), but much cheaper (the HUD calls this every frame).
+const NUMFMT = new Intl.NumberFormat();
+const fmt = (n) => '$' + NUMFMT.format(Math.floor(n));
+// Sets an element's text only when it changed, so per-frame UI code doesn't touch the DOM for nothing.
+function setText(el, t) {
+  t = String(t);
+  if (el.textContent !== t) el.textContent = t;
+}
 function shade(hex, a) {
   let n = parseInt(hex.slice(1), 16),
     r = n >> 16,
