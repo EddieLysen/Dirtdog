@@ -701,6 +701,7 @@ function bust() {
   bust0();
 }
 function bust0() {
+  flBusted();
   sfx('busted');
   const vest = hasT('t_vest');
   let lost = 0;
@@ -766,6 +767,7 @@ function endDay(where) {
   S.restedFor = where && where !== 'town' && decorOK(where) && comfortOf(where) >= 10 ? S.day + 1 : 0;
   if (S.restedFor) setTimeout(() => toast('Well rested in your own place: +10% XP today.', 'good'), 1600);
   if (S.fam && famOut()) famSendHome();
+  flNight(where);
   petNight();
   tavNight();
   paydayQueue(where);
@@ -876,6 +878,7 @@ function endDay(where) {
   crewDay();
   dukeNight();
   courtDay();
+  flMorning();
   seasonMorning();
   if (S.driving) {
     S.driving = false;

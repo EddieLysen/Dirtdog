@@ -115,6 +115,14 @@ if (
 
 window.__g = {
   copSees,
+  FL_EVENTS,
+  flPlay,
+  flNight,
+  flMorning,
+  flHome,
+  flTick,
+  flAway,
+  flLieOdds,
   wantedStars,
   regAssign,
   regPick,

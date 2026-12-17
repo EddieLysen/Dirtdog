@@ -561,6 +561,7 @@ function hookTick() {
   if (S) {
     courtTick();
     serviceTick();
+    flTick();
   }
   if (!S) return;
   if (!S.bs || S.bs.day !== S.day) {

@@ -172,6 +172,13 @@ function drawHUD() {
     : row('Story', 'var(--amber)', 'Story complete', 'The city is yours. Keep stacking.');
   const sq = typeof sideCurrent === 'function' ? sideCurrent() : null;
   if (sq) q += row(`Side · ${sq.q.t}`, 'var(--cyan)', sq.s.t, sq.s.d);
+  if (flAway())
+    q += row(
+      'Family',
+      '#c03a3a',
+      "At her mom's",
+      `Jenn and Nathan are back Day ${S.fl.away}. Stay out of trouble.`,
+    );
   {
     const sv = serviceRow();
     if (sv) q += row(sv.t, '#c03a3a', `${S.cserv.done}/${S.cserv.need} bags`, sv.d);
