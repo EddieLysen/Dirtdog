@@ -686,19 +686,22 @@ function crDrawScene(x, now) {
   );
   if (CR.firePts.length >= 3 || CR.shooter.rolls >= 10)
     tText(x, 'HOT SHOOTER', TW - 40, 452, 16, '#ff9a4a', 'right', 'Pixelify Sans', 700, ['#140c14', 5]);
-  if (hov)
-    tText(x, hov.l, TB.mouse[0] + 14, TB.mouse[1] - 14, 13, '#ffd77a', 'left', 'Nunito', 900, ['#0b060e', 4]);
-  tText(
-    x,
-    'Crapless: 7 wins on the come-out, any other number is the point · Click to bet, right-click to take down · One-roll bets stay up and re-bet themselves',
-    TW / 2,
-    TH - 14,
-    10,
-    '#cfe8d0',
-    'center',
-    'Nunito',
-    700,
-  );
+  if (hov) tblHoverLabel(x, hov.l);
+  // The fine print is too small to read on a phone; the bar's messages cover it there
+  if (!PHONE)
+    tText(
+      x,
+      tw(
+        'Crapless: 7 wins on the come-out, any other number is the point · Click to bet, right-click to take down · One-roll bets stay up and re-bet themselves',
+      ),
+      TW / 2,
+      TH - 14,
+      10,
+      '#cfe8d0',
+      'center',
+      'Nunito',
+      700,
+    );
 }
 
 // ---- slot math ----
@@ -1406,4 +1409,5 @@ window.__t = {
   get TB() {
     return TB;
   },
+  rlBetAt: (X, Y) => rlBetAt(X, Y),
 };

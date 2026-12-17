@@ -530,18 +530,7 @@ function rlDrawScene(x, now) {
       x.beginPath();
       x.arc(b.px, b.py, 13, 0, 7);
       x.fill();
-      tText(
-        x,
-        `${b.l} · ${b.pay}:1`,
-        TB.mouse[0] + 14,
-        TB.mouse[1] - 14,
-        13,
-        '#ffd77a',
-        'left',
-        'Nunito',
-        900,
-        ['#0b060e', 4],
-      );
+      tblHoverLabel(x, `${b.l} · ${b.pay}:1`);
     }
   }
   // chips
@@ -610,15 +599,18 @@ function rlDrawScene(x, now) {
     );
     x.globalAlpha = 1;
   }
-  tText(
-    x,
-    'Straight 35:1 · Split 17:1 · Street 11:1 · Corner 8:1 · Six line 5:1 · Dozens/columns 2:1 · Even money 1:1 · House edge 5.26% · Right-click removes a chip',
-    TW / 2,
-    TH - 10,
-    10,
-    '#9ae8f0',
-    'center',
-    'Nunito',
-    700,
-  );
+  if (!PHONE)
+    tText(
+      x,
+      tw(
+        'Straight 35:1 · Split 17:1 · Street 11:1 · Corner 8:1 · Six line 5:1 · Dozens/columns 2:1 · Even money 1:1 · House edge 5.26% · Right-click removes a chip',
+      ),
+      TW / 2,
+      TH - 10,
+      10,
+      '#9ae8f0',
+      'center',
+      'Nunito',
+      700,
+    );
 }

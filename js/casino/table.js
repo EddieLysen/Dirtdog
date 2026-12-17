@@ -21,6 +21,24 @@ function cshuffle(a) {
 const TW = 960,
   TH = 510;
 let TB = null; // {kind, draw, key, click, bar}
+// The name of the bet under the pointer. A finger covers the spot it's on, so while a
+// finger aims (TB.aim) the label is drawn big and well above it.
+function tblHoverLabel(x, s) {
+  const [mx, my] = TB.mouse;
+  if (!TB.aim) return tText(x, s, mx + 14, my - 14, 13, '#ffd77a', 'left', 'Nunito', 900, ['#0b060e', 4]);
+  x.font = '900 34px Nunito';
+  const half = x.measureText(s).width / 2 + 12;
+  const X = Math.max(half, Math.min(TW - half, mx)),
+    Y = my > 130 ? my - 90 : my + 110;
+  tText(x, s, X, Y, 34, '#ffd77a', 'center', 'Nunito', 900, ['#0b060e', 8]);
+}
+// Touch has no Space key: "Space deals" becomes "Tap Deal", "Space to spin" "Tap Spin"
+function tblTouchWords(s) {
+  return s.replace(
+    /\bSpace (?:to )?([a-z]+)/g,
+    (m, v) => `Tap <b>${v[0].toUpperCase()}${v.slice(1).replace(/(?<=[ld])s$/, '')}</b>`,
+  );
+}
 const tsleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function tblOpen(kind) {
   TB = { kind, anims: [], t0: performance.now() };
@@ -78,7 +96,7 @@ function tblBar() {
           ? slBarHTML()
           : rlBarHTML();
   // Touch hides the key hints, so drop them before tw() turns them into words
-  $('tblbar').innerHTML = tw(TOUCH ? b.html.replace(/<kbd>[^<]*<\/kbd>/g, '') : b.html);
+  $('tblbar').innerHTML = tw(TOUCH ? tblTouchWords(b.html.replace(/<kbd>[^<]*<\/kbd>/g, '')) : b.html);
   $('tblbar')
     .querySelectorAll('[data-t]')
     .forEach(

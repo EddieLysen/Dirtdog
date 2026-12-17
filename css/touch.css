@@ -382,3 +382,27 @@ body.phone #tblbar .tl {
 body.phone #tblbar .tt {
   font-size: 15px;
 }
+
+/* Phones held sideways (up to 430px tall): smaller buttons and text so the whole control
+   column, chip count included, fits without scrolling */
+@media (max-height: 430px) {
+  body.phone #tblbar {
+    gap: 5px;
+    padding: 8px;
+    font-size: 12px;
+  }
+  body.phone #tblbar .tt {
+    font-size: 14px;
+  }
+  body.phone #tblbar .ts {
+    font-size: 12px;
+  }
+  body.phone #tblbar .tm {
+    gap: 4px;
+  }
+  body.phone #tblbar button.tb {
+    min-height: 34px;
+    padding: 4px 9px;
+    font-size: 13px;
+  }
+}
