@@ -191,6 +191,10 @@ body.noir .pkb button {
 body.noir #tStick {
   border: 3px solid #34284f88;
 }
+body.noir #tStick.run {
+  border-color: #34284f;
+  background: #17102633;
+}
 body.noir #tStick i {
   background: #171026dd;
 }
