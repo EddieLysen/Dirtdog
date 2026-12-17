@@ -101,6 +101,7 @@ function chestMenu(loc, title) {
         },
       },
     );
+  btns.push({ l: 'Pack for a run', f: packMenu });
   btns.push({ l: 'Close', f: closeModal });
   openModal(title, html, btns);
   $('body')

@@ -94,6 +94,7 @@ function newState() {
       found: false,
     },
     cserv: null,
+    pack: null,
     karma: 0,
     pets: [],
     petOut: -1,

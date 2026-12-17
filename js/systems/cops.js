@@ -61,6 +61,9 @@ function copStop(n) {
       gainXP('hustle', 10);
       S.heat = clamp(S.heat + 2, 0, 100);
       toast('"Alright. Get out of here." You keep walking.', 'good');
+    } else if (productTotal() > 0 && packHolds()) {
+      S.heat = clamp(S.heat + 6, 0, 100);
+      toast('He pats you down and checks your bag. The packing holds. He finds nothing. Heat +6.', 'good');
     } else if (productTotal() > 0) {
       bust();
     } else {
