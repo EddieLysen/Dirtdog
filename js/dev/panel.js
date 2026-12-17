@@ -77,11 +77,14 @@
     foot.textContent = typeof r === 'string' ? r : JSON.stringify(r, null, 1);
     refresh();
   }
+  // Runs one __dev command and shows its result. Returns false if it failed.
   async function run(f) {
     try {
       show(await f());
+      return true;
     } catch (e) {
       show(e.message || String(e), true);
+      return false;
     }
   }
 
@@ -170,7 +173,10 @@
       return [
         `<h4>Money</h4>${num('dDirty', 'Dirty', s.dirty)}${num('dClean', 'Clean', s.clean)}${num('dBank', 'Bank', s.bank.bal)}${num('dChips', 'Chips', s.chips)}${num('dCred', 'Cred', s.cred)}
     <div class="row"><button class="go" data-x="money">Apply money</button></div>
-    <div class="row"><label>Rank</label><select id="dRank">${opts(g('RANKS').map((r) => r[1]))}</select><button class="go" data-x="rank">Set</button></div>
+    <div class="row"><label>Rank</label><select id="dRank">${opts(
+      g('RANKS').map((r) => r[1]),
+      g('S') ? g('RANKS')[g('rankIdx')()][1] : '',
+    )}</select><button class="go" data-x="rank">Set</button></div>
     <h4>Items</h4><div class="row"><input id="dItem" list="dItems" placeholder="item id" style="width:170px"><input id="dQty" type="number" value="10"><button class="go" data-x="give">Give</button></div>
     <datalist id="dItems">${opts(Object.keys(g('ITEMS')).map((k) => [k, g('ITEMS')[k].name]))}</datalist>
     <h4>Places and gear</h4><div class="row"><select id="dProp">${opts(['motel', ...Object.keys(g('PROPS'))])}</select><button class="go" data-x="own">Own</button></div>
@@ -235,30 +241,23 @@
       ];
     },
     Events() {
-      const G = window.__g,
-        ev = ['bust', 'copStop', 'mugEvent', 'dukeNight', 'genBoard'].filter(
-          (k) => typeof G[k] === 'function',
-        );
-      const cuts = Object.keys(g('CUTS'));
+      const E = D.events(),
+        cuts = Object.keys(g('CUTS'));
+      // The panel closes after an event fires so you can play it; it stays open on an error.
+      const fire = async (f) => {
+        if (await run(f)) close();
+      };
       return [
-        `<p class="k">Fire things that normally wait on luck or a timer. The panel closes so you can play them.</p>
-    ${ev.map((k) => `<button class="go" data-x="ev:${k}" style="margin:3px">${k}</button>`).join('')}
-    <h4>Cutscenes</h4><div class="row"><select id="dCut">${opts(cuts)}</select><button class="go" data-x="cut">Play</button></div>`,
+        `<p class="k">Fire things that normally wait on luck, a timer or an NPC. Each one sets up what it needs first. The panel closes so you can play it.</p>
+    ${Object.entries(E)
+      .map(
+        ([k, d]) => `<button class="sc" data-x="ev:${k}"><b>${esc(k)}</b><small>${esc(d)}</small></button>`,
+      )
+      .join('')}
+    <h4>Cutscenes</h4><div class="row"><select id="dCut">${opts(cuts)}</select><button class="go" data-x="cut">Play</button><span class="k">replays even if seen</span></div>`,
         {
-          ev: (k) => {
-            close();
-            run(() => {
-              window.__g[k]();
-              return 'Fired ' + k + '.';
-            });
-          },
-          cut: () => {
-            close();
-            run(() => {
-              window.__g.csPlay(val('dCut'), () => {});
-              return 'Playing cutscene ' + val('dCut') + '.';
-            });
-          },
+          ev: (k) => fire(() => D.event(k)),
+          cut: () => fire(() => D.cutscene(val('dCut'))),
         },
       ];
     },
@@ -304,6 +303,7 @@
         {
           snap: () =>
             run(async () => {
+              if (!val('dSnap').trim()) throw new Error('Give the snapshot a name first.');
               const r = await D.snap(val('dSnap'));
               paint();
               return r;
