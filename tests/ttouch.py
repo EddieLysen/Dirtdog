@@ -84,6 +84,13 @@ async def main():
         await shot('t5table')
         await ev(f"{g}.act('back')"); await pg.wait_for_timeout(300)
         await ev(f"{g}.closeModal()")
+        # lockpick on touch: the bar and Pick fire on finger-down, and the hint says so
+        await ev("window.__lk=null;" + f"lockGame({{title:'Lock',text:'A lock.',pins:1,zone:1,misses:0}},(ok)=>window.__lk=ok)")
+        await pg.wait_for_timeout(200)
+        assert 'Tap Pick' in await pg.inner_text('#body')
+        await ev("document.getElementById('lk').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}))")
+        await pg.wait_for_timeout(600); assert await ev("window.__lk")==True
+        await ev(f"{g}.closeModal()")
         # portrait: turn-your-phone card, game paused
         # (the first tap asked for full screen; leave it so the viewport can turn)
         await ev("document.fullscreenElement&&document.exitFullscreen()"); await pg.wait_for_timeout(300)
