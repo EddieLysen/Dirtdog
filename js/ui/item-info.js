@@ -170,6 +170,9 @@ function itemInfo(id) {
   return I;
 }
 function itemInfoHTML(id, n) {
+  return tw(itemInfoText(id, n));
+}
+function itemInfoText(id, n) {
   const it = ITEMS[id],
     I = itemInfo(id);
   if (!I) return '';

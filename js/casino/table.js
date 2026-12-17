@@ -77,7 +77,7 @@ function tblBar() {
         : TB.kind === 'sl'
           ? slBarHTML()
           : rlBarHTML();
-  $('tblbar').innerHTML = b.html;
+  $('tblbar').innerHTML = tw(b.html);
   $('tblbar')
     .querySelectorAll('[data-t]')
     .forEach(

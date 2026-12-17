@@ -18,6 +18,49 @@
 // moveInput(), runInput() and holdInput(). The keyboard fills `keys`; touch
 // controls fill PAD.
 const PAD = { x: 0, y: 0, run: false, hold: false };
+// Touch screens get on-screen controls (ui/touch.js). ?touch=1 forces them.
+const TOUCH = matchMedia('(pointer: coarse)').matches || /[?&]touch=1/.test(location.search);
+const PHONE = TOUCH && Math.min(screen.width, screen.height) < 600;
+
+// Text written for a keyboard ("press E", <kbd>M</kbd>) reworded for touch
+// controls. Every menu, toast, tooltip, goal and tutorial step goes through it.
+const TOUCH_KEYS = {
+  e: '<b>Use</b>',
+  space: '<b>Use</b>',
+  p: '<b>Phone</b>',
+  i: '<b>Bag</b>',
+  tab: '<b>Bag</b>',
+  v: '<b>Car</b>',
+  esc: '<b>×</b>',
+  m: '<b>Menu</b> → Map',
+  j: '<b>Menu</b> → Journal',
+  c: '<b>Menu</b> → Wardrobe',
+  n: '<b>Menu</b> → Sound',
+  h: '<b>Menu</b> → Show all panels',
+};
+function tw(s) {
+  if (!TOUCH || typeof s !== 'string' || !/press|kbd|click|\(C\)|\(M\)|arrow keys/i.test(s)) return s;
+  const key = (k) => {
+    k = k.toLowerCase();
+    return TOUCH_KEYS[k] || (/^[0-9]$/.test(k) ? `hotbar slot <b>${k}</b>` : null);
+  };
+  return s
+    .replace(/\b(R|r)ight-click(s|ing)?\b/g, (m, R) => (R === 'R' ? 'Press and hold' : 'press and hold'))
+    .replace(
+      /\b(C|c)lick(s|ing|ed)?\b/g,
+      (m, C, e) =>
+        (C === 'C' ? 'Tap' : 'tap') + (e === 's' ? 's' : e === 'ing' ? 'ping' : e === 'ed' ? 'ped' : ''),
+    )
+    .replace(/<kbd>W<\/kbd><kbd>A<\/kbd><kbd>S<\/kbd><kbd>D<\/kbd>( or the arrow keys)?/g, 'the joystick')
+    .replace(/\b(P|p)ress (?:<kbd>)?([A-Za-z0-9]+)(?:<\/kbd>)?( \(\w+\))?/g, (m, P, k, paren) => {
+      const t = key(k);
+      return t ? `${P === 'P' ? 'Tap' : 'tap'} ${t}` : m;
+    })
+    .replace(/\(P or Esc again[^)]*\)/g, '(<b>×</b> puts it away)')
+    .replace(/\b(h|H)old (?:<kbd>)?(E|Space)(?:<\/kbd>)?(?![A-Za-z])/g, (m, H) => `${H}old <b>Use</b>`)
+    .replace(/\((C|M)\)/g, (m, k) => `(${key(k)})`)
+    .replace(/<kbd>([^<]+)<\/kbd>/g, (m, k) => key(k) || m);
+}
 const PANEL_ACTS = ['journal', 'backpack', 'wardrobe', 'map'];
 
 function act(a, arg) {

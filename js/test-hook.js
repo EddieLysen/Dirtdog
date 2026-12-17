@@ -170,6 +170,7 @@ window.__g = {
   act,
   PAD,
   moveInput,
+  tw,
   raceMenu,
   lawyerMenu,
   courtCase,

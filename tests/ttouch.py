@@ -48,6 +48,10 @@ async def main():
         await pg.tap('#tBag'); await pg.wait_for_timeout(300)
         assert await pg.is_visible('#modal') and await pg.is_visible('#tClose')
         await shot('t3bag')
+        # keyboard wording is reworded for touch, and menu buttons drop their 1. 2. key numbers
+        assert not (await pg.inner_text('#foot')).startswith('1.')
+        assert await ev(f"{g}.tw('Hold it and press E by a pot.')")=='Hold it and tap <b>Use</b> by a pot.'
+        assert 'joystick' in await ev(f"{g}.tw('Walk with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or the arrow keys.')")
         # press and hold an item for its card
         await ev("""(()=>{const el=document.querySelector('#body [data-id]');const r=el.getBoundingClientRect();
           const t=new Touch({identifier:1,target:el,clientX:r.left+10,clientY:r.top+10});

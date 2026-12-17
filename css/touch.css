@@ -34,9 +34,8 @@ body.touch.t-play #tStrip {
 #tStrip {
   position: fixed;
   z-index: 8;
-  left: 50%;
+  right: max(10px, env(safe-area-inset-right));
   top: max(6px, env(safe-area-inset-top));
-  transform: translateX(-50%);
   gap: 12px;
   align-items: baseline;
   padding: 6px 14px;
@@ -290,4 +289,18 @@ body.phone.t-table #tClose {
 }
 body.touch #tblbar kbd {
   display: none;
+}
+
+/* Tutorial card: top left under the status strip, clear of the stick and hotbar */
+body.phone #tut {
+  top: 8px !important;
+  left: max(8px, env(safe-area-inset-left));
+  width: 250px;
+  max-height: calc(100vh - 170px);
+  overflow-y: auto;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+body.phone:not(.t-play) #tut {
+  display: none !important;
 }

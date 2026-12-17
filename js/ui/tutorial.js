@@ -150,7 +150,7 @@ function tutTick() {
     };
     return;
   }
-  el.innerHTML = `<button id="tutMin" class="tog" style="position:absolute;right:8px;top:8px">–</button><div class="lbl" style="color:var(--cyan)">Tutorial · ${S.tut.i + 1} of ${TUT.length}</div><div class="tt">${st.t}</div><div class="td">${st.d}</div>
+  el.innerHTML = `<button id="tutMin" class="tog" style="position:absolute;right:8px;top:8px">–</button><div class="lbl" style="color:var(--cyan)">Tutorial · ${S.tut.i + 1} of ${TUT.length}</div><div class="tt">${st.t}</div><div class="td">${tw(st.d)}</div>
    <div class="tdots">${TUT.map((_, i) => `<i class="${i < S.tut.i ? 'on' : i === S.tut.i ? 'cur' : ''}"></i>`).join('')}</div>
    <div class="tbtn">${st.ack ? '<button id="tutNext">Got it</button>' : ''}<button id="tutSkip" class="ghost">Skip tutorial</button></div>`;
   if (st.ack)
