@@ -115,3 +115,42 @@ body.noir #help {
   color: #8a7cb0;
   background: rgba(10, 7, 18, 0.75);
 }
+/* Phone notifications: a neon edge and icon in the toast's own color; the Phone button's unread dot */
+body.noir.phone #toasts > .toast {
+  border-radius: 10px;
+  box-shadow:
+    inset 3px 0 0 var(--wood),
+    0 4px 12px rgba(0, 0, 0, 0.5);
+}
+body.noir.phone #toasts > .toast.bad {
+  box-shadow:
+    inset 3px 0 0 var(--red),
+    0 4px 12px rgba(0, 0, 0, 0.5);
+}
+body.noir.phone #toasts > .toast.good {
+  box-shadow:
+    inset 3px 0 0 var(--green),
+    0 4px 12px rgba(0, 0, 0, 0.5);
+}
+body.noir.phone #toasts > .toast.lvl {
+  box-shadow:
+    inset 3px 0 0 var(--pink),
+    0 4px 12px rgba(0, 0, 0, 0.5);
+}
+body.noir.phone .toast.bad .tic {
+  background: var(--red);
+  color: #120c1f;
+}
+body.noir.phone .toast.good .tic {
+  background: var(--green);
+  color: #120c1f;
+}
+body.noir.phone .toast.lvl .tic {
+  background: var(--pink);
+  color: #120c1f;
+}
+body.noir #tPhone.dot::after {
+  background: var(--pink);
+  border: 2px solid #120c1f;
+  box-shadow: 0 0 8px var(--pink);
+}
