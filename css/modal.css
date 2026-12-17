@@ -160,3 +160,19 @@
   margin: 0;
   letter-spacing: 2px;
 }
+
+.svrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 10px;
+}
+.sv {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--paper2);
+  border-radius: 6px;
+  padding: 2px 8px 2px 2px;
+  font-size: 14px;
+}

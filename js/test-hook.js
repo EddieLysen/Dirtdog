@@ -115,6 +115,15 @@ if (
 
 window.__g = {
   copSees,
+  errandsApp,
+  billsMenu,
+  contactsMenu,
+  regMeet,
+  rideTo,
+  crewDrop,
+  dropsMorning,
+  crewPickup,
+  stashView,
   cookIt,
   cookGame,
   mealSets,

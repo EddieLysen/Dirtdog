@@ -879,6 +879,7 @@ function endDay(where) {
   dukeNight();
   courtDay();
   flMorning();
+  dropsMorning();
   seasonMorning();
   if (S.driving) {
     S.driving = false;
