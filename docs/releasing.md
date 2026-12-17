@@ -16,8 +16,15 @@ The game itself still has no build step: npm is only used by the release tools.
    `.github/workflows/release-pr.yml` opens or updates a PR into `dev` called
    "Release the next version (patch notes)". It bumps the version, writes the
    new `CHANGELOG.md` entry (dated today) and rebuilds `js/data/patch-notes.js`
-   and `patch-notes/index.html`. Edit the wording right in that PR if needed.
+   and `patch-notes/index.html`. The PR's branch is always `changeset-release/dev`:
+   the bot updates that PR whether it opened it or a person did, and rebuilds the
+   branch from `dev` on every push, so don't commit to it. To change a note's
+   wording, edit its `.changeset/*.md` file on `dev` (in a normal PR) and the
+   bot picks it up. Tests and the Changeset check don't run on it (see below).
 3. **Merge the release PR into `dev`.** Staging now shows the new version.
+   Merge it before every `dev` → `main` release. If you skip it, the changes
+   on `dev` go live under the old version number, with no patch notes and no
+   GitHub release.
 4. **Ship it:** open the usual `dev` → `main` PR and merge it.
    `.github/workflows/deploy-pages.yml` publishes the live site, then (only if
    the version has no tag yet) tags `vX.Y.Z` and makes a GitHub release with

@@ -79,16 +79,27 @@ Fishing at night now catches eels at the pier, and the Kingfisher rod lands them
 1. On every push to `dev`, `release-pr.yml` keeps a PR "Release the next version (patch notes)"
    open against `dev`. It bumps `package.json`, writes the dated `CHANGELOG.md` entry and
    regenerates `js/data/patch-notes.js` and `patch-notes/index.html`.
-2. Read its notes and fix wording right in that PR if needed (edit `CHANGELOG.md`, then
-   `npm run release:notes`). Merging it decides that a version is cut, so a person merges it,
-   or Claude when the person asks. Tests don't run on bot PRs; they run on the `dev` push after
-   the merge, so check that run is green. Check the version and Patch notes on https://eddielysen.github.io/Dirtdog/dev/
-   (title screen and pause menu).
-3. Open the release PR from `dev` to `main`, titled `Release vX.Y.Z`, with that version's notes in
+   The PR's branch is always `changeset-release/dev`. The bot updates whichever PR has that
+   branch, including one a person opened by hand (PR 24 was), and rebuilds the branch from
+   `dev` on every push to `dev`.
+2. Read its notes. **Don't commit to `changeset-release/dev`**: the next push to `dev` wipes it.
+   To reword an unreleased note, edit its `.changeset/*.md` in a normal PR into `dev`; the
+   bot then refreshes the release PR. If the release PR is missing after a push to `dev`, check
+   the Release PR run in Actions ("not permitted to create or approve pull requests" means the
+   repo setting below is off; re-run with `gh workflow run release-pr.yml --ref dev`).
+3. Merging it decides that a version is cut, so a person merges it, or Claude when the person
+   asks. Tests and the Changeset check don't run on bot-made PRs (GitHub doesn't trigger
+   workflows from them); the PR only touches the version, `CHANGELOG.md`, `.changeset/` and the
+   generated notes, and the full suite runs on the `dev` push after the merge, so check that
+   run is green. Then check the new version and Patch notes on
+   https://eddielysen.github.io/Dirtdog/dev/ (title screen and pause menu).
+4. Always merge the open release PR into `dev` first. If you skip it, the changes on `dev` go live
+   under the old version number, with no patch notes and no GitHub release.
+   Then open the release PR from `dev` to `main`, titled `Release vX.Y.Z`, with that version's notes in
    the body: `gh pr create --base main --head dev --title "Release vX.Y.Z"`. Only one at a time;
    if one is open, update it instead.
-4. Tests must pass. A person (Rusty or Eddie) merges it; Claude never merges into `main`.
-5. `deploy-pages.yml` deploys live and, if `vX.Y.Z` has no tag yet, tags it and creates the GitHub
+5. Tests must pass. A person (Rusty or Eddie) merges it; Claude never merges into `main`.
+6. `deploy-pages.yml` deploys live and, if `vX.Y.Z` has no tag yet, tags it and creates the GitHub
    release with that version's notes. Open https://eddielysen.github.io/Dirtdog/ and check the game
    loads, an existing save continues, the version shows on the title screen, and /wiki/ and
    /patch-notes/ open.
