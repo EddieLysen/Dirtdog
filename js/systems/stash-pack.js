@@ -168,7 +168,7 @@ function packStart() {
   modalOpen = true;
   for (const k in keys) keys[k] = false;
   PK = {
-    g: c.getContext('2d'),
+    g: usePixelText(c.getContext('2d')),
     board: Array.from({ length: PK_H }, () => Array(PK_W).fill(0)),
     cur: pkNew(),
     next: pkNew(),

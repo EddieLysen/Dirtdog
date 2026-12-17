@@ -42,8 +42,8 @@
   text-align: right;
 }
 #tblbar .tt {
-  font-family: var(--disp);
-  font-weight: 700;
+  font-family: var(--ui);
+  font-weight: 900;
   font-size: 18px;
   color: var(--wood2);
 }
