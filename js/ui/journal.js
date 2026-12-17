@@ -135,7 +135,7 @@ function journal(tab) {
             `<div class="item"><div><b>${PROPS[k].name}</b> ${S.props[k] ? '<span class="up">OWNED</span>' : `<span class="k">${fmt(PROPS[k].cost)} clean</span>`}<br><span class="k">${PROPS[k].d}</span></div></div>`,
         )
         .join('') +
-      `<div class="item"><div><b>Seaview Motel room</b> ${S.room ? '<span class="up">RENTING</span>' : '<span class="k">$400 clean</span>'}<br><span class="k">Bed and a chest. $200 rent each Monday.</span></div></div>`;
+      `<div class="item"><div><b>Seaview Motel room</b> ${S.room ? '<span class="up">RENTING</span>' : '<span class="k">$400 clean</span>'}<br><span class="k">Bed and a chest. ${fmt(motelRent())} rent each Monday (goes up with your rank).</span></div></div>`;
   if (tab === 'prog') html = progTab();
   if (tab === 'guide') html = guideHTML();
   if (tab === 'side') html = sideTab();

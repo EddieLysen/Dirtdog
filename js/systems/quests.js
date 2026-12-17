@@ -27,6 +27,8 @@ function genBoard() {
       xp: ['hustle', 15 + n * 5],
     };
   };
+  // flat rewards grow with the story so board jobs stay worth taking
+  const chm = (v) => Math.round((v * (1 + 0.4 * S.story.ch)) / 5) * 5;
   const pool = [
     mkDeliver,
     mkDeliver,
@@ -37,7 +39,7 @@ function genBoard() {
         n,
         title: 'Move product',
         short: `Sell ${n} bags to buyers today.`,
-        rw: { dirty: n * 14 },
+        rw: { dirty: chm(n * 14) },
         xp: ['hustle', 25],
       };
     },
@@ -48,7 +50,7 @@ function genBoard() {
         n,
         title: 'Fresh crop',
         short: `Harvest ${n} plant${n > 1 ? 's' : ''} today.`,
-        rw: { dirty: 40, fert: 2 },
+        rw: { dirty: chm(40), fert: 2 },
         xp: ['grow', 30],
       };
     },
@@ -57,7 +59,7 @@ function genBoard() {
       n: 1,
       title: 'Morning routine',
       short: 'Water every planted pot before noon.',
-      rw: { dirty: 30 },
+      rw: { dirty: chm(30) },
       xp: ['grow', 20],
       dl: 12 * 60,
     }),
@@ -85,7 +87,7 @@ function genBoard() {
       n: 1,
       title: 'Lay low',
       short: 'Keep heat under 25 until you sleep tonight.',
-      rw: { dirty: 60, rep: 8 },
+      rw: { dirty: chm(60), rep: 8 },
       xp: ['hustle', 20],
     }),
     () => ({
@@ -93,7 +95,7 @@ function genBoard() {
       n: 30,
       title: 'Day trader',
       short: 'Lock in $30 of stock profit today (sell above what you paid).',
-      rw: { clean: 80 },
+      rw: { clean: chm(80) },
       xp: ['player', 30],
     }),
     () => {
@@ -103,7 +105,7 @@ function genBoard() {
         n,
         title: 'Catch of the day',
         short: `Catch ${n} fish off the pier today.`,
-        rw: { clean: n * 25 },
+        rw: { clean: chm(n * 25) },
         xp: ['fish', 25],
       };
     },
@@ -459,7 +461,7 @@ function slyMenu() {
         c: 100,
         u: 'poppy',
       },
-      { id: 'labkit', name: 'Lab kit', d: 'For Blue Glass and Pink Lace.', c: 60, u: 'blue' },
+      { id: 'labkit', name: 'Lab kit', d: 'For Blue Glass and Pink Lace.', c: 200, u: 'blue' },
     ]
       .filter((x) => unl(x.u))
       .map((x) => ({ ...x, c: x.id.startsWith('seed_') ? Math.round(x.c * seedMult()) : x.c }));

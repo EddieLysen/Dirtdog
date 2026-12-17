@@ -93,7 +93,7 @@ function crewMenu() {
           });
           sel = `<button class="mini" data-a="${acts.length - 1}">At: ${(opts.find((o) => o[0] === c.where) || [0, 'pick'])[1]}</button>`;
         }
-        return `<div class="item"><div><b>${c.name}</b> · ${CREW_ROLES[c.role].name} <span class="k">· ${fmt(c.wage)}/day · loyalty ${Math.round(c.loyal)}${c.last ? ` · ${c.last}` : ''}</span>${bar(c.loyal, c.loyal < 35 ? 'linear-gradient(#ff7a5a,#d0301e)' : 'linear-gradient(#9ae86a,#4fa832)')}</div><div style="display:flex;gap:4px;flex-wrap:wrap">${sel}<button class="mini" data-a="${b1}">Bonus $200</button><button class="mini" data-a="${b2}">Fire</button></div></div>`;
+        return `<div class="item"><div><b>${c.name}</b> · ${CREW_ROLES[c.role].name} <span class="k">· ${fmt(crewWage(c))}/day · loyalty ${Math.round(c.loyal)}${c.last ? ` · ${c.last}` : ''}</span>${bar(c.loyal, c.loyal < 35 ? 'linear-gradient(#ff7a5a,#d0301e)' : 'linear-gradient(#9ae86a,#4fa832)')}</div><div style="display:flex;gap:4px;flex-wrap:wrap">${sel}<button class="mini" data-a="${b1}">Bonus $200</button><button class="mini" data-a="${b2}">Fire</button></div></div>`;
       })
       .join('') || '<p class="k">No crew yet.</p>';
   const hire = Object.keys(CREW_ROLES)
@@ -116,7 +116,7 @@ function crewMenu() {
         sms(nm, `I'm in, boss. ${R.name} reporting.`, 'good');
         crewMenu();
       });
-      return `<div class="item"><div><b>${R.name}</b> <span class="k">· ${fmt(R.wage)}/day · needs ${crossTxt(R.req)}</span><br><span class="k">${R.d}</span></div><button class="mini" data-a="${acts.length - 1}" ${ok ? '' : 'disabled'}>Hire</button></div>`;
+      return `<div class="item"><div><b>${R.name}</b> <span class="k">· ${fmt(crewWage(R))}/day · needs ${crossTxt(R.req)}</span><br><span class="k">${R.d}</span></div><button class="mini" data-a="${acts.length - 1}" ${ok ? '' : 'disabled'}>Hire</button></div>`;
     })
     .join('');
   openModal(
@@ -126,11 +126,14 @@ function crewMenu() {
     acts,
   );
 }
+// Wages grow with your rank: a Kingpin's crew expects Kingpin money.
+const wageMult = () => 1 + 0.5 * rankIdx();
+const crewWage = (c) => Math.round((c.wage * wageMult()) / 5) * 5;
 function crewDay() {
   if (!S.crew || !S.crew.length) return;
   const rep = [];
   for (const c of [...S.crew]) {
-    const w = c.wage;
+    const w = crewWage(c);
     if (S.dirty >= w) S.dirty -= w;
     else if (S.dirty + S.clean >= w) {
       S.clean -= w - S.dirty;
