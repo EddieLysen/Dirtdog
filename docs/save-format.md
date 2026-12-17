@@ -79,6 +79,12 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | `crew`, `orders` | array | Crew members and delivery orders. |
 | `texts`, `unread` | array, number | Phone messages, newest first. Bounded: last 40. |
 | `case`, `record`, `courtDebt` | object, number | Open court case, criminal record, unpaid court costs. |
+| `regs` | object | Regular buyers by id (`<district>_<n>`): `{name, dist, look, deals, burned, gone, met, last}`. |
+| `fl` | object | Family life: Jenn's suspicion `sus` (0-100), `knows`, `away` (day they return from her mom's), `left`, the queued moment `pend`, `seen` counts per moment, choice `flags`, `lies`, `nightsOut`. |
+| `pack` | object or null | Today's stash packing: `{day, cap, lines}`. `cap` bags are hidden from a cop search until the day ends. |
+| `drops`, `regText` | array, object | Crew drops out overnight (`{name, bags, day}`), and the day each regular was last texted to meet. |
+| `runs` | object | The Tunnels: `smug` runs delivered, `heists` pulled, `best` heist cut, `last` day each route or target was last done. A save made mid-run loads in town (`scene` `run` is never kept). |
+| `cserv` | object or null | Community service sentence: `{need, done, due, spots}` (trash piles in the Fifth Street park, by tile). |
 
 ### Markets and records
 

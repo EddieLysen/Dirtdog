@@ -424,6 +424,7 @@ function renderTown(dark) {
   vx.drawImage(base, ox, oy, VW, VH, 0, 0, VW, VH);
   drawWaterFX(ox, oy);
   drawHome(ox, oy);
+  runTownDraw(ox, oy);
   drawLampPosts(ox, oy, dark);
   const ents = npcs.map((n) => ({
     y: n.y,
@@ -463,10 +464,13 @@ function renderTown(dark) {
   drawCrabPots(ox, oy);
   if (!S.driving) famDraw(ents, ox, oy);
   petDrawTown(ents, ox, oy);
+  serviceDraw(ents, ox, oy);
   drawPuffs(ox, oy, 1 / 60);
+  drawCopCones(ox, oy);
   ents.sort((a, b) => a.y - b.y).forEach((e) => e.f());
   vx.drawImage(canopy, ox, oy, VW, VH, 0, 0, VW, VH);
   drawSeasonFX();
+  drawCopSuspicion(ox, oy);
   for (const n of npcs) {
     const x = n.x - ox,
       y = n.y - oy - 34 + Math.round(Math.sin(anim * 3 + n.x) * 1);
@@ -544,6 +548,7 @@ function renderInterior(dark) {
   vx.fillStyle = '#1a1014';
   vx.fillRect(-ox - 4, -oy - 4, W + 8, H + 8);
   vx.drawImage(interiorCanvas[S.scene], -ox, -oy);
+  runCones(ox, oy);
   for (const w of d.win) {
     vx.fillStyle = `rgba(12,8,40,${dark * 0.9})`;
     vx.fillRect(w.x - ox, w.y - oy, w.w, w.h);
@@ -605,6 +610,7 @@ function renderInterior(dark) {
     });
   }
   petDrawInterior(ents, ox, oy);
+  runDraw(ents, ox, oy);
   drawPuffs(ox, oy, 1 / 60);
   ents.push({
     y: S.py,

@@ -558,6 +558,11 @@ function bsNewDay() {
   S.bs = { day: S.day, k: T.k, target: T.n(), base: T.v(), done: false, streak };
 }
 function hookTick() {
+  if (S) {
+    courtTick();
+    serviceTick();
+    flTick();
+  }
   if (!S) return;
   if (!S.bs || S.bs.day !== S.day) {
     bsNewDay();
@@ -598,7 +603,7 @@ function paydayQueue(where) {
   let tries = 0;
   const iv = setInterval(() => {
     if (++tries > 40) return clearInterval(iv);
-    if (modalOpen || (typeof CS !== 'undefined' && CS)) return;
+    if (modalOpen || lockModal || (typeof CS !== 'undefined' && CS)) return;
     clearInterval(iv);
     paydayModal(sum);
   }, 500);

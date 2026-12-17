@@ -68,6 +68,24 @@ function mealCan(m) {
   if (n.shell && !SHELL.some((id) => countItem(id))) return false;
   return true;
 }
+// How many times you could cook this dish with what you carry.
+function mealSets(m) {
+  const n = MEALS[m].need;
+  let c = 99;
+  if (n.groceries) c = Math.min(c, Math.floor(countItem('groceries') / n.groceries));
+  if (n.fish)
+    c = Math.min(
+      c,
+      fishIds().reduce((a, id) => a + countItem(id), 0),
+    );
+  if (n.shell)
+    c = Math.min(
+      c,
+      SHELL.reduce((a, id) => a + countItem(id), 0),
+    );
+  return c === 99 ? 0 : c;
+}
+const COOK_BATCH = 5;
 function cookMenu() {
   const acts = [];
   const t = hr(),
@@ -76,7 +94,9 @@ function cookMenu() {
     .map((k) => {
       const M = MEALS[k],
         can = mealCan(k);
-      acts.push(() => cookIt(k));
+      const sets = Math.min(COOK_BATCH, mealSets(k));
+      acts.push(() => cookIt(k, 1));
+      if (sets > 1) acts.push(() => cookIt(k, sets));
       const need = [
         M.need.fish ? 'any fish' : '',
         M.need.shell ? 'crab, lobster or crayfish' : '',
@@ -84,7 +104,7 @@ function cookMenu() {
       ]
         .filter(Boolean)
         .join(' + ');
-      return `<div class="item"><img class="ic" src="${icon(k)}" alt=""><div><b>${M.name}</b><br><span class="k">${M.desc} Needs ${need}.</span></div><button class="mini" data-a="${acts.length - 1}" ${can ? '' : 'disabled'}>Cook</button></div>`;
+      return `<div class="item"><img class="ic" src="${icon(k)}" alt=""><div><b>${M.name}</b><br><span class="k">${M.desc} Needs ${need}.</span></div><span style="display:flex;gap:4px">${sets > 1 ? `<button class="mini" data-a="${acts.length - 2}">Cook</button><button class="mini" data-a="${acts.length - 1}">Cook ×${sets}</button>` : `<button class="mini" data-a="${acts.length - 1}" ${can ? '' : 'disabled'}>Cook</button>`}</span></div>`;
     })
     .join('');
   let fam = '';
@@ -95,15 +115,8 @@ function cookMenu() {
       if (!countItem('groceries')) return;
       removeItem('groceries', 3);
       removeItem(fishIds()[0], 1);
-      holdGame(
+      cookGame('dinner', 'Cook family dinner', (st, sc) => {
         {
-          noChem: true,
-          title: 'Cook family dinner',
-          text: 'Keep the pan at the right heat. Nathan is "helping."',
-          dur: 6,
-          w: 0.3,
-        },
-        (sc) => {
           S.home.dinner = S.day;
           S.home.dinners = (S.home.dinners || 0) + 1;
           S.energy = 100;
@@ -112,46 +125,45 @@ function cookMenu() {
           S.stats.cooked = (S.stats.cooked || 0) + 1;
           openModal(
             'You cooked dinner',
-            `<p style="font-size:18px">${sc >= 0.5 ? 'Jenn takes one bite and points her fork at you. "Okay. Who are you and what did you do with my husband?"' : "It's a little burnt. Nathan says it's the best thing he's ever eaten anyway."}</p><p class="k">Family bond up a lot. Energy full.</p>`,
+            `<p class="cgq">${starStr(st)}</p><p style="font-size:18px">${sc >= 0.5 ? 'Jenn takes one bite and points her fork at you. "Okay. Who are you and what did you do with my husband?"' : "It's a little burnt. Nathan says it's the best thing he's ever eaten anyway."}</p><p class="k">Family bond up a lot. Energy full.</p>`,
             [closeBtn],
           );
-        },
-      );
+        }
+      });
     });
     fam = `<div class="item"><div><b>Cook family dinner</b><br><span class="k">3 groceries + any fish, at home, 5pm–9pm. Counts as dinner, and the family bond goes up even more than going out.</span></div><button class="mini" data-a="${acts.length - 1}" ${can ? '' : 'disabled'}>Cook</button></div>`;
   }
   openModal(
     'Stove',
-    `<p class="k">Each dish is a short heat game. A perfect cook makes an extra portion. Groceries are $8 at Boone's (or delivered by phone).</p>${fam}${rows}`,
+    `<p class="k">Each dish is three quick steps: chop on the beat, stop the heat in the green, and season from memory. 4 stars makes an extra portion, 5 stars makes the gold version. Cook a batch of up to 5 and one game sets them all. Groceries are $8 at Boone's (or delivered by phone).</p>${fam}${rows}`,
     [closeBtn],
     acts,
   );
 }
-function cookIt(k) {
-  if (!mealCan(k)) return;
+function cookIt(k, sets = 1) {
+  sets = Math.min(sets, mealSets(k));
+  if (sets < 1) return;
   const M = MEALS[k];
-  if (M.need.groceries) removeItem('groceries', M.need.groceries);
-  if (M.need.fish) removeItem(fishIds()[0], 1);
-  if (M.need.shell) {
-    const id = SHELL.find((x) => countItem(x));
-    removeItem(id, 1);
+  for (let i = 0; i < sets; i++) {
+    if (M.need.groceries) removeItem('groceries', M.need.groceries);
+    if (M.need.fish) removeItem(fishIds()[0], 1);
+    if (M.need.shell)
+      removeItem(
+        SHELL.find((x) => countItem(x)),
+        1,
+      );
   }
-  holdGame(
-    {
-      noChem: true,
-      title: `Cooking ${M.name}`,
-      text: 'Keep it in the green. Too hot burns it, too cold and it never comes together.',
-      dur: 5,
-      w: 0.28,
-    },
-    (sc) => {
-      const n = (M.make || 1) + (sc >= 0.7 ? 1 : 0);
-      giveItem(k, n);
-      S.stats.cooked = (S.stats.cooked || 0) + n;
-      toast(`${sc >= 0.7 ? 'Perfect! ' : ''}Made ${n} ${M.name}.`, 'good');
-      cookMenu();
-    },
-  );
+  cookGame(k, sets > 1 ? `Cooking ${sets}× ${M.name}` : `Cooking ${M.name}`, (st) => {
+    const r = mealResult(k, st, sets);
+    giveItem(r.id, r.n);
+    S.stats.cooked = (S.stats.cooked || 0) + r.n;
+    gainXP('fish', 2 * sets * st);
+    openModal(
+      st === 5 ? 'Gold dish!' : 'Done',
+      `<p class="cgq">${starStr(st)}</p><p>You made <b>${r.n} ${ITEMS[r.id].name}</b>.</p><p class="k">${st === 5 ? 'Gold: more energy and a stronger buff.' : st === 4 ? 'An extra portion for a clean cook. Hit all three steps for gold.' : 'Hit the beat, the green and the recipe for 4+ stars.'}</p>`,
+      [{ l: 'Back to the stove', f: cookMenu }, closeBtn],
+    );
+  });
 }
 const stoveHere = () =>
   S.scene === 'home' ||

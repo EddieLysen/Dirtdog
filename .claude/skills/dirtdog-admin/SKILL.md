@@ -32,7 +32,9 @@ Eddie and Rusty are admins.
 2. The DEV badge shows bottom-left. Press backtick (`` ` ``) to open the panel.
 3. Tabs: **Start** (scenarios + seed), **Story** (chapter/step, karma, ending, side stories),
    **Skills**, **Stuff** (money, rank, items, gear, cars, crew, pets, drip, family, court),
-   **Time** (sleep N nights, jump day/season/festival, clock), **Events**, **State** (inspect and
+   **Time** (sleep N nights, jump day/season/festival, clock), **Events** (cop stop, bust,
+   mugging, overdose, rival hit, court today, payday, loot crate, quest board, next morning, and
+   replay any cutscene; each sets up what it needs first), **State** (inspect and
    edit `S`, run `check()`), **Snapshots** (shared with every admin), **Players** (load a
    player's save by email or uid into your sandbox, read-only).
 
@@ -46,6 +48,7 @@ __dev.story(4, 2)                 // walk the story to Chapter 5 step 3 (0-based
 __dev.skill('fish', 7); __dev.money({clean: 50000}); __dev.give('id', 3); __dev.car('id')
 __dev.sleep(10)                   // real overnight ticks: rent, growth, court, texts
 __dev.check()                     // list anything inconsistent in the save
+__dev.events(); __dev.event('copStop')    // fire an event now; __dev.cutscene('prop') replays one
 await __dev.snap('name'); await __dev.restore('name'); await __dev.snaps()
 await __dev.player('someone@gmail.com')   // their main save into your sandbox
 __dev.exportState() / __dev.importState(json)

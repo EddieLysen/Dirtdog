@@ -76,6 +76,28 @@ function newState() {
     beard: null,
     names: { partner: 'Jenn', kid: 'Nathan' },
     looked: false,
+    regs: {},
+    fl: {
+      sus: 0,
+      knows: false,
+      away: 0,
+      left: 0,
+      next: 3,
+      pend: null,
+      seen: {},
+      flags: {},
+      lies: 0,
+      conf: 0,
+      nightsOut: 0,
+      busted: false,
+      last: null,
+      found: false,
+    },
+    cserv: null,
+    pack: null,
+    runs: { smug: 0, heists: 0, best: 0, last: {} },
+    drops: [],
+    regText: {},
     karma: 0,
     pets: [],
     petOut: -1,
@@ -233,7 +255,13 @@ function fromSave(saved) {
     }
   }
   s.storyV = 2;
-  if (s.scene !== 'town' && !INTERIORS[s.scene]) s.scene = 'town';
+  if (s.scene === 'run' || (s.scene !== 'town' && !INTERIORS[s.scene])) {
+    if (s.scene === 'run') {
+      s.px = 178 * T + 8;
+      s.py = 18 * T + 8;
+    }
+    s.scene = 'town';
+  }
   s.fam = { ...newState().fam, ...(s.fam || {}), jenn: false, nathan: false };
   if (s.xp.thief == null) {
     const st = s.stats || {};

@@ -38,10 +38,18 @@ function copStop(n) {
   const ask = () => {
     const [q, ans] = qs[i];
     const order = [0, 1, 2].sort(() => rnd() - 0.5);
-    openModal(
-      'Stopped by a cop',
-      `<div class="dlg"><img class="por" alt="" src="${charSprite(n.look, 'down', 0).toDataURL()}"><div><p style="font-size:19px;margin:0">${q}</p><p class="k" style="margin-top:8px">Question ${i + 1} of 3. Stay calm. You need ${need} calm answer${need > 1 ? 's' : ''}. ${productTotal() ? "You're carrying product." : "You're clean right now."}</p></div></div>`,
-      order.map((o) => ({
+    talk({
+      style: 'scene',
+      look: n.look,
+      name: 'Officer',
+      tag: `STOPPED · QUESTION ${i + 1} OF 3`,
+      title: 'Stopped by a cop',
+      meter: {
+        label: `Stay calm: ${calm} of ${need} calm answer${need > 1 ? 's' : ''}`,
+        v: (calm / need) * 100,
+      },
+      text: `<p>${q}</p><p class="k">${productTotal() ? (packCap() ? `You're carrying product. ${Math.min(packCap(), productTotal())} bags are packed out of sight.` : "You're carrying product.") : "You're clean right now."}</p>`,
+      choices: order.map((o) => ({
         l: ans[o].replace(/"/g, ''),
         f: () => {
           if (o === 0) calm++;
@@ -51,7 +59,7 @@ function copStop(n) {
           else end();
         },
       })),
-    );
+    });
     lockModal = true;
   };
   const end = () => {
@@ -61,6 +69,9 @@ function copStop(n) {
       gainXP('hustle', 10);
       S.heat = clamp(S.heat + 2, 0, 100);
       toast('"Alright. Get out of here." You keep walking.', 'good');
+    } else if (productTotal() > 0 && packHolds()) {
+      S.heat = clamp(S.heat + 6, 0, 100);
+      toast('He pats you down and checks your bag. The packing holds. He finds nothing. Heat +6.', 'good');
     } else if (productTotal() > 0) {
       bust();
     } else {

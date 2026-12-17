@@ -12,6 +12,7 @@
 //   __dev.skill('fish',7)             set a skill level
 //   __dev.sleep(10)                   pass 10 real nights (rent, growth, court, texts)
 //   __dev.check()                     list anything inconsistent in the save
+//   __dev.event('copStop')            fire an event now (__dev.events() lists them)
 //
 // Every change goes through the game's own code where the game has it (story rewards,
 // overnight ticks), so the result is a save a real player could have. Saves touched by
@@ -198,7 +199,8 @@
           ? name
           : R.findIndex((r) => r[1].toLowerCase() === String(name).toLowerCase());
     if (i < 0 || !R[i]) throw new Error(`Ranks: ${R.map((r) => r[1]).join(', ')}`);
-    S().rep = Math.max(S().rep, R[i][0]);
+    // Sets rep to the rank's threshold, so this can move rank down as well as up.
+    S().rep = R[i][0];
     return done(`rank ${R[i][1]}`, { rep: S().rep });
   }
   function give(id, n = 1) {
@@ -469,6 +471,110 @@
     return done(`plant ${loc} ${strain} x${k}`);
   }
 
+  // ---------- events ----------
+  // Things that normally wait on luck, a timer or an NPC walking up. Each event sets up what
+  // it needs (an NPC to talk to, a started quest, a forced dice roll) and then calls the
+  // game's own function, so what you see is exactly what a player would get.
+  // __dev.events() lists them; __dev.event('copStop') fires one.
+  function nearNpc(cop) {
+    const s = S();
+    return { x: s.px + 12, y: s.py, look: g('randLook')(!!cop) };
+  }
+  // Run fn with the next n random rolls forced to v, then back to normal (or to the seed).
+  function forceRolls(v, n, fn) {
+    const r = Math.random;
+    let left = n;
+    Math.random = () => (left-- > 0 ? v : r());
+    try {
+      return fn();
+    } finally {
+      Math.random = r;
+    }
+  }
+  const EVENTS = {
+    copStop: {
+      d: 'An officer stops you for three questions. Answer two calmly to walk away.',
+      f: () => g('copStop')(nearNpc(true)),
+    },
+    bust: { d: 'Get arrested on the spot: lose product and cash, open a court case.', f: () => g('bust')() },
+    mugging: {
+      d: 'A mugger jumps you. Win the fight to keep your cash.',
+      f: () => g('mugEvent')(nearNpc(false)),
+    },
+    overdose: {
+      d: 'A buyer overdoses on White Line in front of you. Narcan or walk away.',
+      f: () => g('odEvent')(nearNpc(false), 'hd_white'),
+    },
+    rivalHit: {
+      d: "Nicky Snorlax's crew hits your operation tonight (plants, a tip to the cops, or a crew member).",
+      f: () => {
+        const q = S().side.duke;
+        if (q.st < 0 || q.path === 'peace' || g('sideDoneK')('duke')) {
+          q.st = 0;
+          delete q.path;
+        }
+        q.warned = 1;
+        forceRolls(0, 1, () => g('dukeNight')());
+      },
+    },
+    courtToday: {
+      d: 'Your court date is today (the clock moves to 9am if court is closed): the summons arrives and the judge waits.',
+      f: () => {
+        const s = S();
+        if (!s.case) law({ courtIn: 0, sev: 3 });
+        s.case.day = s.day;
+        // Court sits 9am to 4pm; outside those hours the game counts it as skipped.
+        const h = (s.min % 1440) / 60;
+        if (h < 9 || h >= 16) s.min = Math.floor(s.min / 1440) * 1440 + 9 * 60;
+        delete s.case.heard;
+        delete s.case.summoned;
+        g('courtDay')();
+      },
+    },
+    payday: {
+      d: "Tonight's Payday summary card (money, sales, XP, big score).",
+      f: () => {
+        const s = S();
+        s.dlog = s.dlog || { day: s.day, dirty: 0, clean: 0, sold: 0, fished: 0, xp: 0, ach: 0 };
+        g('paydayQueue')('town');
+      },
+    },
+    crate: {
+      d: 'Get a rare loot crate (open it in Journal → Achievements).',
+      f: () => g('giveCrate')('rare', 'From the Dev panel.'),
+    },
+    questBoard: {
+      d: 'Fresh notes on the quest board, then open it.',
+      f: () => {
+        S().boardDay = 0;
+        g('genBoard')();
+        g('boardMenu')();
+      },
+    },
+    nextMorning: { d: 'Sleep one night in your best bed (same as Time → Sleep 1).', f: () => sleep(1) },
+  };
+  function events() {
+    return Object.fromEntries(Object.entries(EVENTS).map(([k, v]) => [k, v.d]));
+  }
+  function event(k) {
+    needS();
+    const e = EVENTS[k];
+    if (!e) throw new Error(`Events: ${Object.keys(EVENTS).join(', ')}`);
+    g('closeModal')();
+    const r = e.f();
+    mark('event ' + k);
+    return r && r.did ? r : `Fired ${k}.`;
+  }
+  // Replay any cutscene, even one already seen.
+  function cutscene(id) {
+    needS();
+    const C = g('CUTS');
+    if (!C[id]) throw new Error(`Cutscenes: ${Object.keys(C).join(', ')}`);
+    g('closeModal')();
+    g('csPlay')(id, () => {}, true);
+    return `Playing cutscene ${id}.`;
+  }
+
   // ---------- invariants ----------
   // Things no real playthrough can produce. Every lever runs this and reports problems.
   function check() {
@@ -729,6 +835,7 @@
       .slice(0, 60) || 'snap';
   async function snap(name) {
     needS();
+    if (!String(name || '').trim()) throw new Error('Give the snapshot a name.');
     const o = { name: String(name), data: JSON.stringify(S()), day: S().day, where: where() };
     if (cloudOn()) await Cloud.dev.snapPut(snapId(name), o);
     else {
@@ -829,6 +936,9 @@
     exportState,
     importState,
     player,
+    events,
+    event,
+    cutscene,
     help: () =>
       'Dirtdogs dev tools. See js/dev/dev.js for every command. Start with __dev.scenarios() and __dev.load(name).',
   };

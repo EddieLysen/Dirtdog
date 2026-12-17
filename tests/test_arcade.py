@@ -13,21 +13,25 @@ async def main():
         await ev("document.getElementById('toasts').style.display='none'")
         # Star Swarm
         await ev(f"{S}.dirty=100;{g}.arcadePlay('swarm')"); await pg.click('#foot button >> nth=0'); await pg.wait_for_timeout(1800)
+        # sweep and fire until something is hit (slow CI machines can need more than one pass)
         await pg.keyboard.down(' ')
-        for i in range(10):
+        for i in range(30):
             await pg.keyboard.down('a' if i%2 else 'd'); await pg.wait_for_timeout(500); await pg.keyboard.up('a' if i%2 else 'd')
+            if i>=9 and await ev(f"{g}.ARC.score")>0: break
         await pg.keyboard.up(' ')
         sc=await ev(f"{g}.ARC.score"); print('swarm score',sc); assert sc>0
         await pg.screenshot(path='t56_swarm.png')
         await ev(f"{g}.ARC.lives=0;{g}.ARC.ship.dead=0.01"); await pg.wait_for_timeout(400)
         assert await ev(f"{g}.ARC.over")
+        fin=await ev(f"{g}.ARC.score"); assert fin>=sc
         await pg.keyboard.press('Enter'); await pg.wait_for_timeout(300)
         assert await ev(f"!{g}.ARC")
-        assert await ev(f"{S}.stats.swarmBest")==sc
+        assert await ev(f"{S}.stats.swarmBest")==fin
         # Maze Muncher
         await ev(f"{g}.arcadePlay('maze')"); await pg.click('#foot button >> nth=0'); await pg.wait_for_timeout(1900)
-        for k in ['ArrowLeft','ArrowUp','ArrowRight','ArrowDown','ArrowLeft','ArrowUp']:
+        for i,k in enumerate(['ArrowLeft','ArrowUp','ArrowRight','ArrowDown','ArrowLeft','ArrowUp']*3):
             await pg.keyboard.press(k); await pg.wait_for_timeout(700)
+            if i>=5 and await ev(f"{g}.ARC.score")>0: break
         sc2=await ev(f"{g}.ARC.score"); print('maze score',sc2); assert sc2>0
         await pg.screenshot(path='t56_maze.png')
         # eat a power pellet and a ghost path does not crash; then quit with Esc

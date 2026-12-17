@@ -113,6 +113,14 @@ const APPS = {
       journal('story');
     },
   },
+  Errands: {
+    bg: 'linear-gradient(#ffb84a,#e0602a)',
+    svg: () =>
+      SV(
+        '<path fill="#fff" d="M6 7h12l-1.2 12.2a1.5 1.5 0 0 1-1.5 1.3H8.7a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M9.5 13.5l2 2 3.5-4" fill="none" stroke="#e0602a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+      ),
+    f: () => errandsApp(),
+  },
   Guide: {
     bg: 'linear-gradient(#5aa8ff,#2a5ad8)',
     svg: () =>
@@ -125,7 +133,18 @@ const APPS = {
     },
   },
 };
-const PH_GRID = ['Calendar', 'Bank', 'Crew', 'Garage', 'Lawyer', 'DropBox', 'Paws', 'Memories', 'Guide'],
+const PH_GRID = [
+    'Calendar',
+    'Bank',
+    'Crew',
+    'Garage',
+    'Lawyer',
+    'DropBox',
+    'Paws',
+    'Memories',
+    'Errands',
+    'Guide',
+  ],
   PH_DOCK = ['Texts', 'Map', 'Stocks', 'Journal'];
 const PH_WALL = [
   'linear-gradient(180deg,#2a1a4a 0%,#8a3a7a 38%,#ff8a5a 62%,#ffd27a 70%,#2a6a8a 71%,#123048 100%)',
@@ -236,7 +255,7 @@ function memoriesApp() {
     if (has)
       acts.push(() => {
         phoneExit();
-        csPlay(id, () => phoneMenu());
+        csPlay(id, () => phoneMenu(), true);
       });
     return `<button class="ph-mem${has ? '' : ' off'}" ${has ? `data-a="${acts.length - 1}"` : ''}><span>${has ? '▶' : '?'}</span><b>${has ? n : 'Not yet'}</b></button>`;
   }).join('');

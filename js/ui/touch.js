@@ -117,15 +117,30 @@ function touchInit() {
     },
     true,
   );
+  // Roulette and craps: a finger hides the spot it's on, so while it's down the bet under
+  // it is named in big letters. Slide to change it; lifting after a slide places the bet there.
+  const tPos = (t) => {
+    const r = tc.getBoundingClientRect();
+    return [((t.clientX - r.left) * TW) / r.width, ((t.clientY - r.top) * TH) / r.height];
+  };
+  const aims = () => TB && (TB.kind === 'rl' || TB.kind === 'cr');
+  let t0 = null,
+    slid = false;
   tc.addEventListener(
     'touchstart',
     (e) => {
       clearTimeout(lpT);
       lpFired = false;
+      slid = false;
       if (e.touches.length > 1) return;
       const t = e.touches[0],
         x = t.clientX,
         y = t.clientY;
+      t0 = [x, y];
+      if (aims()) {
+        TB.mouse = tPos(t);
+        TB.aim = true;
+      }
       lpT = setTimeout(() => {
         lpFired = true;
         tc.dispatchEvent(
@@ -135,10 +150,43 @@ function touchInit() {
     },
     { passive: true },
   );
-  tc.addEventListener('touchmove', () => clearTimeout(lpT), { passive: true });
+  tc.addEventListener(
+    'touchmove',
+    (e) => {
+      const t = e.touches[0];
+      if (!t || !t0) return;
+      if (Math.hypot(t.clientX - t0[0], t.clientY - t0[1]) > 10) {
+        slid = true;
+        clearTimeout(lpT);
+      }
+      if (aims() && TB.aim) TB.mouse = tPos(t);
+    },
+    { passive: true },
+  );
   tc.addEventListener('touchend', (e) => {
     clearTimeout(lpT);
+    const aimed = aims() && TB.aim;
+    if (aimed && slid && !lpFired && TB.mouse) {
+      const [X, Y] = TB.mouse;
+      if (TB.kind === 'rl') rlPlace(X, Y, false);
+      else crBet(X, Y, false);
+      if (e.cancelable) e.preventDefault(); // placed here, so no click as well
+    }
     if (lpFired && e.cancelable) e.preventDefault(); // no click after a hold
+    if (TB) {
+      TB.aim = false;
+      TB.mouse = null;
+      TB.touchT = performance.now();
+    }
+    t0 = null;
+  });
+  tc.addEventListener('touchcancel', () => {
+    clearTimeout(lpT);
+    if (TB) {
+      TB.aim = false;
+      TB.mouse = null;
+    }
+    t0 = null;
   });
 
   // Android: go full screen and lock landscape on the first tap. iPhone ignores both.

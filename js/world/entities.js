@@ -101,6 +101,7 @@ function spawnBuyer() {
     dir: 'down',
     life: 240 + rnd() * 200,
   });
+  regAssign(npcs[npcs.length - 1]);
 }
 const MIA = {
   id: 'mia',

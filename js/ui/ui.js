@@ -3,8 +3,9 @@
 let modalOpen = false,
   panelOpen = false,
   lockModal = false;
-function openModal(title, html, btns = [], acts = []) {
+function openModal(title, html, btns = [], acts = [], sc = null) {
   if (phoneOn) return phoneApp(title, html, btns, acts);
+  sceneReset();
   const wasOpen = modalOpen;
   modalOpen = true;
   panelOpen = false;
@@ -33,6 +34,7 @@ function openModal(title, html, btns = [], acts = []) {
       el.onclick = () => acts[+el.dataset.a]();
     });
   $('modal').style.display = 'flex';
+  if (sc) sceneDecorate(sc.style, sc.o);
 }
 function closeModal() {
   if (phoneOn) {
@@ -44,9 +46,15 @@ function closeModal() {
   modalOpen = false;
   panelOpen = false;
   $('modal').style.display = 'none';
+  sceneReset();
   hotSig = '';
 }
 const closeBtn = { l: 'Leave', f: closeModal };
+// Menus and HUD: neon noir by default, the original parchment look as a setting.
+const uiTheme = () => (AU.set.theme === 'parchment' ? 'parchment' : 'noir');
+function applyTheme() {
+  document.body.classList.toggle('noir', uiTheme() === 'noir');
+}
 function toast(msg, cls = '') {
   if (performance.now() < devQuietUntil) return;
   if (cls === 'lvl') sfx('level');
@@ -150,7 +158,7 @@ function drawHUD() {
   <div class="row"><span class="lbl">Clean</span><span class="money" style="color:var(--green)">${fmt(S.clean)}</span></div>
   ${S.chips ? `<div class="row"><span class="lbl">Chips</span><span class="money" style="color:var(--amber)">${fmt(S.chips)}</span></div>` : ''}
   <div class="lbl" style="margin-top:8px">Energy</div>${bar(Math.round(S.energy), 'linear-gradient(#9ae86a,#4fa832)')}
-  <div class="lbl">Heat${S.heatFloor && S.day <= S.heatFloor.until ? ' <span style="color:var(--red)">· wanted</span>' : ''}</div>${bar(Math.round(S.heat), S.heat > 60 ? 'linear-gradient(#ff7a5a,#d0301e)' : S.heat > 30 ? 'linear-gradient(#ffb05a,#e0702a)' : 'linear-gradient(#ffe08a,#e0b040)')}
+  <div class="lbl">Heat${S.heatFloor && S.day <= S.heatFloor.until ? ' <span style="color:var(--red)">· wanted</span>' : ''}${starsHtml()}</div>${bar(Math.round(S.heat), S.heat > 60 ? 'linear-gradient(#ff7a5a,#d0301e)' : S.heat > 30 ? 'linear-gradient(#ffb05a,#e0702a)' : 'linear-gradient(#ffe08a,#e0b040)')}
   <div class="sk">${Object.keys(SKILLS)
     .map(
       (k) =>
@@ -172,6 +180,35 @@ function drawHUD() {
     : row('Story', 'var(--amber)', 'Story complete', 'The city is yours. Keep stacking.');
   const sq = typeof sideCurrent === 'function' ? sideCurrent() : null;
   if (sq) q += row(`Side · ${sq.q.t}`, 'var(--cyan)', sq.s.t, sq.s.d);
+  if (flAway())
+    q += row(
+      'Family',
+      '#c03a3a',
+      "At her mom's",
+      `Jenn and Nathan are back Day ${S.fl.away}. Stay out of trouble.`,
+    );
+  if (RUN)
+    q =
+      row(
+        RUN.kind === 'heist'
+          ? `Heist · room ${RUN.sec + 1} of ${RUN.nSec}`
+          : `Smuggler run · section ${RUN.sec + 1} of ${RUN.nSec}`,
+        '#ff4fae',
+        RUN.kind === 'heist'
+          ? `Alarm ${Math.floor(RUN.alarm)}% · take ${fmt(RUN.take)}`
+          : `Carrying ${RUN.load} bags · pays ${fmt(runPay())}`,
+        RUN.kind === 'heist'
+          ? `Your cut so far: ${fmt(runCut())}. Walk back out the left side to leave with it.`
+          : 'Head right. Stay out of the flashlights. Running is loud.',
+      ) + q;
+  {
+    const pr = packRow();
+    if (pr) q += row('Stash', '#4a8a3a', pr.t, pr.d);
+  }
+  {
+    const sv = serviceRow();
+    if (sv) q += row(sv.t, '#c03a3a', `${S.cserv.done}/${S.cserv.need} bags`, sv.d);
+  }
   {
     const bs = bigScore();
     if (bs)
@@ -254,6 +291,30 @@ function pauseMenu() {
           AU.set.quickFight
             ? 'Fights resolve instantly with the odds shown.'
             : 'Fights are real-time brawls.',
+        );
+        pauseMenu();
+      },
+    },
+    {
+      l: `Look: ${uiTheme() === 'noir' ? 'neon noir' : 'parchment'}`,
+      f: () => {
+        AU.set.theme = uiTheme() === 'noir' ? 'parchment' : 'noir';
+        auSave();
+        applyTheme();
+        pauseMenu();
+      },
+    },
+    {
+      l: `Cutscenes: ${{ all: 'all', story: 'story only', off: 'off' }[csMode()]}`,
+      f: () => {
+        AU.set.cutscenes = { all: 'story', story: 'off', off: 'all' }[csMode()];
+        auSave();
+        toast(
+          {
+            all: 'Every cutscene plays once.',
+            story: 'Only chapter scenes play. Rewatch any of them in the Memories app.',
+            off: 'Cutscenes are off. Rewatch any of them in the Memories app.',
+          }[csMode()],
         );
         pauseMenu();
       },

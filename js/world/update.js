@@ -75,7 +75,7 @@ function update(dt) {
     MV.run = wantRun && S.energy >= 15;
     const base = driving
       ? 62 * myCar().spd * 1.45
-      : 62 * (S.energy < 15 ? 0.6 : 1) * [1, 1.25, 1.45][S.gear.shoes || 0] * (MV.run ? 1.6 : 1);
+      : 62 * (S.energy < 15 ? 0.6 : 1) * [1, 1.25, 1.45][S.gear.shoes || 0] * (MV.run ? 1.6 : 1) * runSpeed();
     const l = Math.hypot(dx, dy) || 1,
       tvx = (dx / l) * base,
       tvy = (dy / l) * base,
@@ -127,6 +127,7 @@ function update(dt) {
       }
     }
   }
+  runTick(dt);
   S.px = clamp(S.px, 6, WW - 6);
   S.py = clamp(S.py, 6, WH - 6);
   // town npcs
@@ -239,12 +240,11 @@ function update(dt) {
       }
       if (
         !n.chase &&
-        pd < T * 4 &&
-        productTotal() > 0 &&
-        n.cool <= 0 &&
-        !(S.driving && myCar() && myCar().armor)
+        copSuspicion(n, dt, pd, productTotal() > 0 && !(S.driving && myCar() && myCar().armor)) &&
+        n.cool <= 0
       ) {
         n.cool = 2;
+        n.sus = 0;
         if (
           rnd() <
           (S.heat / 100) *

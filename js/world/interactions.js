@@ -47,6 +47,7 @@ function getInteractable() {
     hid = held() ? held().id : null;
   decorInteract(consider);
   petInteract(consider);
+  serviceInteract(consider);
   for (const [loc, pos, arr] of potSets())
     pos.forEach(([tx, ty], i) => {
       const p = arr[i];
@@ -78,6 +79,7 @@ function getInteractable() {
       16,
     );
     consider(BOARD.x * T + 11, BOARD.y * T + 12, 'Read the quest board', boardMenu, 22);
+    runTownInteract(consider);
     for (const b of buildings)
       if (b.door) {
         const lbl =
@@ -256,6 +258,7 @@ function getInteractable() {
       );
     if (d.lab)
       consider(d.lab.x * T + 18, d.lab.y * T + 24, S.lab ? 'Use the lab bench' : 'Workbench', labMenu, 22);
+    runInteract(consider);
     for (const o of decorOf(S.scene))
       if (o.id === 'f_stove') consider(o.x * T + 8, o.y * T + 12, 'Cook at the stove', cookMenu, 16);
   }
@@ -497,6 +500,7 @@ function laundryMenu() {
 }
 const itemOf = (w) => (w.startsWith('hd_') ? w : 'bag_' + w);
 function buyerMenu(n) {
+  if (n.reg && S.regs[n.reg] && S.regs[n.reg].burned) return regBurnedMenu(n);
   const want =
     n.want === 'any'
       ? SKEYS.slice()
@@ -514,24 +518,54 @@ function buyerMenu(n) {
   const have = countItem(id),
     mx = lvl('hustle') >= 5 ? 5 : 3;
   const copNear = npcs.some((c) => c.type === 'cop' && Math.hypot(c.x - S.px, c.y - S.py) < T * 7);
-  openModal(
-    hard ? 'Buyer · hard product' : 'Buyer',
-    `<p>"${n.want === 'any' ? "You holding? I'll take whatever." : hard ? `You got ${name}? I need it bad.` : 'Heard you got ' + name + '.'}" They'll pay <b style="color:var(--amber)">${fmt(price)}</b> ${hard ? 'a hit' : 'a bag'}.</p>
+  const ttl = n.reg ? regTitle(n) : hard ? 'Buyer · hard product' : 'Buyer';
+  const heatUp = (q) =>
+    Math.round(((hard ? 6 : 3) * q + (copNear ? 12 : 0)) * (lvl('hustle') >= 7 ? 0.5 : 1));
+  talk({
+    style: 'bubble',
+    at: { x: n.x, y: n.y },
+    name: ttl,
+    title: ttl,
+    text: `${n.reg ? `<p style="margin:0 0 6px">${regGreeting(n)}</p>` : ''}<p>"${n.want === 'any' ? "You holding? I'll take whatever." : hard ? `You got ${name}? I need it bad.` : 'Heard you got ' + name + '.'}" They'll pay <b style="color:var(--amber)">${fmt(price)}</b> ${hard ? 'a hit' : 'a bag'}.</p>
   <p class="k">You have ${have} ${name}.${hard ? ` Hard sales bring more heat${countItem('strips') ? ", and you'll hand over a test strip (halves overdose risk)" : ", and there's a real risk of overdose. Test strips and Narcan from Boone's help"}.` : ''}${copNear ? ' <span style="color:var(--red)">A cop is close by. Selling now is risky.</span>' : ''}${dmv < 0.85 ? ` <span style="color:var(--red)">This block is flooded with ${name}. Prices are down ${Math.round((1 - dmv) * 100)}%. Try another product or district.</span>` : ''}${n.hag > 1 ? ' <b style="color:var(--green)">Haggled up.</b>' : ''}</p>`,
-    [
+    choices: [
       {
         l: 'Haggle',
+        fx: [['Higher price, or they walk', 'wa']],
         dis: n.hag != null || have < 1,
         f: () => {
           closeModal();
           haggle(n);
         },
       },
-      { l: 'Sell 1', dis: have < 1, f: () => sell(n, want, price, 1) },
-      { l: 'Sell ' + mx, dis: have < mx, f: () => sell(n, want, price, mx) },
-      { l: 'Walk away', f: closeModal },
+      {
+        l: 'Sell 1',
+        fx: [
+          ['+' + fmt(price), 'up'],
+          ['Heat +' + heatUp(1), 'dn'],
+        ],
+        dis: have < 1,
+        f: () => sell(n, want, price, 1),
+      },
+      {
+        l: 'Sell ' + mx,
+        fx: [
+          ['+' + fmt(price * mx), 'up'],
+          ['Heat +' + heatUp(mx), 'dn'],
+        ],
+        dis: have < mx,
+        f: () => sell(n, want, price, mx),
+      },
+      {
+        l: 'Walk away',
+        fx: n.reg && n.hag != null ? [["They won't forget it", 'dn']] : [],
+        f: () => {
+          regWalkOff(n);
+          closeModal();
+        },
+      },
     ],
-  );
+  });
 }
 function sell(n, want, price, q) {
   if (famBlock('Take them home before you do business.')) return;
@@ -578,6 +612,7 @@ function sell(n, want, price, q) {
   S.heat = clamp(S.heat + ((hard ? 6 : 3) * q + (copNear ? 12 : 0)) * (lvl('hustle') >= 7 ? 0.5 : 1), 0, 100);
   n.life = 4;
   n.done = true;
+  regDeal(n, q);
   toast(
     `Sold ${q} for ${fmt(price * q)}` + (copNear ? '. A cop saw something.' : ''),
     copNear ? 'bad' : 'good',
@@ -595,6 +630,7 @@ function odEvent(n, id) {
     where = districtAt(n.x, n.y).name;
   const die = (how) => {
     S.stats.odDeaths = (S.stats.odDeaths || 0) + 1;
+    regOverdose(n, true);
     S.heat = clamp(S.heat + (how === 'left' ? 40 : 25), 0, 100);
     S.rep = Math.max(0, S.rep - 10);
     S.heatFloor = { until: S.day + 3, min: 35 };
@@ -612,6 +648,7 @@ function odEvent(n, id) {
   };
   const live = (heat, msg) => {
     S.stats.odSaved = (S.stats.odSaved || 0) + 1;
+    regOverdose(n, false);
     S.heat = clamp(S.heat + heat, 0, 100);
     npcs = npcs.filter((x) => x !== n);
     closeModal();
@@ -690,6 +727,7 @@ function bust() {
   bust0();
 }
 function bust0() {
+  flBusted();
   sfx('busted');
   const vest = hasT('t_vest');
   let lost = 0;
@@ -755,6 +793,7 @@ function endDay(where) {
   S.restedFor = where && where !== 'town' && decorOK(where) && comfortOf(where) >= 10 ? S.day + 1 : 0;
   if (S.restedFor) setTimeout(() => toast('Well rested in your own place: +10% XP today.', 'good'), 1600);
   if (S.fam && famOut()) famSendHome();
+  flNight(where);
   petNight();
   tavNight();
   paydayQueue(where);
@@ -865,6 +904,8 @@ function endDay(where) {
   crewDay();
   dukeNight();
   courtDay();
+  flMorning();
+  dropsMorning();
   seasonMorning();
   if (S.driving) {
     S.driving = false;

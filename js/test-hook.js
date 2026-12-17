@@ -88,6 +88,10 @@ function wikiData() {
   );
 }
 $('cs').onclick = () => csNext();
+$('csSkip').onclick = (e) => {
+  e.stopPropagation();
+  csEnd();
+};
 
 // ---------- DEV TOOLS (js/dev/dev.js) ----------
 // Loads for whitelisted admins after Google sign-in (admins/{email or uid} in Firestore), on the
@@ -110,6 +114,65 @@ if (
   devTools();
 
 window.__g = {
+  copSees,
+  runMenu,
+  runStart,
+  runEnter,
+  runTick,
+  runLoot,
+  runCaught,
+  runFinish,
+  runSpot,
+  runPay,
+  runCut,
+  ROUTES,
+  HEISTS,
+  get RUN() {
+    return RUN;
+  },
+  errandsApp,
+  billsMenu,
+  contactsMenu,
+  regMeet,
+  rideTo,
+  crewDrop,
+  dropsMorning,
+  crewPickup,
+  stashView,
+  cookIt,
+  cookGame,
+  mealSets,
+  get CG() {
+    return CG;
+  },
+  packMenu,
+  packStart,
+  pkEnd,
+  pkClose,
+  packHolds,
+  packCap,
+  FL_EVENTS,
+  flPlay,
+  flNight,
+  flMorning,
+  flHome,
+  flTick,
+  flAway,
+  flLieOdds,
+  wantedStars,
+  regAssign,
+  regPick,
+  buyerMenu,
+  odEvent,
+  csMode,
+  csWant,
+  courtHearing,
+  courtSummons,
+  clerkMenu,
+  servicePick,
+  startService,
+  goCourt,
+  courtTick,
   tavRegister,
   trivia,
   TRIVIA,
@@ -128,6 +191,9 @@ window.__g = {
   quickFights,
   fight,
   arcadePlay,
+  get PK() {
+    return PK;
+  },
   get ARC() {
     return ARC;
   },

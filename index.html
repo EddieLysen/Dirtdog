@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="css/phone.css">
 <link rel="stylesheet" href="css/cutscene.css">
 <link rel="stylesheet" href="css/modal.css">
+<link rel="stylesheet" href="css/scene.css">
 <link rel="stylesheet" href="css/controls.css">
 <link rel="stylesheet" href="css/title.css">
 <link rel="stylesheet" href="css/creator.css">
@@ -27,6 +28,7 @@
 <link rel="stylesheet" href="css/quest-board.css">
 <link rel="stylesheet" href="css/overlays.css">
 <link rel="stylesheet" href="css/touch.css">
+<link rel="stylesheet" href="css/theme-noir.css">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -42,7 +44,7 @@
 <div id="hotbar" class="pnl"></div>
 <div id="help">WASD move · Shift run · E/click interact · 1-0 - = pick slot · M map · P phone · V drive · I backpack · C wardrobe · J journal · H hide HUD · N music · Esc menu <button id="helpX" title="Hide">×</button></div>
 <div id="phone"><div class="ph-body"><div class="ph-btn b1"></div><div class="ph-btn b2"></div><div class="ph-btn b3"></div><div class="ph-scr"><div class="ph-notch"></div><div id="phScreen"></div><div class="ph-bar-home"></div></div></div></div>
-<div id="cs"><canvas id="csc" width="320" height="180"></canvas><div id="csCard"></div><div id="csSub"><b id="csWho"></b><span id="csTxt"></span></div><div id="csHint">Click or Space to continue · Esc to skip</div></div>
+<div id="cs"><canvas id="csc" width="320" height="180"></canvas><div id="csCard"></div><div id="csSub"><b id="csWho"></b><span id="csTxt"></span></div><div id="csHint">Click or Space to continue · Esc to skip</div><button id="csSkip" type="button">Skip ▸▸</button></div>
 <div id="modal"><div id="box" class="pnl"><h2 id="mt"></h2><div id="body"></div><div id="foot"></div></div></div>
 <div id="cloudSt"></div>
 <div id="title"><div class="in">
@@ -80,6 +82,7 @@
 <script src="js/core/actions.js"></script>
 <script src="js/core/input.js"></script>
 <script src="js/ui/ui.js"></script>
+<script src="js/ui/scene.js"></script>
 <script src="js/ui/inventory-ui.js"></script>
 <script src="js/systems/quests.js"></script>
 <script src="js/ui/journal.js"></script>
@@ -88,6 +91,9 @@
 <script src="js/systems/fishing.js"></script>
 <script src="js/systems/family.js"></script>
 <script src="js/systems/home.js"></script>
+<script src="js/systems/family-life.js"></script>
+<script src="js/systems/stash-pack.js"></script>
+<script src="js/systems/runs.js"></script>
 <script src="js/ui/world-map.js"></script>
 <script src="js/systems/stocks.js"></script>
 <script src="js/casino/casino.js"></script>
@@ -98,11 +104,13 @@
 <script src="js/casino/craps.js"></script>
 <script src="js/casino/classic-slots.js"></script>
 <script src="js/world/update.js"></script>
+<script src="js/world/cop-vision.js"></script>
 <script src="js/systems/crime.js"></script>
 <script src="js/systems/side-stories.js"></script>
 <script src="js/systems/collections.js"></script>
 <script src="js/systems/lab.js"></script>
 <script src="js/systems/market.js"></script>
+<script src="js/systems/regulars.js"></script>
 <script src="js/systems/pests.js"></script>
 <script src="js/systems/cops.js"></script>
 <script src="js/state/perks.js"></script>
@@ -120,11 +128,14 @@
 <script src="js/life/seasons.js"></script>
 <script src="js/life/buffs.js"></script>
 <script src="js/life/cooking.js"></script>
+<script src="js/life/cook-game.js"></script>
+<script src="js/life/errands.js"></script>
 <script src="js/life/bank.js"></script>
 <script src="js/life/delivery.js"></script>
 <script src="js/life/crew.js"></script>
 <script src="js/life/cars.js"></script>
 <script src="js/life/court.js"></script>
+<script src="js/life/courthouse.js"></script>
 <script src="js/life/rival.js"></script>
 <script src="js/life/phone.js"></script>
 <script src="js/life/pets.js"></script>
