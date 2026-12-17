@@ -453,7 +453,7 @@ function slyMenu() {
             toast('Bought ' + it.name);
             slyMenu();
           });
-          return `<div class="item"><img class="ic" src="${icon(it.id)}" alt=""><div><b>${it.name}</b><br><span class="k">${it.d}</span></div><button class="mini" data-a="${acts.length - 1}" ${S.dirty + S.clean < it.c ? 'disabled' : ''}>${fmt(it.c)}</button></div>`;
+          return `<div class="item"><img class="ic" src="${icon(it.id)}" alt=""><div><b>${it.name}</b> ${haveTag(it.id)}<br><span class="k">${it.d}</span></div><button class="mini" data-a="${acts.length - 1}" ${S.dirty + S.clean < it.c ? 'disabled' : ''}>${fmt(it.c)}</button></div>`;
         })
         .join('');
     acts.push(() => {
@@ -513,6 +513,7 @@ function inesMenu() {
       },
       {
         l: 'Bait ×10 $15',
+        have: 'bait',
         dis: S.dirty + S.clean < 15,
         f: () => {
           if (addItem('bait', 10) > 0) return toast('Backpack full.', 'bad');

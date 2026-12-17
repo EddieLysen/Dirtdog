@@ -370,7 +370,7 @@ function threadsMenu() {
         toast('Bought ' + w.name);
         threadsMenu();
       });
-      return `<div class="item"><img class="ic" src="${icon(id)}" alt=""><div>${w.name} <span class="k">${SLOT_NAMES[w.slot]}${w.style ? ` · +${w.style} drip` : ''}</span></div><button class="mini" data-a="${acts.length - 1}" ${S.dirty + S.clean < w.p ? 'disabled' : ''}>${fmt(w.p)}</button></div>`;
+      return `<div class="item"><img class="ic" src="${icon(id)}" alt=""><div>${w.name} ${haveTag(id)} <span class="k">${SLOT_NAMES[w.slot]}${w.style ? ` · +${w.style} drip` : ''}</span></div><button class="mini" data-a="${acts.length - 1}" ${S.dirty + S.clean < w.p ? 'disabled' : ''}>${fmt(w.p)}</button></div>`;
     })
     .join('');
   openModal(

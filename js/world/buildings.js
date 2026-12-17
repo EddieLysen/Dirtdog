@@ -112,7 +112,7 @@ function boutiqueMenu() {
         toast('Bought ' + it.name, 'good');
         boutiqueMenu();
       });
-      return `<div class="item"><img class="ic" src="${icon(it.id)}" alt=""><div><b>${it.name}</b><br><span class="k">${it.d}</span></div><button class="mini" data-a="${acts.length - 1}" ${S.clean < it.cost ? 'disabled' : ''}>${fmt(it.cost)}</button></div>`;
+      return `<div class="item"><img class="ic" src="${icon(it.id)}" alt=""><div><b>${it.name}</b> ${haveTag(it.id)}<br><span class="k">${it.d}</span></div><button class="mini" data-a="${acts.length - 1}" ${S.clean < it.cost ? 'disabled' : ''}>${fmt(it.cost)}</button></div>`;
     })
     .join('');
   openModal(
@@ -201,6 +201,7 @@ function booneMenu() {
     [
       ...items.map((it) => ({
         l: it.l + (it.lock ? ' (locked)' : ''),
+        have: it.lock ? null : it.id,
         dis: it.lock || S.dirty + S.clean < it.c,
         f: () => {
           if (it.pot) {
@@ -324,6 +325,7 @@ function peteMenu() {
     },
     {
       l: 'Bamboo rod $25',
+      have: 'rod',
       dis: countItem('rod') > 0 || S.dirty + S.clean < 25,
       f: () => {
         if (addItem('rod', 1) > 0) return toast('Backpack full.', 'bad');
@@ -345,6 +347,7 @@ function peteMenu() {
     },
     {
       l: 'Worms ×10 $15',
+      have: 'bait',
       dis: S.dirty + S.clean < 15,
       f: () => {
         if (addItem('bait', 10) > 0) return toast('Backpack full.', 'bad');
@@ -354,6 +357,7 @@ function peteMenu() {
     },
     {
       l: 'Shrimp ×10 $35',
+      have: 'bait_shrimp',
       dis: S.dirty + S.clean < 35,
       f: () => {
         if (addItem('bait_shrimp', 10) > 0) return toast('Backpack full.', 'bad');
@@ -363,6 +367,7 @@ function peteMenu() {
     },
     {
       l: lvl('fish') < 3 ? 'Squid ×10 (Angler 3)' : 'Squid ×10 $70',
+      have: 'bait_squid',
       dis: lvl('fish') < 3 || S.dirty + S.clean < 70,
       f: () => {
         if (addItem('bait_squid', 10) > 0) return toast('Backpack full.', 'bad');
@@ -380,6 +385,7 @@ function peteMenu() {
     },
     {
       l: lvl('fish') < 2 ? 'Crab pot (Angler 2)' : 'Crab pot $120',
+      have: 'crabpot',
       dis: lvl('fish') < 2 || S.dirty + S.clean < 120,
       f: () => {
         if (addItem('crabpot', 1) > 0) return toast('Backpack full.', 'bad');
