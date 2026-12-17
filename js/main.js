@@ -35,6 +35,7 @@ function frame(now) {
     }
   }
   touchTick();
+  navFrame();
   requestAnimationFrame(frame);
 }
 function begin() {

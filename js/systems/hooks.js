@@ -427,7 +427,13 @@ function achCheck() {
       S.ach[a.id] = have + 1;
       sfx('rare');
       toast(`ACHIEVEMENT · ${a.n} ${TIERN[have]}: ${a.d} (${a.t[have].toLocaleString()})`, 'lvl');
-      achGrant(a.rw[have], '');
+      const rw = a.rw[have];
+      celAch(
+        { n: a.n, d: `${a.d} (${a.t[have].toLocaleString()})` },
+        have,
+        rw.startsWith('t_') ? `${NEWT[rw].name} (trinket)` : `${RAR[rw].n} crate`,
+      );
+      achGrant(rw, '');
       return;
     }
   }

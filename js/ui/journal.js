@@ -1,22 +1,56 @@
 'use strict';
 // ---------- JOURNAL ----------
+// Tabs in sidebar order, grouped. The sidebar is the modal's own button row, restyled (css/nav.css).
+const JR_TABS = [
+  ['story', 'Story', 'Goals'],
+  ['side', 'Side', 'Goals'],
+  ['jobs', 'Quests', 'Goals'],
+  ['chal', 'Challenges', 'Goals'],
+  ['prog', 'Progress', 'You'],
+  ['skills', 'Skills', 'You'],
+  ['gear', 'Gear', 'You'],
+  ['trink', 'Trinkets', 'You'],
+  ['ach', 'Achievements', 'Collect'],
+  ['coll', 'Collection', 'Collect'],
+  ['family', 'Family', 'Collect'],
+  ['props', 'Property', 'Collect'],
+  ['guide', 'Guide', 'Help'],
+];
+const collReady = () => (collTab().match(/data-claim=/g) || []).length;
+// Little counts beside each tab: things to do or collect there.
+function jrBadges() {
+  const cr = Object.values(S.crates || {}).reduce((a, b) => a + (b || 0), 0);
+  return {
+    story: { t: `Ch ${S.story.ch + 1}`, k: 'info' },
+    jobs: S.active.length ? { t: S.active.length, k: 'info' } : null,
+    ach: cr ? { t: cr, k: 'hot' } : null,
+    coll: collReady() ? { t: collReady(), k: 'hot' } : null,
+  };
+}
+function jrSidebar(tab) {
+  const M = $('modal'),
+    f = $('foot');
+  M.classList.add('jr');
+  const bd = jrBadges();
+  let grp = '';
+  [...f.querySelectorAll('button')].forEach((b, i) => {
+    const T = JR_TABS[i];
+    b.textContent = b.textContent.replace(/^\d\. /, '');
+    if (!T) {
+      b.classList.add('jr-close');
+      return;
+    }
+    if (T[2] !== grp) {
+      grp = T[2];
+      b.insertAdjacentHTML('beforebegin', `<div class="jr-g">${grp}</div>`);
+    }
+    const x = bd[T[0]];
+    if (x) b.insertAdjacentHTML('beforeend', `<span class="jr-b ${x.k}">${x.t}</span>`);
+  });
+}
 function journal(tab) {
   if (S.tut) S.tut.j = true;
-  const tabs = [
-    ['guide', 'Guide'],
-    ['prog', 'Progress'],
-    ['story', 'Story'],
-    ['side', 'Side'],
-    ['family', 'Family'],
-    ['jobs', 'Quests'],
-    ['ach', 'Achievements'],
-    ['chal', 'Challenges'],
-    ['skills', 'Skills'],
-    ['gear', 'Gear'],
-    ['trink', 'Trinkets'],
-    ['props', 'Property'],
-    ['coll', 'Collection'],
-  ];
+  const tabs = JR_TABS;
   let html = '';
   if (tab === 'story')
     html =
@@ -96,6 +130,7 @@ function journal(tab) {
     html,
     tabs.map(([k, l]) => ({ l, on: k === tab, f: () => journal(k) })).concat([{ l: 'Close', f: closeModal }]),
   );
+  jrSidebar(tab);
   panelOpen = true;
   document.querySelectorAll('[data-claim]').forEach(
     (b) =>
