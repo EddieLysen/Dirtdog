@@ -6,9 +6,6 @@ function wager(n) {
   S.today.wagered += n;
   gainXP('player', Math.max(1, Math.round(n / 25)));
 }
-function chipRow(cur, set) {
-  return [1, 5, 25, 100, 500].map((v) => ({ l: `$${v} chip`, on: cur === v, f: () => set(v) }));
-}
 function casinoMenu() {
   openModal(
     'Tidewater Casino',
@@ -108,23 +105,4 @@ function cashOut() {
   S.clean += amt;
   toast(`Cashed out ${fmt(amt)} clean` + (washed ? ` (${fmt(washed)} laundered)` : ''), 'good');
   cageMenu();
-}
-const SUIT_RED = (c) => /[♥♦]/.test(c);
-const cardHTML = (c, hide) =>
-  hide
-    ? '<div class="card back"></div>'
-    : `<div class="card ${SUIT_RED(c) ? 'r' : ''}"><span class="cr">${c.slice(0, -1)}</span><span class="cs">${c.slice(-1)}</span></div>`;
-function shuffle(a) {
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(rnd() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-function newDeck(n = 1) {
-  const d = [];
-  for (let k = 0; k < n; k++)
-    for (const s of '♠♥♦♣')
-      for (const r of ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']) d.push(r + s);
-  return shuffle(d);
 }
