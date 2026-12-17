@@ -116,6 +116,13 @@ if (
 window.__g = {
   csMode,
   csWant,
+  courtHearing,
+  courtSummons,
+  clerkMenu,
+  servicePick,
+  startService,
+  goCourt,
+  courtTick,
   tavRegister,
   trivia,
   TRIVIA,

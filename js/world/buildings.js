@@ -68,6 +68,7 @@ function enter(b) {
     return boutiqueMenu();
   }
   if (b.kind === 'ranger') return toast('The station is locked. Ranger Cole is usually out front.');
+  if (b.kind === 'court') return enterCourt();
   if (b.kind === 'tavern') {
     if (h >= 3 && h < 11) return toast("Teal's opens at 11am. Closes at 3am.");
     return goInside('tavern');

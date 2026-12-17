@@ -94,62 +94,10 @@ function lawyerMenu() {
 }
 function courtDay() {
   const C = S.case;
-  if (!C || S.day < C.day) return;
-  S.case = null;
-  const odds = trialOdds(C, C.lawyer).v;
-  const fine = 300 * C.sev;
-  setTimeout(() => {
-    if (phoneOn) phoneExit();
-    openModal(
-      'Court date',
-      `<p style="font-size:18px">Department 12. The judge looks at you over her glasses.</p><p>Severity ${C.sev} of 7. ${C.lawyer ? 'Marisol stands next to you.' : 'A public defender reads your file for the first time.'}</p>${sevMeter(C.sev)}<p class="k">Plead guilty: ${fmt(fine)} fine and 7 days probation (heat stays at 20+, a bust on probation counts double). Trial: ${Math.round(odds * 100)}% chance to walk; lose and it's ${fmt(fine * 2)}${C.sev >= 4 ? ' plus 2 days in county' : ' plus community service'}. Skip: a warrant for 7 days.</p>`,
-      [
-        {
-          l: 'Plead guilty',
-          f: () => {
-            closeModal();
-            payFine(fine);
-            S.probation = S.day + 7;
-            S.heatFloor = { until: S.day + 7, min: 20 };
-            S.record = (S.record || 0) + 1;
-            toast('Guilty plea. Probation for 7 days.', 'bad');
-          },
-        },
-        {
-          l: `Go to trial (${Math.round(odds * 100)}%)`,
-          f: () => {
-            closeModal();
-            if (rnd() < odds) {
-              toast('NOT GUILTY. You walk out into the sunshine.', 'lvl');
-              addRep(5);
-            } else {
-              payFine(fine * 2);
-              S.record = (S.record || 0) + 1;
-              if (C.sev >= 4) {
-                toast('Guilty. Two days in county.', 'bad');
-                S.day += 2;
-                S.energy = 60;
-              } else {
-                toast('Guilty. Community service eats your whole day.', 'bad');
-                S.min = Math.max(S.min, 17 * 60);
-                S.energy = Math.max(0, S.energy - 40);
-              }
-            }
-          },
-        },
-        {
-          l: 'Skip court',
-          f: () => {
-            closeModal();
-            S.warrant = S.day + 7;
-            S.heatFloor = { until: S.day + 7, min: 45 };
-            toast('Bench warrant issued. Cops are looking for you.', 'bad');
-          },
-        },
-      ],
-    );
-    lockModal = true;
-  }, 1500);
+  if (!C || S.day < C.day || C.heard) return;
+  if (S.day > C.day && C.summoned) return courtSkip();
+  if (S.day > C.day) C.day = S.day;
+  setTimeout(() => courtSummons(), 1500);
 }
 function payFine(f) {
   let left = f;
