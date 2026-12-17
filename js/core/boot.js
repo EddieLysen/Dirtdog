@@ -15,8 +15,10 @@ function resize() {
   const w = innerWidth,
     h = innerHeight;
   SCALE = w < 900 ? 2 : 3;
-  VW = Math.ceil(w / SCALE);
-  VH = Math.ceil(h / SCALE);
+  // One spare world pixel each way: the camera scrolls in screen pixels, so
+  // the world view is drawn shifted by a fraction of a world pixel (camView).
+  VW = Math.ceil(w / SCALE) + 1;
+  VH = Math.ceil(h / SCALE) + 1;
   view.width = VW;
   view.height = VH;
   cv.width = w;
