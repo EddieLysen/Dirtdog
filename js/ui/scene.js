@@ -138,20 +138,10 @@ function sceneType() {
 }
 // Where something in the world is on screen, in CSS pixels.
 function worldToScreen(x, y) {
-  let ox, oy;
-  if (S.scene === 'town') {
-    ox = Math.round(clamp(S.px - VW / 2, 0, Math.max(0, WW - VW)));
-    oy = Math.round(clamp(S.py - VH / 2, 0, Math.max(0, WH - VH)));
-  } else {
-    const d = INTERIORS[S.scene],
-      W = d.w * T,
-      H = d.h * T;
-    ox = W < VW ? Math.round((W - VW) / 2) : Math.round(clamp(S.px - VW / 2, 0, W - VW));
-    oy = H < VH ? Math.round((H - VH) / 2) : Math.round(clamp(S.py - VH / 2, 0, H - VH));
-  }
-  const r = $('c').getBoundingClientRect(),
-    k = r.width / (VW * SCALE);
-  return [r.left + (x - ox) * SCALE * k, r.top + (y - oy) * SCALE * k];
+  const cam = camView(),
+    r = $('c').getBoundingClientRect(),
+    k = r.width / cv.width;
+  return [r.left + (x - cam.x) * SCALE * k, r.top + (y - cam.y) * SCALE * k];
 }
 function sceneBubble(o) {
   const at = o.at || { x: S.px, y: S.py - 20 };

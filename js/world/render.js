@@ -418,9 +418,31 @@ function drawWaterFX(ox, oy) {
   }
 }
 let rainDrops = Array.from({ length: 220 }, () => [rnd(), rnd(), 0.6 + rnd() * 0.6]);
+// The camera's top-left corner in world pixels, with fractions. The world is
+// drawn into the low-res view from the whole-pixel corner, then the view is
+// shifted by the fraction on screen, so walking scrolls one screen pixel at a
+// time instead of jumping a whole world pixel (2-3 screen pixels) at uneven
+// intervals, which looked like the screen shaking on phones.
+function camView() {
+  const sw = cv.width / SCALE,
+    sh = cv.height / SCALE;
+  if (S.scene === 'town')
+    return {
+      x: clamp(S.px - sw / 2, 0, Math.max(0, WW - sw)),
+      y: clamp(S.py - sh / 2, 0, Math.max(0, WH - sh)),
+    };
+  const d = INTERIORS[S.scene],
+    W = d.w * T,
+    H = d.h * T;
+  return {
+    x: W < sw ? Math.round((W - sw) / 2) : clamp(S.px - sw / 2, 0, W - sw),
+    y: H < sh ? Math.round((H - sh) / 2) : clamp(S.py - sh / 2, 0, H - sh),
+  };
+}
 function renderTown(dark) {
-  const ox = Math.round(clamp(S.px - VW / 2, 0, Math.max(0, WW - VW))),
-    oy = Math.round(clamp(S.py - VH / 2, 0, Math.max(0, WH - VH)));
+  const cam = camView(),
+    ox = Math.floor(cam.x),
+    oy = Math.floor(cam.y);
   vx.drawImage(base, ox, oy, VW, VH, 0, 0, VW, VH);
   drawWaterFX(ox, oy);
   drawHome(ox, oy);
@@ -535,14 +557,15 @@ function renderTown(dark) {
     vx.fillStyle = 'rgba(30,40,80,0.12)';
     vx.fillRect(0, 0, VW, VH);
   }
-  return [ox, oy];
+  return [ox, oy, cam.x - ox, cam.y - oy];
 }
 function renderInterior(dark) {
   const d = INTERIORS[S.scene],
     W = d.w * T,
     H = d.h * T;
-  const ox = W < VW ? Math.round((W - VW) / 2) : Math.round(clamp(S.px - VW / 2, 0, W - VW)),
-    oy = H < VH ? Math.round((H - VH) / 2) : Math.round(clamp(S.py - VH / 2, 0, H - VH));
+  const cam = camView(),
+    ox = Math.floor(cam.x),
+    oy = Math.floor(cam.y);
   vx.fillStyle = '#0b0910';
   vx.fillRect(0, 0, VW, VH);
   vx.fillStyle = '#1a1014';
@@ -641,14 +664,17 @@ function renderInterior(dark) {
     vx.fillRect(d.lamp.x - ox - d.lamp.w, d.lamp.y - oy - 20, d.lamp.w * 2, d.lamp.w * 2);
     vx.restore();
   }
-  return [ox, oy];
+  return [ox, oy, cam.x - ox, cam.y - oy];
 }
 function render() {
   const dark = darkness();
   vx.fillStyle = '#0b0910';
   vx.fillRect(0, 0, VW, VH);
-  const [ox, oy] = S.scene === 'town' ? renderTown(dark) : renderInterior(dark);
-  ctx.drawImage(view, 0, 0, VW * SCALE, VH * SCALE);
+  const [vox, voy, fx, fy] = S.scene === 'town' ? renderTown(dark) : renderInterior(dark);
+  ctx.drawImage(view, Math.round(-fx * SCALE), Math.round(-fy * SCALE), VW * SCALE, VH * SCALE);
+  // Labels and arrows drawn on top use the exact camera
+  const ox = vox + Math.round(fx * SCALE) / SCALE,
+    oy = voy + Math.round(fy * SCALE) / SCALE;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   if (S.scene === 'town') {
