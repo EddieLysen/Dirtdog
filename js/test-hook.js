@@ -161,6 +161,8 @@ window.__g = {
   DISTRICTS,
   AU,
   soundMenu,
+  volSet,
+  volToggleMute,
   musicWant,
   sfx,
   spr: (L, d, f) => charSprite(L, d, f).toDataURL(),
