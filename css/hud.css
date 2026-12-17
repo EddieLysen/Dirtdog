@@ -377,3 +377,25 @@
     animation: none;
   }
 }
+.amtrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 4px 0 8px;
+}
+.amtrow .lbl {
+  margin-right: 4px;
+}
+.amtin {
+  width: 64px;
+  font-family: var(--ui);
+  font-weight: 800;
+  font-size: 14px;
+  padding: 5px 6px;
+  border: 3px solid var(--wood2);
+  border-radius: 6px;
+}
+.amtin.on {
+  outline: 3px solid #4f8a2a;
+}
