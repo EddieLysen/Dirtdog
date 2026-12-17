@@ -182,6 +182,20 @@ function drawHUD() {
       "At her mom's",
       `Jenn and Nathan are back Day ${S.fl.away}. Stay out of trouble.`,
     );
+  if (RUN)
+    q =
+      row(
+        RUN.kind === 'heist'
+          ? `Heist · room ${RUN.sec + 1} of ${RUN.nSec}`
+          : `Smuggler run · section ${RUN.sec + 1} of ${RUN.nSec}`,
+        '#ff4fae',
+        RUN.kind === 'heist'
+          ? `Alarm ${Math.floor(RUN.alarm)}% · take ${fmt(RUN.take)}`
+          : `Carrying ${RUN.load} bags · pays ${fmt(runPay())}`,
+        RUN.kind === 'heist'
+          ? `Your cut so far: ${fmt(runCut())}. Walk back out the left side to leave with it.`
+          : 'Head right. Stay out of the flashlights. Running is loud.',
+      ) + q;
   {
     const pr = packRow();
     if (pr) q += row('Stash', '#4a8a3a', pr.t, pr.d);

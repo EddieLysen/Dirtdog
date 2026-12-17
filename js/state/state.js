@@ -95,6 +95,7 @@ function newState() {
     },
     cserv: null,
     pack: null,
+    runs: { smug: 0, heists: 0, best: 0, last: {} },
     drops: [],
     regText: {},
     karma: 0,
@@ -254,7 +255,13 @@ function fromSave(saved) {
     }
   }
   s.storyV = 2;
-  if (s.scene !== 'town' && !INTERIORS[s.scene]) s.scene = 'town';
+  if (s.scene === 'run' || (s.scene !== 'town' && !INTERIORS[s.scene])) {
+    if (s.scene === 'run') {
+      s.px = 178 * T + 8;
+      s.py = 18 * T + 8;
+    }
+    s.scene = 'town';
+  }
   s.fam = { ...newState().fam, ...(s.fam || {}), jenn: false, nathan: false };
   if (s.xp.thief == null) {
     const st = s.stats || {};
