@@ -221,6 +221,7 @@ button.rl i{position:absolute;right:-5px;top:-7px;background:#f5c66a;color:#1a10
 <script>
 (()=>{
 'use strict';
+let devQuietUntil=0; // dev tools mute toasts while they change state (see DEV TOOLS)
 const T=16, MW=160, MH=64, WW=MW*T, WH=MH*T;
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const view=document.createElement('canvas'), vx=view.getContext('2d');
@@ -789,7 +790,7 @@ function newState(){
     rain:false,px:4*T+8,py:9*T+8,face:1,dir:'down',
     stocks:STOCKS.map(o=>{const h=[o.p];for(let i=0;i<29;i++)h.unshift(h[0]*Math.exp(-o.mu+o.vol*randn()));return {s:o.s,p:o.p,open:o.p,hist:h.slice(0,-1)};}),
     fam:{jenn:false,nathan:false,mission:null,done:0},decor:{},texts:[],unread:0,garage:[],cs:{},bank:{bal:0,earned:0},orders:[],crew:[],car:null,driving:false,case:null,record:0,courtDebt:0,buffs:{},side:{candy:{st:-1},vipers:{st:-1,beat:[]},heist:{st:-1,k:0},pete:{st:-1},rosa:{st:-1},fair:{st:-1},duke:{st:-1}},seen:{},collect:{},hit:{},
-    shares:{},basis:{},news:['Markets open Monday 9:30.'],
+    shares:{},basis:{},news:['Markets open Monday 9:30.'],dev:null,
   };
 }
 function fromSave(saved){
@@ -1571,7 +1572,7 @@ function openModal(title,html,btns=[],acts=[]){if(phoneOn)return phoneApp(title,
 }
 function closeModal(){if(phoneOn){phoneOn=false;$('phone').style.display='none';}stkView=false;lockModal=false;modalOpen=false;panelOpen=false;$('modal').style.display='none';hotSig='';}
 const closeBtn={l:'Leave',f:closeModal};
-function toast(msg,cls=''){if(cls==='lvl')sfx('level');else if(cls==='good')sfx('coin');else if(cls==='bad')sfx('bad');const box=$('toasts');for(const el of box.children)if(el.dataset.m===msg){el.remove();}
+function toast(msg,cls=''){if(performance.now()<devQuietUntil)return;if(cls==='lvl')sfx('level');else if(cls==='good')sfx('coin');else if(cls==='bad')sfx('bad');const box=$('toasts');for(const el of box.children)if(el.dataset.m===msg){el.remove();}
   const t=document.createElement('div');t.className='toast pnl '+cls;t.dataset.m=msg;const ic={bad:'!',good:'✓',lvl:'★'}[cls]||'•';
   t.innerHTML=`<span class="tic">${ic}</span><span></span>`;t.lastChild.textContent=msg;box.appendChild(t);
   setTimeout(()=>{t.style.opacity='0';t.style.transform='translateY(-6px)';setTimeout(()=>t.remove(),300);},cls==='lvl'?5200:3800);while(box.children.length>3)box.firstChild.remove();}
@@ -2251,7 +2252,7 @@ function familyMenu(who){
   btns.push(closeBtn);
   openModal(who==='jenn'?'Jenn':'Nathan',`<p style="font-size:18px">${homeLines(who)}</p><div class="lbl">Family bond</div>${bar(H.love,'linear-gradient(#ffd27a,#e0903a)')}<p class="k">${who==='jenn'?'Dinner is 5pm-9pm. Coming home often keeps the bond strong.':'Catch every day, fishing every other day (you need a rod), little league on Saturdays, the beach on Sundays.'}</p>`,btns);
 }
-function epilogue(){openModal('Dirtdogs',`<p style="font-size:19px;line-height:1.55">A year ago you were sleeping behind a dumpster on Fifth Street.</p><p style="font-size:19px;line-height:1.55">Tonight Jenn is laughing in a kitchen with too many cabinets, and Nathan is in the yard trying to teach a sprinkler to play catch.</p><p style="font-size:19px;line-height:1.55">Whatever the city says about you, this is the part that counts.</p><p class="k">Story complete. Your family lives with you in the Hillcrest Mansion now. Keep playing as long as you like.</p>`,[{l:'Home',f:closeModal}]);}
+function epilogue(){if(performance.now()<devQuietUntil)return;openModal('Dirtdogs',`<p style="font-size:19px;line-height:1.55">A year ago you were sleeping behind a dumpster on Fifth Street.</p><p style="font-size:19px;line-height:1.55">Tonight Jenn is laughing in a kitchen with too many cabinets, and Nathan is in the yard trying to teach a sprinkler to play catch.</p><p style="font-size:19px;line-height:1.55">Whatever the city says about you, this is the part that counts.</p><p class="k">Story complete. Your family lives with you in the Hillcrest Mansion now. Keep playing as long as you like.</p>`,[{l:'Home',f:closeModal}]);}
 function homeDay(){const H=S.home;{const cf=comfortOf(S.flags.movedIn?'mansion':'home');if(cf>=4)H.love=Math.min(100,H.love+Math.min(4,Math.floor(cf/4)));}if(H.lastSeen<S.day-1){H.love=Math.max(0,H.love-2);}}
 // ---------- WORLD MAP ----------
 function worldMap(){
@@ -4750,6 +4751,13 @@ function creator(isNew,back){
 }
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+// ---------- DEV TOOLS (js/dev/dev.js) ----------
+// Loads only with ?dev=1 on a local copy (file://, localhost) or the /dev/ staging build; the live site never loads it.
+// The bridge lets js/dev/dev.js read and set the game's private state from outside this closure.
+if(/[?&]dev=1(&|$)/.test(location.search)&&(location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||/\/dev\//.test(location.pathname))){
+  window.__devBridge=src=>eval(src);
+  const el=document.createElement('script');el.src='js/dev/dev.js';document.head.appendChild(el);
+}
 window.__g={AU,soundMenu,musicWant,sfx,spr:(L,d,f)=>charSprite(L,d,f).toDataURL(),creator,setNames,nmFix,pawsApp,petMenu,petNight,petFind,petSprite,newPet,PET_TYPES,get S(){return S;},wikiData,csPlay,get CS(){return CS;},csNext,csEnd,closeModal,phoneMenu,cookMenu,crewMenu,carMenu,toggleDrive,raceMenu,lawyerMenu,courtCase,bankMenu,deliveryMenu,calendarApp,bust,dukeNight,seasonName,endDay,genBoard,get npcs(){return npcs;},get fishing(){return fishing;},set fishing(v){fishing=v;},startFishing,fishPress,goInside,addItem,syncSide,copStop,netMenu,peteMenu,familyMenu,famGoOut:w=>famGoOut(w),casino:()=>{closeModal();tblOpen("bj");},casinoRL:()=>{closeModal();tblOpen("rl");},casinoCR:()=>{closeModal();tblOpen("cr");},casinoSL:()=>{closeModal();tblOpen("sl");},sideTalk,heistRun,pawnMenu,slyMenu,journal,mugEvent,CAR_SPOTS,HOUSE_SPOTS,collCount,townFree,findWalk,getInteractable};
 })();
 </script>

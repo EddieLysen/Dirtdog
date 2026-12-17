@@ -24,7 +24,12 @@ Run them after every change. Key ones:
 | `t48` | Pets: alley stray, adoption, care, companion finds |
 | `t49` | Running and movement easing |
 | `t50` | Every journal tab opens |
+| `tdev` | Dev tools: every scenario loads, sleeps and round-trips clean; full story walk; seeds repeat |
 | `t51` | Music themes, rests, N toggle, Sound menu, every sound effect |
+
+## Dev tools
+
+Open `index.html?dev=1` (local file, localhost or the `/dev/` staging build) to get `window.__dev` in the console: named scenarios (`__dev.load('harbor')`), story and skill jumps, time skips, fixed seeds and snapshots. Use it in new tests instead of setting `window.__g.S` field by field. Every command is listed at the top of `js/dev/dev.js`.
 
 `sims/` holds the Node simulations used to tune fishing difficulty (`node sims/fishing_difficulty.js`).
 
