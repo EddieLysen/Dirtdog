@@ -190,6 +190,12 @@ button.rl i{position:absolute;right:-5px;top:-7px;background:#f5c66a;color:#1a10
 .qempty{grid-column:1/-1;text-align:center;color:#3a1e0c;font-weight:900;background:#f6e8c8cc;border-radius:6px;padding:14px}
 .qfoot{display:flex;justify-content:space-between;margin-top:8px;font-weight:800;color:#7a5a3a;font-size:14px}
 .qmines{display:flex;gap:8px;flex-wrap:wrap}.qmine{background:#fff8dc;border:2px dashed #a8743a;border-radius:6px;padding:6px 10px;font-size:13px;display:flex;flex-direction:column}.qmine b{font-size:14px}
+
+.medal{display:inline-block;width:12px;height:12px;border-radius:50%;margin-left:3px;border:1px solid #3a2414;vertical-align:-1px}
+.crbtn{border-width:3px!important}
+.crate{text-align:center;padding:10px 0}.crRoll{font:900 40px Nunito,sans-serif;letter-spacing:3px;text-shadow:0 3px 0 #1a100c}
+.crHit{animation:crh .5s ease-out}@keyframes crh{0%{transform:scale(1.5)}100%{transform:scale(1)}}
+.payday{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.payday div{background:#fff8dc;border:2px solid #c9a070;border-radius:8px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:800}.payday span{color:#7a5a3a;font-size:14px}.payday b{font-size:18px}
 </style>
 </head>
 <body>
@@ -958,11 +964,11 @@ const CAPS=[[5,1,1],[7,3,3],[9,5,5]];
 function capOf(k){const l=rawLvl(k);for(const [L,o,ch] of CAPS){if(l>=L){const miss=Object.keys(SKILLS).filter(j=>j!==k&&rawLvl(j)<o&&!(j==='chem'&&!unl('white')));if(miss.length||S.story.ch<ch){const lg=S.legacyLv&&S.legacyLv[k]||0;if(lg>=l)return null;return {at:Math.max(L-1,lg),need:o,ch,miss};}}}return null;}
 const lvl=k=>{const c=capOf(k);return c?c.at:rawLvl(k);};
 const capTxt=k=>{const c=capOf(k);if(!c)return '';return `Capped at Lv ${c.at}. To go higher: ${c.miss.length?c.miss.map(j=>SKILLS[j].name).join(', ')+` to Lv ${c.need}`:''}${c.miss.length&&S.story.ch<c.ch?', and ':''}${S.story.ch<c.ch?`reach Chapter ${c.ch+1}`:''}.`;};
-function gainXP(k,n){if(S.flags&&S.flags.ending==='vanish')n=Math.round(n*1.25);if(hasT('drawing'))n=Math.round(n*1.1);if(typeof buffMult==='function')n=Math.round(n*buffMult(k));if(S.restedFor&&S.restedFor===S.day)n=Math.round(n*1.1);const rb=rawLvl(k);const b=lvl(k);setTimeout(()=>{if(rawLvl(k)>rb&&lvl(k)===b&&capOf(k))toast(`${SKILLS[k].name} XP is banked, but the skill is ${capTxt(k).replace('Capped','capped')}`,'bad');},0);S.xp[k]=(S.xp[k]||0)+n;const a=lvl(k);if(a>b){toast(`${SKILLS[k].name} reached level ${a}!`,'lvl');
+function gainXP(k,n){if(S.flags&&S.flags.ending==='vanish')n=Math.round(n*1.25);n=Math.round(n*(1+trFx('xp_'+k)+trFx('xp')));if(hasT('drawing'))n=Math.round(n*1.1);if(typeof buffMult==='function')n=Math.round(n*buffMult(k));if(S.restedFor&&S.restedFor===S.day)n=Math.round(n*1.1);const rb=rawLvl(k);const b=lvl(k);setTimeout(()=>{if(rawLvl(k)>rb&&lvl(k)===b&&capOf(k))toast(`${SKILLS[k].name} XP is banked, but the skill is ${capTxt(k).replace('Capped','capped')}`,'bad');},0);S.xp[k]=(S.xp[k]||0)+n;const a=lvl(k);if(a>b){toast(`${SKILLS[k].name} reached level ${a}!`,'lvl');
 }}
 const growDays=st=>Math.max(2,STRAINS[st].days-(lvl('grow')>=4?1:0)-(S.gear.lights||0));
 const yieldBonus=()=>(lvl('grow')>=10?1:0)+(hasT('t_ribbon')?1:0)+(lvl('grow')>=2?1:0)+(lvl('grow')>=6?1:0)+(lvl('grow')>=9?1:0)+(S.gear.pots||0)+(hasT('t_gloves')?1:0);
-const priceMult=()=>frenzyMult()*(typeof festToday==='function'&&festToday()&&festToday().n==='Boardwalk Festival'?1.2:1)*(hasT('t_signet')?1.1:1)*(1+rankIdx()*0.08)*(1+lvl('hustle')*0.05)*(1+dripBonus())*(hasT('t_grill')?1.1:1)*(hasT('t_ring')?1.05:1);
+const priceMult=()=>frenzyMult()*(1+trFx('price')+masteryPrice())*(typeof festToday==='function'&&festToday()&&festToday().n==='Boardwalk Festival'?1.2:1)*(hasT('t_signet')?1.1:1)*(1+rankIdx()*0.08)*(1+lvl('hustle')*0.05)*(1+dripBonus())*(hasT('t_grill')?1.1:1)*(hasT('t_ring')?1.05:1);
 const addRep=n=>{S.rep+=n*(hasT('t_ring')?1.25:1)*(lvl('hustle')>=10?1.5:1);};
 const seedMult=()=>lvl('grow')>=7?0.8:1;
 const strainOK=k=>k==='kush'||unl(k);
@@ -985,7 +991,7 @@ function icon(id){
   else if(id==='trash_can'){R(5,4,6,10,'#2a2228');R(6,5,4,8,'#c03a3a');R(6,8,4,2,'#e8e0d0');R(7,5,1,8,'#e06a6a');R(9,10,2,2,'#2a2228');}
   else if(id==='trash_boot'){R(4,3,6,9,'#2a1a14');R(5,4,4,8,'#6a4a2a');R(4,11,10,4,'#2a1a14');R(5,12,8,2,'#6a4a2a');R(6,5,2,1,'#c9a070');R(6,7,2,1,'#c9a070');}
   else if(id==='driftwood'){for(let i=0;i<11;i++){R(2+i,9-Math.floor(i/3),2,3,'#2a2228');}for(let i=0;i<11;i++)R(3+i,10-Math.floor(i/3),1,1,'#d8c8a8');R(5,8,4,1,'#b8a888');}
-  else if(it.type==='trinket'){const ic={t_coin:['#e8c040','coin'],t_lure:['#e05a3a','lure'],t_gloves:['#5aa848','glove'],t_grill:['#d8dce0','grill'],t_vest:['#3a4a3a','vest'],t_foot:['#e8e0d0','foot'],t_fakeid:['#3a7ab8','card'],t_scanner:['#2a2a32','radio'],t_ghost:['#8a8aa8','hood'],t_compass:['#c9a54a','coin'],t_watch:['#e8c040','watch'],t_rollie:['#c0e8ff','watch'],t_ring:['#e8c040','ring'],t_hook:['#c0c8d0','hook'],t_photo:['#f8f4ec','photo'],t_locket:['#e8c040','locket'],t_pager:['#2a2a32','radio'],t_hat:['#2a3a5a','hat'],t_ribbon:['#3a6ac8','ribbon'],t_nribbon:['#e8c040','ribbon'],t_fang:['#5aa848','fang'],t_chip:['#c03a4a','coin'],t_masterkey:['#c9a54a','key'],t_trophy:['#e8c040','trophy'],t_style:['#ff6fd8','coin'],t_signet:['#c0c8d8','ring'],drawing:['#fffaf0','drawing']}[id]||['#f5c66a','coin'];const c=ic[0],k=ic[1];
+  else if(it.type==='trinket'){const ic={t_coin:['#e8c040','coin'],t_lure:['#e05a3a','lure'],t_gloves:['#5aa848','glove'],t_grill:['#d8dce0','grill'],t_vest:['#3a4a3a','vest'],t_foot:['#e8e0d0','foot'],t_fakeid:['#3a7ab8','card'],t_scanner:['#2a2a32','radio'],t_ghost:['#8a8aa8','hood'],t_compass:['#c9a54a','coin'],t_watch:['#e8c040','watch'],t_rollie:['#c0e8ff','watch'],t_ring:['#e8c040','ring'],t_hook:['#c0c8d0','hook'],t_photo:['#f8f4ec','photo'],t_locket:['#e8c040','locket'],t_pager:['#2a2a32','radio'],t_hat:['#2a3a5a','hat'],t_ribbon:['#3a6ac8','ribbon'],t_nribbon:['#e8c040','ribbon'],t_fang:['#5aa848','fang'],t_chip:['#c03a4a','coin'],t_masterkey:['#c9a54a','key'],t_trophy:['#e8c040','trophy'],t_style:['#ff6fd8','coin'],t_signet:['#c0c8d8','ring'],t_shears:['#f0c040','glove'],t_clip:['#9af0ff','coin'],t_brass:['#d8a040','fang'],t_mlure:['#5ad0c8','lure'],t_dice:['#f2ece0','card'],t_skel:['#c8c8d0','key'],t_beaker:['#8fe07a','vest'],t_halo:['#fff4b0','ring'],t_crown:['#ffd24a','trophy'],t_paw:['#ffb0c8','locket'],t_wings:['#c0c8d8','watch'],drawing:['#fffaf0','drawing']}[id]||['#f5c66a','coin'];const c=ic[0],k=ic[1];
     if(k==='coin'){R(3,3,10,10,'#2a2228');R(4,4,8,8,c);R(5,5,4,1,shade(c,.4));R(6,7,4,2,shade(c,-.3));if(id==='t_compass'){R(7,5,2,6,'#c03a3a');R(5,7,6,2,'#2a2228');}}
     else if(k==='lure'){R(4,5,8,5,'#2a2228');R(5,6,6,3,c);R(5,6,2,1,'#fff');R(12,7,3,1,'#a0a0aa');R(3,9,2,3,'#a0a0aa');R(9,10,2,3,'#a0a0aa');}
     else if(k==='glove'){R(3,5,10,9,'#2a2228');R(4,6,8,7,c);R(4,2,2,5,c);R(7,1,2,5,c);R(10,2,2,5,c);R(4,10,8,2,shade(c,-.3));}
@@ -1698,6 +1704,7 @@ function drawHUD(){
   const row=(tag,col,title,desc)=>`<div class="q"><div class="lbl" style="color:${col}">${tag}</div><div style="font-weight:700">${title}</div>${desc?`<div class="qd">${desc}</div>`:''}</div>`;
   let q=m?row(`Chapter ${S.story.ch+1} · ${ch.t}`,'var(--amber)',m.t,m.d):row('Story','var(--amber)','Story complete','The city is yours. Keep stacking.');
   const sq=typeof sideCurrent==='function'?sideCurrent():null;if(sq)q+=row(`Side · ${sq.q.t}`,'var(--cyan)',sq.s.t,sq.s.d);
+  {const bs=bigScore();if(bs)q+=row(`Today's big score${bs.streak>1?` · ${bs.streak} day streak`:''}`,'#c8641e',bs.done?'Done! Crate earned.':`${bs.label} (${Math.min(bs.prog,bs.target)}/${bs.target})`,bs.done?'Open it in Journal → Achievements.':`Reward: ${bs.crate} crate. Streaks give better crates.`);}
   {const fm=famMissionCur();if(fm)q+=row('Family','#2a8a7a',fm.def.t,fm.def.d);else if(famOut())q+=row('Family','#2a8a7a',`Out with ${famWho()}`,'They head home at 9pm. No business while they\'re with you.');}
   if(S.family.owed>0)q+=row('Child support','var(--red)',`${fmt(S.family.owed)} due Day ${S.family.due}`,'Pay Jess on Fifth Street or she calls the police.');
   for(const a of S.active){const [p,goal]=qProg(a);q+=row('Quest','var(--wood)',`${a.title}${goal>1?` · ${Math.min(p,goal)}/${goal}`:''}`,a.short);}
@@ -1868,7 +1875,7 @@ function checkChallenges(){
 // ---------- JOURNAL ----------
 function journal(tab){
   if(S.tut)S.tut.j=true;
-  const tabs=[['guide','Guide'],['prog','Progress'],['story','Story'],['side','Side'],['family','Family'],['jobs','Quests'],['chal','Challenges'],['skills','Skills'],['gear','Gear'],['trink','Trinkets'],['props','Property'],['coll','Collection']];
+  const tabs=[['guide','Guide'],['prog','Progress'],['story','Story'],['side','Side'],['family','Family'],['jobs','Quests'],['ach','Achievements'],['chal','Challenges'],['skills','Skills'],['gear','Gear'],['trink','Trinkets'],['props','Property'],['coll','Collection']];
   let html='';
   if(tab==='story')html=karmaLine()+STORY.map((c,ci)=>{const done=ci<S.story.ch,cur=ci===S.story.ch,locked=ci>S.story.ch;
     return `<div class="item" style="${locked?'opacity:.5':''}"><div><b style="color:${cur?'var(--amber)':'var(--wood2)'}">Chapter ${ci+1} · ${c.t}</b>${c.prod&&!locked?` <span class="k">· ${c.prod}</span>`:''} ${done?'<span class="up">DONE</span>':''}<br><span class="k">${locked?'Locked.':c.intro}</span>${cur?'<div style="margin-top:6px">'+c.steps.map((s,si)=>`<div style="padding:2px 0;${si<S.story.st?'text-decoration:line-through;opacity:.6':si===S.story.st?'font-weight:700':''}">${si<S.story.st?'✓':si===S.story.st?'▶':'·'} ${s.t}${si===S.story.st?` <span class="k" style="font-weight:400">· ${s.d}</span>`:''}</div>`).join('')+'</div>':''}</div></div>`;}).join('');
@@ -1885,7 +1892,7 @@ function journal(tab){
   if(tab==='trink')html=`<p class="k">Wear up to 3 trinkets (wardrobe, C). Cred: <b style="color:var(--cyan)">${S.cred}</b></p>`+Object.keys(TRINKETS).map(k=>{const t=TRINKETS[k],own=hasT(k)||countItem(k)>0;
     return `<div class="item" style="${own?'':'opacity:.6'}"><img class="ic" src="${icon(k)}" alt=""><div><b>${t.name}</b> ${hasT(k)?'<span class="up">EQUIPPED</span>':own?'<span class="up">OWNED</span>':''}<br><span class="k">${t.d} · ${t.src}</span></div></div>`;}).join('');
   if(tab==='props')html=Object.keys(PROPS).map(k=>`<div class="item"><div><b>${PROPS[k].name}</b> ${S.props[k]?'<span class="up">OWNED</span>':`<span class="k">${fmt(PROPS[k].cost)} clean</span>`}<br><span class="k">${PROPS[k].d}</span></div></div>`).join('')+`<div class="item"><div><b>Seaview Motel room</b> ${S.room?'<span class="up">RENTING</span>':'<span class="k">$400 clean</span>'}<br><span class="k">Bed and a chest. $200 rent each Monday.</span></div></div>`;
-  if(tab==='prog')html=progTab();if(tab==='guide')html=guideHTML();if(tab==='side')html=sideTab();if(tab==='coll')html=collTab();
+  if(tab==='prog')html=progTab();if(tab==='guide')html=guideHTML();if(tab==='side')html=sideTab();if(tab==='coll')html=collTab();if(tab==='ach')html=achTab();
   openModal('Journal',html,tabs.map(([k,l])=>({l,on:k===tab,f:()=>journal(k)})).concat([{l:'Close',f:closeModal}]));
   panelOpen=true;
   document.querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>{const c=COLL.find(x=>x.id===b.dataset.claim);if(!c||S.collect[c.id])return;S.collect[c.id]=true;c.give();toast(`Collection complete: ${c.name}! ${c.rw}.`,'lvl');journal('coll');});
@@ -2056,7 +2063,7 @@ function bust0(){sfx('busted');
 }
 function endDay(where){
   S.restedFor=(where&&where!=='town'&&decorOK(where)&&comfortOf(where)>=10)?S.day+1:0;if(S.restedFor)setTimeout(()=>toast('Well rested in your own place: +10% XP today.','good'),1600);
-  if(S.fam&&famOut())famSendHome();petNight();if(S.heat<20)S.stats.coolDays=(S.stats.coolDays||0)+1;
+  if(S.fam&&famOut())famSendHome();petNight();paydayQueue(where);if(S.heat<20)S.stats.coolDays=(S.stats.coolDays||0)+1;
   for(const q of [...S.active])if(q.type==='lowheat'&&!q.failed&&where!=='jail')completeQuest(q);
   if(S.active.length)toast(`${S.active.length} unfinished quest${S.active.length>1?'s':''} expired.`,'bad');S.active=[];
   if(fishing)fishing=null;
@@ -3280,12 +3287,12 @@ function update(dt){
   S.min+=dt/0.35;
   if(marketOpen()){stockAcc+=dt;if(stockAcc>3){stockAcc=0;stepStocks(3/0.35/1440);S.stats.portPeak=Math.max(S.stats.portPeak,portValue());}}
   if(S.min>=24*60)S.min-=24*60;
-  if(Math.floor(S.min/60)!==prevH){S.heat=clamp(S.heat-0.6*(hasT('t_ghost')?2:1)*(S.flags.ending==='legit'?2:1),0,100);maybeMugger();}
+  if(Math.floor(S.min/60)!==prevH){S.heat=clamp(S.heat-0.6*(hasT('t_ghost')?2:1)*(S.flags.ending==='legit'?2:1)*(1+trFx('heat')),0,100);maybeMugger();}
   if(S.min>=2*60&&S.min<2*60+1&&!S._passed){S._passed=true;closeModal();endDay(S.scene==='town'?'passout':S.scene);return;}
   if(S.min>=6*60)S._passed=false;
   if(S.heatFloor&&S.day<=S.heatFloor.until)S.heat=Math.max(S.heat,S.heatFloor.min);
   checkAcc+=dt;if(checkAcc>0.5){checkAcc=0;checkQuests();checkChallenges();
-    storyCheck();sideCheck();syncSide();expSync();
+    storyCheck();sideCheck();syncSide();expSync();hookTick();
     if(S.scene==='town'){const d=districtAt(S.px,S.py);if(S._dist!==d.id){S._dist=d.id;if(!S.visited[d.id]){S.visited[d.id]=true;toast(`Discovered ${d.name} · ${d.sub}`,'lvl');gainXP('hustle',20);}else toast(`${d.name}`);}}}
   if(fishing){updateFishing(dt);S.moving=false;}
   else{
@@ -3365,7 +3372,7 @@ function lockGame(o,done){
   (function tick(t){if(over)return;const dt=Math.min(0.05,(t-lastT)/1000);lastT=t;pos+=dir*speed*dt;if(pos>1){pos=1;dir=-1;}if(pos<0){pos=0;dir=1;}
     const m=$('lkm');if(!m){over=true;removeEventListener('keydown',lockKH,true);return;}m.style.left=(pos*100)+'%';requestAnimationFrame(tick);})(lastT);
 }
-function fightOdds(diff){const w=bestWeapon();return {w,c:clamp((S.flags.liquid===S.day?0.05:0)+0.2+w.p*0.11+lvl('hustle')*0.02-diff+(lvl('hustle')>=9?0.05:0)+(hasT('t_fang')?0.1:0)-(S.energy<15?0.1:0),0.05,0.95)};}
+function fightOdds(diff){const w=bestWeapon();return {w,c:clamp(trFx('fight')+(S.flags.liquid===S.day?0.05:0)+0.2+w.p*0.11+lvl('hustle')*0.02-diff+(lvl('hustle')>=9?0.05:0)+(hasT('t_fang')?0.1:0)-(S.energy<15?0.1:0),0.05,0.95)};}
 function fight(en,cb){
   const {w,c}=fightOdds(en.diff);
   const btns=[{l:`Fight (${Math.round(c*100)}%)`,f:()=>{closeModal();S.energy=Math.max(0,S.energy-10);
@@ -4949,6 +4956,122 @@ Object.assign(CUTS,{
  ch12:()=>[{card:['CHAPTER 13','Glory'],dur:2.6},{bg:[118,82],night:.65,glow:true,pan:[0,-1],actors:[{L:'player',x:118,y:84,to:[118,82],dir:'up',t1:3}],lines:[['',STORY[12].intro]]}],
 });
 
+
+// ---------- hooks: achievements, crates and rarity, daily big score, payday, mastery ----------
+const RAR={common:{n:'Common',c:'#b8b0a0'},rare:{n:'Rare',c:'#4aa8ff'},epic:{n:'Epic',c:'#b06aff'},legendary:{n:'Legendary',c:'#ffb020'}};
+const NEWT={
+ t_shears:{name:'Golden Shears',rar:'epic',d:'+10% Grower XP.',fx:{xp_grow:.1}},
+ t_clip:{name:'Diamond Money Clip',rar:'legendary',d:'All product sells for 5% more.',fx:{price:.05}},
+ t_brass:{name:'Lucky Brass',rar:'rare',d:'+5% odds in every fight.',fx:{fight:.05}},
+ t_mlure:{name:"Mermaid's Lure",rar:'epic',d:'+10% Angler XP.',fx:{xp_fish:.1}},
+ t_dice:{name:'Loaded Dice',rar:'epic',d:'+10% Player XP.',fx:{xp_player:.1}},
+ t_skel:{name:'Skeleton Key',rar:'epic',d:'+10% Thief XP.',fx:{xp_thief:.1}},
+ t_beaker:{name:'Cracked Beaker',rar:'epic',d:'+10% Chemist XP.',fx:{xp_chem:.1}},
+ t_paw:{name:'Paw Print Charm',rar:'rare',d:'+10% Hustler XP. Your dog approves.',fx:{xp_hustle:.1}},
+ t_wings:{name:"Rook's Wings",rar:'legendary',d:'+8% fight odds and +5% sale prices.',fx:{fight:.08,price:.05}},
+ t_halo:{name:'Halo Pin',rar:'legendary',d:'Heat cools 50% faster.',fx:{heat:.5}},
+ t_crown:{name:'Paper Crown',rar:'legendary',d:'+8% XP in every skill.',fx:{xp:.08}},
+};
+for(const k in NEWT){TRINKETS[k]={name:NEWT[k].name,d:NEWT[k].d,src:`${RAR[NEWT[k].rar].n} loot`,rar:NEWT[k].rar};ITEMS[k]={name:NEWT[k].name,type:'trinket',desc:NEWT[k].d+' Equip it in your wardrobe (C).',p:0};}
+function trFx(k){let v=0;if(!S||!S.trink)return 0;for(const t of S.trink)if(t&&NEWT[t]&&NEWT[t].fx[k])v+=NEWT[t].fx[k];return v;}
+// mastery: XP past level 9 keeps paying
+const masteryStars=k=>rawLvl(k)>=9?Math.min(20,Math.floor(Math.max(0,(S.xp[k]||0)-3000)/1500)):0;
+const masteryTotal=()=>Object.keys(SKILLS).reduce((a,k)=>a+masteryStars(k),0);
+const masteryPrice=()=>Math.min(0.3,masteryTotal()*0.01);
+// crates
+function giveCrate(r,why){S.crates=S.crates||{common:0,rare:0,epic:0,legendary:0};S.crates[r]++;toast(`${RAR[r].n} crate! ${why||''} Open it in Journal → Achievements.`,'lvl');}
+const CRATE_ODDS={common:[60,28,10,2],rare:[30,45,20,5],epic:[0,50,40,10],legendary:[0,0,0,100]};
+function rollRarity(crate){const o=CRATE_ODDS[crate];let r=rnd()*100;const ks=['common','rare','epic','legendary'];for(let i=0;i<4;i++){r-=o[i];if(r<0)return ks[i];}return 'legendary';}
+function lootFor(r){const own=k=>hasT(k)||countItem(k)>0;
+  const tr=Object.keys(NEWT).filter(k=>NEWT[k].rar===r&&!own(k));
+  if((r==='epic'||r==='legendary')&&tr.length&&rnd()<0.6){const k=pick(tr);giveItem(k,1);return `${NEWT[k].name} (${NEWT[k].d})`;}
+  if(r==='common'){const g=200+Math.floor(rnd()*400);S.dirty+=g;if(rnd()<.5){giveItem('drink',2);return `${fmt(g)} dirty and 2 energy drinks`;}giveItem('fert',3);return `${fmt(g)} dirty and 3 fertilizer`;}
+  if(r==='rare'){if(rnd()<.35){const k=pick(Object.keys(NEWT).filter(k=>NEWT[k].rar==='rare'&&!own(k)));if(k){giveItem(k,1);return `${NEWT[k].name} (${NEWT[k].d})`;}}const g=1000+Math.floor(rnd()*2000);S.dirty+=g;S.cred+=1;return `${fmt(g)} dirty and 1 Cred`;}
+  if(r==='epic'){const g=4000+Math.floor(rnd()*4000);S.dirty+=g;S.cred+=3;return `${fmt(g)} dirty and 3 Cred`;}
+  const g=25000;S.clean+=g;S.cred+=8;return `${fmt(g)} clean and 8 Cred`;}
+function openCrate(c){S.crates=S.crates||{};if(!S.crates[c])return;S.crates[c]--;const r=rollRarity(c),ks=['common','rare','epic','legendary'];let i=0,ticks=0;
+  openModal('Opening crate',`<div class="crate"><div id="crRoll" class="crRoll">...</div><p class="k" id="crTxt">Cracking it open...</p></div>`,[]);lockModal=true;
+  const iv=setInterval(()=>{ticks++;const k=ks[i++%4];const el=$('crRoll');if(el){el.textContent=RAR[k].n.toUpperCase();el.style.color=RAR[k].c;}sfx('click');
+    if(ticks>14){clearInterval(iv);const what=lootFor(r);const el2=$('crRoll');if(el2){el2.textContent=RAR[r].n.toUpperCase();el2.style.color=RAR[r].c;el2.classList.add('crHit');}
+      if(r==='epic'||r==='legendary')flashFind(RAR[r].n.toUpperCase(),'',RAR[r].c);else sfx('coin');
+      $('crTxt').innerHTML=`<b style="font-size:18px">${what}</b>`;S.stats.crates=(S.stats.crates||0)+1;lockModal=false;
+      $('foot').innerHTML='';const b=document.createElement('button');b.textContent='1. Nice';b.onclick=()=>journal('ach');$('foot').appendChild(b);}},80+ticks*4);}
+// achievements
+const sumObj=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
+const ACH=[
+ {id:'grow',n:'Green Thumb',d:'Harvest plants',v:()=>stt('harvested'),t:[10,100,500],rw:['common','rare','t_shears']},
+ {id:'sell',n:'Corner Office',d:'Sell product',v:()=>stt('sold'),t:[25,250,2000],rw:['common','rare','epic']},
+ {id:'fish',n:'Salt in the Veins',d:'Catch fish',v:()=>stt('fished'),t:[10,100,400],rw:['common','rare','t_mlure']},
+ {id:'species',n:'Field Guide',d:'Catch different species',v:()=>Object.keys(S.stats.species||{}).length,t:[5,15,30],rw:['common','rare','epic']},
+ {id:'cook',n:'Lab Rat',d:'Cook batches',v:()=>sumObj(S.stats.madeBy),t:[5,50,200],rw:['common','rare','t_beaker']},
+ {id:'perfect',n:'Steady Hands',d:'Perfect cooks',v:()=>stt('perfectCooks'),t:[3,25,100],rw:['common','rare','epic']},
+ {id:'launder',n:'Spin Cycle',d:'Launder dirty money',v:()=>stt('laundered'),t:[5000,100000,1000000],rw:['common','rare','t_clip']},
+ {id:'quests',n:'Odd Jobs',d:'Finish quest board jobs',v:()=>stt('quests'),t:[5,40,150],rw:['common','rare','epic']},
+ {id:'fights',n:'Hands Up',d:'Win fights',v:()=>stt('fightsWon'),t:[5,40,150],rw:['common','t_brass','epic']},
+ {id:'pit',n:'King of the Pit',d:'Reach Pit rank',v:()=>(S.pit&&S.pit.best)||0,t:[3,6,10],rw:['rare','epic','t_wings']},
+ {id:'picks',n:'Light Fingers',d:'Pick pockets',v:()=>stt('picks'),t:[10,75,300],rw:['common','rare','t_skel']},
+ {id:'casino',n:'House Money',d:'Hit slot jackpots',v:()=>stt('jackpots'),t:[1,5,20],rw:['common','t_dice','epic']},
+ {id:'stocks',n:'Wolf of Fifth Street',d:'Stock market profit',v:()=>Math.max(0,Math.round(stt('stockGain'))),t:[1000,25000,250000],rw:['common','rare','epic']},
+ {id:'runs',n:'Low and Fast',d:'Smuggling runs with Rook',v:()=>stt('runs'),t:[3,20,60],rw:['rare','epic','legendary']},
+ {id:'props',n:'Landlord',d:'Own properties',v:()=>Object.values(S.props||{}).filter(Boolean).length,t:[1,3,6],rw:['common','rare','epic']},
+ {id:'cars',n:'Gearhead',d:'Own cars',v:()=>(S.garage||[]).length,t:[1,3,6],rw:['common','rare','epic']},
+ {id:'crew',n:'Payroll',d:'Crew members hired at once',v:()=>(S.crew||[]).length,t:[1,3,5],rw:['common','rare','epic']},
+ {id:'family',n:'Family First',d:'Family outings',v:()=>stt('famOutings'),t:[3,20,60],rw:['common','rare','epic']},
+ {id:'pets',n:'Pack Leader',d:'Pets adopted',v:()=>(S.pets||[]).length,t:[1,3,6],rw:['common','t_paw','epic']},
+ {id:'finds',n:'Good Nose',d:'Things your dog dug up',v:()=>stt('petFinds'),t:[5,40,150],rw:['common','rare','epic']},
+ {id:'pool',n:'Cue Ball',d:'Pool racks won at Teal\'s',v:()=>stt('poolWins'),t:[3,25,100],rw:['common','rare','epic']},
+ {id:'darts',n:'Bullseye',d:'Best darts score',v:()=>stt('dartsBest'),t:[75,110,150],rw:['common','rare','epic']},
+ {id:'arcade',n:'High Score',d:'Best arcade score (either game)',v:()=>Math.max(stt('swarmBest'),stt('mazeBest')),t:[2000,10000,40000],rw:['common','rare','epic']},
+ {id:'streak',n:'Every Single Day',d:'Big score streak',v:()=>(S.bsBest||0),t:[3,7,21],rw:['rare','epic','legendary']},
+ {id:'crates',n:'Unboxer',d:'Crates opened',v:()=>stt('crates'),t:[5,25,100],rw:['rare','epic','legendary']},
+ {id:'story',n:'Gutter to Glory',d:'Chapters finished',v:()=>Math.min(S.story.ch,STORY.length),t:[3,7,13],rw:['rare','epic','t_crown']},
+ {id:'good',n:'Saint of the Streets',d:'Good path',v:()=>Math.max(0,S.karma||0),t:[10,25,40],rw:['common','rare','t_halo']},
+ {id:'bad',n:'Cold Blooded',d:'Ruthless path',v:()=>Math.max(0,-(S.karma||0)),t:[10,25,40],rw:['common','rare','legendary']},
+ {id:'master',n:'Master of the Trade',d:'Mastery stars across skills',v:()=>masteryTotal(),t:[1,10,40],rw:['rare','epic','legendary']},
+];
+const TIERN=['Bronze','Silver','Gold'],TIERC=['#c08040','#b8c0c8','#ffd24a'];
+function achGrant(rw,why){if(rw.startsWith('t_')){giveItem(rw,1);const T=NEWT[rw];flashFind(RAR[T.rar].n.toUpperCase(),'',RAR[T.rar].c);toast(`${RAR[T.rar].n} trinket: ${T.name}! ${T.d}`,'lvl');}else giveCrate(rw,why);}
+function achCheck(){S.ach=S.ach||{};for(const a of ACH){const have=S.ach[a.id]||0;if(have>=3)continue;let v=0;try{v=a.v();}catch(e){continue;}if(v>=a.t[have]){S.ach[a.id]=have+1;sfx('rare');toast(`ACHIEVEMENT · ${a.n} ${TIERN[have]}: ${a.d} (${a.t[have].toLocaleString()})`,'lvl');achGrant(a.rw[have],'');return;}}}
+function achTab(){S.ach=S.ach||{};S.crates=S.crates||{common:0,rare:0,epic:0,legendary:0};const got=Object.values(S.ach).reduce((a,b)=>a+b,0);
+  const crates=['common','rare','epic','legendary'].map(r=>`<button class="mini crbtn" data-crate="${r}" ${S.crates[r]?'':'disabled'} style="border-color:${RAR[r].c}">${RAR[r].n} ×${S.crates[r]||0}</button>`).join(' ');
+  const rows=ACH.map(a=>{const h=S.ach[a.id]||0,v=(()=>{try{return a.v();}catch(e){return 0;}})(),next=a.t[Math.min(h,2)],pct=h>=3?100:Math.min(100,v/next*100),rw=h>=3?'':a.rw[h];
+    const rwTxt=!rw?'All tiers done':rw.startsWith('t_')?`<b style="color:${RAR[NEWT[rw].rar].c}">${NEWT[rw].name}</b> (${RAR[NEWT[rw].rar].n})`:`<b style="color:${RAR[rw].c}">${RAR[rw].n} crate</b>`;
+    return `<div class="item"><div style="flex:1"><b>${a.n}</b> ${[0,1,2].map(i=>`<span class="medal" style="background:${i<h?TIERC[i]:'#5a4a3a33'}"></span>`).join('')}<br><span class="k">${a.d}: ${Math.floor(v).toLocaleString()}${h<3?` / ${next.toLocaleString()} for ${TIERN[h]}`:''} · Next reward: ${rwTxt}</span>${bar(pct,`linear-gradient(${TIERC[Math.min(h,2)]},#a8743a)`)}</div></div>`;}).join('');
+  const ms=Object.keys(SKILLS).map(k=>`${SKILLS[k].name} ${'★'.repeat(masteryStars(k))||'·'}`).join(' · ');
+  setTimeout(()=>document.querySelectorAll('[data-crate]').forEach(b=>b.onclick=()=>openCrate(b.dataset.crate)),0);
+  return `<div class="item"><div><b>Crates</b> <span class="k">· tap to open</span><br>${crates}</div></div>
+   <div class="item"><div><b>Mastery</b> <span class="k">· every 1,500 XP past level 9 earns a star. Each star across all skills adds +1% to sale prices (max +30%). Now: +${Math.round(masteryPrice()*100)}%</span><br><span class="k">${ms}</span></div></div>
+   <p class="k">${got} of ${ACH.length*3} medals. Every medal pays a crate or a trinket. Trinkets go in your 3 wardrobe slots (C).</p>${rows}`;}
+// daily big score
+const BS_TYPES=[
+ {k:'sell',l:n=>`Sell ${n} product`,v:()=>stt('sold'),n:()=>8+rankIdx()*5,ok:()=>true},
+ {k:'harvest',l:n=>`Harvest ${n} plants`,v:()=>stt('harvested'),n:()=>4+Math.floor(lvl('grow')*0.8),ok:()=>true},
+ {k:'fish',l:n=>`Catch ${n} fish`,v:()=>stt('fished'),n:()=>3+Math.floor(lvl('fish')*0.6),ok:()=>countItem('rod')>0||S.gear.rod>0},
+ {k:'quests',l:n=>`Finish ${n} board jobs`,v:()=>stt('quests'),n:()=>2,ok:()=>true},
+ {k:'cook',l:n=>`Cook ${n} batches`,v:()=>sumObj(S.stats.madeBy),n:()=>2+Math.floor(lvl('chem')/3),ok:()=>unl('white')},
+ {k:'launder',l:n=>`Launder ${fmt(n)}`,v:()=>stt('laundered'),n:()=>Math.round((500+rankIdx()*1500)/100)*100,ok:()=>stt('laundered')>0},
+ {k:'fights',l:n=>`Win ${n} fights`,v:()=>stt('fightsWon'),n:()=>2,ok:()=>stt('fightsWon')>2},
+];
+function bigScore(){if(!S||!S.bs||S.bs.day!==S.day)return null;const T=BS_TYPES.find(t=>t.k===S.bs.k);if(!T)return null;const prog=Math.max(0,T.v()-S.bs.base);
+  const cr=S.bs.streak>=14&&S.bs.streak%14===0?'legendary':S.bs.streak>=7?'epic':S.bs.streak>=3?'rare':'common';
+  return {label:T.l(S.bs.target),prog,target:S.bs.target,done:S.bs.done,streak:S.bs.streak,crate:cr};}
+function bsNewDay(){const prev=S.bs;let streak=1;if(prev&&prev.done&&prev.day===S.day-1)streak=(prev.streak||1)+1;
+  const opts=BS_TYPES.filter(t=>{try{return t.ok();}catch(e){return false;}});const T=pick(opts.length?opts:BS_TYPES);
+  S.bs={day:S.day,k:T.k,target:T.n(),base:T.v(),done:false,streak};}
+function hookTick(){if(!S)return;if(!S.bs||S.bs.day!==S.day){bsNewDay();S.dlog={day:S.day,dirty:S.dirty,clean:S.clean,sold:stt('sold'),fished:stt('fished'),xp:Object.values(S.xp).reduce((a,b)=>a+(b||0),0),ach:Object.values(S.ach||{}).reduce((a,b)=>a+b,0)};}
+  const b=bigScore();if(b&&!b.done&&b.prog>=b.target){S.bs.done=true;S.bsBest=Math.max(S.bsBest||0,S.bs.streak);sfx('level');giveCrate(b.crate,`Big score done${b.streak>1?`, ${b.streak} days in a row`:''}.`);}
+  achCheck();}
+// payday summary after you sleep
+function paydayQueue(where){if(where==='jail'||!S.dlog)return;const L=S.dlog,b=bigScore();
+  const sum={day:L.day,dirty:Math.round(S.dirty-L.dirty),clean:Math.round(S.clean-L.clean),sold:stt('sold')-L.sold,fished:stt('fished')-L.fished,xp:Object.values(S.xp).reduce((a,c)=>a+(c||0),0)-L.xp,ach:Object.values(S.ach||{}).reduce((a,c)=>a+c,0)-L.ach,bs:b};
+  let tries=0;const iv=setInterval(()=>{if(++tries>40)return clearInterval(iv);if(modalOpen||(typeof CS!=='undefined'&&CS))return;clearInterval(iv);paydayModal(sum);},500);}
+function paydayModal(x){const sg=v=>`<b style="color:${v>=0?'var(--green)':'var(--red)'}">${v>=0?'+':''}${fmt(Math.abs(v)).replace('$',v<0?'-$':'$')}</b>`;
+  openModal(`Payday · Day ${x.day}`,`<div class="payday">
+   <div><span>Dirty cash</span>${sg(x.dirty)}</div><div><span>Clean cash</span>${sg(x.clean)}</div>
+   <div><span>Product sold</span><b>${x.sold}</b></div><div><span>Fish caught</span><b>${x.fished}</b></div>
+   <div><span>XP earned</span><b>${x.xp}</b></div><div><span>Medals</span><b>${x.ach}</b></div></div>
+   <p class="k" style="margin-top:10px">${x.bs?(x.bs.done?`<b style="color:var(--green)">Big score done.</b> Streak: ${x.bs.streak} day${x.bs.streak>1?'s':''}. Keep it going for better crates.`:`<b style="color:var(--red)">Big score missed.</b> Your streak resets.`):''} A new big score is waiting today.</p>`,[{l:'Rise and grind',f:closeModal}]);}
+
 // ---------- names + character creator ----------
 const NM_DEF={partner:'Jenn',kid:'Nathan'};
 let nmOn=false,nmMap=null;
@@ -5015,7 +5138,7 @@ function creator(isNew,back){
 }
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-window.__g={hangarMenu,tealMenu,ferryMenu,FERRY,dinerMenu:()=>dinerMenu({name:"ROUTE 9 DINER"}),chopMenu,resortMenu,yachtMenu,pitMenu,hangarMenu,prizeMenu,poolGame,dartGame,jukebox,frenzyMult,DISTRICTS,AU,soundMenu,musicWant,sfx,spr:(L,d,f)=>charSprite(L,d,f).toDataURL(),creator,setNames,nmFix,pawsApp,petMenu,petNight,petFind,petSprite,newPet,PET_TYPES,get S(){return S;},wikiData,csPlay,get CS(){return CS;},csNext,csEnd,closeModal,phoneMenu,cookMenu,crewMenu,carMenu,toggleDrive,raceMenu,lawyerMenu,courtCase,bankMenu,deliveryMenu,calendarApp,bust,dukeNight,seasonName,endDay,genBoard,get npcs(){return npcs;},get fishing(){return fishing;},set fishing(v){fishing=v;},startFishing,fishPress,goInside,addItem,syncSide,copStop,netMenu,peteMenu,familyMenu,famGoOut:w=>famGoOut(w),casino:()=>{closeModal();tblOpen("bj");},casinoRL:()=>{closeModal();tblOpen("rl");},casinoCR:()=>{closeModal();tblOpen("cr");},casinoSL:()=>{closeModal();tblOpen("sl");},sideTalk,heistRun,pawnMenu,slyMenu,journal,mugEvent,CAR_SPOTS,HOUSE_SPOTS,collCount,townFree,findWalk,getInteractable};
+window.__g={openCrate,giveCrate,bigScore,paydayModal,achTab,ACH,NEWT,hangarMenu,tealMenu,ferryMenu,FERRY,dinerMenu:()=>dinerMenu({name:"ROUTE 9 DINER"}),chopMenu,resortMenu,yachtMenu,pitMenu,hangarMenu,prizeMenu,poolGame,dartGame,jukebox,frenzyMult,DISTRICTS,AU,soundMenu,musicWant,sfx,spr:(L,d,f)=>charSprite(L,d,f).toDataURL(),creator,setNames,nmFix,pawsApp,petMenu,petNight,petFind,petSprite,newPet,PET_TYPES,get S(){return S;},wikiData,csPlay,get CS(){return CS;},csNext,csEnd,closeModal,phoneMenu,cookMenu,crewMenu,carMenu,toggleDrive,raceMenu,lawyerMenu,courtCase,bankMenu,deliveryMenu,calendarApp,bust,dukeNight,seasonName,endDay,genBoard,get npcs(){return npcs;},get fishing(){return fishing;},set fishing(v){fishing=v;},startFishing,fishPress,goInside,addItem,syncSide,copStop,netMenu,peteMenu,familyMenu,famGoOut:w=>famGoOut(w),casino:()=>{closeModal();tblOpen("bj");},casinoRL:()=>{closeModal();tblOpen("rl");},casinoCR:()=>{closeModal();tblOpen("cr");},casinoSL:()=>{closeModal();tblOpen("sl");},sideTalk,heistRun,pawnMenu,slyMenu,journal,mugEvent,CAR_SPOTS,HOUSE_SPOTS,collCount,townFree,findWalk,getInteractable};
 })();
 </script>
 </body>
