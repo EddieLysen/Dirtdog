@@ -2,11 +2,11 @@
 
 A cozy-gritty pixel crime sim in the spirit of Stardew Valley. You start with nothing in an alley in Port Paloma and work your way to the house at the end of Fifth Street: grow, hustle, fish, gamble, invest, build a crew and take on the Duke, all while keeping Jenn and Nathan in your life.
 
-The whole game is one self-contained HTML file. No install, no build step.
+The game is plain HTML, CSS and JavaScript. No install, no build step.
 
 ## Play
 
-- **In a browser:** open `index.html`.
+- **In a browser:** open `index.html` (keep it next to the `css/` and `js/` folders).
 - **Online:** [play here](https://eddielysen.github.io/Dirtdog/) — the wiki is at [/wiki/](https://eddielysen.github.io/Dirtdog/wiki/). Every push to `main` republishes both automatically via GitHub Actions. The `dev` branch is published as a staging copy at [/dev/](https://eddielysen.github.io/Dirtdog/dev/), with its own saves; see [docs/deploy-setup.md](docs/deploy-setup.md).
 
 ## Player wiki
@@ -33,13 +33,13 @@ The whole game is one self-contained HTML file. No install, no build step.
 
 ## Saves
 
-Progress is saved in the browser (localStorage key `g2g_save`), not in the file. Updating `index.html` keeps everyone's progress as long as they open it at the same address in the same browser. Older saves are migrated automatically and backed up first (`g2g_save_backup`).
+Progress is saved in the browser (localStorage key `g2g_save`), not in the file. Updating the game files keeps everyone's progress as long as they open it at the same address in the same browser. Older saves are migrated automatically and backed up first (`g2g_save_backup`).
 
 Use **Export save** (title screen or Esc menu) to get a save file or a copy-and-paste save code, and **Import save** to restore it.
 
 ## Rebuilding the wiki
 
-The wiki is generated from the game's own data, so it always matches the numbers in the game. After changing `index.html`:
+The wiki is generated from the game's own data, so it always matches the numbers in the game. After changing the game:
 
 ```bash
 pip install playwright && playwright install chromium
@@ -50,7 +50,17 @@ python tools/wiki/gen.py           # writes wiki/index.html
 ## Repo layout
 
 ```
-index.html            the game
+index.html            the game's page: markup, plus links to css/ and js/
+css/                  styles, one file per part of the screen
+js/                   game code as plain scripts, loaded in order by index.html
+  core/ data/ state/ art/ world/ systems/ life/ casino/ ui/
+  test-hook.js        window.__g, used by tests and the wiki exporter
+  main.js             starts the game (loads last)
 wiki/index.html       the player wiki
 tools/wiki/           wiki generator (export_data.py, gen.py, tpl.html)
+tests/                browser tests (see tests/README.md)
 ```
+
+There are no image or sound files: all art is drawn in code (`js/art/`).
+
+Code style is Prettier (`.prettierrc.json`): `npx prettier --write "css/**/*.css" "js/**/*.js"`.
