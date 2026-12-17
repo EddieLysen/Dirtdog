@@ -25,12 +25,18 @@ Run them after every change. GitHub Actions also runs them on every pull request
 | `t48` | Pets: alley stray, adoption, care, companion finds |
 | `t49` | Running and movement easing |
 | `t50` | Every journal tab opens |
+| `tadmin` | Admin tools: whitelist gate, sandbox save, shared snapshots, loading a player's save, every Dev panel tab |
+| `tdev` | Dev tools: every scenario loads, sleeps and round-trips clean; full story walk; seeds repeat |
 | `t51` | Music themes, rests, N toggle, Sound menu, every sound effect |
 | `t52` | Map expansion: new districts, ferry, Teal's Tavern, new shops |
 | `t53` | Act II play-through (chapters 8-13), karma, Pit ladder, Rook's runs, endings |
 | `t54` | Achievements, crates and rarity, trinket effects, daily big score, payday, mastery |
 | `t55` | Cloud saves: sign-in, moving old saves in, pick-one prompt, two-device pause (fake Cloud) |
 | `tlayout` | Every `css/` and `js/` file is linked from `index.html` and deployed (no browser) |
+
+## Dev tools
+
+Open `index.html?dev=1` (local file, localhost or the `/dev/` staging build) to get `window.__dev` in the console: named scenarios (`__dev.load('harbor')`), story and skill jumps, time skips, fixed seeds and snapshots. Use it in new tests instead of setting `window.__g.S` field by field. Every command is listed at the top of `js/dev/dev.js`.
 
 `sims/` holds the Node simulations used to tune fishing difficulty (`node sims/fishing_difficulty.js`).
 

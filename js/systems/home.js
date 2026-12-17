@@ -213,6 +213,7 @@ function familyMenu(who) {
   );
 }
 function epilogue() {
+  if (performance.now() < devQuietUntil) return;
   openModal(
     'Dirtdogs',
     `<p style="font-size:19px;line-height:1.55">A year ago you were sleeping behind a dumpster on Fifth Street.</p><p style="font-size:19px;line-height:1.55">Tonight Jenn is laughing in a kitchen with too many cabinets, and Nathan is in the yard trying to teach a sprinkler to play catch.</p><p style="font-size:19px;line-height:1.55">Whatever the city says about you, this is the part that counts.</p><p class="k">Story complete. Your family lives with you in the Hillcrest Mansion now. Keep playing as long as you like.</p>`,

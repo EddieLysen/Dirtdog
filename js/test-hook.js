@@ -89,6 +89,26 @@ function wikiData() {
 }
 $('cs').onclick = () => csNext();
 
+// ---------- DEV TOOLS (js/dev/dev.js) ----------
+// Loads for whitelisted admins after Google sign-in (admins/{email or uid} in Firestore), on the
+// live site and on /dev/ staging. Tests and local copies (file://, localhost) load it with ?dev=1.
+// Players never download it. The bridge lets dev.js read and set the game's script-level state.
+function devTools() {
+  if (window.__devBridge) return;
+  window.__devBridge = (src) => (0, eval)(src);
+  const el = document.createElement('script');
+  // Same cache-busting ?v= as the deployed scripts, so a new build never runs old dev tools.
+  const v = ((document.querySelector('script[src*="js/test-hook.js"]') || {}).src || '').split('?')[1];
+  window.__devVersion = v ? '?' + v : '';
+  el.src = 'js/dev/dev.js' + window.__devVersion;
+  document.head.appendChild(el);
+}
+if (
+  /[?&]dev=1(&|$)/.test(location.search) &&
+  (location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))
+)
+  devTools();
+
 window.__g = {
   save,
   saveText,

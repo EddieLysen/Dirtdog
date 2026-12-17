@@ -1,4 +1,6 @@
 'use strict';
+// Dev tools (js/dev/dev.js) mute toasts until this time while they change state.
+let devQuietUntil = 0;
 // ---------- helpers ----------
 const hash = (x, y, s = 0) => {
   let h = (x * 374761393 + y * 668265263 + s * 982451653) | 0;

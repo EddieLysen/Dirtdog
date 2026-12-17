@@ -33,9 +33,26 @@ Use two separate Firebase projects so dev testing never touches live saves.
 
 ## Admins
 
-`admins/{uid}` is a whitelist for future admin tools. Add an admin by creating a
-document with that player's uid (find it under Authentication → Users) in the
-Firestore console. The game can read its own entry but can never write one.
+Admins get the dev tools (`js/dev/`: the Dev panel and `window.__dev`) right after they
+sign in, on the live site and on `/dev/`. Players never download those files.
+
+Whitelist a Google account in **Firestore Database → Data** of each project:
+
+1. Start a collection named `admins` (first time only).
+2. Add a document whose **Document ID** is the account's Gmail address in lowercase,
+   for example `rusty@gmail.com`. Its fields don't matter; add `name: "Rusty"` to keep track.
+3. That person reloads the game and signs in. The DEV badge appears in the bottom-left;
+   press the backtick key (`` ` ``) to open the panel.
+
+A document named with the account's uid (Authentication → Users) works too. Remove the
+document to take access away. The rules check the whitelist on every admin read and write,
+so the client can't fake it.
+
+What admins can do, all enforced by `firestore.rules`:
+
+- Play scenarios and edit state in `players/{uid}/saves/sandbox`. The real save (`main`) is never written while the tools are in use; reload the page to go back to it.
+- Save and load shared snapshots in `devSnapshots/` (every admin sees them).
+- Read, never write, any player's profile and saves, to load a player's game into the sandbox and reproduce a bug (Players tab, by email).
 
 ## How it works
 

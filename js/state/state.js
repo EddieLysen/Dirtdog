@@ -146,6 +146,7 @@ function newState() {
     shares: {},
     basis: {},
     news: ['Markets open Monday 9:30.'],
+    dev: null,
   };
 }
 function fromSave(saved) {

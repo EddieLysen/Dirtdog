@@ -216,5 +216,83 @@ window.Cloud =
       await Promise.all([F.deleteDoc(r.main), F.deleteDoc(r.prev)]);
       await F.deleteDoc(r.me);
     };
+
+    // ---- Admin tools (js/dev/dev.js). Admins are whitelisted by Google account in Firestore:
+    // admins/{email} (lowercase) or admins/{uid}. firestore.rules enforce everything below; the
+    // client check only decides whether to load the tools.
+    let admin = null,
+      slot = 'main';
+    C.isAdmin = async () => {
+      if (admin !== null) return admin;
+      if (!user) return false;
+      const ids = [user.uid];
+      if (user.email && user.emailVerified !== false) ids.push(user.email.toLowerCase());
+      for (const id of ids) {
+        try {
+          if ((await F.getDoc(F.doc(db, 'admins', id))).exists()) return (admin = true);
+        } catch (e) {}
+      }
+      return (admin = false);
+    };
+    // Dev-tool games save to players/{uid}/saves/sandbox instead of main, so an admin's real
+    // character is never touched. Reloading the page goes back to the real save.
+    C.useSandbox = () => {
+      if (!admin) return false;
+      slot = 'sandbox';
+      return true;
+    };
+    Object.defineProperty(C, 'slot', { get: () => slot });
+    const mainSave = C.save;
+    C.save = (text, day) => {
+      if (slot === 'main') return mainSave(text, day);
+      if (!user || locked) return Promise.resolve(false);
+      return track(
+        F.setDoc(F.doc(db, 'players', user.uid, 'saves', 'sandbox'), {
+          data: text,
+          day: day | 0,
+          updatedAt: F.serverTimestamp(),
+        }),
+      ).then(
+        () => true,
+        () => false,
+      );
+    };
+    C.dev = {
+      snapList: async () => {
+        const q = await F.getDocs(
+          F.query(F.collection(db, 'devSnapshots'), F.orderBy('updatedAt', 'desc'), F.limit(100)),
+        );
+        return q.docs.map((d) => ({ id: d.id, ...d.data(), data: undefined }));
+      },
+      snapGet: async (id) => {
+        const d = await F.getDoc(F.doc(db, 'devSnapshots', id));
+        return d.exists() ? d.data() : null;
+      },
+      snapPut: (id, o) =>
+        track(
+          F.setDoc(F.doc(db, 'devSnapshots', id), {
+            name: o.name,
+            data: o.data,
+            day: o.day | 0,
+            where: o.where || '',
+            by: user.email,
+            updatedAt: F.serverTimestamp(),
+          }),
+        ),
+      snapDel: (id) => F.deleteDoc(F.doc(db, 'devSnapshots', id)),
+      // A player's save, by Google email (as stored on their profile) or uid. Read-only.
+      playerSave: async (who, which = 'main') => {
+        let uid = who;
+        if (String(who).includes('@')) {
+          const q = await F.getDocs(
+            F.query(F.collection(db, 'players'), F.where('email', '==', who), F.limit(1)),
+          );
+          if (q.empty) return null;
+          uid = q.docs[0].id;
+        }
+        const d = await F.getDoc(F.doc(db, 'players', uid, 'saves', which));
+        return d.exists() ? { uid, ...d.data() } : { uid, data: null };
+      },
+    };
     return C;
   })();

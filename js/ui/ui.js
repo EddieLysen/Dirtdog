@@ -44,6 +44,7 @@ function closeModal() {
 }
 const closeBtn = { l: 'Leave', f: closeModal };
 function toast(msg, cls = '') {
+  if (performance.now() < devQuietUntil) return;
   if (cls === 'lvl') sfx('level');
   else if (cls === 'good') sfx('coin');
   else if (cls === 'bad') sfx('bad');

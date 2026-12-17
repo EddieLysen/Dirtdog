@@ -300,6 +300,13 @@ async function afterSignIn() {
   saved = load();
   titleMsg('');
   titleButtons();
+  if (Cloud.isAdmin)
+    Cloud.isAdmin().then(
+      (a) => {
+        if (a) devTools();
+      },
+      () => {},
+    );
 }
 if (CLOUD) {
   Cloud.onStatus = (st) => {

@@ -1,7 +1,8 @@
 """File layout check (no browser).
 
 - every css/ and js/ file that index.html links exists
-- every file in css/ and js/ is linked from index.html (nothing orphaned)
+- every file in css/ and js/ is linked from index.html (nothing orphaned), except js/dev/:
+  the admin tools, which js/test-hook.js loads on demand so players never download them
 - each js file starts with 'use strict' (except cloud.js, see NOT_STRICT)
 - the Pages workflow copies css/ and js/, so the live site gets them
 """
@@ -12,11 +13,13 @@ linked = re.findall(r'<link rel="stylesheet" href="(css/[^"]+)">', html) + re.fi
 on_disk = sorted(os.path.relpath(p, ROOT) for d in ('css', 'js') for p in glob.glob(os.path.join(ROOT, d, '**', '*.*'), recursive=True))
 errs = []
 errs += [f'missing {p}' for p in linked if not os.path.isfile(os.path.join(ROOT, p))]
-errs += [f'not linked from index.html: {p}' for p in on_disk if p not in linked]
+ON_DEMAND = [p for p in on_disk if p.startswith('js' + os.sep + 'dev' + os.sep)]
+errs += [f'not linked from index.html: {p}' for p in on_disk if p not in linked and p not in ON_DEMAND]
+errs += [f'js/dev/ file is linked, so every player would download it: {p}' for p in ON_DEMAND if p in linked]
 errs += [f'linked twice: {p}' for p in set(linked) if linked.count(p) > 1]
 # js/core/cloud.js is a self-contained, non-strict IIFE moved verbatim from its own <script>.
 NOT_STRICT = {'js/core/cloud.js'}
-errs += [f"no 'use strict' at top: {p}" for p in linked if p.endswith('.js') and p not in NOT_STRICT and os.path.isfile(os.path.join(ROOT, p))
+errs += [f"no 'use strict' at top: {p}" for p in linked + ON_DEMAND if p.endswith('.js') and p not in NOT_STRICT and os.path.isfile(os.path.join(ROOT, p))
          and not open(os.path.join(ROOT, p)).read().lstrip().startswith("'use strict'")]
 if '<script>' in html or '<style>' in html:
     errs.append('index.html has inline <script> or <style>; put it in js/ or css/')
