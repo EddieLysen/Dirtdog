@@ -21,12 +21,12 @@ You need admin access to the repo for these.
    Without this, pushes to `dev` fail with "Branch dev is not allowed to deploy to github-pages due to environment protection rules".
 3. **Check the Pages source.** Settings → Pages → Build and deployment → Source should be **GitHub Actions**.
 4. **Let workflows open the release PR.** Settings → Actions → General → Workflow permissions → tick "Allow GitHub Actions to create and approve pull requests". See `releasing.md`.
-5. **Optional, recommended: protect `main`.** Settings → Rules → Rulesets → New branch ruleset, target the default branch, turn on "Require a pull request before merging" and "Block force pushes". Changes then reach players only by merging a `dev` → `main` pull request. Free for public repos.
+5. **Optional, recommended: protect `main`.** Settings → Rules → Rulesets → New branch ruleset, target the default branch, turn on "Block force pushes", and add **GitHub Actions** to the bypass list if you also turn on "Require a pull request before merging" (the Ship release workflow pushes the release to `main` itself). Free for public repos.
 
 ## Day-to-day flow
 
 1. Work on `dev` (or a feature branch merged into `dev`), run the tests, rebuild the wiki, push.
 2. Open https://eddielysen.github.io/Dirtdog/dev/ and check the change.
-3. Merge the release PR into `dev` if one is open, then open a pull request from `dev` to `main` and merge it. Players get it a minute or two later, and the new version gets a GitHub release (see `releasing.md`).
+3. When it all looks right, merge the open release PR ("Release the next version (patch notes)") into `dev`. That ships it: once the tests pass, a workflow merges `dev` into `main`, deploys live and creates the GitHub release, about 5 minutes after the merge (see `releasing.md`).
 
 To redeploy without a new commit, use Actions → Deploy to GitHub Pages → Run workflow.
