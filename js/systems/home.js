@@ -207,11 +207,20 @@ function familyMenu(who) {
   }
   famMenuButtons(who, btns);
   btns.push(closeBtn);
-  openModal(
-    who === 'jenn' ? 'Jenn' : 'Nathan',
-    `<p style="font-size:18px">${homeLines(who)}</p><div class="lbl">Family bond</div>${bar(H.love, 'linear-gradient(#ffd27a,#e0903a)')}${who === 'jenn' ? flSusHtml() : ''}<p class="k">${who === 'jenn' ? 'Dinner is 5pm-9pm. Coming home often keeps the bond strong.' : 'Catch every day, fishing every other day (you need a rod), little league on Saturdays, the beach on Sundays.'}</p>`,
-    btns,
-  );
+  const spot = peopleIn(S.scene).find((p) => p[0] === who),
+    fol = typeof FOL !== 'undefined' && FOL[who];
+  talk({
+    style: 'bubble',
+    at: spot ? { x: spot[1] * T + 8, y: spot[2] * T } : fol ? { x: fol.x, y: fol.y } : null,
+    name: who === 'jenn' ? 'Jenn' : 'Nathan',
+    title: who === 'jenn' ? 'Jenn' : 'Nathan',
+    meter:
+      who === 'jenn' && S.fl.sus >= 20
+        ? { label: S.fl.knows ? 'How worried she is' : 'How much she suspects', v: S.fl.sus }
+        : { label: 'Family bond', v: H.love },
+    text: `<p>${homeLines(who)}</p><p class="k">${who === 'jenn' ? 'Dinner is 5pm-9pm. Coming home often keeps the bond strong.' : 'Catch every day, fishing every other day (you need a rod), little league on Saturdays, the beach on Sundays.'}</p>`,
+    choices: btns,
+  });
 }
 function epilogue() {
   if (performance.now() < devQuietUntil) return;

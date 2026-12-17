@@ -135,15 +135,21 @@ function hearingChoice(C) {
   const odds = trialOdds(C, C.lawyer).v,
     fine = 300 * C.sev,
     svc = C.sev <= 4;
-  openModal(
-    'Department 12',
-    `<p style="font-size:18px">"How do you plead?"</p>${sevMeter(C.sev)}<p class="k">
-      <b>Guilty:</b> ${fmt(fine)} fine and 7 days probation (heat stays at 20+, a bust on probation counts double).<br>
-      ${svc ? `<b>Guilty, ask for community service:</b> ${fmt(Math.round(fine / 2))} fine, 8 bags of trash in the Fifth Street park within 2 days, 5 days probation.<br>` : ''}
-      <b>Trial:</b> ${Math.round(odds * 100)}% to walk free. Lose and it's ${fmt(fine * 2)}${C.sev >= 4 ? ' plus 2 days in county' : ' plus 10 bags of community service'}.</p>`,
-    [
+  talk({
+    style: 'scene',
+    look: LK_JUDGE,
+    name: 'Judge Holloway',
+    tag: 'DEPARTMENT 12',
+    title: 'How do you plead?',
+    meter: { label: `How serious: ${C.sev} of 7`, v: (C.sev / 7) * 100 },
+    text: `<p>"How do you plead?"</p><p class="k">A bust on probation counts double. While you're on probation your heat stays at 20 or more.</p>`,
+    choices: [
       {
         l: 'Plead guilty',
+        fx: [
+          [fmt(fine) + ' fine', 'dn'],
+          ['7 days probation', 'wa'],
+        ],
         f: () => {
           closeModal();
           C.heard = true;
@@ -164,6 +170,11 @@ function hearingChoice(C) {
         ? [
             {
               l: 'Guilty, ask for community service',
+              fx: [
+                [fmt(Math.round(fine / 2)) + ' fine', 'dn'],
+                ['8 bags of park trash in 2 days', 'wa'],
+                ['5 days probation', 'wa'],
+              ],
               f: () => {
                 closeModal();
                 C.heard = true;
@@ -188,6 +199,10 @@ function hearingChoice(C) {
         : []),
       {
         l: `Go to trial (${Math.round(odds * 100)}%)`,
+        fx: [
+          [Math.round(odds * 100) + '% you walk', 'up'],
+          [`Lose: ${fmt(fine * 2)}${C.sev >= 4 ? ' + 2 days in county' : ' + 10 bags of service'}`, 'dn'],
+        ],
         f: () => {
           closeModal();
           C.heard = true;
@@ -229,7 +244,7 @@ function hearingChoice(C) {
         },
       },
     ],
-  );
+  });
   lockModal = true;
 }
 // --- community service: real trash in the park ---

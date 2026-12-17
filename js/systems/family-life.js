@@ -46,6 +46,22 @@ function flTruth() {
       : '"Thank you for telling me. I hate it. But thank you."'
   }</p><p class="k">${first ? 'Jenn knows now. Suspicion drops and rises half as fast from here on, but the bond takes a hit.' : 'Suspicion down.'}</p>`;
 }
+const LIE_FX = () => [
+  [`Lie · ${Math.round(flLieOdds() * 100)}% she buys it`, 'wa'],
+  ['Karma −1', 'dn'],
+];
+const TRUTH_FX = () =>
+  S.fl.knows
+    ? [
+        ['Suspicion −35', 'up'],
+        ['Bond −3', 'dn'],
+        ['Karma +2', 'up'],
+      ]
+    : [
+        ['She knows from now on', 'wa'],
+        ['Bond −10', 'dn'],
+        ['Suspicion −35', 'up'],
+      ];
 const flMoney = (n) => {
   if (S.dirty >= n) S.dirty -= n;
   else return pay(n);
@@ -64,6 +80,11 @@ const FL_EVENTS = [
       `<p>The play starts in fifteen minutes. Nathan's been practicing his tree pose in the hallway all week.</p><p class="k">Rico just texted: a buyer at the Rail Yards wants ${fmt(flDeal())} worth, tonight only.</p>`,
     ch: [
       {
+        fx: [
+          ['Bond +10', 'up'],
+          ['Karma +1', 'up'],
+          ['2 hrs', 'wa'],
+        ],
         l: 'Go to the play (2 hrs)',
         f: () => {
           S.min += 120;
@@ -73,6 +94,11 @@ const FL_EVENTS = [
         },
       },
       {
+        fx: () => [
+          [`+${fmt(flDeal())}`, 'up'],
+          ['Bond −8', 'dn'],
+          ['He remembers', 'dn'],
+        ],
         l: () => `Take the deal (${fmt(flDeal())} dirty)`,
         f: () => {
           S.dirty += flDeal();
@@ -82,6 +108,11 @@ const FL_EVENTS = [
         },
       },
       {
+        fx: [
+          ['Bond +8', 'up'],
+          ['Half the cash', 'wa'],
+          ['25% it goes bad', 'dn'],
+        ],
         l: 'Send a crew member to the deal',
         req: () => (S.crew || []).length > 0,
         f: () => {
@@ -109,9 +140,10 @@ const FL_EVENTS = [
     cond: () => S.dirty >= 1500,
     title: 'Jenn did the laundry',
     text: () =>
-      `<p>Jenn is standing by the washer holding a roll of bills with a rubber band around it. "This was in your jeans. It's two thousand dollars."</p><p class="k">Lie odds: ${Math.round(flLieOdds() * 100)}% (Player level helps).</p>`,
+      `<p>Jenn is standing by the washer holding a roll of bills with a rubber band around it. "This was in your jeans. It's two thousand dollars."</p>`,
     ch: [
       {
+        fx: LIE_FX,
         l: '"Poker winnings at the Tidewater"',
         f: () =>
           flLie(
@@ -119,8 +151,13 @@ const FL_EVENTS = [
             '"You don\'t play poker. You don\'t even like cards." She puts the money on the dryer and walks out.',
           ),
       },
-      { l: 'Tell her the truth', f: () => flTruth() },
+      { fx: TRUTH_FX, l: 'Tell her the truth', f: () => flTruth() },
       {
+        fx: [
+          ['−$2,000', 'dn'],
+          ['Bond +8', 'up'],
+          ['Suspicion +6', 'dn'],
+        ],
         l: 'Give it to her for the house ($2,000)',
         f: () => {
           S.dirty -= Math.min(S.dirty, 2000);
@@ -139,6 +176,10 @@ const FL_EVENTS = [
       '<p>Nathan has a scraped cheek and won\'t look at you. Jenn: "The school called. A kid said his dad is a drug dealer. Nathan pushed him off the monkey bars."</p>',
     ch: [
       {
+        fx: [
+          ['Bond +3', 'up'],
+          ['Karma +1', 'up'],
+        ],
         l: 'Tell him fighting is never the answer',
         f: () => {
           loveUp(3);
@@ -147,6 +188,11 @@ const FL_EVENTS = [
         },
       },
       {
+        fx: [
+          ['Bond +2', 'up'],
+          ['Karma −1', 'dn'],
+          ['Suspicion +4', 'dn'],
+        ],
         l: 'Teach him to throw a real punch',
         f: () => {
           loveUp(2);
@@ -156,6 +202,11 @@ const FL_EVENTS = [
         },
       },
       {
+        fx: [
+          ['Karma −3', 'dn'],
+          ['Heat +6', 'dn'],
+          ['Suspicion +6', 'dn'],
+        ],
         l: "Pay the other kid's dad a visit",
         f: () => {
           addKarma(-3);
@@ -176,6 +227,7 @@ const FL_EVENTS = [
       '<p>Jenn meets you at the door. "Two detectives were knocking on doors today. Mrs. Alvarez said they showed her a picture. Of you."</p>',
     ch: [
       {
+        fx: LIE_FX,
         l: '"Must be about the car I sold"',
         f: () =>
           flLie(
@@ -183,8 +235,12 @@ const FL_EVENTS = [
             '"You sold that car two years ago." She locks the front door and checks it twice.',
           ),
       },
-      { l: 'Tell her the truth', f: () => flTruth() },
+      { fx: TRUTH_FX, l: 'Tell her the truth', f: () => flTruth() },
       {
+        fx: [
+          ['Suspicion −6', 'up'],
+          ['3 dinners at home', 'wa'],
+        ],
         l: 'Promise to lay low for a while',
         f: () => {
           flSus(-6);
@@ -203,6 +259,11 @@ const FL_EVENTS = [
     text: () => "<p>It's Jenn's birthday. Nathan has been guarding his card all day.</p>",
     ch: [
       {
+        fx: [
+          ['−$300', 'dn'],
+          ['Bond +10', 'up'],
+          ['2 hrs', 'wa'],
+        ],
         l: "Dinner at Teal's Tavern ($300)",
         req: () => S.dirty + S.clean >= 300,
         f: () => {
@@ -213,6 +274,11 @@ const FL_EVENTS = [
         },
       },
       {
+        fx: [
+          ['−$1,500', 'dn'],
+          ['Bond +12', 'up'],
+          ['Suspicion +8', 'dn'],
+        ],
         l: 'A diamond necklace ($1,500)',
         req: () => S.dirty + S.clean >= 1500,
         f: () => {
@@ -223,6 +289,10 @@ const FL_EVENTS = [
         },
       },
       {
+        fx: [
+          ['Bond +7', 'up'],
+          ['1 hr', 'wa'],
+        ],
         l: 'Something homemade with Nathan',
         f: () => {
           S.min += 60;
@@ -246,6 +316,10 @@ const FL_EVENTS = [
       "<p>The conference is in half an hour. Mrs. Okafor says Nathan is bright but won't do his math homework.</p>",
     ch: [
       {
+        fx: [
+          ['Bond +6', 'up'],
+          ['1 hr', 'wa'],
+        ],
         l: 'Go (1 hr)',
         f: () => {
           S.min += 60;
@@ -254,6 +328,10 @@ const FL_EVENTS = [
         },
       },
       {
+        fx: [
+          ['−$400', 'dn'],
+          ['Bond +4', 'up'],
+        ],
         l: 'Hire him a tutor ($400)',
         req: () => S.dirty + S.clean >= 400,
         f: () => {
@@ -264,6 +342,7 @@ const FL_EVENTS = [
         },
       },
       {
+        fx: [['Bond −5', 'dn']],
         l: "Skip it, you're busy",
         f: () => {
           loveUp(-5);
@@ -285,6 +364,10 @@ const FL_EVENTS = [
       '<p>"That gray sedan has been parked across the street two nights now," Jenn says. "Nobody gets out."</p>',
     ch: [
       {
+        fx: [
+          ['Cop or lookout, 50/50', 'wa'],
+          ['Energy −15', 'dn'],
+        ],
         l: 'Go knock on the window',
         f: () => {
           S.energy = Math.max(0, S.energy - 15);
@@ -297,6 +380,7 @@ const FL_EVENTS = [
         },
       },
       {
+        fx: [['Suspicion +8', 'dn']],
         l: 'Tell Jenn to keep the doors locked',
         f: () => {
           flSus(8);
@@ -304,6 +388,7 @@ const FL_EVENTS = [
         },
       },
       {
+        fx: [['Suspicion +3', 'dn']],
         l: '"It\'s probably nothing"',
         f: () => {
           flSus(3);
@@ -321,6 +406,10 @@ const FL_EVENTS = [
       '<p>Nathan holds up one of your bags from your jacket pocket. "Is this candy? It smells weird."</p>',
     ch: [
       {
+        fx: [
+          ['Karma −2', 'dn'],
+          ['35% Jenn hears', 'wa'],
+        ],
         l: '"That\'s Daddy\'s medicine"',
         f: () => {
           addKarma(-2);
@@ -330,6 +419,11 @@ const FL_EVENTS = [
         },
       },
       {
+        fx: [
+          ['Karma +2', 'up'],
+          ['Bond +3', 'up'],
+          ['Suspicion +10', 'dn'],
+        ],
         l: "Sit him down and tell him it's bad stuff",
         f: () => {
           addKarma(2);
@@ -339,6 +433,10 @@ const FL_EVENTS = [
         },
       },
       {
+        fx: [
+          ['−1 bag', 'dn'],
+          ['Karma +1', 'up'],
+        ],
         l: 'Flush it (lose 1 bag)',
         f: () => {
           const id = PRODUCT_IDS.find((i) => countItem(i) > 0);
@@ -358,6 +456,11 @@ const FL_EVENTS = [
     text: () => '<p>Jenn is putting on earrings. "So? Where are you taking me?"</p>',
     ch: [
       {
+        fx: [
+          ['−$200', 'dn'],
+          ['Bond +8', 'up'],
+          ['Suspicion −5', 'up'],
+        ],
         l: 'Dinner on the Boardwalk ($200, 2 hrs)',
         req: () => S.dirty + S.clean >= 200,
         f: () => {
@@ -369,6 +472,7 @@ const FL_EVENTS = [
         },
       },
       {
+        fx: [['Bond +5', 'up']],
         l: 'Movie on the couch (1.5 hrs)',
         f: () => {
           S.min += 90;
@@ -377,6 +481,10 @@ const FL_EVENTS = [
         },
       },
       {
+        fx: [
+          ['Bond −6', 'dn'],
+          ['Suspicion +4', 'dn'],
+        ],
         l: '"Work\'s calling, rain check"',
         f: () => {
           loveUp(-6);
@@ -399,6 +507,7 @@ const FL_EVENTS = [
       '<p>The TV is on. "...another shooting on Fifth Street, police say gang related..." Nathan looks up from his cereal. "Dad, isn\'t that where you work?"</p>',
     ch: [
       {
+        fx: LIE_FX,
         l: '"Nope, I work at the docks"',
         f: () =>
           flLie(
@@ -407,6 +516,7 @@ const FL_EVENTS = [
           ),
       },
       {
+        fx: [['He believes you', 'wa']],
         l: '"I stay far away from that stuff"',
         f: () => {
           addKarma((S.karma || 0) >= 0 ? 1 : -1);
@@ -414,6 +524,7 @@ const FL_EVENTS = [
         },
       },
       {
+        fx: [['Suspicion +3', 'dn']],
         l: 'Change the channel',
         f: () => {
           flSus(3);
@@ -431,6 +542,10 @@ const FL_EVENTS = [
       '<p>Jenn has the bills spread on the kitchen table. "We\'re $600 short on rent again. I can pick up extra shifts."</p>',
     ch: [
       {
+        fx: [
+          ['−$600 clean', 'dn'],
+          ['Bond +6', 'up'],
+        ],
         l: 'Cover it with clean money ($600)',
         req: () => S.clean >= 600,
         f: () => {
@@ -440,6 +555,11 @@ const FL_EVENTS = [
         },
       },
       {
+        fx: [
+          ['−$600 dirty', 'dn'],
+          ['Bond +4', 'up'],
+          ['Suspicion +8', 'dn'],
+        ],
         l: 'Hand her cash ($600 dirty)',
         req: () => S.dirty >= 600,
         f: () => {
@@ -450,6 +570,7 @@ const FL_EVENTS = [
         },
       },
       {
+        fx: [['Bond −4', 'dn']],
         l: 'Let her pick up the shifts',
         f: () => {
           loveUp(-4);
@@ -467,6 +588,11 @@ const FL_EVENTS = [
       '<p>Jenn: "I\'ve been thinking. Nathan should know his sister. What if Mia came for a weekend? I can call Jess."</p>',
     ch: [
       {
+        fx: [
+          ['Bond +5', 'up'],
+          ['Jess trusts you more', 'up'],
+          ['Karma +1', 'up'],
+        ],
         l: '"Yeah. Let\'s do it."',
         f: () => {
           S.family.rel = Math.min(100, S.family.rel + 10);
@@ -476,6 +602,7 @@ const FL_EVENTS = [
         },
       },
       {
+        fx: [['Bond −2', 'dn']],
         l: '"Not yet. It\'s complicated."',
         f: () => {
           loveUp(-2);
@@ -492,6 +619,11 @@ const FL_EVENTS = [
       '<p>Nathan has a flyer. "Kids\' fishing derby at Sterling\'s pier! First prize is a trophy THIS big. Can you teach me?"</p>',
     ch: [
       {
+        fx: [
+          ['Bond +8', 'up'],
+          ['Angler XP', 'up'],
+          ['2 hrs', 'wa'],
+        ],
         l: 'Coach him (needs Angler 3, 2 hrs)',
         req: () => lvl('fish') >= 3,
         f: () => {
@@ -502,6 +634,10 @@ const FL_EVENTS = [
         },
       },
       {
+        fx: [
+          ['−$250', 'dn'],
+          ['Bond +5', 'up'],
+        ],
         l: 'Buy him a good rod ($250)',
         req: () => S.dirty + S.clean >= 250,
         f: () => {
@@ -511,6 +647,7 @@ const FL_EVENTS = [
         },
       },
       {
+        fx: [['Bond −3', 'dn']],
         l: '"Maybe next year, buddy"',
         f: () => {
           loveUp(-3);
@@ -527,6 +664,11 @@ const FL_EVENTS = [
       '<p>"The neighbors started a watch group," Jenn says. "I signed us up. First meeting is tonight at the Alvarezes\'."</p>',
     ch: [
       {
+        fx: [
+          ['Heat −5', 'up'],
+          ['Suspicion −4', 'up'],
+          ['1 hr', 'wa'],
+        ],
         l: 'Go to the meeting (1 hr)',
         f: () => {
           S.min += 60;
@@ -536,6 +678,7 @@ const FL_EVENTS = [
         },
       },
       {
+        fx: [['Suspicion +3', 'dn']],
         l: 'Skip it',
         f: () => {
           flSus(3);
@@ -553,6 +696,10 @@ const FL_EVENTS = [
       '<p>Nathan is drawing at the kitchen table. Without looking up: "Billy\'s dad comes to everything. Why don\'t you?"</p>',
     ch: [
       {
+        fx: [
+          ['Bond +4', 'up'],
+          ['Keep it this time', 'wa'],
+        ],
         l: 'Promise to be at the next one',
         f: () => {
           S.fl.flags.missedPlay = false;
@@ -562,6 +709,7 @@ const FL_EVENTS = [
         },
       },
       {
+        fx: [['Bond −4', 'dn']],
         l: '"I work hard so you can have stuff"',
         f: () => {
           S.fl.flags.missedPlay = false;
@@ -582,10 +730,11 @@ const FL_CONFRONT = {
     if (S.fl.nightsOut >= 2) why.push("all the nights you didn't come home");
     if (flHomeStash()) why.push('the smell in the closet');
     if (S.fl.busted) why.push('the call from the county jail');
-    return `<p>Every light is off except the kitchen. Jenn is at the table with a cold cup of tea. "We need to talk. ${why.length ? 'About ' + why.join(', and ') + '.' : 'About whatever is going on with you.'}"</p>${bar(S.fl.sus, 'linear-gradient(#ffcf6a,#b4322a)')}<p class="k">Lie odds: ${Math.round(flLieOdds() * 100)}%. If she gets to the top, she takes Nathan to her mom's.</p>`;
+    return `<p>Every light is off except the kitchen. Jenn is at the table with a cold cup of tea. "We need to talk. ${why.length ? 'About ' + why.join(', and ') + '.' : 'About whatever is going on with you.'}"</p><p class="k">If she gets to the top, she takes Nathan to her mom's.</p>`;
   },
   ch: [
     {
+      fx: LIE_FX,
       l: 'Lie your way out of it',
       f: () =>
         flLie(
@@ -593,8 +742,12 @@ const FL_CONFRONT = {
           '"Stop. Just stop. I\'m not stupid." She goes to bed. You sleep on the couch.',
         ),
     },
-    { l: 'Tell her the truth', f: () => flTruth() },
+    { fx: TRUTH_FX, l: 'Tell her the truth', f: () => flTruth() },
     {
+      fx: [
+        ['Suspicion −10', 'up'],
+        ['No product at home', 'wa'],
+      ],
       l: 'Swear to keep it out of the house',
       f: () => {
         S.fl.flags.pledge = true;
@@ -604,18 +757,45 @@ const FL_CONFRONT = {
     },
   ],
 };
+const FL_WHO = {
+  play: 'nathan',
+  bday: 'nathan',
+  baggie: 'nathan',
+  news: 'nathan',
+  derby: 'nathan',
+  missedplay: 'nathan',
+};
+const flLook = (who) => (who === 'nathan' ? NATHAN : JENN);
+const flName = (who) => (who === 'nathan' ? 'Nathan' : 'Jenn');
+// A moment plays as a story scene at home, or as a phone chat when it started with a text.
 function flPlay(ev, done) {
-  const btns = ev.ch.map((c) => {
-    const ok = !c.req || c.req();
-    return {
-      l: typeof c.l === 'function' ? c.l() : c.l,
-      dis: !ok,
-      f: () => {
-        lockModal = false;
-        S.fl.seen[ev.id] = (S.fl.seen[ev.id] || 0) + 1;
-        const r = c.f();
-        sfx('level');
-        openModal(ev.title, r, [
+  const who = FL_WHO[ev.id] || 'jenn',
+    chat = ev.kind === 'timed';
+  const meter =
+    who === 'jenn' && (S.fl.sus >= 20 || ev.id === 'confront')
+      ? { label: S.fl.knows ? 'How worried she is' : 'How much she suspects', v: S.fl.sus }
+      : { label: 'Family bond', v: S.home.love };
+  const choices = ev.ch.map((c) => ({
+    l: typeof c.l === 'function' ? c.l() : c.l,
+    fx: typeof c.fx === 'function' ? c.fx() : c.fx,
+    dis: !!(c.req && !c.req()),
+    f: () => {
+      lockModal = false;
+      S.fl.seen[ev.id] = (S.fl.seen[ev.id] || 0) + 1;
+      const r = c.f();
+      sfx('level');
+      talk({
+        style: 'scene',
+        look: flLook(who),
+        name: flName(who),
+        tag: 'AT HOME',
+        title: ev.title,
+        text: r,
+        meter:
+          who === 'jenn'
+            ? { label: 'How much she suspects', v: S.fl.sus }
+            : { label: 'Family bond', v: S.home.love },
+        choices: [
           {
             l: 'Okay',
             f: () => {
@@ -624,11 +804,36 @@ function flPlay(ev, done) {
               if (done) done();
             },
           },
-        ]);
-      },
-    };
-  });
-  openModal(ev.title, ev.text(), btns);
+        ],
+      });
+    },
+  }));
+  if (chat)
+    talk({
+      style: 'chat',
+      look: flLook(who),
+      name: flName(who),
+      sub: who === 'nathan' ? `Kid · bond ${Math.round(S.home.love)}%` : 'Jenn',
+      title: ev.title,
+      msgs: [
+        { time: 'This morning' },
+        ...ev.intro[1].split(/(?<=[.!?])\s+/).map((t) => ({ t })),
+        { time: clockStr() },
+      ],
+      text: ev.text(),
+      choices,
+    });
+  else
+    talk({
+      style: 'scene',
+      look: flLook(who),
+      name: flName(who),
+      tag: ev.id === 'confront' ? 'TONIGHT' : 'AT HOME',
+      title: ev.title,
+      text: ev.text(),
+      meter,
+      choices,
+    });
   lockModal = true;
 }
 // Pick the next moment: unseen first, conditions met, not the same one twice in a row.
@@ -784,8 +989,4 @@ function flBusted() {
   if (!S.fl || !S.flags.metFamily) return;
   S.fl.busted = true;
   flSus(20);
-}
-function flSusHtml() {
-  const F = S.fl;
-  return `<div class="lbl">${F.knows ? 'How worried she is' : 'How much she suspects'}</div>${bar(F.sus, 'linear-gradient(#ffcf6a,#b4322a)')}<p class="k">${F.knows ? 'Jenn knows what you do. Heat, nights out and product at home still worry her, at half speed.' : "Heat, nights away, product kept at home and arrests make her wonder. At the top she takes Nathan to her mom's."}</p>`;
 }

@@ -516,30 +516,54 @@ function buyerMenu(n) {
   const have = countItem(id),
     mx = lvl('hustle') >= 5 ? 5 : 3;
   const copNear = npcs.some((c) => c.type === 'cop' && Math.hypot(c.x - S.px, c.y - S.py) < T * 7);
-  openModal(
-    n.reg ? regTitle(n) : hard ? 'Buyer · hard product' : 'Buyer',
-    `${n.reg ? `<p style="margin:0 0 6px">${regGreeting(n)}</p>` : ''}<p>"${n.want === 'any' ? "You holding? I'll take whatever." : hard ? `You got ${name}? I need it bad.` : 'Heard you got ' + name + '.'}" They'll pay <b style="color:var(--amber)">${fmt(price)}</b> ${hard ? 'a hit' : 'a bag'}.</p>
+  const ttl = n.reg ? regTitle(n) : hard ? 'Buyer · hard product' : 'Buyer';
+  const heatUp = (q) =>
+    Math.round(((hard ? 6 : 3) * q + (copNear ? 12 : 0)) * (lvl('hustle') >= 7 ? 0.5 : 1));
+  talk({
+    style: 'bubble',
+    at: { x: n.x, y: n.y },
+    name: ttl,
+    title: ttl,
+    text: `${n.reg ? `<p style="margin:0 0 6px">${regGreeting(n)}</p>` : ''}<p>"${n.want === 'any' ? "You holding? I'll take whatever." : hard ? `You got ${name}? I need it bad.` : 'Heard you got ' + name + '.'}" They'll pay <b style="color:var(--amber)">${fmt(price)}</b> ${hard ? 'a hit' : 'a bag'}.</p>
   <p class="k">You have ${have} ${name}.${hard ? ` Hard sales bring more heat${countItem('strips') ? ", and you'll hand over a test strip (halves overdose risk)" : ", and there's a real risk of overdose. Test strips and Narcan from Boone's help"}.` : ''}${copNear ? ' <span style="color:var(--red)">A cop is close by. Selling now is risky.</span>' : ''}${dmv < 0.85 ? ` <span style="color:var(--red)">This block is flooded with ${name}. Prices are down ${Math.round((1 - dmv) * 100)}%. Try another product or district.</span>` : ''}${n.hag > 1 ? ' <b style="color:var(--green)">Haggled up.</b>' : ''}</p>`,
-    [
+    choices: [
       {
         l: 'Haggle',
+        fx: [['Higher price, or they walk', 'wa']],
         dis: n.hag != null || have < 1,
         f: () => {
           closeModal();
           haggle(n);
         },
       },
-      { l: 'Sell 1', dis: have < 1, f: () => sell(n, want, price, 1) },
-      { l: 'Sell ' + mx, dis: have < mx, f: () => sell(n, want, price, mx) },
+      {
+        l: 'Sell 1',
+        fx: [
+          ['+' + fmt(price), 'up'],
+          ['Heat +' + heatUp(1), 'dn'],
+        ],
+        dis: have < 1,
+        f: () => sell(n, want, price, 1),
+      },
+      {
+        l: 'Sell ' + mx,
+        fx: [
+          ['+' + fmt(price * mx), 'up'],
+          ['Heat +' + heatUp(mx), 'dn'],
+        ],
+        dis: have < mx,
+        f: () => sell(n, want, price, mx),
+      },
       {
         l: 'Walk away',
+        fx: n.reg && n.hag != null ? [["They won't forget it", 'dn']] : [],
         f: () => {
           regWalkOff(n);
           closeModal();
         },
       },
     ],
-  );
+  });
 }
 function sell(n, want, price, q) {
   if (famBlock('Take them home before you do business.')) return;
