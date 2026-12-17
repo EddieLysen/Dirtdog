@@ -14,6 +14,8 @@ async def main():
         await pg.goto(GAME); await pg.wait_for_timeout(1000)
         await pg.click('#btnNew'); await pg.wait_for_timeout(500)
         G="window.__g.S";W="window.__g";ev=lambda j:pg.evaluate(j)
+        # finish the intro and dismiss the tutorial offer first, so it can't pop up mid-test
+        await ev("window.__g.csEnd()"); await pg.wait_for_timeout(500); await ev("window.__g.closeModal()")
         await ev("document.getElementById('toasts').style.display='none'")
         await ev(f"{G}.story={{ch:1,st:0}}")
         print('glue before',await ev("window.__g.S.story.st"))
@@ -51,6 +53,8 @@ async def main():
         await ev(f"{W}.journal('side')"); await pg.wait_for_timeout(300); await pg.screenshot(path='q_side.png')
         # pete quest
         await ev("document.querySelector('#foot button:last-child').click()")
+        # a chapter cutscene may have queued up from the story jumps above: finish it so keys reach the dialog
+        await ev("window.__g.CS&&window.__g.csEnd()"); await pg.wait_for_timeout(300); await ev("window.__g.CS&&window.__g.csEnd()")
         await ev(f"{W}.sideTalk('pete')"); await pg.wait_for_timeout(200)
         for i in range(5): await pg.keyboard.press('1'); await pg.wait_for_timeout(100)
         print('pete',await ev(f"JSON.stringify({G}.side.pete)"))
