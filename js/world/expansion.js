@@ -85,7 +85,7 @@ function buildExpansion() {
       const t = at(x, y),
         h = hash(x, y, 63);
       if (t !== 16 && t !== 8) continue;
-      if (near(x, y) || (y >= 40 && y <= 45)) continue;
+      if (near(x, y) || (y >= 40 && y <= 45) || (x >= 210 && x <= 231 && y >= 46 && y <= 57)) continue;
       const X = x * T,
         Y = y * T;
       if (h < 0.022) {
@@ -219,6 +219,14 @@ function buildExpansion() {
       if ((t === 16 || t === 13) && !near(x, y) && (y < 80 || y > 83) && h < 0.03) palm(x * T, y * T + 12);
     }
   for (const x of [161, 170, 178, 191, 198]) palm(x * T, 56 * T + 12);
+  {
+    const X = FARM_SIGN.x * T,
+      Y = FARM_SIGN.y * T;
+    R(X + 6, Y - 6, 3, 20, '#5a4030');
+    R(X, Y - 14, 16, 10, '#e8d8b0');
+    R(X + 2, Y - 12, 12, 1, '#8a3a2a');
+    R(X + 2, Y - 9, 9, 1, '#8a3a2a');
+  }
   // ferry signs
   for (const f of FERRY) {
     const X = f.x * T,
@@ -244,26 +252,40 @@ function tealMenu() {
   const tv =
     S.tav && S.tav.day === S.day ? S.tav : (S.tav = { day: S.day, drinks: 0, rumor: false, pool: 0 });
   const acts = [];
-  const drink = (nm, c, en, fn) => ({
-    l: `${nm} (${fmt(c)})`,
-    dis: tv.drinks >= 3 || S.dirty + S.clean < c,
-    f: () => {
-      if (!pay(c)) return;
-      tv.drinks++;
-      S.energy = Math.min(100, S.energy + en);
-      if (fn) fn();
-      sfx('coin');
-      toast(
-        `${nm}. +${en} energy.${tv.drinks >= 3 ? ' Teal takes your glass away. "That\'s your limit, champ."' : ''}`,
-        'good',
-      );
-      tealMenu();
-    },
-  });
+  const drink = (nm, c0, en, fn) => {
+    const c = hasT('t_opener') ? 0 : c0;
+    return {
+      l: `${nm} (${c ? fmt(c) : 'free'})`,
+      dis: tv.drinks >= 3 || S.dirty + S.clean < c,
+      f: () => {
+        if (c && !pay(c)) return;
+        tv.drinks++;
+        S.energy = Math.min(100, S.energy + en);
+        if (fn) fn();
+        sfx('coin');
+        toast(
+          `${nm}. +${en} energy.${tv.drinks >= 3 ? ' Teal takes your glass away. "That\'s your limit, champ."' : ''}`,
+          'good',
+        );
+        tealMenu();
+      },
+    };
+  };
   openModal(
     'Teal',
     `<div class="dlg">${portraitOf('Teal')}<div><p style="font-size:18px;margin:0">${pick(TEAL_LINES)}</p><p class="k" style="margin-top:8px">Teal owns the place. Drinks give energy (3 a day). Ask about rumors once a day: she knows which buyers are paying extra. ${S.frenzy && nowAbs() <= S.frenzy.until ? `<br><b style="color:var(--green)">Current tip: buyers in ${DIST[S.frenzy.d].name} pay 50% more for a few more hours.</b>` : ''}</p></div></div>`,
     [
+      ...(genWants('teal')
+        ? [
+            {
+              l: `★ ${SIDE.teal.t}: ${genStep('teal').t}`,
+              f: () => {
+                closeModal();
+                genTalk('teal');
+              },
+            },
+          ]
+        : []),
       drink('Coffee', 4, 8),
       drink('House ale', 7, 14),
       drink("Teal's Special", 18, 22, () => {
@@ -293,6 +315,8 @@ function tealMenu() {
           );
         },
       },
+      ...tavNightBtn(),
+      ...(S.flags.tealOwner ? [{ l: 'The register (co-owner)', f: tavRegister }] : []),
       {
         l: 'Need a crew?',
         f: () => {
@@ -548,18 +572,23 @@ function resortMenu() {
   );
 }
 function arcadeCab(k) {
-  openModal(
-    k === 'swarm' ? 'Star Swarm' : 'Maze Muncher',
-    `<p>${k === 'swarm' ? 'Bug-eyed aliens swoop down in formation on a starfield screen.' : 'A hungry little blob and four ghosts in a neon maze.'} The cabinet is brand new. A sticker on the coin slot says <b>SETTING UP · BACK SOON</b>.</p><p class="k">Playable arcade games with high scores and prize tickets are the next update.</p>`,
-    [closeBtn],
-  );
+  arcadePlay(k);
 }
 function prizeMenu() {
   const t = S.tickets || 0;
   openModal(
     'Prize counter',
-    `<p>A wall of plush animals, rubber spiders and one very sad lava lamp.</p><p class="k">You have <b>${t}</b> prize tickets. Earn them at darts in Teal's (and soon the arcade).</p>`,
+    `<p>A wall of plush animals, rubber spiders and one very sad lava lamp.</p><p class="k">You have <b>${t}</b> prize tickets. Earn them at the arcade cabinets and at darts in Teal's.</p>`,
     [
+      {
+        l: 'Mystery crate (150): a Rare crate',
+        dis: t < 150,
+        f: () => {
+          S.tickets -= 150;
+          giveCrate('rare', 'From the prize counter.');
+          prizeMenu();
+        },
+      },
       {
         l: 'Candy rope (10): +15 energy',
         dis: t < 10,

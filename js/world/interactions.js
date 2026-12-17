@@ -6,6 +6,7 @@ function potSets() {
     const o = [['alley', HOME.pots.slice(0, S.potsOwned), S.plants.alley]];
     if (S.visited.flats) o.push(['lot', LOT_POTS, S.plants.lot]);
     if (S.unlock.canyon) o.push(['clear', CLEAR_POTS, S.plants.clear]);
+    if (S.flags.farm) o.push(['farm', FARM_POTS, S.plants.farm]);
     return o;
   }
   const d = INTERIORS[S.scene];
@@ -50,7 +51,7 @@ function getInteractable() {
     pos.forEach(([tx, ty], i) => {
       const p = arr[i];
       let label;
-      const pl = loc === 'lot' || loc === 'clear' ? 'plot' : 'pot';
+      const pl = loc === 'lot' || loc === 'clear' || loc === 'farm' ? 'plot' : 'pot';
       if (!p)
         label =
           hd && hd.type === 'seed'
@@ -117,6 +118,14 @@ function getInteractable() {
         );
       }
     for (const b of BUS) if (S.visited[b.d]) consider(b.x * T + 8, b.y * T + 6, 'Take the bus', busMenu, 20);
+    if (S.unlock.mesa)
+      consider(
+        FARM_SIGN.x * T + 8,
+        FARM_SIGN.y * T + 8,
+        S.flags.farm ? 'Your Mesa farm' : 'Farmland for sale',
+        farmMenu,
+        20,
+      );
     for (const f of FERRY)
       if (f.at === 'bay' || S.unlock.harbor)
         consider(
@@ -314,13 +323,40 @@ function potAct(loc, i, pos, arr) {
     arr[i] = {
       strain: st,
       days: 0,
-      w: (['alley', 'lot', 'clear'].includes(loc) && S.rain) || S.gear.can >= 3,
+      w: (['alley', 'lot', 'clear', 'farm'].includes(loc) && S.rain) || S.gear.can >= 3,
       f,
     };
     S.stats.planted++;
     S.stats.plantedIn[loc] = (S.stats.plantedIn[loc] || 0) + 1;
     gainXP('grow', 3);
-    toast('Planted ' + STRAINS[st].name + (f ? ' with fertilizer' : ''));
+    let extra = 0;
+    if (lvl('grow') >= 3) {
+      for (let j = 0; j < arr.length; j++) {
+        if (arr[j] || j === i || countItem('seed_' + st) < 1 || S.energy < 1) continue;
+        removeItem('seed_' + st, 1);
+        S.energy = Math.max(0, S.energy - 1);
+        const f2 = countItem('fert') > 0;
+        if (f2) removeItem('fert', 1);
+        arr[j] = {
+          strain: st,
+          days: 0,
+          w: (['alley', 'lot', 'clear', 'farm'].includes(loc) && S.rain) || S.gear.can >= 3,
+          f: f2,
+        };
+        S.stats.planted++;
+        S.stats.plantedIn[loc] = (S.stats.plantedIn[loc] || 0) + 1;
+        gainXP('grow', 2);
+        extra++;
+      }
+    }
+    toast(
+      'Planted ' +
+        STRAINS[st].name +
+        (f ? ' with fertilizer' : '') +
+        (extra
+          ? ` in ${extra + 1} ${loc === 'alley' ? 'pots' : 'plots'} (Grower 3: plant the whole row)`
+          : ''),
+    );
     return;
   }
   const st = STRAINS[p.strain];
@@ -338,13 +374,33 @@ function potAct(loc, i, pos, arr) {
       setTimeout(() => toast('Found a good seed in the harvest.'), 300);
     }
     gainXP('grow', 10 + (p.strain === 'glue' ? 5 : p.strain === 'violet' ? 10 : 0));
-    if (st.hard) {
-      giveItem(st.raw, n, loc);
-      toast(`Harvested ${n} ${ITEMS[st.raw].name}`, 'good');
-      return;
+    if (st.hard) giveItem(st.raw, n, loc);
+    else giveItem('bag_' + p.strain, n, loc);
+    let more = 0,
+      mb = 0;
+    if (lvl('grow') >= 2) {
+      for (let j = 0; j < arr.length; j++) {
+        const q = arr[j];
+        if (!q || q.pest || q.days < growDays(q.strain) || S.energy < 1) continue;
+        S.energy = Math.max(0, S.energy - 1);
+        const qs = STRAINS[q.strain],
+          m = 3 + (q.f ? 2 : 0) + yieldBonus() + (rnd() < 0.5 ? 1 : 0);
+        arr[j] = null;
+        S.stats.harvested++;
+        S.stats.harvIn[loc] = (S.stats.harvIn[loc] || 0) + 1;
+        S.stats.harvBy[q.strain] = (S.stats.harvBy[q.strain] || 0) + 1;
+        if (!q.hadPest) S.stats.cleanHarv = (S.stats.cleanHarv || 0) + 1;
+        if (qs.hard) giveItem(qs.raw, m, loc);
+        else giveItem('bag_' + q.strain, m, loc);
+        gainXP('grow', 4);
+        more++;
+        mb += m;
+      }
     }
-    giveItem('bag_' + p.strain, n, loc);
-    toast(`Harvested ${n} bags of ${st.name}`, 'good');
+    toast(
+      `Harvested ${n + mb} ${st.hard ? ITEMS[st.raw].name : 'bags of ' + st.name}${more ? ` from ${more + 1} plants (Grower 2: harvest everything ready)` : ''}`,
+      'good',
+    );
     return;
   }
   if (!p.w) {
@@ -700,6 +756,7 @@ function endDay(where) {
   if (S.restedFor) setTimeout(() => toast('Well rested in your own place: +10% XP today.', 'good'), 1600);
   if (S.fam && famOut()) famSendHome();
   petNight();
+  tavNight();
   paydayQueue(where);
   if (S.heat < 20) S.stats.coolDays = (S.stats.coolDays || 0) + 1;
   for (const q of [...S.active]) if (q.type === 'lowheat' && !q.failed && where !== 'jail') completeQuest(q);
@@ -733,7 +790,11 @@ function endDay(where) {
   for (const loc of LOCS)
     for (const p of S.plants[loc])
       if (p) {
-        if (p.w && !p.pest && !(seasonI() === 3 && ['alley', 'lot', 'clear'].includes(loc) && rnd() < 0.5))
+        if (
+          p.w &&
+          !p.pest &&
+          !(seasonI() === 3 && ['alley', 'lot', 'clear', 'farm'].includes(loc) && rnd() < 0.5)
+        )
           p.days++;
         p.w = false;
       }
@@ -761,7 +822,8 @@ function endDay(where) {
   );
   if (S.heatFloor && S.day <= S.heatFloor.until) S.heat = Math.max(S.heat, S.heatFloor.min);
   S.rain = rnd() < seasonRain();
-  if (S.rain) for (const loc of ['alley', 'lot', 'clear']) for (const p of S.plants[loc]) if (p) p.w = true;
+  if (S.rain)
+    for (const loc of ['alley', 'lot', 'clear', 'farm']) for (const p of S.plants[loc]) if (p) p.w = true;
   if (S.gear.can >= 3) for (const loc of LOCS) for (const p of S.plants[loc]) if (p) p.w = true;
   const comp = (lvl('player') >= 6 ? 0.01 : 0) + (hasT('t_coin') ? 0.01 : 0) + (hasT('t_chip') ? 0.02 : 0);
   const comp2 = comp * (lvl('player') >= 10 ? 2 : 1);

@@ -36,7 +36,7 @@ async def main():
         await ev(f"{S}.stats.pitWins=({S}.flags.a2pit0||0)+3"); await settle()
         await ev(f"{S}.stats.soldIn.board=({S}.flags.a2board0||0)+20"); await settle()
         assert await step()==[9,3],await step()
-        for i in range(25):
+        for i in range(45):
             await ev(f"{S}.min=22*60;{S}.energy=100;{S}.flags.liquid={S}.day;{g}.closeModal();{g}.pitMenu()"); await through()
             if await pg.locator("#foot button:has-text('Fight')").count(): await pg.click("#foot button:has-text('Fight')",force=True); await pg.wait_for_timeout(200)
             if await pg.locator("#foot button:has-text('message')").count(): await pg.click("#foot button:has-text('message')",force=True); break

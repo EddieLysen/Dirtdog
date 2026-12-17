@@ -21,7 +21,7 @@ function pestNight() {
         }
         return;
       }
-      const out = ['alley', 'lot', 'clear'].includes(loc);
+      const out = ['alley', 'lot', 'clear', 'farm'].includes(loc);
       if (rnd() < base * (out ? 1.6 : 0.6)) {
         p.pest = true;
         p.pd = 0;

@@ -196,6 +196,8 @@ function drawHome(ox, oy) {
     LOT_POTS.forEach(([tx, ty], i) => drawPotAt(tx * T - ox, ty * T - oy, S.plants.lot[i], 'bed'));
   if (S.unlock.canyon)
     CLEAR_POTS.forEach(([tx, ty], i) => drawPotAt(tx * T - ox, ty * T - oy, S.plants.clear[i], 'bed'));
+  if (S.flags.farm)
+    FARM_POTS.forEach(([tx, ty], i) => drawPotAt(tx * T - ox, ty * T - oy, S.plants.farm[i], 'bed'));
   for (const g of GATES) {
     const X = g.x * T - ox,
       Y = g.y * T - oy,

@@ -215,6 +215,19 @@ function pauseMenu() {
     { l: 'Wardrobe', f: wardrobe },
     { l: 'Mirror & names', f: () => creator(false) },
     { l: 'Sound', f: soundMenu },
+    {
+      l: quickFights() ? 'Fights: quick (dice)' : 'Fights: action',
+      f: () => {
+        AU.set.quickFight = !quickFights();
+        auSave();
+        toast(
+          AU.set.quickFight
+            ? 'Fights resolve instantly with the odds shown.'
+            : 'Fights are real-time brawls.',
+        );
+        pauseMenu();
+      },
+    },
     { l: 'Journal', f: () => journal('story') },
     { l: 'Map', f: () => worldMap() },
     { l: 'How to play', f: guideModal },

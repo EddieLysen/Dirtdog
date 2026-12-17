@@ -268,7 +268,9 @@ function genTalk(id) {
     if (!Q.gen || !Q.avail() || sideDoneK(k)) continue;
     const s = genStep(k);
     if (!s || s.talk !== id) continue;
-    const nm = CONTACTS[id] ? CONTACTS[id].name : id === 'nathan' ? 'Nathan' : 'Jenn',
+    const nm = CONTACTS[id]
+        ? CONTACTS[id].name
+        : (typeof NPC2 !== 'undefined' && NPC2[id]) || (id === 'nathan' ? 'Nathan' : 'Jenn'),
       st = Math.max(0, sq(k).st);
     if (s.need && countItem(s.need.id) < s.need.n) {
       dialog(nm, [s.needLine], 0, () => {});

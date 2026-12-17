@@ -32,6 +32,10 @@ Run them after every change. GitHub Actions also runs them on every pull request
 | `t53` | Act II play-through (chapters 8-13), karma, Pit ladder, Rook's runs, endings |
 | `t54` | Achievements, crates and rarity, trinket effects, daily big score, payday, mastery |
 | `t55` | Cloud saves: sign-in, moving old saves in, pick-one prompt, two-device pause (fake Cloud) |
+| `t56` | Arcade: Star Swarm and Maze Muncher, tickets, best scores, prize counter |
+| `t57` | Real-time brawler: arena, jab/heavy/block/dodge, KO, losing, running, quick-fight option |
+| `t58` | Batch cooking and bench upgrades, plant-a-row and harvest-all, the Mesa farm |
+| `t59` | Teal's Tavern: Last Call side story, co-ownership, register, event nights |
 | `tlayout` | Every `css/` and `js/` file is linked from `index.html` and deployed (no browser) |
 
 ## Dev tools
@@ -41,3 +45,5 @@ Open `index.html?dev=1` (local file, localhost or the `/dev/` staging build) to 
 `sims/` holds the Node simulations used to tune fishing difficulty (`node sims/fishing_difficulty.js`).
 
 Fonts: the game loads Google Fonts. Set `FONTS_DIR` to a local `@fontsource` folder to serve them offline; otherwise the tests use fallback fonts, which is fine.
+
+Browser tests run with `navigator.webdriver` set, so fights resolve instantly (the old dice roll) unless a test sets `window.__brawlTest` (see `t57`).

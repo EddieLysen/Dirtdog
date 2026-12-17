@@ -29,6 +29,7 @@ function newState() {
       mansion: emptyInv(10),
       lot: emptyInv(6),
       clear: emptyInv(8),
+      farm: emptyInv(24),
     },
     chests: {
       alley: emptyInv(36),
@@ -132,6 +133,7 @@ function newState() {
     courtDebt: 0,
     buffs: {},
     side: {
+      teal: { st: -1 },
       candy: { st: -1 },
       vipers: { st: -1, beat: [] },
       heist: { st: -1, k: 0 },

@@ -110,6 +110,27 @@ if (
   devTools();
 
 window.__g = {
+  tavRegister,
+  trivia,
+  TRIVIA,
+  genTalk,
+  sq,
+  HARD,
+  HOME,
+  potAct,
+  labMenu,
+  farmMenu,
+  potSets,
+  get BR() {
+    return BR;
+  },
+  brEnd,
+  quickFights,
+  fight,
+  arcadePlay,
+  get ARC() {
+    return ARC;
+  },
   save,
   saveText,
   storeBackup,

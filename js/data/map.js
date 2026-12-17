@@ -750,3 +750,8 @@ const GATE_INFO = {
 const gateOpen = (id) => (id === 'hill' ? S.unlock.hill && drip() >= 6 : !!S.unlock[id]);
 const solids = [];
 const addSolid = (x, y, w, h) => solids.push({ x, y, w, h });
+
+// Mesa farm plots (sold behind the Route 9 Diner)
+const FARM_SIGN = { x: 212, y: 48 };
+const FARM_POTS = [];
+for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) FARM_POTS.push([214 + c * 2, 50 + r * 2]);

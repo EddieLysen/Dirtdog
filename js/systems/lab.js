@@ -113,10 +113,14 @@ function labMenu(remote) {
       const need = CHEM[k] || 0,
         lockd = lvl('chem') < need;
       const can = !lockd && h.recipe.every(([it, nn]) => countItem(it) >= nn);
+      const bx = Math.max(
+        1,
+        Math.min(labBatch(remote), ...h.recipe.map(([it, nn]) => Math.floor(countItem(it) / nn))),
+      );
       acts.push(() => {
         if (!h.recipe.every(([it, nn]) => countItem(it) >= nn)) return;
-        if (!useEnergy(8)) return;
-        for (const [it, nn] of h.recipe) removeItem(it, nn);
+        if (!useEnergy(8 + 2 * (bx - 1))) return;
+        for (const [it, nn] of h.recipe) removeItem(it, nn * bx);
         holdGame(
           {
             title: `Cooking ${h.name}`,
@@ -136,14 +140,18 @@ function labMenu(remote) {
               q = 'Sloppy';
             }
             if (remote) n = Math.max(1, n - 1);
+            n *= bx;
             giveItem('hd_' + k, n, remote ? undefined : S.scene);
-            S.min += 60;
-            gainXP('chem', 25 + (q === 'Perfect' ? 10 : 0));
+            S.min += 60 + 15 * (bx - 1);
+            gainXP('chem', Math.round((25 + (q === 'Perfect' ? 10 : 0)) * (1 + 0.6 * (bx - 1))));
+            if (bx > 1) S.stats.bigBatches = (S.stats.bigBatches || 0) + 1;
             S.stats.made = (S.stats.made || 0) + n;
             S.stats.madeBy = S.stats.madeBy || {};
-            S.stats.madeBy[k] = (S.stats.madeBy[k] || 0) + 1;
+            S.stats.madeBy[k] = (S.stats.madeBy[k] || 0) + bx;
             if (q === 'Perfect') S.stats.perfectCooks = (S.stats.perfectCooks || 0) + 1;
-            let heat = h.fumes ? Math.round((remote ? 2 : 4) * (lvl('chem') >= 5 ? 0.5 : 1)) : 0;
+            let heat = h.fumes
+              ? Math.round((remote ? 2 : 4) * (lvl('chem') >= 5 ? 0.5 : 1) * Math.sqrt(bx))
+              : 0;
             if (heat) S.heat = clamp(S.heat + heat, 0, 100);
             toast(
               `${q} batch (${Math.round(sc * 100)}% steady): ${n} ${h.name}${remote ? " after Sly's cut" : ''}.${heat ? ` Fumes: heat +${heat}.` : ''}`,
@@ -153,13 +161,50 @@ function labMenu(remote) {
           },
         );
       });
-      return `<div class="item"><img class="ic" src="${icon('hd_' + k)}" alt=""><div><b>${h.name}</b> <span class="k">× ${h.make}${remote ? ' (−1 for Sly)' : ''}</span><br><span class="k">Needs ${h.recipe.map(([it, nn]) => `${nn} ${ITEMS[it].name} (have ${countItem(it)})`).join(' + ')}. 1 hour, 8 energy. A perfect cook adds +1.</span></div><button class="mini" data-a="${acts.length - 1}" ${can ? '' : 'disabled'}>${lockd ? `Chemist Lv ${need}` : 'Cook'}</button></div>`;
+      return `<div class="item"><img class="ic" src="${icon('hd_' + k)}" alt=""><div><b>${h.name}</b> <span class="k">× ${h.make}${remote ? ' (−1 for Sly)' : ''}</span><br><span class="k">Needs ${h.recipe.map(([it, nn]) => `${nn} ${ITEMS[it].name} (have ${countItem(it)})`).join(' + ')} per batch. A perfect cook adds +1 per batch.${bx > 1 ? ` <b>Cooks ${bx} batches at once</b> (${60 + 15 * (bx - 1)} min, ${8 + 2 * (bx - 1)} energy).` : ''}</span></div><button class="mini" data-a="${acts.length - 1}" ${can ? '' : 'disabled'}>${lockd ? `Chemist Lv ${need}` : bx > 1 ? `Cook ×${bx}` : 'Cook'}</button></div>`;
     })
     .join('');
+  const tier = S.labTier || 0,
+    up =
+      !remote && tier < 2
+        ? tier === 0
+          ? {
+              l: 'Install a lab rig: cook up to 5 batches at once ($8,000 clean, Chemist 3)',
+              c: 8000,
+              cred: 0,
+              lv: 3,
+            }
+          : {
+              l: 'Install an industrial still: up to 10 batches ($40,000 clean + 10 Cred, Chemist 6)',
+              c: 40000,
+              cred: 10,
+              lv: 6,
+            }
+        : null;
+  const lbtn = up
+    ? [
+        {
+          l: up.l,
+          dis: S.clean < up.c || S.cred < up.cred || lvl('chem') < up.lv,
+          f: () => {
+            S.clean -= up.c;
+            S.cred -= up.cred;
+            S.labTier = tier + 1;
+            toast(
+              tier === 0
+                ? 'Lab rig installed. Up to 5 batches at once.'
+                : 'Industrial still installed. Up to 10 batches at once.',
+              'lvl',
+            );
+            labMenu(remote);
+          },
+        },
+      ]
+    : [];
   openModal(
     remote ? "Sly's back room" : 'Lab bench',
-    `<p class="k">Each batch is a short heat-control game. Hold to heat, release to cool, stay in the green. Cooking trains your Chemist skill, which unlocks harder recipes (Black Tar Lv 2, Blue Glass Lv 3, Pink Lace Lv 4).</p>${rows || '<p>Nothing to process yet.</p>'}`,
-    [closeBtn],
+    `<p class="k"><b>Batch size: up to ${labBatch(remote)}.</b> ${remote ? "Sly's room only runs one batch at a time." : 'Chemist 2 unlocks 3 at once; a lab rig 5; an industrial still 10.'} One minigame covers the whole run, so a sloppy cook on a big batch hurts.</p><p class="k">Each batch is a short heat-control game. Hold to heat, release to cool, stay in the green. Cooking trains your Chemist skill, which unlocks harder recipes (Black Tar Lv 2, Blue Glass Lv 3, Pink Lace Lv 4).</p>${rows || '<p>Nothing to process yet.</p>'}`,
+    [...lbtn, closeBtn],
     acts,
   );
 }
