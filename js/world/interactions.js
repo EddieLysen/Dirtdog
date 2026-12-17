@@ -47,6 +47,7 @@ function getInteractable() {
     hid = held() ? held().id : null;
   decorInteract(consider);
   petInteract(consider);
+  serviceInteract(consider);
   for (const [loc, pos, arr] of potSets())
     pos.forEach(([tx, ty], i) => {
       const p = arr[i];

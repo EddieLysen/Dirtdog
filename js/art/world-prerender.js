@@ -369,7 +369,25 @@ function drawBuilding(b) {
     whl = shade(wl, 0.12);
   R(x, y, w, h, wl);
   const sty = b.style || 'brick';
-  if (sty === 'mansion') {
+  if (sty === 'court') {
+    R(x, y + 11, w, 6, shade(wl, 0.1));
+    R(x, y + 16, w, 1, wd);
+    for (let i = 6; i < w - 6; i += 13) {
+      R(x + i, y + 18, 7, h - 24, '#f2ece0');
+      R(x + i, y + 18, 2, h - 24, '#ffffff');
+      R(x + i + 5, y + 18, 2, h - 24, '#c8c0b0');
+      R(x + i - 1, y + 17, 9, 2, '#e8e0d0');
+      R(x + i - 1, y + h - 7, 9, 2, '#e8e0d0');
+    }
+    R(x - 3, y + h - 5, w + 6, 5, '#c8c0b0');
+    R(x - 3, y + h - 5, w + 6, 1, '#e8e0d0');
+    R(x - 2, y + h - 3, w + 4, 1, '#a8a090');
+    const cx = x + w / 2;
+    R(cx - 1, y + 2, 2, 8, '#e8c040');
+    R(cx - 7, y + 3, 14, 1, '#e8c040');
+    R(cx - 8, y + 4, 4, 3, '#e8c040');
+    R(cx + 4, y + 4, 4, 3, '#e8c040');
+  } else if (sty === 'mansion') {
     for (let j = 13; j < h; j += 3) R(x, y + j, w, 1, wd);
   } else if (sty === 'industrial') {
     for (let i = 0; i < w; i += 3) R(x + i, y + 12, 1, h - 12, wd);
@@ -387,7 +405,7 @@ function drawBuilding(b) {
       const off = (j / 4) % 2 ? 4 : 0;
       for (let i = off; i < w; i += 8) R(x + i, y + j + 1, 1, 3, wd);
     }
-  if (sty !== 'mansion')
+  if (sty !== 'mansion' && sty !== 'court')
     for (let k = 0; k < (w * h) / 60; k++) {
       const px = Math.floor(hash(b.x, k, 3) * w),
         py = 12 + Math.floor(hash(b.y, k, 4) * (h - 12));
@@ -428,6 +446,7 @@ function drawBuilding(b) {
       if (wx > x + w - 12) break;
       if (b.door && Math.abs(wx + 3 - (b.door.x * T + 8)) < 12 && wy > y + h - 34) continue;
       if (b.big && wy < y + 50 && wx > x + w / 2 - 70 && wx < x + w / 2 + 62) continue;
+      if (sty === 'court') continue;
       if (sty === 'boarded') {
         const br = hash(wx, wy, 15);
         R(wx - 1, wy - 1, 9, 12, wm);

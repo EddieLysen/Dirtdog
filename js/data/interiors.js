@@ -1,4 +1,39 @@
 'use strict';
+// People in the courthouse (js/life/courthouse.js)
+const COURT_TOWN0 = { x: 25, y: 38 };
+const LK_JUDGE = {
+  id: 'judge',
+  skin: '#a86a48',
+  hair: '#c8c8d0',
+  style: 'bun',
+  top: '#1a1418',
+  ts: 'jacket',
+  inner: '#f2ece0',
+  pants: '#1a1418',
+  shoes: '#1a1418',
+};
+const LK_BAILIFF = {
+  id: 'bailiff',
+  skin: '#e0a982',
+  hair: '#3a2a22',
+  style: 'buzz',
+  top: '#5a6a4a',
+  ts: 'tee',
+  inner: '#5a6a4a',
+  pants: '#3a3a42',
+  shoes: '#1a1418',
+};
+const LK_CLERK = {
+  id: 'clerk',
+  skin: '#c98a6a',
+  hair: '#6a3a1a',
+  style: 'long',
+  top: '#8a6aa8',
+  ts: 'tee',
+  inner: '#8a6aa8',
+  pants: '#3a3a4a',
+  shoes: '#1a1418',
+};
 // ---------- INTERIORS ----------
 const TEAL = {
   id: 'teal',
@@ -12,6 +47,39 @@ const TEAL = {
   shoes: '#1a1418',
 };
 const INTERIORS = {
+  court: {
+    name: 'Department 12',
+    w: 16,
+    h: 11,
+    floor: 'wood',
+    wall: '#5a4434',
+    exit: 7,
+    town: COURT_TOWN0,
+    windows: [2, 13],
+    pots: [],
+    furn: [
+      ['seal', 7.2, 0.2],
+      ['flag', 2.6, 0.9],
+      ['flag', 12.6, 0.9],
+      ['bench', 5, 1.4, 6],
+      ['stand', 11.6, 2.6],
+      ['table', 3, 4.6],
+      ['table', 10, 4.6],
+      ['pews', 1, 6.6, 6],
+      ['pews', 9, 6.6, 6],
+      ['clerk', 0.4, 3.6],
+      ['plant', 14.6, 9.4],
+    ],
+    spots: [
+      { x: 8, y: 3.8, r: 30, label: 'Approach the bench', fn: () => courtHearing() },
+      { x: 1.4, y: 4.6, r: 22, label: "Clerk's window", fn: () => clerkMenu() },
+    ],
+    npcs: [
+      { look: LK_JUDGE, x: 8, y: 1.9 },
+      { look: LK_BAILIFF, x: 13.6, y: 4.4 },
+      { look: LK_CLERK, x: 0.9, y: 3.2 },
+    ],
+  },
   tavern: {
     name: "Teal's Tavern",
     w: 16,

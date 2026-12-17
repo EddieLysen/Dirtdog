@@ -173,6 +173,10 @@ function drawHUD() {
   const sq = typeof sideCurrent === 'function' ? sideCurrent() : null;
   if (sq) q += row(`Side · ${sq.q.t}`, 'var(--cyan)', sq.s.t, sq.s.d);
   {
+    const sv = serviceRow();
+    if (sv) q += row(sv.t, '#c03a3a', `${S.cserv.done}/${S.cserv.need} bags`, sv.d);
+  }
+  {
     const bs = bigScore();
     if (bs)
       q += row(
