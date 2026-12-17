@@ -102,7 +102,8 @@ $('helpX').onclick = () => {
     return [((e.clientX - r.left) * TW) / r.width, ((e.clientY - r.top) * TH) / r.height];
   };
   c.addEventListener('mousemove', (e) => {
-    if (TB) TB.mouse = pos(e);
+    // ignore the mouse event a phone fakes after a tap, or the bet label sticks
+    if (TB && !(TB.touchT && performance.now() - TB.touchT < 800)) TB.mouse = pos(e);
   });
   c.addEventListener('mouseleave', () => {
     if (TB) TB.mouse = null;
