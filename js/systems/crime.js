@@ -149,31 +149,47 @@ function fightOdds(diff) {
 }
 function fight(en, cb) {
   const { w, c } = fightOdds(en.diff);
+  const won = () => {
+    S.stats.fightsWon = (S.stats.fightsWon || 0) + 1;
+    gainXP('hustle', 12 + Math.round(en.diff * 40));
+    addRep(2);
+    if (w.n === 'Pistol') {
+      S.heat = clamp(S.heat + 15, 0, 100);
+      toast('The shot echoes down the block. Heat +15.', 'bad');
+    }
+    cb('win');
+  };
+  const lost = () => {
+    const l = Math.min(2000, Math.floor(S.dirty * 0.2));
+    S.dirty -= l;
+    S.energy = Math.max(0, S.energy - 25);
+    S.stats.fightsLost = (S.stats.fightsLost || 0) + 1;
+    toast(`You lost the fight${l ? ` and ${fmt(l)} dirty` : ''}. Energy -25.`, 'bad');
+    cb('lose');
+  };
+  const quick = quickFights();
   const btns = [
     {
-      l: `Fight (${Math.round(c * 100)}%)`,
+      l: quick
+        ? `Fight (${Math.round(c * 100)}%)`
+        : `Fight (${c >= 0.7 ? "you're favored" : c >= 0.45 ? 'even fight' : c >= 0.25 ? 'tough' : 'very tough'})`,
       f: () => {
         closeModal();
         S.energy = Math.max(0, S.energy - 10);
-        sfx('whiff');
-        setTimeout(() => sfx('punch'), 120);
-        if (rnd() < c) {
-          S.stats.fightsWon = (S.stats.fightsWon || 0) + 1;
-          gainXP('hustle', 12 + Math.round(en.diff * 40));
-          addRep(2);
-          if (w.n === 'Pistol') {
-            S.heat = clamp(S.heat + 15, 0, 100);
-            toast('The shot echoes down the block. Heat +15.', 'bad');
-          }
-          cb('win');
-        } else {
-          const l = Math.min(2000, Math.floor(S.dirty * 0.2));
-          S.dirty -= l;
-          S.energy = Math.max(0, S.energy - 25);
-          S.stats.fightsLost = (S.stats.fightsLost || 0) + 1;
-          toast(`You lost the fight${l ? ` and ${fmt(l)} dirty` : ''}. Energy -25.`, 'bad');
-          cb('lose');
+        if (quick) {
+          sfx('whiff');
+          setTimeout(() => sfx('punch'), 120);
+          if (rnd() < c) won();
+          else lost();
+          return;
         }
+        brawl(en, c, w, (res) => {
+          if (res === 'win') won();
+          else if (res === 'ran') {
+            toast('You got away.', 'good');
+            cb('ran');
+          } else lost();
+        });
       },
     },
   ];
@@ -218,7 +234,7 @@ function fight(en, cb) {
   openModal(
     en.name,
     `<div class="dlg">${en.look ? `<img class="por" alt="" src="${charSprite(en.look, 'down', 0).toDataURL()}">` : ''}<div><p style="font-size:18px;margin:0">${en.line}</p>
-    <p class="k" style="margin-top:10px">Fighting with: <b>${w.n}</b> (power ${w.p}). ${hasT('t_fang') ? 'Viper Fang +10%. ' : ''}${S.energy < 15 ? "You're exhausted (-10%). " : ''}Losing costs energy and some dirty cash.</p></div></div>`,
+    <p class="k" style="margin-top:10px">Fighting with: <b>${w.n}</b> (power ${w.p}). ${hasT('t_fang') ? 'Viper Fang +10%. ' : ''}${S.energy < 15 ? "You're exhausted (-10%). " : ''}Losing costs energy and some dirty cash.${quick ? '' : '<br><b>Controls:</b> A/D move, J or Space jab, K heavy hit, L or Shift block, S dodge' + (en.run !== false ? ', Esc run' : '') + '. Three quick jabs make a combo.'}</p></div></div>`,
     btns,
   );
   if (!en.run && !en.leave && !en.rob) lockModal = true;

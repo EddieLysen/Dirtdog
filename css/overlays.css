@@ -1,0 +1,45 @@
+#arc {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 3, 10, 0.92);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 80;
+}
+.arcbox {
+  background: #1a1420;
+  border: 6px solid #3a2a5a;
+  border-radius: 14px;
+  padding: 12px;
+  box-shadow: 0 0 40px #ff4fd855;
+  text-align: center;
+}
+#arcc {
+  height: min(82vh, 640px);
+  image-rendering: pixelated;
+  display: block;
+  background: #05040c;
+}
+.arch {
+  color: #b8a8d8;
+  font:
+    700 12px Nunito,
+    sans-serif;
+  margin-top: 6px;
+}
+
+#brw {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 3, 10, 0.88);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 80;
+}
+#brc {
+  width: min(92vw, 960px);
+  image-rendering: pixelated;
+  display: block;
+}
