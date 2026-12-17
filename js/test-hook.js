@@ -115,6 +115,10 @@ if (
 
 window.__g = {
   copSees,
+  navTarget,
+  celebrate,
+  celLevel,
+  navFrame,
   runMenu,
   runStart,
   runEnter,
