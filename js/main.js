@@ -53,6 +53,7 @@ function begin() {
   if (S.boardDay !== S.day) genBoard();
   hotSig = '';
   last = performance.now();
+  lastSaved = CLOUD ? cloudSave : localStorage.getItem('g2g_save');
 }
 function startNew() {
   S = newState();
@@ -329,7 +330,11 @@ if (CLOUD) {
     lockModal = true;
   };
   Cloud.onTakeover = () => takeover('This game was just opened on another device or tab.');
-  Cloud.onConflict = () => takeover('A newer save from another device reached the cloud first.');
+  Cloud.onConflict = () =>
+    takeover(
+      'A newer save from another device reached the cloud first. Your progress here was kept as your backup save.',
+    );
+  Cloud.onError = () => toast("The cloud didn't accept that save. Export your save to keep a copy.", 'bad');
   $('btnSignIn').onclick = async () => {
     try {
       if (await Cloud.signIn()) await afterSignIn();
@@ -372,4 +377,16 @@ $('btnLoad').onclick = () => {
     );
   }
 };
+// Save when the player switches away or closes the tab, so progress since the last sleep or
+// cutscene isn't lost (phones often kill a backgrounded tab). Skipped when nothing changed.
+// If the stored save changed since this page last saved (an import, another tab), it's left alone.
+function saveOnLeave() {
+  if (!running || !S) return;
+  const stored = CLOUD ? cloudSave : localStorage.getItem('g2g_save');
+  if (stored === lastSaved && JSON.stringify(S) !== stored) save();
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') saveOnLeave();
+});
+addEventListener('pagehide', saveOnLeave);
 requestAnimationFrame(frame);

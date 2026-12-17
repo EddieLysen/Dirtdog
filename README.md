@@ -35,7 +35,9 @@ Each release has patch notes: on the title screen, in the pause menu and at [/pa
 
 ## Saves
 
-Progress is saved in the browser (localStorage key `g2g_save`), not in the file. Updating the game files keeps everyone's progress as long as they open it at the same address in the same browser. Older saves are migrated automatically and backed up first (`g2g_save_backup`).
+Players sign in with Google and their progress is saved to their account in Firestore, so one game carries across devices. A save left in the browser from before cloud saves (localStorage key `g2g_save`) moves into the account on first sign-in. The game saves at the end of each day, after cutscenes and story steps, and whenever the tab is hidden or closed. A copy of the game opened from disk has no cloud and saves in the browser instead.
+
+How saves are stored: [docs/firebase-setup.md](docs/firebase-setup.md). What's in a save: [docs/save-format.md](docs/save-format.md).
 
 Use **Save and quit** in the Esc menu to save and go back to the title screen. Save files and save codes (export/import) were removed once saves moved to the player's Google account.
 

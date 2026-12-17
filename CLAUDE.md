@@ -49,7 +49,7 @@ Staging runs on the same origin as the live game, so the workflow renames the de
 
 ## Standing rules
 
-- Never break existing saves: `fromSave()` merges old saves into `newState()`, so add new state fields to `newState()` and migrate anything that changes shape.
+- Never break existing saves: `fromSave()` merges old saves into `newState()` at every depth, so add new state fields to `newState()` and migrate anything that changes shape. Keep `docs/save-format.md` up to date when you add or change a top-level save field.
 - Don't rename places or people Eddie has named (Boone's, Michael's, Logan's, Jeret's Laundry, Adel's Exchange, Megan's, Sterling).
 - Keep minigames as hard as they are unless asked; smooth them, don't make them easier.
 - Keep the economy grindy and cross-skill gated.

@@ -1,7 +1,20 @@
 {
   "indexes": [],
   "fieldOverrides": [
-    { "collectionGroup": "saves", "fieldPath": "data", "indexes": [] },
-    { "collectionGroup": "players", "fieldPath": "ui", "indexes": [] }
+    {
+      "collectionGroup": "saves",
+      "fieldPath": "data",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "players",
+      "fieldPath": "ui",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "dev_players",
+      "fieldPath": "ui",
+      "indexes": []
+    }
   ]
 }

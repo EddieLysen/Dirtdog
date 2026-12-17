@@ -151,6 +151,17 @@ function newState() {
     dev: null,
   };
 }
+// Copy a save over the defaults from newState(). Plain objects are merged at every depth, so a
+// field added to newState() anywhere gets its default in older saves. Arrays and other values
+// are taken from the save as they are.
+const isPlainObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
+function mergeDefaults(d, v) {
+  for (const k in v) {
+    if (isPlainObj(d[k]) && isPlainObj(v[k])) mergeDefaults(d[k], v[k]);
+    else d[k] = v[k];
+  }
+  return d;
+}
 function fromSave(saved) {
   const s = newState();
   if (saved && !saved.capsV && saved.xp) {
@@ -164,18 +175,7 @@ function fromSave(saved) {
     saved.legacyLv = L;
     saved.capsV = 1;
   }
-  for (const k in saved) {
-    if (
-      s[k] &&
-      typeof s[k] === 'object' &&
-      !Array.isArray(s[k]) &&
-      saved[k] &&
-      typeof saved[k] === 'object' &&
-      !['chests', 'plants'].includes(k)
-    )
-      Object.assign(s[k], saved[k]);
-    else s[k] = saved[k];
-  }
+  mergeDefaults(s, saved);
   if (!saved.inv) {
     // migrate v2 save
     s.inv = emptyInv(36);
@@ -256,8 +256,10 @@ function fromSave(saved) {
 // Saves go to Firestore when Cloud is on (see the CLOUD SAVES script above), else to localStorage.
 const CLOUD = !!(window.Cloud && Cloud.enabled);
 let cloudSave = null; // the last save text read from or written to the cloud
+let lastSaved = null; // the save text this page last loaded or wrote (see saveOnLeave in main.js)
 function save() {
   const t = JSON.stringify(S);
+  lastSaved = t;
   if (CLOUD) {
     cloudSave = t;
     return Cloud.save(t, S.day);
