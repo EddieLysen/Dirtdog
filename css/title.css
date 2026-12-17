@@ -43,3 +43,31 @@
   color: #c9a8d8;
   font-size: 17px;
 }
+#title .in > div {
+  flex-wrap: wrap;
+}
+/* Short screens (a phone on its side): smaller text, and scroll if it still doesn't fit */
+@media (max-height: 560px) {
+  #title {
+    align-items: flex-start;
+    overflow-y: auto;
+  }
+  #title .in {
+    padding: 12px 20px;
+    margin: auto;
+  }
+  #title h1 {
+    font-size: 40px;
+  }
+  #title .tag {
+    margin-bottom: 8px;
+  }
+  #title p {
+    font-size: 14px;
+    line-height: 1.4;
+    margin: 6px 0;
+  }
+  #title .sub {
+    font-size: 13px;
+  }
+}

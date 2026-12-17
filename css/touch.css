@@ -1,0 +1,293 @@
+/* Touch controls (js/ui/touch.js). Only applies when body has .touch. */
+#tc,
+#tStrip,
+#tSheet,
+#tClose,
+#tRotate {
+  display: none;
+}
+body.touch {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
+}
+body.touch #c {
+  touch-action: none;
+}
+body.touch #help,
+body.touch #hudTog,
+body.touch #qTog,
+body.touch #prompt kbd {
+  display: none !important;
+}
+
+/* HUD: collapsed to a strip; tap it for the full panels over a dark sheet */
+body.touch:not(.t-hud) #hud,
+body.touch:not(.t-hud) #quests,
+body.touch:not(.t-hud) #clock {
+  display: none !important;
+}
+body.touch.t-play #tStrip {
+  display: flex;
+}
+#tStrip {
+  position: fixed;
+  z-index: 8;
+  left: 50%;
+  top: max(6px, env(safe-area-inset-top));
+  transform: translateX(-50%);
+  gap: 12px;
+  align-items: baseline;
+  padding: 6px 14px;
+  font: 700 14px var(--ui);
+  white-space: nowrap;
+  touch-action: none;
+}
+#tStrip b {
+  font-weight: 900;
+  font-size: 16px;
+}
+#tStrip .more {
+  color: var(--wood2);
+}
+body.touch.t-hud #tSheet {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: #140c14d9;
+}
+#tSheetX {
+  position: absolute;
+  right: max(12px, env(safe-area-inset-right));
+  top: 10px;
+}
+body.touch.t-hud #hud,
+body.touch.t-hud #clock,
+body.touch.t-hud #quests {
+  display: block !important;
+  z-index: 41;
+  top: 58px;
+  max-height: calc(100vh - 70px);
+  overflow-y: auto;
+  pointer-events: auto;
+}
+body.touch.t-hud #hud {
+  left: max(12px, env(safe-area-inset-left));
+}
+body.touch.t-hud #clock {
+  left: calc(max(12px, env(safe-area-inset-left)) + 252px);
+  right: auto;
+}
+body.touch.t-hud #quests {
+  right: max(12px, env(safe-area-inset-right));
+}
+
+/* Controls */
+body.touch.t-play #tc {
+  display: block;
+}
+#tStick {
+  position: fixed;
+  z-index: 8;
+  left: max(18px, env(safe-area-inset-left));
+  bottom: 18px;
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  background: #140c1466;
+  border: 3px solid #e8d4b088;
+  touch-action: none;
+}
+#tStick i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 54px;
+  height: 54px;
+  margin: -27px 0 0 -27px;
+  border-radius: 50%;
+  background: #e8d4b0dd;
+  border: 3px solid var(--wood2);
+  pointer-events: none;
+}
+#tBtns {
+  position: fixed;
+  z-index: 8;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: 112px;
+  display: flex;
+  gap: 6px;
+}
+.tkey {
+  min-width: 52px;
+  min-height: 44px;
+  padding: 0 10px;
+  font: 800 14px var(--ui);
+  touch-action: none;
+}
+#tUse {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: 16px;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  font-size: 18px;
+}
+/* Phone hotbar: smaller slots between the stick and Use; swipe it sideways if it doesn't fit */
+body.phone #hotbar {
+  bottom: 8px;
+  padding: 5px;
+  max-width: calc(100vw - 2 * max(152px, env(safe-area-inset-left) + 134px));
+  overflow-x: auto;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+body.phone #hotbar .slot {
+  flex: none;
+  width: 38px;
+  height: 38px;
+}
+body.phone.t-modal #hotbar,
+body.phone.t-hud #hotbar {
+  display: none;
+}
+body.phone #prompt {
+  bottom: 62px;
+}
+body.phone #toasts {
+  bottom: 110px;
+}
+
+/* A close button for any open menu (phones have no Esc key) */
+body.touch.t-modal #tClose {
+  display: block;
+  position: fixed;
+  z-index: 70;
+  right: max(10px, env(safe-area-inset-right));
+  top: 8px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font: 900 26px var(--ui);
+  border-radius: 50%;
+}
+
+/* Phones: landscape only */
+@media (orientation: portrait) {
+  body.phone #tRotate {
+    display: flex;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    background: #140c14;
+  }
+}
+#tRotate .pnl {
+  padding: 22px 26px;
+  text-align: center;
+  font-size: 16px;
+}
+#tRotate b {
+  display: block;
+  font: 900 22px var(--ui);
+  margin-bottom: 6px;
+}
+
+/* The in-game phone turns sideways to fit a landscape screen */
+body.phone .ph-body {
+  height: calc(100vh - 16px);
+  aspect-ratio: auto;
+  width: min(720px, calc(100vw - 130px));
+  border-radius: 30px;
+  padding: 8px;
+}
+body.phone .ph-scr {
+  border-radius: 22px;
+}
+body.phone .ph-notch,
+body.phone .ph-bar-home,
+body.phone .ph-btn {
+  display: none;
+}
+body.phone .ph-status {
+  height: 30px;
+  padding-top: 8px;
+}
+body.phone .ph-clock {
+  font-size: 34px;
+  margin-top: 0;
+}
+body.phone .ph-clock small {
+  font-size: 14px;
+}
+body.phone .ph-date {
+  font-size: 12px;
+}
+body.phone .ph-wid {
+  display: none;
+}
+body.phone .ph-grid {
+  grid-template-columns: repeat(8, 1fr);
+  gap: 10px 4px;
+  padding: 10px 14px 0;
+}
+body.phone .ph-sq {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+}
+body.phone .ph-sq svg {
+  width: 28px;
+  height: 28px;
+}
+body.phone .ph-dock {
+  margin: auto 12px 8px;
+  padding: 6px 8px;
+}
+body.phone.t-hud #quests {
+  left: calc(max(12px, env(safe-area-inset-left)) + 462px);
+  width: auto;
+}
+
+/* Casino tables on a phone: table on the left, controls in a column on the right */
+body.phone #tbl {
+  flex-direction: row;
+  gap: 8px;
+  padding: 6px max(8px, env(safe-area-inset-right)) 6px max(8px, env(safe-area-inset-left));
+}
+body.phone #tblc {
+  width: min(calc(100vw - 250px), calc((100vh - 16px) * 960 / 510));
+  border-width: 2px;
+}
+body.phone #tblbar {
+  width: 220px;
+  flex-wrap: nowrap;
+  flex: none;
+  max-height: calc(100vh - 12px);
+  overflow-y: auto;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px 10px 10px;
+  font-size: 13px;
+}
+body.phone #tblbar > * {
+  flex: none;
+}
+body.phone #tblbar .tl,
+body.phone #tblbar .tr {
+  min-width: 0;
+  align-items: flex-start;
+  text-align: left;
+}
+body.phone.t-table #tClose {
+  display: none;
+}
+body.touch #tblbar kbd {
+  display: none;
+}

@@ -4,7 +4,7 @@ let running = false;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  if (running && !modalOpen) update(dt);
+  if (running && !modalOpen && !touchBlocked()) update(dt);
   if (running) csTick();
   if (running) {
     render();
@@ -17,9 +17,9 @@ function frame(now) {
       pr.dataset.l = '';
       pr.textContent =
         fishing.phase === 'wait'
-          ? 'Waiting for a bite... (E to reel in)'
+          ? `Waiting for a bite... (${TOUCH ? 'Reel' : 'E'} to reel in)`
           : fishing.phase === 'bite'
-            ? '! BITE! Press E now!'
+            ? `! BITE! ${TOUCH ? 'Tap Reel' : 'Press E'} now!`
             : 'Keep the fish in the green bar!';
     } else if (it) {
       pr.style.display = 'block';
@@ -33,6 +33,7 @@ function frame(now) {
       pr.dataset.l = '';
     }
   }
+  touchTick();
   requestAnimationFrame(frame);
 }
 function begin() {
