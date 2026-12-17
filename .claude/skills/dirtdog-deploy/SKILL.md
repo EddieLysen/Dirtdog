@@ -1,6 +1,6 @@
 ---
 name: dirtdog-deploy
-description: Use when shipping a Dirtdogs change - branching, opening a PR into dev, checking the staging copy at /Dirtdog/dev/, adding a changeset, cutting a versioned release with patch notes from dev to main, redeploying, rolling back, or fixing a failed Pages deploy.
+description: Use when shipping a Dirtdogs change - branching, opening a PR into dev, checking the staging copy at /Dirtdog/dev/, adding a changeset, cutting a versioned release with patch notes (merging the release PR ships it to main), redeploying, rolling back, or fixing a failed Pages deploy.
 ---
 
 # Shipping Dirtdogs
@@ -8,7 +8,7 @@ description: Use when shipping a Dirtdogs change - branching, opening a PR into 
 ```
 feature branch ──PR──▶ dev ──auto──▶ staging  https://eddielysen.github.io/Dirtdog/dev/
                         │
-                        └──release PR (version + patch notes)──▶ main ──auto──▶ live  https://eddielysen.github.io/Dirtdog/
+                        └──merge release PR (version + patch notes) ──tests pass──▶ auto: dev → main ──▶ live  https://eddielysen.github.io/Dirtdog/
 ```
 
 `dev` is the integration branch and is treated as deployed: anything merged there is public at
@@ -87,26 +87,39 @@ Fishing at night now catches eels at the pier, and the Kingfisher rod lands them
    bot then refreshes the release PR. If the release PR is missing after a push to `dev`, check
    the Release PR run in Actions ("not permitted to create or approve pull requests" means the
    repo setting below is off; re-run with `gh workflow run release-pr.yml --ref dev`).
-3. Merging it decides that a version is cut, so a person merges it, or Claude when the person
-   asks. Tests and the Changeset check don't run on bot-made PRs (GitHub doesn't trigger
-   workflows from them); the PR only touches the version, `CHANGELOG.md`, `.changeset/` and the
-   generated notes, and the full suite runs on the `dev` push after the merge, so check that
-   run is green. Then check the new version and Patch notes on
-   https://eddielysen.github.io/Dirtdog/dev/ (title screen and pause menu).
-4. Always merge the open release PR into `dev` first. If you skip it, the changes on `dev` go live
-   under the old version number, with no patch notes and no GitHub release.
-   Then open the release PR from `dev` to `main`, titled `Release vX.Y.Z`, with that version's notes in
-   the body: `gh pr create --base main --head dev --title "Release vX.Y.Z"`. Only one at a time;
-   if one is open, update it instead.
-5. Tests must pass. A person (Rusty or Eddie) merges it; Claude never merges into `main`.
-6. `deploy-pages.yml` deploys live and, if `vX.Y.Z` has no tag yet, tags it and creates the GitHub
-   release with that version's notes. Open https://eddielysen.github.io/Dirtdog/ and check the game
-   loads, an existing save continues, the version shows on the title screen, and /wiki/ and
-   /patch-notes/ open.
+3. **Merging the release PR is the go-live step**, so check staging first: everything in it is
+   already on https://eddielysen.github.io/Dirtdog/dev/. A person (Rusty or Eddie) merges it.
+   Claude merges it only when a person asks in so many words, because it ships to players.
+   Tests and the Changeset check don't run on bot-made PRs (GitHub doesn't trigger workflows
+   from them); the PR only touches the version, `CHANGELOG.md`, `.changeset/` and the
+   generated notes.
+4. After the merge it's automatic. Nobody opens a `dev` → `main` PR:
+   - **Tests** run on the `dev` push.
+   - When they pass, **Ship release** (`.github/workflows/ship.yml`) sees that `dev`'s version
+     isn't live yet. It merges the tested commit into `main` ("Release vX.Y.Z") and runs
+     **Deploy to GitHub Pages** (`gh workflow run`, because a push made with the workflow token
+     doesn't start other workflows).
+   - The deploy publishes live, tags `vX.Y.Z` and creates the GitHub release.
+5. About 5 minutes later, check https://eddielysen.github.io/Dirtdog/: the game loads, an existing
+   save continues, the new version shows on the title screen, and /wiki/ and /patch-notes/
+   open. Also check that the release exists under GitHub → Releases.
 
-A push to `main` that doesn't change the version (an urgent fix with no release PR) still
-deploys but makes no new release; avoid it, and give the fix a changeset anyway so the next
-release lists it. One-time repo setting: Settings → Actions → General → "Allow GitHub Actions to
+If something goes wrong:
+- **Tests fail after the merge:** nothing ships. Fix it with a normal PR into `dev`; the next
+  green test run on `dev` ships the release (Ship release checks "is dev's version live?",
+  not "was this the release merge?").
+- **Ship release says dev doesn't merge cleanly into main:** someone changed `main` directly.
+  Open a `dev` → `main` PR, fix the conflict, and have a person merge it. The deploy still tags
+  and releases.
+- **Deploy fails with an artifact error** ("No artifacts named github-pages" or "Multiple
+  artifacts"): that's a GitHub hiccup. Start a fresh run with
+  `gh workflow run deploy-pages.yml --ref main`. Don't use "Re-run failed jobs", because that
+  leaves two artifacts and fails again.
+- **Ship it again by hand:** Actions → Ship release → Run workflow
+  (`gh workflow run ship.yml --ref dev`).
+
+For an urgent fix, ship it as a patch release: a PR into `dev` with a patch changeset, then
+merge the refreshed release PR. Don't push to `main` directly. One-time repo setting: Settings → Actions → General → "Allow GitHub Actions to
 create and approve pull requests".
 
 ## Redeploy, roll back, troubleshoot
@@ -126,5 +139,5 @@ create and approve pull requests".
 
 - Rename the repo, move the game out of the repo root, or change the save key: saves are tied to
   that address and every player would lose progress.
-- Merge into `main`, or deploy `firestore.rules`, without the person's go-ahead. Rules hit the one
+- Merge the release PR, merge into `main`, or deploy `firestore.rules`, without the person's go-ahead. Rules hit the one
   shared Firebase project, dev and live together (`dirtdog-admin` skill).
