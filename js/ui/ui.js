@@ -180,6 +180,10 @@ function drawHUD() {
       `Jenn and Nathan are back Day ${S.fl.away}. Stay out of trouble.`,
     );
   {
+    const pr = packRow();
+    if (pr) q += row('Stash', '#4a8a3a', pr.t, pr.d);
+  }
+  {
     const sv = serviceRow();
     if (sv) q += row(sv.t, '#c03a3a', `${S.cserv.done}/${S.cserv.need} bags`, sv.d);
   }
