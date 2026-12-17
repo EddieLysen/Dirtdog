@@ -15,6 +15,13 @@ body.touch {
 body.touch #c {
   touch-action: none;
 }
+/* No page zoom on touch screens: a quick second tap (Buy chips twice) or a
+   pinch must never zoom the game. manipulation still allows scrolling and
+   sends every tap straight away. Rules above with an id or class (stick,
+   buttons, hotbar) keep their own touch-action: :where() adds no weight. */
+:where(html:has(body.touch), body.touch, body.touch *) {
+  touch-action: manipulation;
+}
 body.touch #help,
 body.touch #hudTog,
 body.touch #qTog,
