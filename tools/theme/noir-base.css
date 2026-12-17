@@ -231,3 +231,14 @@ body.noir .cgbeats i.no:not(#phone *) {
   background: #ff6f9a;
   border-color: #8a2a4a;
 }
+
+/* mastery: skill name, number and one star */
+body.noir .mst:not(#phone *) {
+  background: #171026;
+  border-color: #34284f;
+  color: #a396c4;
+}
+body.noir .mst.on:not(#phone *) {
+  color: #efe8ff;
+  border-color: #6a5420;
+}
