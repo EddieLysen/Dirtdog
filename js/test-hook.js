@@ -110,6 +110,13 @@ if (
   devTools();
 
 window.__g = {
+  courtHearing,
+  courtSummons,
+  clerkMenu,
+  servicePick,
+  startService,
+  goCourt,
+  courtTick,
   tavRegister,
   trivia,
   TRIVIA,
