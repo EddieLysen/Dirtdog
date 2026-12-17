@@ -1,0 +1,46 @@
+rules_version = '2';
+// Gutter to Glory cloud saves. Each player can only touch players/{their uid}.
+// Deploy: firebase deploy --only firestore:rules (see docs/firebase-setup.md)
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function me(uid) { return request.auth != null && request.auth.uid == uid; }
+
+    // Admin whitelist: one doc per admin uid, added by hand in the Firebase console.
+    // Players can check their own entry; nobody can write it from the game.
+    match /admins/{uid} {
+      allow read: if me(uid);
+      allow write: if false;
+    }
+
+    // Profile: email, name, UI settings, lastSeen, and which device is playing.
+    match /players/{uid} {
+      allow read, delete: if me(uid);
+      allow create, update: if me(uid)
+        && request.resource.data.keys().hasOnly(['email', 'name', 'ui', 'lastSeen', 'activeDevice'])
+        && (!('ui' in request.resource.data) || request.resource.data.ui is map);
+    }
+
+    // The live save. rev must go up by exactly one, so a device that missed a
+    // newer save from another device is refused instead of overwriting it.
+    match /players/{uid}/saves/main {
+      allow read, delete: if me(uid);
+      allow create, update: if me(uid)
+        && request.resource.data.keys().hasOnly(['data', 'rev', 'day', 'updatedAt'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 900000
+        && request.resource.data.day is int
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.rev == (resource == null ? 1 : resource.data.rev + 1);
+    }
+
+    // The backup save (previous game, or the one not picked on import).
+    match /players/{uid}/saves/prev {
+      allow read, delete: if me(uid);
+      allow create, update: if me(uid)
+        && request.resource.data.keys().hasOnly(['data', 'day', 'updatedAt'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 900000
+        && request.resource.data.updatedAt == request.time;
+    }
+  }
+}

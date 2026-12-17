@@ -156,6 +156,7 @@ button.rl i{position:absolute;right:-5px;top:-7px;background:#f5c66a;color:#1a10
 .item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:2px dotted #c9a070}
 .item div{flex:1}
 .item b{color:var(--wood2)}
+#cloudSt{position:fixed;right:10px;bottom:6px;z-index:5;font:12px var(--ui);color:#fff;opacity:.45;pointer-events:none;text-shadow:0 1px 2px #000}#cloudSt.offline,#cloudSt.paused{opacity:.9;color:#ffd77a}
 #title{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#4a2a48,#0b0712 70%);z-index:20}
 #title .in{text-align:center;max-width:680px;padding:20px}
 #title h1{font-family:var(--disp);font-weight:700;font-size:64px;line-height:1.05;margin:0 0 10px;color:#ffd77a;letter-spacing:2px;text-shadow:0 4px 0 #b5601c,0 8px 0 #4a2812,0 0 28px #ff4fd8aa}
@@ -208,15 +209,92 @@ button.rl i{position:absolute;right:-5px;top:-7px;background:#f5c66a;color:#1a10
 <div id="phone"><div class="ph-body"><div class="ph-btn b1"></div><div class="ph-btn b2"></div><div class="ph-btn b3"></div><div class="ph-scr"><div class="ph-notch"></div><div id="phScreen"></div><div class="ph-bar-home"></div></div></div></div>
 <div id="cs"><canvas id="csc" width="320" height="180"></canvas><div id="csCard"></div><div id="csSub"><b id="csWho"></b><span id="csTxt"></span></div><div id="csHint">Click or Space to continue · Esc to skip</div></div>
 <div id="modal"><div id="box" class="pnl"><h2 id="mt"></h2><div id="body"></div><div id="foot"></div></div></div>
+<div id="cloudSt"></div>
 <div id="title"><div class="in">
 <h1>GUTTER TO GLORY</h1>
 <p class="tag">a street empire sim</p>
 <p>You're 24. You lost the job, then the lease. Jenn and your son Nathan are squeezed into a tiny rental at the end of Fifth Street, and there's no room on the lease for you. So it's the alley for now, with two cracked flower pots, a beat-up watering can and a couple of seeds.<br>Jenn still saves you a plate every night. Bring something home.</p>
 <p class="sub">Grow it. Sell it. Fish the pier. Dress the part. Buy the block. Stay out of a cell.</p>
 <div style="display:flex;gap:10px;justify-content:center;margin-top:18px">
-<button id="btnNew">New game</button><button id="btnLoad">Continue</button><button id="btnHow">How to play</button><button id="btnExp">Export save</button><button id="btnImp">Import save</button><input type="file" id="impFile" accept=".json,application/json" style="display:none">
+<button id="btnSignIn" style="display:none">Sign in with Google</button><button id="btnNew">New game</button><button id="btnLoad">Continue</button><button id="btnHow">How to play</button><button id="btnExp">Export save</button><button id="btnImp">Import save</button><input type="file" id="impFile" accept=".json,application/json" style="display:none">
 </div>
+<p id="acct" class="k" style="display:none;margin-top:14px;font-size:14px"></p>
 </div></div>
+<script>
+// =================== CLOUD SAVES (Firebase Auth + Firestore) ===================
+// Saves live in Firestore under the player's Google account, so a game carries
+// across devices. The game only talks to window.Cloud. When there is no Firebase
+// config for this copy of the game, or the page is opened from file:// (tests,
+// wiki export), Cloud.enabled is false and the game keeps its old localStorage saves.
+// Setup and the web configs: docs/firebase-setup.md.
+window.Cloud=window.Cloud||(()=>{
+  const SDK='https://www.gstatic.com/firebasejs/13.5.1/';
+  // Firebase web configs are public by design: access is controlled by firestore.rules.
+  const CONFIGS={
+    live:null, // https://eddielysen.github.io/Dirtdog/
+    dev:null,  // https://eddielysen.github.io/Dirtdog/dev/
+  };
+  const env=/\/dev\//.test(location.pathname)?'dev':'live';
+  const cfg=CONFIGS[env];
+  const served=location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1';
+  if(!cfg||!served)return {enabled:false,env};
+
+  const device=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2))+'';
+  let A,F,auth,db,user=null,rev=0,locked=false,pending=0,unsub=null;
+  const C={enabled:true,env,get user(){return user;},get locked(){return locked;},onTakeover:null,onConflict:null,onStatus:null};
+  const status=()=>{if(C.onStatus)C.onStatus(locked?'paused':pending?(navigator.onLine===false?'offline':'saving'):'saved');};
+  addEventListener('online',status);addEventListener('offline',status);
+  const refs=()=>({me:F.doc(db,'players',user.uid),main:F.doc(db,'players',user.uid,'saves','main'),prev:F.doc(db,'players',user.uid,'saves','prev')});
+  const track=p=>{pending++;status();return p.then(()=>{pending--;status();},e=>{pending--;status();throw e;});};
+
+  // Load the SDK, finish any sign-in redirect, and resolve with the signed-in user (or null).
+  C.init=async()=>{
+    const [app,a,f]=await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-auth.js'),import(SDK+'firebase-firestore.js')]);
+    A=a;F=f;const fa=app.initializeApp(cfg);
+    auth=A.getAuth(fa);
+    // The SDK keeps its own offline copy (IndexedDB), so saves made without signal sync later.
+    db=F.initializeFirestore(fa,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});
+    if(window.__fbEmu){A.connectAuthEmulator(auth,window.__fbEmu.auth,{disableWarnings:true});F.connectFirestoreEmulator(db,'127.0.0.1',window.__fbEmu.fs);}
+    try{await A.getRedirectResult(auth);}catch(e){}
+    user=await new Promise(r=>{const u=A.onAuthStateChanged(auth,x=>{u();r(x);});});
+    return user;
+  };
+  // Popup first; phones that block popups fall back to a full-page redirect.
+  C.signIn=async()=>{
+    const p=new A.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+    // Emulator tests sign in with a fake Google token (the popup needs apis.google.com).
+    if(window.__fbEmu&&window.__fbEmu.google){await A.signInWithCredential(auth,A.GoogleAuthProvider.credential(JSON.stringify(window.__fbEmu.google)));user=auth.currentUser;return user;}
+    try{await A.signInWithPopup(auth,p);}
+    catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))return A.signInWithRedirect(auth,p);throw e;}
+    user=auth.currentUser;return user;
+  };
+  C.signOut=async()=>{if(unsub)unsub();await A.signOut(auth);user=null;};
+  // Read the save and settings, then claim this device as the one playing.
+  C.load=async()=>{
+    const r=refs();
+    const get=async d=>{try{return await F.getDocFromServer(d);}catch(e){return await F.getDoc(d);}};
+    const [ms,me]=await Promise.all([get(r.main),get(r.me)]);
+    const m=ms.exists()?ms.data():null;rev=m&&m.rev||0;
+    track(F.setDoc(r.me,{email:user.email||null,name:user.displayName||null,lastSeen:F.serverTimestamp(),activeDevice:device},{merge:true})).catch(()=>{});
+    if(unsub)unsub();
+    unsub=F.onSnapshot(r.me,d=>{const a=d.data()&&d.data().activeDevice;if(a&&a!==device&&!d.metadata.hasPendingWrites&&!locked){locked=true;status();if(C.onTakeover)C.onTakeover();}});
+    return {save:m&&typeof m.data==='string'?m.data:null,day:m&&m.day||0,ui:me.exists()&&me.data().ui||null};
+  };
+  // One write per save. rev must go up by one (firestore.rules), so a device that
+  // missed a newer save from elsewhere is refused instead of overwriting it.
+  C.save=(text,day)=>{
+    if(locked||!user)return Promise.resolve(false);
+    rev++;
+    return track(F.setDoc(refs().main,{data:text,rev,day:day|0,updatedAt:F.serverTimestamp()})).then(()=>true,e=>{
+      if(e&&e.code==='permission-denied'&&!locked){locked=true;status();if(C.onConflict)C.onConflict();}
+      return false;});
+  };
+  C.backup=(text,day)=>user&&!locked?track(F.setDoc(refs().prev,{data:text,day:day|0,updatedAt:F.serverTimestamp()})).catch(()=>{}):Promise.resolve();
+  C.saveUI=ui=>{if(user&&!locked)track(F.setDoc(refs().me,{ui},{merge:true})).catch(()=>{});};
+  C.deleteAll=async()=>{const r=refs();if(unsub)unsub();await Promise.all([F.deleteDoc(r.main),F.deleteDoc(r.prev)]);await F.deleteDoc(r.me);};
+  return C;
+})();
+</script>
 <script>
 (()=>{
 'use strict';
@@ -820,10 +898,14 @@ function fromSave(saved){
   {const S0=S;S=s;seedSeen();S=S0;}
   return s;
 }
-function save(){try{localStorage.setItem('g2g_save',JSON.stringify(S));}catch(e){}}
+// Saves go to Firestore when Cloud is on (see the CLOUD SAVES script above), else to localStorage.
+const CLOUD=!!(window.Cloud&&Cloud.enabled);
+let cloudSave=null; // the last save text read from or written to the cloud
+function save(){const t=JSON.stringify(S);if(CLOUD){cloudSave=t;Cloud.save(t,S.day);return;}try{localStorage.setItem('g2g_save',t);}catch(e){}}
+function storeBackup(t){if(!t)return Promise.resolve();if(CLOUD){let d=0;try{d=JSON.parse(t).day;}catch(e){}return Cloud.backup(t,d);}try{localStorage.setItem('g2g_save_backup',t);}catch(e){}return Promise.resolve();}
 let dlP=null;function dlCap(){if(!dlP)dlP=(window.claude&&window.claude.use)?Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),4000))]).catch(()=>null):Promise.resolve(undefined);return dlP;}
 setTimeout(dlCap,50);
-function saveText(){return localStorage.getItem('g2g_save')||(S?JSON.stringify(S):null);}
+function saveText(){return (CLOUD?cloudSave:localStorage.getItem('g2g_save'))||(S?JSON.stringify(S):null);}
 async function exportSave(){const t=saveText();if(!t)return toast('No save yet.');let d='';try{d='-day'+JSON.parse(t).day;}catch(e){}const fn=`gutter-to-glory-save${d}.json`;
   const dl=await dlCap();
   if(dl){try{await dl.save({filename:fn,data:t});toast('Save file downloaded. Keep it somewhere safe.','good');return;}catch(e){return saveCodeModal(t,'The download was cancelled or blocked.');}}
@@ -834,12 +916,14 @@ function saveCodeModal(t,why){const code=btoa(unescape(encodeURIComponent(t)));
    [{l:'Copy code',f:()=>{const el=$('saveCode');el.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}if(navigator.clipboard)navigator.clipboard.writeText(code).then(()=>toast('Save code copied.','good'),()=>{if(!ok)toast('Select the text and copy it by hand.','bad');else toast('Save code copied.','good');});else toast(ok?'Save code copied.':'Select the text and copy it by hand.',ok?'good':'bad');}},closeBtn]);}
 function applySave(txt){let o;try{o=JSON.parse(txt);}catch(e){try{txt=decodeURIComponent(escape(atob(txt.trim())));o=JSON.parse(txt);}catch(e2){o=null;}}
   if(!o||typeof o.day!=='number'||!Array.isArray(o.inv)){toast("That isn't a Gutter to Glory save.",'bad');return;}
-  const cur=localStorage.getItem('g2g_save');if(cur)localStorage.setItem('g2g_save_backup',cur);localStorage.setItem('g2g_save',txt);
-  openModal('Save loaded',`<p style="font-size:18px">Day ${o.day} save loaded. The game will restart to pick it up.</p>`,[{l:'Restart now',f:()=>location.reload()}]);lockModal=true;}
+  let done=Promise.resolve();
+  if(CLOUD){if(!Cloud.user)return toast('Sign in first.','bad');if(cloudSave)storeBackup(cloudSave);cloudSave=txt;done=Cloud.save(txt,o.day);}
+  else{const cur=localStorage.getItem('g2g_save');if(cur)localStorage.setItem('g2g_save_backup',cur);localStorage.setItem('g2g_save',txt);}
+  openModal('Save loaded',`<p style="font-size:18px">Day ${o.day} save loaded. The game will restart to pick it up.</p>`,[{l:'Restart now',f:()=>Promise.race([done,new Promise(r=>setTimeout(r,4000))]).then(()=>location.reload())}]);lockModal=true;}
 function importSave(file){const r=new FileReader();r.onload=()=>applySave(r.result);r.readAsText(file);}
 function importMenu(){openModal('Import save',`<p>Load a save file, or paste a save code.</p><textarea id="impCode" placeholder="Paste your save code here" style="width:100%;height:110px;font:12px monospace;border-radius:10px;padding:8px"></textarea><p class="k">Your current save is backed up first.</p>`,
   [{l:'Load pasted code',f:()=>{const v=$('impCode').value.trim();if(!v)return toast('Paste a code first.','bad');applySave(v);}},{l:'Choose a file',f:()=>$('impFile').click()},closeBtn]);}
-function load(){try{const t=localStorage.getItem('g2g_save');return t?JSON.parse(t):null;}catch(e){return null;}}
+function load(){try{const t=CLOUD?cloudSave:localStorage.getItem('g2g_save');return t?JSON.parse(t):null;}catch(e){return null;}}
 
 // ---------- inventory ----------
 const invSize=()=>[12,24,36][S.gear.bag];
@@ -1577,8 +1661,8 @@ function pay(n){if(S.dirty>=n){S.dirty-=n;return true;}if(S.dirty+S.clean>=n){S.
 const bar=(v,c)=>`<div class="bar"><i style="width:${clamp(v,0,100)}%;background:${c}"></i></div>`;
 let hudSig={};
 function setHTML(id,h){if(hudSig[id]!==h){hudSig[id]=h;$(id).innerHTML=h;}}
-const UI=(()=>{try{return JSON.parse(localStorage.getItem('g2g_ui'))||{};}catch(e){return {};}})();
-function uiSave(){try{localStorage.setItem('g2g_ui',JSON.stringify(UI));}catch(e){}}
+const UI=(()=>{if(CLOUD)return {};try{return JSON.parse(localStorage.getItem('g2g_ui'))||{};}catch(e){return {};}})(); // cloud settings arrive after sign-in
+function uiSave(){if(CLOUD)return Cloud.saveUI({...UI});try{localStorage.setItem('g2g_ui',JSON.stringify(UI));}catch(e){}}
 function uiApply(){const all=!!UI.all;const show=(id,v)=>{const el=$(id);const d=v?'':'none';if(el.style.display!==d)el.style.display=d;};
   show('hud',!all&&!UI.hud);show('quests',!all&&!UI.q);show('clock',!all);show('help',!all&&!UI.help);show('hudTog',!all);show('qTog',!all);
   const ht=$('hudTog'),qt=$('qTog');ht.classList.toggle('min',!!UI.hud);qt.classList.toggle('min',!!UI.q);
@@ -4089,12 +4173,44 @@ $('hudTog').onclick=()=>{UI.hud=!UI.hud;uiSave();};$('qTog').onclick=()=>{UI.q=!
   c.addEventListener('mousemove',e=>{if(TB)TB.mouse=pos(e);});c.addEventListener('mouseleave',()=>{if(TB)TB.mouse=null;});
   c.addEventListener('click',e=>{if(!TB)return;const [X,Y]=pos(e);if(TB.kind==='bj')bjClick(X,Y);else if(TB.kind==='cr')crBet(X,Y,false);else if(TB.kind==='sl')slClick(X,Y);else rlPlace(X,Y,false);});
   c.addEventListener('contextmenu',e=>{e.preventDefault();if(!TB)return;const [X,Y]=pos(e);if(TB.kind==='rl')rlPlace(X,Y,true);else if(TB.kind==='cr')crBet(X,Y,true);else if(BJS&&BJS.phase==='bet'){for(let i=0;i<3;i++)if(Math.hypot(X-SPOTX[i],(Y-490)*2)<90){BJS.bets[i]=Math.max(0,BJS.bets[i]-BJS.chip);tblBar();}}});}
-$('btnNew').onclick=()=>{if(!saved)return startNew();openModal('Start over?',`<p style="font-size:18px">You already have a game on Day ${saved.day}. A new game replaces it.</p><p class="k">Want a copy first? Export your save, then start fresh.</p>`,[{l:'Export save first',f:exportSave},{l:'Start a new game',f:()=>{closeModal();try{localStorage.setItem('g2g_save_backup',JSON.stringify(saved));}catch(e){}startNew();}},{l:'Cancel',f:closeModal}]);};$('btnHow').onclick=guideModal;
-addEventListener('keydown',e=>{if(!running&&modalOpen&&e.key==='Escape')closeModal();});
-const saved=load();
-if(!saved){$('btnLoad').style.display='none';$('btnExp').style.display='none';}
+$('btnNew').onclick=()=>{if(!saved)return startNew();openModal('Start over?',`<p style="font-size:18px">You already have a game on Day ${saved.day}. A new game replaces it.</p><p class="k">Want a copy first? Export your save, then start fresh.</p>`,[{l:'Export save first',f:exportSave},{l:'Start a new game',f:()=>{closeModal();storeBackup(JSON.stringify(saved));startNew();}},{l:'Cancel',f:closeModal}]);};$('btnHow').onclick=guideModal;
+addEventListener('keydown',e=>{if(!running&&modalOpen&&!lockModal&&e.key==='Escape')closeModal();});
+let saved=null;
+function titleButtons(){const inn=!CLOUD||!!Cloud.user,show=(id,v)=>{$(id).style.display=v?'':'none';};
+  show('btnSignIn',!inn);show('btnNew',inn);show('btnLoad',inn&&saved);show('btnExp',inn&&saved);show('btnImp',inn);
+  const a=$('acct');a.style.display=CLOUD&&Cloud.user?'':'none';
+  if(CLOUD&&Cloud.user){a.innerHTML='';a.append('Saving to your Google account'+(Cloud.user.email?' ('+Cloud.user.email+')':'')+'. ');
+    const l=(t,f)=>{const b=document.createElement('a');b.href='#';b.textContent=t;b.style.color='inherit';b.onclick=e=>{e.preventDefault();f();};return b;};
+    a.append(l('Sign out',async()=>{await Cloud.signOut();cloudSave=null;saved=null;titleButtons();}),' · ',l('Delete cloud save',deleteCloudModal));}}
+function titleMsg(t){const a=$('acct');a.style.display=t?'':'none';a.textContent=t||'';}
+function deleteCloudModal(){openModal('Delete cloud save?',`<p style="font-size:18px">This deletes your saved game and settings from your Google account on every device. It can't be undone.</p><p class="k">Export your save first if you might want it back.</p>`,
+  [{l:'Export save first',f:exportSave},{l:'Delete it',f:async()=>{try{await Cloud.deleteAll();}catch(e){return toast("Couldn't delete. Check your connection.",'bad');}await Cloud.signOut();location.reload();}},{l:'Cancel',f:closeModal}]);}
+// A save left in this browser from before cloud saves moves into the Google account once.
+function importLocal(){const old=localStorage.getItem('g2g_save'),oldUI=localStorage.getItem('g2g_ui'),oldBk=localStorage.getItem('g2g_save_backup');
+  const clear=()=>{for(const k of ['g2g_save','g2g_save_backup','g2g_ui'])localStorage.removeItem(k);};
+  try{if(oldUI&&!Object.keys(UI).length){Object.assign(UI,JSON.parse(oldUI));uiSave();}}catch(e){}
+  let o=null;try{o=old&&JSON.parse(old);}catch(e){}
+  if(!o){clear();return Promise.resolve();}
+  if(!cloudSave){return Promise.all([oldBk?storeBackup(oldBk):null,(cloudSave=old,Cloud.save(old,o.day))]).then(ok=>{if(ok[1]!==false){clear();toast(`Your Day ${o.day} game on this browser now saves to your Google account.`,'good');}});}
+  let c=null;try{c=JSON.parse(cloudSave);}catch(e){}
+  if(cloudSave===old){clear();return Promise.resolve();}
+  return new Promise(res=>{openModal('Which game do you want?',`<p style="font-size:18px">Your Google account has a Day ${c?c.day:'?'} game. This browser also has a Day ${o.day} game from before cloud saves.</p><p class="k">The one you don't pick is kept as your backup save.</p>`,
+    [{l:`Google account: Day ${c?c.day:'?'}`,f:()=>{closeModal();storeBackup(old);clear();res();}},
+     {l:`This browser: Day ${o.day}`,f:()=>{closeModal();storeBackup(cloudSave);cloudSave=old;Cloud.save(old,o.day).then(ok=>{if(ok!==false)clear();});res();}}]);lockModal=true;});}
+async function afterSignIn(){titleMsg('Loading your game…');$('btnSignIn').style.display='none';
+  const r=await Cloud.load();cloudSave=r.save;if(r.ui)Object.assign(UI,r.ui);
+  await importLocal();saved=load();titleMsg('');titleButtons();}
+if(CLOUD){
+  Cloud.onStatus=st=>{const el=$('cloudSt');el.textContent={saved:'Saved to cloud',saving:'Saving…',offline:'Offline: will sync when back online',paused:'Saving paused'}[st]||'';el.className=st;};
+  const takeover=why=>{if(running)running=false;closeModal();openModal('Game open somewhere else',`<p style="font-size:18px">${why}</p><p class="k">Saving is paused here so the two don't overwrite each other.</p>`,[{l:'Play here instead',f:()=>location.reload()}]);lockModal=true;};
+  Cloud.onTakeover=()=>takeover('This game was just opened on another device or tab.');
+  Cloud.onConflict=()=>takeover('A newer save from another device reached the cloud first.');
+  $('btnSignIn').onclick=async()=>{try{if(await Cloud.signIn())await afterSignIn();}catch(e){if(!e||e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')toast("Couldn't sign in. Try again.",'bad');}};
+  titleButtons();$('btnSignIn').style.display='none';titleMsg('Connecting…');
+  Cloud.init().then(u=>u?afterSignIn():(titleMsg(''),titleButtons()),()=>titleMsg("Couldn't reach the save server. Check your connection, then reload."));
+}else{saved=load();titleButtons();}
 $('btnExp').onclick=exportSave;$('btnImp').onclick=importMenu;$('impFile').onchange=e=>{const f=e.target.files[0];if(f)importSave(f);};
-$('btnLoad').onclick=()=>{try{const raw=localStorage.getItem('g2g_save');if(raw)localStorage.setItem('g2g_save_backup',raw);}catch(e){}S=fromSave(saved);begin();toast('Welcome back. Day '+S.day+'.');if(!S.flags.metFamily){S.flags.metFamily=true;setTimeout(()=>toast('Jenn texts: "Dinner is at 7. Nathan wants to show you something." Home is at the south end of Fifth Street (press M).','lvl'),1800);}};
+$('btnLoad').onclick=()=>{storeBackup(saveText());S=fromSave(saved);begin();toast('Welcome back. Day '+S.day+'.');if(!S.flags.metFamily){S.flags.metFamily=true;setTimeout(()=>toast('Jenn texts: "Dinner is at 7. Nathan wants to show you something." Home is at the south end of Fifth Street (press M).','lvl'),1800);}};
 requestAnimationFrame(frame);
 // =================== LIFE SYSTEMS: phone, seasons, cooking, crew, cars, court, rival ===================
 // ---------- texts ----------
@@ -4651,7 +4767,7 @@ function creator(isNew,back){
 }
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-window.__g={spr:(L,d,f)=>charSprite(L,d,f).toDataURL(),creator,setNames,nmFix,pawsApp,petMenu,petNight,petFind,petSprite,newPet,PET_TYPES,get S(){return S;},wikiData,csPlay,get CS(){return CS;},csNext,csEnd,closeModal,phoneMenu,cookMenu,crewMenu,carMenu,toggleDrive,raceMenu,lawyerMenu,courtCase,bankMenu,deliveryMenu,calendarApp,bust,dukeNight,seasonName,endDay,genBoard,get npcs(){return npcs;},get fishing(){return fishing;},set fishing(v){fishing=v;},startFishing,fishPress,goInside,addItem,syncSide,copStop,netMenu,peteMenu,familyMenu,famGoOut:w=>famGoOut(w),casino:()=>{closeModal();tblOpen("bj");},casinoRL:()=>{closeModal();tblOpen("rl");},casinoCR:()=>{closeModal();tblOpen("cr");},casinoSL:()=>{closeModal();tblOpen("sl");},sideTalk,heistRun,pawnMenu,slyMenu,journal,mugEvent,CAR_SPOTS,HOUSE_SPOTS,collCount,townFree,findWalk,getInteractable};
+window.__g={save,saveText,storeBackup,spr:(L,d,f)=>charSprite(L,d,f).toDataURL(),creator,setNames,nmFix,pawsApp,petMenu,petNight,petFind,petSprite,newPet,PET_TYPES,get S(){return S;},wikiData,csPlay,get CS(){return CS;},csNext,csEnd,closeModal,phoneMenu,cookMenu,crewMenu,carMenu,toggleDrive,raceMenu,lawyerMenu,courtCase,bankMenu,deliveryMenu,calendarApp,bust,dukeNight,seasonName,endDay,genBoard,get npcs(){return npcs;},get fishing(){return fishing;},set fishing(v){fishing=v;},startFishing,fishPress,goInside,addItem,syncSide,copStop,netMenu,peteMenu,familyMenu,famGoOut:w=>famGoOut(w),casino:()=>{closeModal();tblOpen("bj");},casinoRL:()=>{closeModal();tblOpen("rl");},casinoCR:()=>{closeModal();tblOpen("cr");},casinoSL:()=>{closeModal();tblOpen("sl");},sideTalk,heistRun,pawnMenu,slyMenu,journal,mugEvent,CAR_SPOTS,HOUSE_SPOTS,collCount,townFree,findWalk,getInteractable};
 })();
 </script>
 </body>
