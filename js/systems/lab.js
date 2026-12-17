@@ -17,7 +17,7 @@ function holdGame(o, done) {
     `<p>${o.text}</p>
     <div class="lockbar" id="hg"><div id="hgz" class="lkzone" style="background:linear-gradient(#a8f07a,#4fa832)"></div><div id="hgm" class="lkmark"></div></div>
     <div class="lkinfo"><span><b id="hgp">0%</b> <span class="k">steady</span></span><span class="k" id="hgt">${dur.toFixed(1)}s</span></div>
-    <p class="k" style="text-align:center">Hold <kbd>E</kbd> / <kbd>Space</kbd> (or the button) to raise the heat. Let go to cool it. Keep the marker in the green.</p>`,
+    <p class="k" style="text-align:center">${TOUCH ? 'Press and hold the button' : 'Hold <kbd>E</kbd> / <kbd>Space</kbd> (or the button)'} to raise the heat. Let go to cool it. Keep the marker in the green.</p>`,
     [{ l: 'Hold to heat', f: () => {} }],
   );
   lockModal = true;
