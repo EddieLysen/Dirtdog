@@ -79,6 +79,7 @@ function getInteractable() {
       16,
     );
     consider(BOARD.x * T + 11, BOARD.y * T + 12, 'Read the quest board', boardMenu, 22);
+    runTownInteract(consider);
     for (const b of buildings)
       if (b.door) {
         const lbl =
@@ -257,6 +258,7 @@ function getInteractable() {
       );
     if (d.lab)
       consider(d.lab.x * T + 18, d.lab.y * T + 24, S.lab ? 'Use the lab bench' : 'Workbench', labMenu, 22);
+    runInteract(consider);
     for (const o of decorOf(S.scene))
       if (o.id === 'f_stove') consider(o.x * T + 8, o.y * T + 12, 'Cook at the stove', cookMenu, 16);
   }

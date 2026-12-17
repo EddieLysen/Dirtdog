@@ -115,6 +115,21 @@ if (
 
 window.__g = {
   copSees,
+  runMenu,
+  runStart,
+  runEnter,
+  runTick,
+  runLoot,
+  runCaught,
+  runFinish,
+  runSpot,
+  runPay,
+  runCut,
+  ROUTES,
+  HEISTS,
+  get RUN() {
+    return RUN;
+  },
   errandsApp,
   billsMenu,
   contactsMenu,
