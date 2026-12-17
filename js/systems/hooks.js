@@ -56,7 +56,7 @@ const masteryTotal = () => Object.keys(SKILLS).reduce((a, k) => a + masteryStars
 const masteryPrice = () => Math.min(0.3, masteryTotal() * 0.01);
 // crates
 function giveCrate(r, why) {
-  S.crates = S.crates || { common: 0, rare: 0, epic: 0, legendary: 0 };
+  crState();
   S.crates[r]++;
   toast(`${RAR[r].n} crate! ${why || ''} Open it in Journal → Achievements.`, 'lvl');
 }
@@ -66,106 +66,6 @@ const CRATE_ODDS = {
   epic: [0, 50, 40, 10],
   legendary: [0, 0, 0, 100],
 };
-function rollRarity(crate) {
-  const o = CRATE_ODDS[crate];
-  let r = rnd() * 100;
-  const ks = ['common', 'rare', 'epic', 'legendary'];
-  for (let i = 0; i < 4; i++) {
-    r -= o[i];
-    if (r < 0) return ks[i];
-  }
-  return 'legendary';
-}
-function lootFor(r) {
-  const own = (k) => hasT(k) || countItem(k) > 0;
-  const tr = Object.keys(NEWT).filter((k) => NEWT[k].rar === r && !own(k));
-  if ((r === 'epic' || r === 'legendary') && tr.length && rnd() < 0.6) {
-    const k = pick(tr);
-    giveItem(k, 1);
-    return `${NEWT[k].name} (${NEWT[k].d})`;
-  }
-  if (r === 'common') {
-    const g = 200 + Math.floor(rnd() * 400);
-    S.dirty += g;
-    if (rnd() < 0.5) {
-      giveItem('drink', 2);
-      return `${fmt(g)} dirty and 2 energy drinks`;
-    }
-    giveItem('fert', 3);
-    return `${fmt(g)} dirty and 3 fertilizer`;
-  }
-  if (r === 'rare') {
-    if (rnd() < 0.35) {
-      const k = pick(Object.keys(NEWT).filter((k) => NEWT[k].rar === 'rare' && !own(k)));
-      if (k) {
-        giveItem(k, 1);
-        return `${NEWT[k].name} (${NEWT[k].d})`;
-      }
-    }
-    const g = 1000 + Math.floor(rnd() * 2000);
-    S.dirty += g;
-    S.cred += 1;
-    return `${fmt(g)} dirty and 1 Cred`;
-  }
-  if (r === 'epic') {
-    const g = 4000 + Math.floor(rnd() * 4000);
-    S.dirty += g;
-    S.cred += 3;
-    return `${fmt(g)} dirty and 3 Cred`;
-  }
-  const g = 25000;
-  S.clean += g;
-  S.cred += 8;
-  return `${fmt(g)} clean and 8 Cred`;
-}
-function openCrate(c) {
-  S.crates = S.crates || {};
-  if (!S.crates[c]) return;
-  S.crates[c]--;
-  const r = rollRarity(c),
-    ks = ['common', 'rare', 'epic', 'legendary'];
-  let i = 0,
-    ticks = 0;
-  openModal(
-    'Opening crate',
-    `<div class="crate"><div id="crRoll" class="crRoll">...</div><p class="k" id="crTxt">Cracking it open...</p></div>`,
-    [],
-  );
-  lockModal = true;
-  const iv = setInterval(
-    () => {
-      ticks++;
-      const k = ks[i++ % 4];
-      const el = $('crRoll');
-      if (el) {
-        el.textContent = RAR[k].n.toUpperCase();
-        el.style.color = RAR[k].c;
-      }
-      sfx('click');
-      if (ticks > 14) {
-        clearInterval(iv);
-        const what = lootFor(r);
-        const el2 = $('crRoll');
-        if (el2) {
-          el2.textContent = RAR[r].n.toUpperCase();
-          el2.style.color = RAR[r].c;
-          el2.classList.add('crHit');
-        }
-        if (r === 'epic' || r === 'legendary') flashFind(RAR[r].n.toUpperCase(), '', RAR[r].c);
-        else sfx('coin');
-        $('crTxt').innerHTML = `<b style="font-size:18px">${what}</b>`;
-        S.stats.crates = (S.stats.crates || 0) + 1;
-        lockModal = false;
-        $('foot').innerHTML = '';
-        const b = document.createElement('button');
-        b.textContent = '1. Nice';
-        b.onclick = () => journal('ach');
-        $('foot').appendChild(b);
-      }
-    },
-    80 + ticks * 4,
-  );
-}
 // achievements
 const sumObj = (o) => Object.values(o || {}).reduce((a, b) => a + b, 0);
 const ACH = [
@@ -442,12 +342,6 @@ function achTab() {
   S.ach = S.ach || {};
   S.crates = S.crates || { common: 0, rare: 0, epic: 0, legendary: 0 };
   const got = Object.values(S.ach).reduce((a, b) => a + b, 0);
-  const crates = ['common', 'rare', 'epic', 'legendary']
-    .map(
-      (r) =>
-        `<button class="mini crbtn" data-crate="${r}" ${S.crates[r] ? '' : 'disabled'} style="border-color:${RAR[r].c}">${RAR[r].n} ×${S.crates[r] || 0}</button>`,
-    )
-    .join(' ');
   const rows = ACH.map((a) => {
     const h = S.ach[a.id] || 0,
       v = (() => {
@@ -474,10 +368,10 @@ function achTab() {
     () =>
       document
         .querySelectorAll('[data-crate]')
-        .forEach((b) => (b.onclick = () => openCrate(b.dataset.crate))),
+        .forEach((b) => (b.onclick = () => crateInfo(b.dataset.crate))),
     0,
   );
-  return `<div class="item"><div><b>Crates</b> <span class="k">· tap to open</span><br>${crates}</div></div>
+  return `${cratesHtml()}
    <div class="item"><div><b>Mastery</b> <span class="k">· every 1,500 XP past level 9 earns a star. Each star across all skills adds +1% to sale prices (max +30%). Now: +${Math.round(masteryPrice() * 100)}%</span><br><span class="k">${ms}</span></div></div>
    <p class="k">${got} of ${ACH.length * 3} medals. Every medal pays a crate or a trinket. Trinkets go in your 3 wardrobe slots (C).</p>${rows}`;
 }
@@ -588,6 +482,7 @@ function hookTick() {
     S.bsBest = Math.max(S.bsBest || 0, S.bs.streak);
     sfx('level');
     giveCrate(b.crate, `Big score done${b.streak > 1 ? `, ${b.streak} days in a row` : ''}.`);
+    if (b.streak >= 2) giveKey(1, 'Big-score streak.');
   }
   achCheck();
 }

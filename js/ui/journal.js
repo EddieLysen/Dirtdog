@@ -12,6 +12,7 @@ const JR_TABS = [
   ['trink', 'Trinkets', 'You'],
   ['ach', 'Achievements', 'Collect'],
   ['coll', 'Collection', 'Collect'],
+  ['case', 'Trophy case', 'Collect'],
   ['family', 'Family', 'Collect'],
   ['props', 'Property', 'Collect'],
   ['guide', 'Guide', 'Help'],
@@ -19,7 +20,7 @@ const JR_TABS = [
 const collReady = () => (collTab().match(/data-claim=/g) || []).length;
 // Little counts beside each tab: things to do or collect there.
 function jrBadges() {
-  const cr = Object.values(S.crates || {}).reduce((a, b) => a + (b || 0), 0);
+  const cr = cratesOpenable();
   return {
     story: { t: `Ch ${S.story.ch + 1}`, k: 'info' },
     jobs: S.active.length ? { t: S.active.length, k: 'info' } : null,
@@ -125,6 +126,7 @@ function journal(tab) {
   if (tab === 'side') html = sideTab();
   if (tab === 'coll') html = collTab();
   if (tab === 'ach') html = achTab();
+  if (tab === 'case') html = caseTab();
   openModal(
     'Journal',
     html,

@@ -97,8 +97,7 @@ function navTarget() {
 const navRewards = () => {
   if ((NAV.rwT = (NAV.rwT || 0) - 1) > 0) return NAV.rw;
   NAV.rwT = 60;
-  const c = S.crates || {};
-  NAV.rwC = Object.values(c).reduce((a, b) => a + (b || 0), 0);
+  NAV.rwC = cratesOpenable();
   NAV.rw = NAV.rwC + collReady();
   return NAV.rw;
 };

@@ -215,6 +215,7 @@ function updateFishing(dt) {
         setTimeout(() => toast('Double catch! A second one came up with it.', 'good'), 400);
       }
       S.stats.fished++;
+      if (rnd() < 0.04) giveStreetCrate('It came up on your line.');
       famFishHook();
       S.stats.fishIn[pl] = (S.stats.fishIn[pl] || 0) + 1;
       const nw = !S.stats.species[f.id];
