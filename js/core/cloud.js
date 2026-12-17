@@ -21,7 +21,7 @@ window.Cloud =
       appId: '1:966997292001:web:381ef1b65512ed55a718a0',
     };
     const CONFIGS = {
-      live: null, // https://eddielysen.github.io/Dirtdog/
+      live: SHARED, // https://eddielysen.github.io/Dirtdog/
       dev: SHARED, // https://eddielysen.github.io/Dirtdog/dev/
     };
     const env = /\/dev\//.test(location.pathname) ? 'dev' : 'live';
