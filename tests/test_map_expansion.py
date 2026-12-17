@@ -19,7 +19,10 @@ async def main():
         u=await ev(f"{g}.S.unlock"); assert u['rail'] and u['mesa'] and u['bay'],u
         # walk into each district and see the name
         for d,x,y in [('rail',178,20),('board',172,49),('mesa',214,30),('bay',105,80)]:
-            await ev(f"{g}.S.px={x}*16+8;{g}.S.py={y}*16+8"); await pg.wait_for_timeout(700)
+            await ev(f"{g}.S.px={x}*16+8;{g}.S.py={y}*16+8")
+            # districts are checked every 0.5 s of game time, which runs slower than the clock on a busy runner
+            try: await pg.wait_for_function(f"{g}.S.visited.{d}", timeout=5000)
+            except Exception: pass
             assert await ev(f"{g}.S.visited.{d}"),d
         # ferry both ways
         await ev(f"{g}.S.dirty=5000;{g}.S.clean=5000;{g}.S.min=12*60;{g}.ferryMenu({g}.FERRY[0])"); await pg.wait_for_timeout(200)

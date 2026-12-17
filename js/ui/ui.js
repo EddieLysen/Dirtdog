@@ -228,6 +228,7 @@ function uiApply() {
 function drawHUD() {
   uiApply();
   tutTick();
+  const pc = completion();
   setHTML(
     'hud',
     `
@@ -242,7 +243,7 @@ function drawHUD() {
         `<div><b>${lvl(k)}</b><span>${{ grow: 'Grow', hustle: 'Hustle', player: 'Player', fish: 'Fish', thief: 'Thief', chem: 'Chem' }[k]}</span></div>`,
     )
     .join('')}</div>
-  <div class="row" style="margin-top:8px"><span class="lbl">Completion</span><span style="font-weight:900;font-size:15px;color:var(--wood2)">${completion().toFixed(1)}%</span></div>${bar(completion(), 'linear-gradient(90deg,#e8a040,#ff6fd8,#5ac8d8)')}`,
+  <div class="row" style="margin-top:8px"><span class="lbl">Completion</span><span style="font-weight:900;font-size:15px;color:var(--wood2)">${pc.toFixed(1)}%</span></div>${bar(pc, 'linear-gradient(90deg,#e8a040,#ff6fd8,#5ac8d8)')}`,
   );
   setHTML(
     'clock',

@@ -129,7 +129,7 @@ function navFrame() {
   const n = navRewards();
   rw.style.display = hide || !n || TOUCH ? 'none' : 'flex';
   if (TOUCH && $('tMenu')) $('tMenu').classList.toggle('rw', !!n);
-  $('navRn').textContent = n;
+  setText($('navRn'), n);
   if (hide || !g) {
     mk.style.display = 'none';
     return;
@@ -176,7 +176,7 @@ function navFrame() {
     mk.style.left = sx + 'px';
     mk.style.top = sy + 'px';
     mk.style.setProperty('--r', '90deg');
-    $('navMN').textContent = '';
+    setText($('navMN'), '');
   } else {
     const [px, py] = worldToScreen(S.px, S.py);
     const a = Math.atan2(sy - py, sx - px);
@@ -189,7 +189,7 @@ function navFrame() {
     mk.style.left = cx + Math.cos(a) * k + 'px';
     mk.style.top = cy + 10 + Math.sin(a) * k + 'px';
     mk.style.setProperty('--r', (a * 180) / Math.PI + 'deg');
-    $('navMN').textContent = place || '';
+    setText($('navMN'), place || '');
     $('navMN').style.transform =
       `translateX(${Math.cos(a) > 0.3 ? '-90%' : Math.cos(a) < -0.3 ? '-10%' : '-50%'})`;
   }
