@@ -65,5 +65,12 @@ async def main():
         # Sign out hides the game again.
         await pg.evaluate("[...document.querySelectorAll('#acct a')].find(a=>a.textContent==='Sign out').click()"); await pg.wait_for_timeout(200)
         v=await vis(); print('after sign out',v); assert v=='btnSignIn',v
+        # A load the server refuses shows why instead of hanging on "Loading your game…".
+        pg3=await b.new_page(); await pg3.add_init_script("window.claude={use:async n=>null}"); await pg3.add_init_script(FAKE)
+        await pg3.add_init_script("Cloud.load=async()=>{throw Object.assign(new Error('denied'),{code:'permission-denied'})}")
+        await setup(pg3); await pg3.goto(GAME); await pg3.wait_for_timeout(600)
+        await pg3.click('#btnSignIn'); await pg3.wait_for_timeout(400)
+        t=await pg3.inner_text('#acct'); print('refused load',t); assert 'refused' in t and 'Loading' not in t,t
+        await pg3.close()
         print('errs',errs); await b.close()
 if __name__=="__main__": asyncio.run(main())
