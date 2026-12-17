@@ -26,6 +26,9 @@ Run them after every change. GitHub Actions also runs them on every pull request
 | `t49` | Running and movement easing |
 | `t50` | Every journal tab opens |
 | `t51` | Music themes, rests, N toggle, Sound menu, every sound effect |
+| `t52` | Map expansion: new districts, ferry, Teal's Tavern, new shops |
+| `t53` | Act II play-through (chapters 8-13), karma, Pit ladder, Rook's runs, endings |
+| `t54` | Achievements, crates and rarity, trinket effects, daily big score, payday, mastery |
 
 `sims/` holds the Node simulations used to tune fishing difficulty (`node sims/fishing_difficulty.js`).
 
