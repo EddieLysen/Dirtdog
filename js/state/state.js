@@ -112,9 +112,9 @@ function newState() {
     py: 9 * T + 8,
     face: 1,
     dir: 'down',
-    stocks: STOCKS.map((o) => {
+    stocks: STOCKS2.map((o) => {
       const h = [o.p];
-      for (let i = 0; i < 29; i++) h.unshift(h[0] * Math.exp(-o.mu + o.vol * randn()));
+      for (let i = 0; i < 39; i++) h.unshift(h[0] * Math.exp(-o.mu + o.vol * randn()));
       return { s: o.s, p: o.p, open: o.p, hist: h.slice(0, -1) };
     }),
     fam: { jenn: false, nathan: false, mission: null, done: 0 },
