@@ -2,7 +2,7 @@
 // ---------- TOUCH CONTROLS ----------
 // Phones and tablets get on-screen controls that call the same actions as the
 // keyboard (actions.js). Add ?touch=1 to the address to try them on a desktop.
-//   left: joystick (push it to the edge to run)
+//   left: joystick (push further to walk faster; drag past the ring to run)
 //   right: Use (tap to interact, hold to reel), Menu, Phone, Bag, Car
 //   top: a thin status strip; tap it to open the full HUD (the game pauses)
 // Phones play in landscape only. In portrait a card asks to turn the phone, and
@@ -49,6 +49,10 @@ function touchInit() {
   const st = $('tStick'),
     knob = st.firstElementChild;
   let sid = null;
+  // How far the thumb is from the centre (1 = the ring's edge) sets the pace:
+  // a small push walks slowly, most of the way walks at full speed, and only
+  // dragging clearly past the ring runs (like holding Shift).
+  const STICK = { dead: 0.2, full: 0.8, slow: 0.35, run: 1.25 };
   const stickMove = (e) => {
     const r = st.getBoundingClientRect(),
       R = r.width / 2;
@@ -56,10 +60,15 @@ function touchInit() {
       y = (e.clientY - r.top - R) / R;
     const m = Math.hypot(x, y);
     if (m > 1) ((x /= m), (y /= m));
-    const dead = m < 0.2;
-    PAD.x = dead ? 0 : x;
-    PAD.y = dead ? 0 : y;
-    PAD.run = m > 0.95;
+    const k = Math.min(1, m);
+    const pace =
+      m < STICK.dead
+        ? 0
+        : STICK.slow + (1 - STICK.slow) * Math.min(1, (m - STICK.dead) / (STICK.full - STICK.dead));
+    PAD.x = pace ? (x / k) * pace : 0;
+    PAD.y = pace ? (y / k) * pace : 0;
+    PAD.run = m > STICK.run;
+    st.classList.toggle('run', PAD.run);
     knob.style.transform = `translate(${x * R * 0.6}px,${y * R * 0.6}px)`;
   };
   const stickEnd = (e) => {
@@ -67,6 +76,7 @@ function touchInit() {
     sid = null;
     PAD.x = PAD.y = 0;
     PAD.run = false;
+    st.classList.remove('run');
     knob.style.transform = '';
   };
   st.addEventListener('pointerdown', (e) => {

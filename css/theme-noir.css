@@ -191,6 +191,10 @@ body.noir .pkb button:not(#phone *) {
 body.noir #tStick:not(#phone *) {
   border: 3px solid #34284f88;
 }
+body.noir #tStick.run:not(#phone *) {
+  border-color: #34284f;
+  background: #17102633;
+}
 body.noir #tStick i:not(#phone *) {
   background: #171026dd;
 }
