@@ -1,0 +1,384 @@
+'use strict';
+// ---------- LOOP ----------
+let running = false;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  if (running && !modalOpen && !touchBlocked()) update(dt);
+  if (running) csTick();
+  if (running) {
+    render();
+    drawHUD();
+    drawHotbar();
+    const it = modalOpen || fishing ? null : getInteractable();
+    const pr = $('prompt');
+    if (fishing) {
+      pr.style.display = 'block';
+      pr.dataset.l = '';
+      pr.textContent =
+        fishing.phase === 'wait'
+          ? `Waiting for a bite... (${TOUCH ? 'Reel' : 'E'} to reel in)`
+          : fishing.phase === 'bite'
+            ? `! BITE! ${TOUCH ? 'Tap Reel' : 'Press E'} now!`
+            : 'Keep the fish in the green bar!';
+    } else if (it) {
+      pr.style.display = 'block';
+      if (pr.dataset.l !== it.label) {
+        pr.dataset.l = it.label;
+        pr.innerHTML = '<kbd>E</kbd><span></span>';
+        pr.lastChild.textContent = it.label;
+      }
+    } else {
+      pr.style.display = 'none';
+      pr.dataset.l = '';
+    }
+  }
+  touchTick();
+  requestAnimationFrame(frame);
+}
+function begin() {
+  $('title').style.display = 'none';
+  if (S.car && (!S.garage || !S.garage.length)) S.garage = [S.car.id];
+  if (S.car && !carDef(S.car.id)) S.car = null;
+  if (S.case && !S.case.parts) {
+    S.case.raw = S.case.sev;
+    S.case.sev = Math.min(7, S.case.sev);
+    S.case.parts = [['Charges from your arrest', S.case.raw]];
+  }
+  running = true;
+  seedSeen();
+  npcs = [];
+  spawnContacts();
+  for (let i = 0; i < 3; i++) spawnCop();
+  if (S.boardDay !== S.day) genBoard();
+  hotSig = '';
+  last = performance.now();
+}
+function startNew() {
+  S = newState();
+  S.flags.metFamily = true;
+  if (!navigator.webdriver && !S.looked) {
+    S.looked = true;
+    return creator(true, () => {
+      closeModal();
+      startNew2();
+    });
+  }
+  startNew2();
+}
+function startNew2() {
+  begin();
+  csPlay('intro', () => setTimeout(tutOffer, 200));
+  setTimeout(
+    () =>
+      toast(
+        'Jenn texts: "Dinner is at 7. Nathan made you a card." Home is at the south end of Fifth Street (press M).',
+        'lvl',
+      ),
+    25000,
+  );
+}
+buildWorld();
+buildExpansion();
+for (const k in INTERIORS) buildInterior(k);
+$('hudTog').onclick = () => {
+  UI.hud = !UI.hud;
+  uiSave();
+};
+$('qTog').onclick = () => {
+  UI.q = !UI.q;
+  uiSave();
+};
+$('helpX').onclick = () => {
+  UI.help = true;
+  uiSave();
+  toast('Controls bar hidden. Pause menu (Esc) → Show all panels brings it back.');
+};
+{
+  const c = $('tblc');
+  const pos = (e) => {
+    const r = c.getBoundingClientRect();
+    return [((e.clientX - r.left) * TW) / r.width, ((e.clientY - r.top) * TH) / r.height];
+  };
+  c.addEventListener('mousemove', (e) => {
+    if (TB) TB.mouse = pos(e);
+  });
+  c.addEventListener('mouseleave', () => {
+    if (TB) TB.mouse = null;
+  });
+  c.addEventListener('click', (e) => {
+    if (!TB) return;
+    const [X, Y] = pos(e);
+    if (TB.kind === 'bj') bjClick(X, Y);
+    else if (TB.kind === 'cr') crBet(X, Y, false);
+    else if (TB.kind === 'sl') slClick(X, Y);
+    else rlPlace(X, Y, false);
+  });
+  c.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    if (!TB) return;
+    const [X, Y] = pos(e);
+    if (TB.kind === 'rl') rlPlace(X, Y, true);
+    else if (TB.kind === 'cr') crBet(X, Y, true);
+    else if (BJS && BJS.phase === 'bet') {
+      for (let i = 0; i < 3; i++)
+        if (Math.hypot(X - SPOTX[i], (Y - 490) * 2) < 90) {
+          BJS.bets[i] = Math.max(0, BJS.bets[i] - BJS.chip);
+          tblBar();
+        }
+    }
+  });
+}
+$('btnNew').onclick = () => {
+  if (!saved) return startNew();
+  openModal(
+    'Start over?',
+    `<p style="font-size:18px">You already have a game on Day ${saved.day}. A new game replaces it.</p><p class="k">Want a copy first? Export your save, then start fresh.</p>`,
+    [
+      { l: 'Export save first', f: exportSave },
+      {
+        l: 'Start a new game',
+        f: () => {
+          closeModal();
+          storeBackup(JSON.stringify(saved));
+          startNew();
+        },
+      },
+      { l: 'Cancel', f: closeModal },
+    ],
+  );
+};
+$('btnHow').onclick = guideModal;
+addEventListener('keydown', (e) => {
+  if (!running && modalOpen && !lockModal && e.key === 'Escape') closeModal();
+});
+let saved = null;
+function titleButtons() {
+  const inn = !CLOUD || !!Cloud.user,
+    show = (id, v) => {
+      $(id).style.display = v ? '' : 'none';
+    };
+  show('btnSignIn', !inn);
+  show('btnNew', inn);
+  show('btnLoad', inn && saved);
+  show('btnExp', inn && saved);
+  show('btnImp', inn);
+  const a = $('acct');
+  a.style.display = CLOUD && Cloud.user ? '' : 'none';
+  if (CLOUD && Cloud.user) {
+    a.innerHTML = '';
+    a.append(
+      'Saving to your Google account' + (Cloud.user.email ? ' (' + Cloud.user.email + ')' : '') + '. ',
+    );
+    const l = (t, f) => {
+      const b = document.createElement('a');
+      b.href = '#';
+      b.textContent = t;
+      b.style.color = 'inherit';
+      b.onclick = (e) => {
+        e.preventDefault();
+        f();
+      };
+      return b;
+    };
+    a.append(
+      l('Sign out', async () => {
+        await Cloud.signOut();
+        cloudSave = null;
+        saved = null;
+        titleButtons();
+      }),
+      ' · ',
+      l('Delete cloud save', deleteCloudModal),
+    );
+  }
+}
+function titleMsg(t) {
+  const a = $('acct');
+  a.style.display = t ? '' : 'none';
+  a.textContent = t || '';
+}
+function deleteCloudModal() {
+  openModal(
+    'Delete cloud save?',
+    `<p style="font-size:18px">This deletes your saved game and settings from your Google account on every device. It can't be undone.</p><p class="k">Export your save first if you might want it back.</p>`,
+    [
+      { l: 'Export save first', f: exportSave },
+      {
+        l: 'Delete it',
+        f: async () => {
+          try {
+            await Cloud.deleteAll();
+          } catch (e) {
+            return toast("Couldn't delete. Check your connection.", 'bad');
+          }
+          await Cloud.signOut();
+          location.reload();
+        },
+      },
+      { l: 'Cancel', f: closeModal },
+    ],
+  );
+}
+// A save left in this browser from before cloud saves moves into the Google account once.
+function importLocal() {
+  const old = localStorage.getItem('g2g_save'),
+    oldUI = localStorage.getItem('g2g_ui'),
+    oldBk = localStorage.getItem('g2g_save_backup');
+  const clear = () => {
+    for (const k of ['g2g_save', 'g2g_save_backup', 'g2g_ui']) localStorage.removeItem(k);
+  };
+  try {
+    if (oldUI && !Object.keys(UI).length) {
+      Object.assign(UI, JSON.parse(oldUI));
+      uiSave();
+    }
+  } catch (e) {}
+  let o = null;
+  try {
+    o = old && JSON.parse(old);
+  } catch (e) {}
+  if (!o) {
+    clear();
+    return Promise.resolve();
+  }
+  if (!cloudSave) {
+    return Promise.all([oldBk ? storeBackup(oldBk) : null, ((cloudSave = old), Cloud.save(old, o.day))]).then(
+      (ok) => {
+        if (ok[1] !== false) {
+          clear();
+          toast(`Your Day ${o.day} game on this browser now saves to your Google account.`, 'good');
+        }
+      },
+    );
+  }
+  let c = null;
+  try {
+    c = JSON.parse(cloudSave);
+  } catch (e) {}
+  if (cloudSave === old) {
+    clear();
+    return Promise.resolve();
+  }
+  return new Promise((res) => {
+    openModal(
+      'Which game do you want?',
+      `<p style="font-size:18px">Your Google account has a Day ${c ? c.day : '?'} game. This browser also has a Day ${o.day} game from before cloud saves.</p><p class="k">The one you don't pick is kept as your backup save.</p>`,
+      [
+        {
+          l: `Google account: Day ${c ? c.day : '?'}`,
+          f: () => {
+            closeModal();
+            storeBackup(old);
+            clear();
+            res();
+          },
+        },
+        {
+          l: `This browser: Day ${o.day}`,
+          f: () => {
+            closeModal();
+            storeBackup(cloudSave);
+            cloudSave = old;
+            Cloud.save(old, o.day).then((ok) => {
+              if (ok !== false) clear();
+            });
+            res();
+          },
+        },
+      ],
+    );
+    lockModal = true;
+  });
+}
+async function afterSignIn() {
+  titleMsg('Loading your game…');
+  $('btnSignIn').style.display = 'none';
+  const r = await Cloud.load();
+  cloudSave = r.save;
+  if (r.ui) Object.assign(UI, r.ui);
+  await importLocal();
+  saved = load();
+  titleMsg('');
+  titleButtons();
+  if (Cloud.isAdmin)
+    Cloud.isAdmin().then(
+      (a) => {
+        if (a) devTools();
+      },
+      () => {},
+    );
+}
+if (CLOUD) {
+  Cloud.onStatus = (st) => {
+    const el = $('cloudSt');
+    el.textContent =
+      {
+        saved: 'Saved to cloud',
+        saving: 'Saving…',
+        offline: 'Offline: will sync when back online',
+        paused: 'Saving paused',
+      }[st] || '';
+    el.className = st;
+  };
+  const takeover = (why) => {
+    if (running) running = false;
+    closeModal();
+    openModal(
+      'Game open somewhere else',
+      `<p style="font-size:18px">${why}</p><p class="k">Saving is paused here so the two don't overwrite each other.</p>`,
+      [{ l: 'Play here instead', f: () => location.reload() }],
+    );
+    lockModal = true;
+  };
+  Cloud.onTakeover = () => takeover('This game was just opened on another device or tab.');
+  Cloud.onConflict = () => takeover('A newer save from another device reached the cloud first.');
+  $('btnSignIn').onclick = async () => {
+    try {
+      if (await Cloud.signIn()) await afterSignIn();
+    } catch (e) {
+      if (e && (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request')) return;
+      console.error(e);
+      // Toasts sit behind the title screen, so show the reason on it.
+      titleMsg(
+        e && e.code === 'auth/unauthorized-domain'
+          ? "Sign-in isn't allowed on this site yet (add it to Firebase's authorized domains)."
+          : "Couldn't sign in" + (e && e.code ? ' (' + e.code + ')' : '') + '. Try again.',
+      );
+    }
+  };
+  titleButtons();
+  $('btnSignIn').style.display = 'none';
+  titleMsg('Connecting…');
+  Cloud.init().then(
+    (u) => (u ? afterSignIn() : (titleMsg(''), titleButtons())),
+    () => titleMsg("Couldn't reach the save server. Check your connection, then reload."),
+  );
+} else {
+  saved = load();
+  titleButtons();
+}
+$('btnExp').onclick = exportSave;
+$('btnImp').onclick = importMenu;
+$('impFile').onchange = (e) => {
+  const f = e.target.files[0];
+  if (f) importSave(f);
+};
+$('btnLoad').onclick = () => {
+  storeBackup(saveText());
+  S = fromSave(saved);
+  begin();
+  toast('Welcome back. Day ' + S.day + '.');
+  if (!S.flags.metFamily) {
+    S.flags.metFamily = true;
+    setTimeout(
+      () =>
+        toast(
+          'Jenn texts: "Dinner is at 7. Nathan wants to show you something." Home is at the south end of Fifth Street (press M).',
+          'lvl',
+        ),
+      1800,
+    );
+  }
+};
+requestAnimationFrame(frame);

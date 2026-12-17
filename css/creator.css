@@ -1,0 +1,70 @@
+.cre {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.cre-prev {
+  display: flex;
+  gap: 8px;
+  background: #2a1e18;
+  border: 2px solid #1a100c;
+  border-radius: 6px;
+  padding: 10px;
+}
+.cre-prev img {
+  width: 96px;
+  height: 150px;
+  image-rendering: pixelated;
+}
+.cre-opts {
+  flex: 1;
+  min-width: 300px;
+}
+.cre-opts .lbl {
+  margin-top: 10px;
+}
+.cre-opts p {
+  margin: 4px 0;
+}
+.cre-pres {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.cre-pre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 6px;
+  min-width: 64px;
+}
+.cre-pre img {
+  width: 40px;
+  height: 62px;
+  image-rendering: pixelated;
+}
+.cre-pre span {
+  font-size: 11px;
+}
+.cre-names {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.cre-names label {
+  display: flex;
+  flex-direction: column;
+  font-weight: 800;
+  font-size: 13px;
+  gap: 3px;
+}
+.cre-names input {
+  font: inherit;
+  font-size: 16px;
+  padding: 6px 8px;
+  border: 2px solid #7a4a2a;
+  border-radius: 6px;
+  background: #fffaf0;
+  width: 150px;
+}
