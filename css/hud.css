@@ -349,3 +349,31 @@
 #help {
   pointer-events: auto;
 }
+.stars {
+  float: right;
+  letter-spacing: 1px;
+  font-size: 12px;
+  line-height: 1;
+}
+.stars i {
+  font-style: normal;
+  color: rgba(90, 60, 40, 0.3);
+}
+.stars i.on {
+  color: #e8b020;
+  text-shadow: 0 1px 0 #6a3a10;
+}
+.stars.hot i.on {
+  color: #ff4a3a;
+  animation: starpulse 0.6s infinite alternate;
+}
+@keyframes starpulse {
+  to {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stars.hot i.on {
+    animation: none;
+  }
+}

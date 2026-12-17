@@ -76,6 +76,7 @@ function newState() {
     beard: null,
     names: { partner: 'Jenn', kid: 'Nathan' },
     looked: false,
+    regs: {},
     cserv: null,
     karma: 0,
     pets: [],

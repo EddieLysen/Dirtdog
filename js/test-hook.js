@@ -114,6 +114,12 @@ if (
   devTools();
 
 window.__g = {
+  copSees,
+  wantedStars,
+  regAssign,
+  regPick,
+  buyerMenu,
+  odEvent,
   csMode,
   csWant,
   courtHearing,

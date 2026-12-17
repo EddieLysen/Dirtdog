@@ -465,9 +465,11 @@ function renderTown(dark) {
   petDrawTown(ents, ox, oy);
   serviceDraw(ents, ox, oy);
   drawPuffs(ox, oy, 1 / 60);
+  drawCopCones(ox, oy);
   ents.sort((a, b) => a.y - b.y).forEach((e) => e.f());
   vx.drawImage(canopy, ox, oy, VW, VH, 0, 0, VW, VH);
   drawSeasonFX();
+  drawCopSuspicion(ox, oy);
   for (const n of npcs) {
     const x = n.x - ox,
       y = n.y - oy - 34 + Math.round(Math.sin(anim * 3 + n.x) * 1);
