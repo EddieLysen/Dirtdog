@@ -11,6 +11,14 @@ const APPS = {
       ),
     f: () => textsApp(),
   },
+  Alerts: {
+    bg: 'linear-gradient(#ffb04a,#e8602a)',
+    svg: () =>
+      SV(
+        '<path fill="#fff" d="M12 3.2a1.4 1.4 0 0 1 1.4 1.4v.6a5.6 5.6 0 0 1 4.2 5.4v3.8l1.8 2.4v1H4.6v-1l1.8-2.4v-3.8a5.6 5.6 0 0 1 4.2-5.4v-.6A1.4 1.4 0 0 1 12 3.2z"/><path fill="#fff" d="M9.8 18.6h4.4a2.2 2.2 0 0 1-4.4 0z"/>',
+      ),
+    f: () => alertsApp(),
+  },
   Map: {
     bg: 'linear-gradient(#6ad8e8,#2a8aa8)',
     svg: () =>
@@ -134,6 +142,7 @@ const APPS = {
   },
 };
 const PH_GRID = [
+    'Alerts',
     'Calendar',
     'Bank',
     'Crew',
@@ -163,7 +172,8 @@ function phoneStatus() {
 function phoneIcon(n, dock) {
   const ok = phoneAppOK(n),
     A = APPS[n];
-  const badge = n === 'Texts' && S.unread ? `<em>${S.unread}</em>` : '';
+  const cnt = n === 'Texts' ? S.unread : n === 'Alerts' ? notesUnseen : 0;
+  const badge = cnt ? `<em>${cnt}</em>` : '';
   return `<button class="ph-ic${ok ? '' : ' lock'}" data-app="${n}"><span class="ph-sq" style="background:${A.bg}">${A.svg()}${ok ? '' : '<i class="ph-lk">🔒</i>'}${badge}</span>${dock ? '' : `<small>${n}</small>`}</button>`;
 }
 function phoneMenu() {
@@ -220,8 +230,26 @@ function phoneApp(title, html, btns, acts) {
   sc.querySelectorAll('[data-b]').forEach((el) => (el.onclick = () => rest[+el.dataset.b].f()));
   sc.querySelectorAll('[data-a]').forEach((el) => (el.onclick = () => acts[+el.dataset.a]()));
 }
+// The last 40 notifications of this session, newest first. Tap a text to open its thread.
+function alertsApp() {
+  notesUnseen = 0;
+  $('toasts').innerHTML = ''; // everything on screen is in this list now
+  noteBadge();
+  const acts = [];
+  const ic = { bad: '!', good: '✓', lvl: '★' };
+  const rows =
+    NOTES.map((m) => {
+      const go = m.from && (S.texts || []).some((x) => x.from === m.from);
+      if (go) acts.push(() => textThread(m.from));
+      const esc = String(m.msg).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+      return `<${go ? `button data-a="${acts.length - 1}"` : 'div'} class="ph-note ${m.cls}"><span class="tic">${ic[m.cls] || '•'}</span><span>${esc}${m.n > 1 ? ` <b>×${m.n}</b>` : ''}</span><em>Day ${m.day} · ${clockStr(m.t)}</em></${go ? 'button' : 'div'}>`;
+    }).join('') ||
+    '<p class="k" style="text-align:center;margin-top:40px">Nothing yet. Notifications show up here.</p>';
+  openModal('Alerts', rows, [{ l: 'Back', f: phoneMenu }], acts);
+}
 function textsApp() {
   S.unread = 0;
+  noteBadge();
   const th = {};
   for (const t of S.texts || []) (th[t.from] = th[t.from] || []).push(t);
   const acts = [];

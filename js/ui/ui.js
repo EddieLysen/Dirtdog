@@ -50,34 +50,105 @@ function closeModal() {
   hotSig = '';
 }
 const closeBtn = { l: 'Leave', f: closeModal };
-function toast(msg, cls = '') {
+// Every notification also goes into the phone's Alerts app (this session only, not saved).
+// On a phone they are small, sit under the status strip, and at most 2 show at once;
+// tap one to open it (a text opens its thread), swipe it sideways to dismiss it.
+let NOTES = [],
+  notesUnseen = 0; // pushed off the screen before it could be read
+function noteBadge() {
+  const b = $('tPhone');
+  if (b) b.classList.toggle('dot', notesUnseen > 0 || (S && S.unread > 0));
+}
+function toast(msg, cls = '', from = '') {
   if (performance.now() < devQuietUntil) return;
   if (cls === 'lvl') sfx('level');
   else if (cls === 'good') sfx('coin');
   else if (cls === 'bad') sfx('bad');
   const box = $('toasts');
+  const last = NOTES[0];
+  if (last && last.msg === msg && S && last.day === S.day && Math.abs(S.min - last.t) < 30) last.n++;
+  else {
+    NOTES.unshift({ msg, cls, from, n: 1, day: S ? S.day : 1, t: S ? Math.floor(S.min) : 0 });
+    if (NOTES.length > 40) NOTES.length = 40;
+  }
+  // the same message again: count it on one notification instead of stacking another
+  let n = 1;
   for (const el of box.children)
     if (el.dataset.m === msg) {
+      n = (+el.dataset.n || 1) + 1;
       el.remove();
     }
   const t = document.createElement('div');
   t.className = 'toast pnl ' + cls;
   t.dataset.m = msg;
+  t.dataset.n = n;
   const ic = { bad: '!', good: '✓', lvl: '★' }[cls] || '•';
-  t.innerHTML = `<span class="tic">${ic}</span><span></span>`;
+  t.innerHTML = `<span class="tic">${ic}</span><span></span>${n > 1 ? `<b class="tx">×${n}</b>` : ''}`;
   const safe = String(msg).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
-  if (TOUCH && tw(safe) !== safe) t.lastChild.innerHTML = tw(safe);
-  else t.lastChild.textContent = msg;
+  if (TOUCH && tw(safe) !== safe) t.children[1].innerHTML = tw(safe);
+  else t.children[1].textContent = msg;
+  if (PHONE) toastTouch(t, from);
   box.appendChild(t);
-  setTimeout(
-    () => {
-      t.style.opacity = '0';
-      t.style.transform = 'translateY(-6px)';
-      setTimeout(() => t.remove(), 300);
-    },
-    cls === 'lvl' ? 5200 : 3800,
-  );
-  while (box.children.length > 3) box.firstChild.remove();
+  const gone = () => {
+    t.style.opacity = '0';
+    t.style.transform = 'translateY(-6px)';
+    setTimeout(() => t.remove(), 300);
+  };
+  setTimeout(gone, PHONE ? (cls === 'lvl' ? 4500 : 3000) : cls === 'lvl' ? 5200 : 3800);
+  while (box.children.length > (PHONE ? 2 : 3)) {
+    box.firstChild.remove();
+    notesUnseen++;
+  }
+  noteBadge();
+}
+// Phone notifications: tap opens it, a sideways swipe dismisses it
+function toastTouch(t, from) {
+  let x0 = null,
+    dx = 0;
+  t.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    x0 = e.clientX;
+    dx = 0;
+    t.setPointerCapture(e.pointerId);
+  });
+  t.addEventListener('pointermove', (e) => {
+    if (x0 === null) return;
+    dx = e.clientX - x0;
+    t.style.transition = 'none';
+    t.style.transform = `translateX(${dx}px)`;
+    t.style.opacity = String(Math.max(0.2, 1 - Math.abs(dx) / 160));
+  });
+  t.addEventListener('pointerup', () => {
+    if (x0 === null) return;
+    x0 = null;
+    t.style.transition = '';
+    if (Math.abs(dx) > 50) return t.remove();
+    t.style.transform = '';
+    t.style.opacity = '';
+    if (Math.abs(dx) < 10) {
+      t.remove();
+      noteOpen(from);
+    }
+  });
+  t.addEventListener('pointercancel', () => {
+    x0 = null;
+    t.style.transform = '';
+    t.style.opacity = '';
+  });
+}
+// Open what a notification is about: a text's thread, otherwise the Alerts app
+function noteOpen(from) {
+  if (typeof running !== 'undefined' && !running) return;
+  if (CS || TB || lockModal) return;
+  if (!phoneOn) {
+    closeModal();
+    phoneMenu();
+  }
+  if (from && (S.texts || []).some((x) => x.from === from)) {
+    S.unread = Math.max(0, (S.unread || 0) - 1); // that text is read now
+    noteBadge();
+    textThread(from);
+  } else alertsApp();
 }
 function pay(n) {
   if (S.dirty >= n) {
