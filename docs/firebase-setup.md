@@ -1,0 +1,79 @@
+# Cloud saves: Firebase setup
+
+Saves live in Firestore under each player's Google account. A copy of the game with
+no Firebase config keeps using localStorage. What a save contains: [save-format.md](save-format.md).
+
+Live and dev share one Firebase project for now (`gutter-glory-9fab9`). The game picks its
+config and its player collection by URL, so a dev build never reads or writes a live save:
+
+| Copy | URL | Config in `js/core/cloud.js` | Player collection |
+| --- | --- | --- | --- |
+| Live | https://eddielysen.github.io/Dirtdog/ | `CONFIGS.live` | `players/` |
+| Dev  | https://eddielysen.github.io/Dirtdog/dev/ | `CONFIGS.dev` | `dev_players/` |
+
+Both slots point at the same `SHARED` config. To split them later, create a second project
+(steps below), put its config in `CONFIGS.live`, and copy `players/` across.
+
+Cloud saves turn on only over https (GitHub Pages), or on localhost when the emulators are
+set up (`window.__fbEmu`), so local test runs never reach the real project.
+
+## One-time setup (per project, about 10 minutes each)
+
+1. https://console.firebase.google.com → **Create a project** (e.g. `gutter-glory-live`, `gutter-glory-dev`). Analytics is optional.
+2. **Build → Authentication → Get started → Sign-in method → Google → Enable.** Pick a support email.
+3. **Authentication → Settings → Authorized domains → Add domain:** `eddielysen.github.io`.
+4. **Build → Firestore Database → Create database**, Standard edition, production mode, a US location (e.g. `nam5`).
+5. **Project settings → General → Your apps → Web (`</>`)**, register an app (no Hosting). Copy the `firebaseConfig` object.
+6. Paste it into `js/core/cloud.js` as `CONFIGS.live` or `CONFIGS.dev`. The web config is public by design; the rules below are what protect saves.
+7. Deploy the rules and index settings from the repo root:
+
+   ```
+   npm i -g firebase-tools
+   firebase login
+   firebase deploy --only firestore --project <project-id>
+   ```
+
+   Rules aren't deployed by the site workflow. Deploy them whenever `firestore.rules`
+   changes, before the game code that needs them reaches `dev` or `main`.
+
+8. Optional: **Usage and billing → Details & settings** and set a budget alert if you ever move to the Blaze plan.
+
+## Admins
+
+Admins get the dev tools (`js/dev/`: the Dev panel and `window.__dev`) right after they
+sign in, on the live site and on `/dev/`. Players never download those files.
+
+Whitelist a Google account in **Firestore Database → Data** of each project:
+
+1. Start a collection named `admins` (first time only).
+2. Add a document whose **Document ID** is the account's Gmail address in lowercase,
+   for example `rusty@gmail.com`. Its fields don't matter; add `name: "Rusty"` to keep track.
+3. That person reloads the game and signs in. The DEV badge appears in the bottom-left;
+   press the backtick key (`` ` ``) to open the panel.
+
+A document named with the account's uid (Authentication → Users) works too. Remove the
+document to take access away. The rules check the whitelist on every admin read and write,
+so the client can't fake it.
+
+What admins can do, all enforced by `firestore.rules`:
+
+- Play scenarios and edit state in `players/{uid}/saves/sandbox`. The real save (`main`) is never written while the tools are in use; reload the page to go back to it.
+- Save and load shared snapshots in `devSnapshots/` (every admin sees them).
+- Read, never write, any player's profile and saves, to load a player's game into the sandbox and reproduce a bug (Players tab, by email).
+
+## How it works
+
+Paths below are for live; dev uses `dev_players/` in their place.
+
+- `save()` writes `players/{uid}/saves/main` (the save as a JSON string, `rev`, `day`, `updatedAt`). The rules only accept `rev` one higher than the stored one, so a device that missed a newer save can't overwrite it.
+- When a save is refused, the game reads the stored `rev` to find out why. If another device saved first, saving pauses ("Game open somewhere else") and this device's progress is written to the backup save. If this device's `rev` had run ahead after an earlier failed write, it catches up and saves again. If the rules refused the save itself (for example over 900 KB), the player sees a message and play goes on.
+- `players/{uid}/saves/prev` is the backup save (the old game on Start over or Continue, the one not picked during import, or the losing save in a conflict).
+- `players/{uid}` holds email, name, UI settings and `activeDevice`. Opening the game on another device or tab claims it; the first one pauses saving and shows "Game open somewhere else".
+- The Firestore SDK keeps an offline copy in the browser, so saves made without signal upload when the connection returns.
+- On first sign-in, a save left in localStorage from before cloud saves is moved into the account (the player picks if both exist), then the localStorage keys are removed.
+
+## Testing
+
+- `tests/test_save_cloud.py` runs the cloud flow against a fake `Cloud` object; it's part of `tests/run_all.py`.
+- `tests/cloud-emu/` runs the real `cloud.js` and `firestore.rules` against the Firebase emulators in Node (`npm install && npm test` there; needs Java 21+). It covers dev and live collections, conflicts, a drifted `rev`, a refused save and signed-out reads. Run it after changing `cloud.js` or the rules.
+- In a browser against the emulators: `firebase emulators:start --only auth,firestore --project demo-g2g` (firebase-tools 15+ needs Java 25), then load the game on `http://localhost` with a `demo-g2g` config and `window.__fbEmu={auth:'http://127.0.0.1:9099',fs:8080}` set before the page loads.

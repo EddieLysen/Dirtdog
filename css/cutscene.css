@@ -1,0 +1,81 @@
+#cs {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: #000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+#csc {
+  width: min(100vw, 177.8vh);
+  height: auto;
+  image-rendering: pixelated;
+}
+#csCard {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.8s;
+  pointer-events: none;
+}
+#csCard.on {
+  opacity: 1;
+}
+#csCard h1 {
+  font-family: var(--disp);
+  font-size: clamp(34px, 6vw, 76px);
+  color: #f5c66a;
+  letter-spacing: 0.06em;
+  margin: 0;
+  text-shadow: 0 0 30px rgba(255, 180, 80, 0.35);
+}
+#csCard p {
+  font-family: var(--ui);
+  font-weight: 800;
+  color: #e8e0f0;
+  font-size: clamp(16px, 2.2vw, 28px);
+  margin: 10px 0 0;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+#csSub {
+  position: absolute;
+  left: 50%;
+  bottom: 9vh;
+  transform: translateX(-50%);
+  width: min(900px, 86vw);
+  text-align: center;
+  font-family: var(--ui);
+  color: #fff;
+  font-size: clamp(17px, 1.9vw, 24px);
+  font-weight: 700;
+  line-height: 1.45;
+  text-shadow:
+    0 2px 6px #000,
+    0 0 2px #000;
+  transition: opacity 0.3s;
+}
+#csWho {
+  display: block;
+  color: #f5c66a;
+  font-size: 0.8em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+#csWho:empty {
+  display: none;
+}
+#csHint {
+  position: absolute;
+  right: 18px;
+  bottom: 12px;
+  color: rgba(255, 255, 255, 0.4);
+  font: 700 12px var(--ui);
+}

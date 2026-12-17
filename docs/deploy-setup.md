@@ -20,12 +20,13 @@ You need admin access to the repo for these.
 2. **Let `dev` deploy to Pages.** Settings → Environments → `github-pages` → Deployment branches and tags → Add deployment branch or tag rule → type `dev` → Add rule. Keep the existing `main` rule.
    Without this, pushes to `dev` fail with "Branch dev is not allowed to deploy to github-pages due to environment protection rules".
 3. **Check the Pages source.** Settings → Pages → Build and deployment → Source should be **GitHub Actions**.
-4. **Optional, recommended: protect `main`.** Settings → Rules → Rulesets → New branch ruleset, target the default branch, turn on "Require a pull request before merging" and "Block force pushes". Changes then reach players only by merging a `dev` → `main` pull request. Free for public repos.
+4. **Let workflows open the release PR.** Settings → Actions → General → Workflow permissions → tick "Allow GitHub Actions to create and approve pull requests". See `releasing.md`.
+5. **Optional, recommended: protect `main`.** Settings → Rules → Rulesets → New branch ruleset, target the default branch, turn on "Require a pull request before merging" and "Block force pushes". Changes then reach players only by merging a `dev` → `main` pull request. Free for public repos.
 
 ## Day-to-day flow
 
 1. Work on `dev` (or a feature branch merged into `dev`), run the tests, rebuild the wiki, push.
 2. Open https://eddielysen.github.io/Dirtdog/dev/ and check the change.
-3. Open a pull request from `dev` to `main` and merge it. Players get it a minute or two later.
+3. Merge the release PR into `dev` if one is open, then open a pull request from `dev` to `main` and merge it. Players get it a minute or two later, and the new version gets a GitHub release (see `releasing.md`).
 
 To redeploy without a new commit, use Actions → Deploy to GitHub Pages → Run workflow.

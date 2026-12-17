@@ -1,0 +1,117 @@
+# Save format
+
+A save is the whole game state `S` written as one JSON string: `JSON.stringify(S)`. Where it
+is stored (Firestore or localStorage) is in [firebase-setup.md](firebase-setup.md); this page
+is about what is inside it.
+
+- A fresh save is about 7 KB. A busy late-game save is about 27 KB. Firestore rules cap a save
+  at 900 KB.
+- `newState()` in `js/state/state.js` builds a new game and is the list of defaults.
+- `fromSave(saved)` loads a save: it starts from `newState()` and copies the save over it with
+  `mergeDefaults()`. Plain objects are merged at every depth, so a field added to `newState()`
+  anywhere gets its default in older saves. Arrays, `null` and other values come from the save
+  as they are.
+- `tests/test_save_round_trip.py` checks that a save from the current build loads back unchanged and that
+  defaults fill in at any depth. `tests/test_save_old_build_loads.py` loads a save from an old build.
+
+## Changing the save
+
+- **New field:** add it to `newState()`. Old saves pick up the default on load. Prefer this over
+  creating the field on first use (`S.x = S.x || ...`), so the default lives in one place.
+- **Changed shape** (a field changes type, an array changes length, a key is renamed): add a fix
+  to `fromSave()` that converts the old shape. Old saves must keep loading.
+- **Removed field:** old saves keep carrying it, which does no harm. Delete it in `fromSave()`
+  only if it gets in the way.
+- **Bounded lists:** anything that grows each day needs a cap (see `texts`, `news`, stock
+  history below), or saves grow forever.
+- Update this page when you add or change a top-level field.
+
+## Top-level fields
+
+Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
+
+### Time, money and the player
+
+| Field | Type | What it is |
+| --- | --- | --- |
+| `v` | number | Format number, 3. Not read by anything. |
+| `day`, `min` | number | Game day (from 1) and minute of the day (7:00 = 420). `day` is also stored next to the save in Firestore. |
+| `dirty`, `clean`, `chips` | number | Dirty cash, clean cash, casino chips. |
+| `stashCash` | number | Cash hidden in the stash. |
+| `energy`, `heat`, `rep`, `cred`, `karma` | number | Energy, police heat, reputation, street cred, karma. |
+| `px`, `py`, `face`, `dir`, `scene` | number, string | Position, facing and current scene (`town` or an interior key). |
+| `wear`, `hood`, `hair`, `skin`, `beard`, `looked` | object, boolean, string | Character look; `looked` is true once the character creator has run. |
+| `names` | object | Partner's and kid's names (`partner`, `kid`). |
+| `xp` | object | XP per skill: `grow`, `hustle`, `player`, `fish`, `thief`, `chem`. |
+| `gear` | object | Upgrade level per tool (`can`, `pots`, `lights`, `bag`, `shoes`, `phone`, `tent`, `rod`). |
+| `buffs` | object | Active buffs by id. |
+| `rain` | boolean | Whether it is raining today. |
+
+### Items and places
+
+| Field | Type | What it is |
+| --- | --- | --- |
+| `inv` | array of 36 | Inventory slots: `{id, n}` or `null`. |
+| `hot` | number | Selected hotbar slot. |
+| `trink` | array of 3 | Equipped trinkets (item ids or `null`). |
+| `plants` | object of arrays | Grow pots per location (`alley`, `apt`, `wh`, `trap`, `cabin`, `mansion`, `lot`, `clear`, `farm`). |
+| `chests` | object of arrays | Storage chests per location, 36 slots each. |
+| `potsOwned`, `potsMax` | number | Pots bought and pot capacity. |
+| `props` | object | Properties owned (`apt`, `laundry`, `wh`, `trap`, `cabin`, `mansion`). |
+| `laundry` | object | The laundromat's deposit. |
+| `room`, `lab`, `unlockGlue` | boolean | Motel room rented, lab built, glue recipe unlocked. |
+| `unlock`, `visited` | object | Districts unlocked and visited. |
+| `decor` | object | Furniture placed, by place. |
+| `garage`, `car`, `driving` | array, object, boolean | Cars owned, the current car, whether driving. |
+| `pets`, `petOut` | array, number | Pets and which one is out (-1 for none). |
+
+### Story, quests and people
+
+| Field | Type | What it is |
+| --- | --- | --- |
+| `story` | object | Main story position: chapter `ch`, step `st`. |
+| `storyV`, `capsV` | number | Markers that old-save fixes in `fromSave()` have run. |
+| `side` | object | Side stories by key, each with step `st` (-1 = not started) and its own fields. |
+| `flags` | object | One-off story and tutorial flags. |
+| `cs` | object | Cutscenes already seen. |
+| `home`, `family`, `fam` | object | Home life (love, dinners, gifts), family payments, and family missions. |
+| `board`, `boardDay`, `active`, `chal` | array, number, array, object | Job board, the day it was dealt, accepted jobs, challenges. |
+| `crew`, `orders` | array | Crew members and delivery orders. |
+| `texts`, `unread` | array, number | Phone messages, newest first. Bounded: last 40. |
+| `case`, `record`, `courtDebt` | object, number | Open court case, criminal record, unpaid court costs. |
+
+### Markets and records
+
+| Field | Type | What it is |
+| --- | --- | --- |
+| `stocks` | array | One entry per ticker: price `p`, `open`, and `hist`. Bounded: 60 days of history. |
+| `shares`, `basis` | object | Shares held and cost basis, by ticker. |
+| `news` | array | Market news lines. Bounded: last 10. |
+| `demand` | object | Price pressure per product, cleared as it recovers. |
+| `today`, `dirtyChipsOut` | object, number | Today's casino totals and dirty chips not yet cashed. |
+| `bank` | object | Bank balance and interest earned. |
+| `stats` | object | Lifetime counters (planted, sold, fished...) and per-place and per-species maps. |
+| `seen`, `collect`, `hit` | object | Items seen, collection log, and one-time hit markers. |
+| `dev` | object or `null` | Set by the admin dev tools: marks a save they changed. |
+
+### Created on first use
+
+These aren't in `newState()`: the code that uses each one creates it when it first runs. They
+get no default from `fromSave()`, so code reading them must handle them missing.
+
+| Field | What it is |
+| --- | --- |
+| `ach`, `crates`, `bs`, `bsBest`, `dlog` | Achievements, loot crates, the daily big score and its best streak, the day's log for payday. |
+| `tut` | Tutorial progress. |
+| `fishRec`, `fspots`, `fmkt`, `cpots`, `baitSel`, `frenzy` | Fishing records, today's fishing spots and fish market, crab pots, chosen bait, feeding frenzy. |
+| `pit`, `tav`, `tavE`, `lb`, `tickets`, `jp` | Act II pit rank, today's tavern visit and event, arcade leaderboard, arcade tickets, casino jackpot. |
+| `paws`, `petWalk` | Pet events and today's pet walk. |
+| `pp`, `wary`, `taskforce`, `warrant`, `probation`, `heatFloor` | Today's pickpocket target, wary marks, police task force, warrant and probation end days, minimum heat. |
+| `labTier`, `mktEvents`, `restedFor` | Lab tier, today's market events, the day a well-rested bonus applies to. |
+| `wd`, `moving`, `_dist`, `_passed` | Distance walked and movement state used by the world update. |
+
+## Outside the save
+
+- UI settings (`UI`): the profile doc's `ui` map in Firestore, or `g2g_ui` in localStorage.
+- Sound settings: `g2g_audio` in localStorage, on every copy (not synced).
+- Backup save: `saves/prev` in Firestore, or `g2g_save_backup` in localStorage.

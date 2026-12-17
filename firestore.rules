@@ -1,0 +1,85 @@
+rules_version = '2';
+// Gutter to Glory cloud saves. Each player can only touch their own players/{uid} doc.
+// Live and dev share this project: live players are in players/, dev testers in
+// dev_players/. Both collections have the same rules (see players() below).
+// Deploy: firebase deploy --only firestore:rules (see docs/firebase-setup.md)
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // The two player collections: live (players) and dev (dev_players).
+    function players(col) { return col == 'players' || col == 'dev_players'; }
+    function me(uid) { return request.auth != null && request.auth.uid == uid; }
+    function myEmail() {
+      return request.auth != null && request.auth.token.email_verified == true
+        ? request.auth.token.email.lower() : '';
+    }
+    // Admins are whitelisted by Google account: a doc in admins/ named with the
+    // account's email (lowercase) or its uid. Added by hand in the Firebase console.
+    function isAdmin() {
+      return request.auth != null && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        || (myEmail() != '' && exists(/databases/$(database)/documents/admins/$(myEmail()))));
+    }
+
+    // Players can check their own entry; nobody can write it from the game.
+    match /admins/{id} {
+      allow read: if me(id) || (myEmail() != '' && id == myEmail());
+      allow write: if false;
+    }
+
+    // Shared dev snapshots: named game states any admin can save and load.
+    match /devSnapshots/{id} {
+      allow read, delete: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['name', 'data', 'day', 'where', 'by', 'updatedAt'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 900000
+        && request.resource.data.by == request.auth.token.email
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    // Profile: email, name, UI settings, lastSeen, and which device is playing.
+    // Admins can read (never write) any player's profile and saves, to reproduce bugs.
+    match /{col}/{uid} {
+      allow read: if players(col) && (me(uid) || isAdmin());
+      allow delete: if players(col) && me(uid);
+      allow create, update: if players(col) && me(uid)
+        && request.resource.data.keys().hasOnly(['email', 'name', 'ui', 'lastSeen', 'activeDevice'])
+        && (!('ui' in request.resource.data) || request.resource.data.ui is map);
+    }
+
+    // The live save. rev must go up by exactly one, so a device that missed a
+    // newer save from another device is refused instead of overwriting it.
+    match /{col}/{uid}/saves/main {
+      allow read: if players(col) && (me(uid) || isAdmin());
+      allow delete: if players(col) && me(uid);
+      allow create, update: if players(col) && me(uid)
+        && request.resource.data.keys().hasOnly(['data', 'rev', 'day', 'updatedAt'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 900000
+        && request.resource.data.day is int
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.rev == (resource == null ? 1 : resource.data.rev + 1);
+    }
+
+    // The backup save (previous game, or the one not picked on import).
+    match /{col}/{uid}/saves/prev {
+      allow read: if players(col) && (me(uid) || isAdmin());
+      allow delete: if players(col) && me(uid);
+      allow create, update: if players(col) && me(uid)
+        && request.resource.data.keys().hasOnly(['data', 'day', 'updatedAt'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 900000
+        && request.resource.data.updatedAt == request.time;
+    }
+
+    // An admin's sandbox: where dev-tool games save, so the real save is never touched.
+    match /{col}/{uid}/saves/sandbox {
+      allow read, delete: if players(col) && me(uid) && isAdmin();
+      allow create, update: if players(col) && me(uid) && isAdmin()
+        && request.resource.data.keys().hasOnly(['data', 'day', 'updatedAt'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 900000
+        && request.resource.data.updatedAt == request.time;
+    }
+  }
+}

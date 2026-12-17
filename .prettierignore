@@ -1,0 +1,8 @@
+# Only css/ and js/ are formatted.
+*.html
+*.md
+*.yml
+wiki/
+tests/
+tools/
+js/data/patch-notes.js

@@ -1,0 +1,188 @@
+#title {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 35%, #4a2a48, #0b0712 70%);
+  z-index: 20;
+}
+#title .in {
+  text-align: center;
+  max-width: 680px;
+  padding: 20px;
+}
+#title h1 {
+  font-family: var(--disp);
+  font-weight: 700;
+  font-size: 64px;
+  line-height: 1.05;
+  margin: 0 0 10px;
+  color: #ffd77a;
+  letter-spacing: 2px;
+  text-shadow:
+    0 4px 0 #b5601c,
+    0 8px 0 #4a2812,
+    0 0 28px #ff4fd8aa;
+}
+#title .tag {
+  font-family: var(--ui);
+  font-weight: 800;
+  font-size: 15px;
+  text-transform: uppercase;
+  color: #ff8fd8;
+  letter-spacing: 3px;
+  margin: 0 0 20px;
+}
+#title p {
+  font-size: 19px;
+  line-height: 1.5;
+  color: #f3e2c0;
+}
+#title .sub {
+  color: #c9a8d8;
+  font-size: 17px;
+}
+#title .in > div {
+  flex-wrap: wrap;
+}
+/* Short screens (a phone on its side): smaller text, and scroll if it still doesn't fit */
+@media (max-height: 560px) {
+  #title {
+    align-items: flex-start;
+    overflow-y: auto;
+  }
+  #title .in {
+    padding: 12px 20px;
+    margin: auto;
+  }
+  #title h1 {
+    font-size: 40px;
+  }
+  #title .tag {
+    margin-bottom: 8px;
+  }
+  #title p {
+    font-size: 14px;
+    line-height: 1.4;
+    margin: 6px 0;
+  }
+  #title .sub {
+    font-size: 13px;
+  }
+}
+/* Very short screens (small phones on their side): tighter still, so the
+   buttons show without scrolling */
+@media (max-height: 420px) {
+  #title .in {
+    padding: 8px max(20px, env(safe-area-inset-right)) 8px max(20px, env(safe-area-inset-left));
+    max-width: 760px;
+  }
+  #title h1 {
+    font-size: 32px;
+    margin-bottom: 2px;
+  }
+  #title .tag {
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  #title p {
+    font-size: 13px;
+    line-height: 1.35;
+    margin: 4px 0;
+  }
+  #title .sub {
+    font-size: 12px;
+  }
+  #title .in > div {
+    margin-top: 10px !important;
+  }
+  #title button {
+    font-size: 17px;
+    padding: 8px 18px;
+  }
+  #title #ver {
+    margin-top: 6px;
+  }
+}
+/* Version number and patch notes link, under the buttons */
+#title #ver {
+  margin-top: 14px;
+  font-size: 13px;
+  color: #c9a8d8;
+}
+#title #ver a {
+  color: #5ac8d8;
+}
+/* Volume: speaker button (click to mute) and slider. Top right of the title screen, and in the Sound menu */
+.volctl {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 4px;
+  border-radius: 999px;
+  background: #0b0712b0;
+  border: 1px solid #ffffff22;
+}
+#titleVol {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+}
+.volctl .volBtn,
+#title .volctl .volBtn {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffd77a;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  cursor: pointer;
+}
+.volctl .volBtn:hover:not(:disabled) {
+  background: #ffffff18;
+  transform: none;
+}
+.volctl .volBtn:active:not(:disabled) {
+  box-shadow: none;
+  transform: scale(0.94);
+}
+.volctl .volBtn.muted,
+#title .volctl .volBtn.muted {
+  color: #c9a8d8;
+}
+.volctl .volRange {
+  --p: 80%;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 120px;
+  height: 6px;
+  margin: 0;
+  border-radius: 3px;
+  background: linear-gradient(to right, #ffd77a var(--p), #ffffff30 var(--p));
+  cursor: pointer;
+  touch-action: none;
+}
+.volctl .volRange::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffd77a;
+  border: 2px solid #b5601c;
+}
+.volctl .volRange::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffd77a;
+  border: 2px solid #b5601c;
+}

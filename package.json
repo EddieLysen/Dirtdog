@@ -1,0 +1,14 @@
+{
+  "name": "dirtdogs",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Dirtdogs: a Port Paloma street empire sim. The game itself has no build step; this file only holds the game's version and the release tools.",
+  "scripts": {
+    "changeset": "changeset",
+    "release:version": "changeset version && node tools/release/sync.mjs",
+    "release:notes": "node tools/release/sync.mjs"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.2.0"
+  }
+}

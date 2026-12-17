@@ -1,0 +1,179 @@
+'use strict';
+// ===================== TABLE GAMES (full-screen) =====================
+// Real randomness: crypto RNG for shuffles and spins. Nothing reacts to your bets or streaks.
+const crand = (n) => {
+  const a = new Uint32Array(1);
+  const lim = Math.floor(4294967296 / n) * n;
+  let v;
+  do {
+    crypto.getRandomValues(a);
+    v = a[0];
+  } while (v >= lim);
+  return v % n;
+};
+function cshuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = crand(i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+const TW = 960,
+  TH = 510;
+let TB = null; // {kind, draw, key, click, bar}
+const tsleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function tblOpen(kind) {
+  TB = { kind, anims: [], t0: performance.now() };
+  modalOpen = true;
+  for (const k in keys) keys[k] = false;
+  const el = $('tbl');
+  el.style.display = 'flex';
+  addEventListener('keydown', tblKey, true);
+  if (kind === 'bj') bjInit();
+  else if (kind === 'cr') crInit();
+  else if (kind === 'sl') slInit();
+  else rlInit();
+  tblBar();
+  requestAnimationFrame(tblFrame);
+}
+function tblClose() {
+  removeEventListener('keydown', tblKey, true);
+  $('tbl').style.display = 'none';
+  TB = null;
+  modalOpen = false;
+  casinoMenu();
+}
+function tblKey(e) {
+  if (!TB) return;
+  const k = e.key.toLowerCase();
+  if (k.startsWith('f') && k.length > 1) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  if (e.repeat) return;
+  if (TB.kind === 'bj') bjKey(k);
+  else if (TB.kind === 'cr') crKey(k);
+  else if (TB.kind === 'sl') slKey(k);
+  else rlKey(k);
+}
+function tblFrame(now) {
+  if (!TB) return;
+  const c = $('tblc'),
+    x = c.getContext('2d');
+  x.imageSmoothingEnabled = false;
+  TB.now = now;
+  if (TB.kind === 'bj') bjDrawScene(x, now);
+  else if (TB.kind === 'cr') crDrawScene(x, now);
+  else if (TB.kind === 'sl') slDrawScene(x, now);
+  else rlDrawScene(x, now);
+  requestAnimationFrame(tblFrame);
+}
+function tblBar() {
+  if (!TB) return;
+  const b =
+    TB.kind === 'bj'
+      ? bjBarHTML()
+      : TB.kind === 'cr'
+        ? crBarHTML()
+        : TB.kind === 'sl'
+          ? slBarHTML()
+          : rlBarHTML();
+  // Touch hides the key hints, so drop them before tw() turns them into words
+  $('tblbar').innerHTML = tw(TOUCH ? b.html.replace(/<kbd>[^<]*<\/kbd>/g, '') : b.html);
+  $('tblbar')
+    .querySelectorAll('[data-t]')
+    .forEach(
+      (el) =>
+        (el.onclick = () => {
+          const f = b.acts[+el.dataset.t];
+          if (f && !el.disabled) f();
+        }),
+    );
+}
+// drawing helpers (full-res canvas, chunky pixel look)
+const TP = 3;
+function tpx(x, X, Y, W, H, c) {
+  x.fillStyle = c;
+  x.fillRect(Math.round(X), Math.round(Y), Math.round(W), Math.round(H));
+}
+function tText(x, s, X, Y, size, col, align = 'center', font = 'Nunito', w = 900, stroke) {
+  x.font = `${w} ${size}px ${font}`;
+  x.textAlign = align;
+  x.textBaseline = 'middle';
+  if (stroke) {
+    x.lineWidth = stroke[1];
+    x.strokeStyle = stroke[0];
+    x.lineJoin = 'round';
+    x.strokeText(s, X, Y);
+  }
+  x.fillStyle = col;
+  x.fillText(s, X, Y);
+}
+function drawCard(x, c, X, Y, w, h, faceUp = true, flip = 1) {
+  const cx = X + w / 2,
+    ww = w * Math.abs(flip);
+  X = cx - ww / 2;
+  tpx(x, X - TP, Y - TP, ww + 2 * TP, h + 2 * TP, '#140c14');
+  if (!faceUp || flip < 0) {
+    tpx(x, X, Y, ww, h, '#8a1f2a');
+    tpx(x, X + TP, Y + TP, ww - 2 * TP, h - 2 * TP, '#b0303a');
+    x.fillStyle = '#e8c070';
+    for (let i = X + 2 * TP; i < X + ww - 2 * TP; i += 3 * TP)
+      for (let j = Y + 2 * TP; j < Y + h - 2 * TP; j += 3 * TP) x.fillRect(i, j, TP, TP);
+    return;
+  }
+  tpx(x, X, Y, ww, h, '#fbf6ea');
+  tpx(x, X, Y + h - 2 * TP, ww, 2 * TP, '#e0d6c0');
+  if (ww < w * 0.5) return;
+  const r = c.slice(0, -1),
+    s = c.slice(-1),
+    col = /[♥♦]/.test(s) ? '#c8302a' : '#1a1418';
+  tText(x, r, X + w * 0.08, Y + h * 0.13, Math.round(w * 0.3), col, 'left');
+  tText(x, s, X + w * 0.1, Y + h * 0.32, Math.round(w * 0.24), col, 'left', 'Nunito', 700);
+  tText(x, s, X + w * 0.56, Y + h * 0.64, Math.round(w * 0.5), col, 'center', 'Nunito', 700);
+}
+function drawChipStack(x, X, Y, amt, scale = 1) {
+  const den = [
+    [500, '#7a3ab0'],
+    [100, '#1a1418'],
+    [25, '#3a8a3a'],
+    [5, '#c03a3a'],
+    [1, '#f3ead8'],
+  ];
+  let k = 0;
+  let left = amt;
+  const stacks = [];
+  for (const [v, c] of den) {
+    while (left >= v && stacks.length < 14) {
+      stacks.push(c);
+      left -= v;
+    }
+  }
+  const rx = 13 * scale,
+    ry = 6 * scale;
+  stacks.forEach((c, i) => {
+    const yy = Y - i * 4 * scale;
+    x.fillStyle = '#140c14';
+    x.beginPath();
+    x.ellipse(X, yy + 2 * scale, rx + 2, ry + 2, 0, 0, 7);
+    x.fill();
+    x.fillStyle = c;
+    x.beginPath();
+    x.ellipse(X, yy, rx, ry, 0, 0, 7);
+    x.fill();
+    x.strokeStyle = c === '#f3ead8' ? '#7a5a3a' : '#f3ead8';
+    x.setLineDash([3 * scale, 3 * scale]);
+    x.lineWidth = 2;
+    x.beginPath();
+    x.ellipse(X, yy, rx - 1, ry - 1, 0, 0, 7);
+    x.stroke();
+    x.setLineDash([]);
+  });
+  return stacks.length;
+}
+const BOKEH = Array.from({ length: 34 }, (_, i) => ({
+  x: (i * 97) % TW,
+  y: (i * 53) % 170,
+  r: 4 + (i % 4) * 3,
+  c: ['#ffd27a', '#ff6fd8', '#5ff2ff', '#ffb070'][i % 4],
+  p: i,
+}));
