@@ -1,4 +1,4 @@
-# Gutter to Glory
+# Dirtdogs
 
 A cozy-gritty pixel crime sim in the spirit of Stardew Valley. You start with nothing in an alley in Port Paloma and work your way to the house at the end of Fifth Street: grow, hustle, fish, gamble, invest, build a crew and take on the Duke, all while keeping Jenn and Nathan in your life.
 

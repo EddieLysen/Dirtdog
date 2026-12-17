@@ -1,4 +1,4 @@
-# Working on Gutter to Glory
+# Working on Dirtdogs
 
 The game is the single file `index.html`. The player wiki (`wiki/index.html`) is generated from the game's data.
 

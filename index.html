@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gutter to Glory</title>
+<title>Dirtdogs</title>
 <meta name="claude:search" content="A top-down pixel-art street life sim played in the browser, in the spirit of cozy farming sims. You grow and sell product from an alley, hold items in a hotbar and backpack, buy properties and walk inside them, fish off a pier with a reeling minigame, take quests, level up skills, dodge cops, launder cash at a casino and trade fictional stocks. Warm colors by day turn to rainy neon at night.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Pixelify+Sans:wght@500;600;700&display=swap">
 <style>
@@ -209,10 +209,11 @@ button.rl i{position:absolute;right:-5px;top:-7px;background:#f5c66a;color:#1a10
 <div id="cs"><canvas id="csc" width="320" height="180"></canvas><div id="csCard"></div><div id="csSub"><b id="csWho"></b><span id="csTxt"></span></div><div id="csHint">Click or Space to continue · Esc to skip</div></div>
 <div id="modal"><div id="box" class="pnl"><h2 id="mt"></h2><div id="body"></div><div id="foot"></div></div></div>
 <div id="title"><div class="in">
-<h1>GUTTER TO GLORY</h1>
-<p class="tag">a street empire sim</p>
-<p>You're 24. You lost the job, then the lease. Jenn and your son Nathan are squeezed into a tiny rental at the end of Fifth Street, and there's no room on the lease for you. So it's the alley for now, with two cracked flower pots, a beat-up watering can and a couple of seeds.<br>Jenn still saves you a plate every night. Bring something home.</p>
-<p class="sub">Grow it. Sell it. Fish the pier. Dress the part. Buy the block. Stay out of a cell.</p>
+<h1>DIRTDOGS</h1>
+<p class="tag">a Port Paloma street empire sim</p>
+<p>You're 24, broke, and sleeping in an alley off Fifth Street. Jenn and Nathan are squeezed into a rental at the end of the block, and there's no room on the lease for you. You've got two cracked pots, a beat-up watering can, a couple of seeds, and a stray dog that won't leave you alone.</p>
+<p>Grow it, cook it, move it, wash it. Five districts, a casino, a stock market, a crew to run, and a man they call the Duke who wants you gone. Build the empire. Just make it home for dinner.</p>
+<p class="sub">Grow · Hustle · Fish · Gamble · Invest · Run a crew · Stay out of a cell</p>
 <div style="display:flex;gap:10px;justify-content:center;margin-top:18px">
 <button id="btnNew">New game</button><button id="btnLoad">Continue</button><button id="btnHow">How to play</button><button id="btnExp">Export save</button><button id="btnImp">Import save</button><input type="file" id="impFile" accept=".json,application/json" style="display:none">
 </div>
@@ -824,7 +825,7 @@ function save(){try{localStorage.setItem('g2g_save',JSON.stringify(S));}catch(e)
 let dlP=null;function dlCap(){if(!dlP)dlP=(window.claude&&window.claude.use)?Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),4000))]).catch(()=>null):Promise.resolve(undefined);return dlP;}
 setTimeout(dlCap,50);
 function saveText(){return localStorage.getItem('g2g_save')||(S?JSON.stringify(S):null);}
-async function exportSave(){const t=saveText();if(!t)return toast('No save yet.');let d='';try{d='-day'+JSON.parse(t).day;}catch(e){}const fn=`gutter-to-glory-save${d}.json`;
+async function exportSave(){const t=saveText();if(!t)return toast('No save yet.');let d='';try{d='-day'+JSON.parse(t).day;}catch(e){}const fn=`dirtdogs-save${d}.json`;
   const dl=await dlCap();
   if(dl){try{await dl.save({filename:fn,data:t});toast('Save file downloaded. Keep it somewhere safe.','good');return;}catch(e){return saveCodeModal(t,'The download was cancelled or blocked.');}}
   if(dl===null)return saveCodeModal(t);
@@ -833,7 +834,7 @@ function saveCodeModal(t,why){const code=btoa(unescape(encodeURIComponent(t)));
   openModal('Your save code',`${why?`<p class="k">${why}</p>`:''}<p>Copy this code and keep it somewhere safe (a note on your phone, a message to yourself). To restore, choose <b>Import save</b> on the title screen and paste it.</p><textarea id="saveCode" readonly style="width:100%;height:150px;font:12px monospace;border-radius:10px;padding:8px">${code}</textarea>`,
    [{l:'Copy code',f:()=>{const el=$('saveCode');el.select();let ok=false;try{ok=document.execCommand('copy');}catch(e){}if(navigator.clipboard)navigator.clipboard.writeText(code).then(()=>toast('Save code copied.','good'),()=>{if(!ok)toast('Select the text and copy it by hand.','bad');else toast('Save code copied.','good');});else toast(ok?'Save code copied.':'Select the text and copy it by hand.',ok?'good':'bad');}},closeBtn]);}
 function applySave(txt){let o;try{o=JSON.parse(txt);}catch(e){try{txt=decodeURIComponent(escape(atob(txt.trim())));o=JSON.parse(txt);}catch(e2){o=null;}}
-  if(!o||typeof o.day!=='number'||!Array.isArray(o.inv)){toast("That isn't a Gutter to Glory save.",'bad');return;}
+  if(!o||typeof o.day!=='number'||!Array.isArray(o.inv)){toast("That isn't a Dirtdogs save.",'bad');return;}
   const cur=localStorage.getItem('g2g_save');if(cur)localStorage.setItem('g2g_save_backup',cur);localStorage.setItem('g2g_save',txt);
   openModal('Save loaded',`<p style="font-size:18px">Day ${o.day} save loaded. The game will restart to pick it up.</p>`,[{l:'Restart now',f:()=>location.reload()}]);lockModal=true;}
 function importSave(file){const r=new FileReader();r.onload=()=>applySave(r.result);r.readAsText(file);}
@@ -2249,7 +2250,7 @@ function familyMenu(who){
   btns.push(closeBtn);
   openModal(who==='jenn'?'Jenn':'Nathan',`<p style="font-size:18px">${homeLines(who)}</p><div class="lbl">Family bond</div>${bar(H.love,'linear-gradient(#ffd27a,#e0903a)')}<p class="k">${who==='jenn'?'Dinner is 5pm-9pm. Coming home often keeps the bond strong.':'Catch every day, fishing every other day (you need a rod), little league on Saturdays, the beach on Sundays.'}</p>`,btns);
 }
-function epilogue(){openModal('Gutter to Glory',`<p style="font-size:19px;line-height:1.55">A year ago you were sleeping behind a dumpster on Fifth Street.</p><p style="font-size:19px;line-height:1.55">Tonight Jenn is laughing in a kitchen with too many cabinets, and Nathan is in the yard trying to teach a sprinkler to play catch.</p><p style="font-size:19px;line-height:1.55">Whatever the city says about you, this is the part that counts.</p><p class="k">Story complete. Your family lives with you in the Hillcrest Mansion now. Keep playing as long as you like.</p>`,[{l:'Home',f:closeModal}]);}
+function epilogue(){openModal('Dirtdogs',`<p style="font-size:19px;line-height:1.55">A year ago you were sleeping behind a dumpster on Fifth Street.</p><p style="font-size:19px;line-height:1.55">Tonight Jenn is laughing in a kitchen with too many cabinets, and Nathan is in the yard trying to teach a sprinkler to play catch.</p><p style="font-size:19px;line-height:1.55">Whatever the city says about you, this is the part that counts.</p><p class="k">Story complete. Your family lives with you in the Hillcrest Mansion now. Keep playing as long as you like.</p>`,[{l:'Home',f:closeModal}]);}
 function homeDay(){const H=S.home;{const cf=comfortOf(S.flags.movedIn?'mansion':'home');if(cf>=4)H.love=Math.min(100,H.love+Math.min(4,Math.floor(cf/4)));}if(H.lastSeen<S.day-1){H.love=Math.max(0,H.love-2);}}
 // ---------- WORLD MAP ----------
 function worldMap(){
@@ -4390,7 +4391,7 @@ const CUTS={
   {bg:[7,8.5],night:.85,fx:['rain'],pan:[-2,0],actors:[{L:'player',x:3.2,y:8.6,dir:'down'}],lines:[['','Twenty-four years old. Two seeds in your pocket, forty dollars, and a cardboard roof.'],['','Every city has a gutter. This one has an ocean view.']]},
   {bg:[56,39],night:.7,glow:true,actors:[{L:'jenn',x:56,y:38.6,dir:'down'}],lines:[['','At the south end of Fifth Street, a porch light is still on.'],['Jenn','"Come home when you\'re ready. Just come home."']]},
   {bg:[7,8.5],night:0,pan:[1,0],actors:[{L:'player',x:3.2,y:8.6,to:[8.5,8.8],dir:'side',t1:3}],lines:[['','Morning. Time to grow something.']]},
-  {card:['GUTTER TO GLORY',''],dur:2.6}],
+  {card:['DIRTDOGS',''],dur:2.6}],
  ch1:()=>[{card:['CHAPTER 2','Corner Kid'],dur:2.6},
   {bg:[22,21],night:0,pan:[2,0],actors:[{L:'player',x:16,y:21.6,to:[22.5,21.6],dir:'side',t1:3.2},{L:CONTACTS.dee.look,x:24.5,y:21.5,dir:'side',face:-1}],lines:[['',STORY[1].intro],['Lil Dee','"You\'re that alley kid. Heard your stuff is clean. Heard you\'re hungry."']]}],
  ch2:()=>[{card:['CHAPTER 3','The Flats'],dur:2.6},
