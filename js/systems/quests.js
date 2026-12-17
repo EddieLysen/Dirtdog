@@ -403,21 +403,44 @@ function contactMenu(n) {
 }
 function slyMenu() {
   const acts = [];
-  const rows = Object.keys(TRINKETS)
+  const again = () => slyMenu();
+  // Tools and weapons: one each, like Logan's hardware
+  const tool = (id, price, cred) => ({
+    id,
+    price,
+    cred,
+    noHave: true,
+    owned: countItem(id) > 0,
+    f: () => buyOne(id, price, cred, again),
+  });
+  const trinkets = Object.keys(TRINKETS)
     .filter((k) => TRINKETS[k].cred)
     .map((k) => {
-      const t = TRINKETS[k],
-        own = countItem(k) > 0 || hasT(k) || countItem(k, S.chests.alley, 36) > 0;
-      acts.push(() => {
-        if (S.cred < t.cred) return;
-        if (addItem(k, 1) > 0) return toast('Backpack full.', 'bad');
-        S.cred -= t.cred;
-        toast('Got the ' + t.name + '!', 'good');
-        slyMenu();
-      });
-      return `<div class="item"><img class="ic" src="${icon(k)}" alt=""><div><b>${t.name}</b><br><span class="k">${t.d}</span></div>${own ? '<span class="up">OWNED</span>' : `<button class="mini" data-a="${acts.length - 1}" ${S.cred < t.cred ? 'disabled' : ''}>${t.cred} Cred</button>`}</div>`;
-    })
-    .join('');
+      const t = TRINKETS[k];
+      return {
+        id: k,
+        name: t.name,
+        desc: t.d,
+        cred: t.cred,
+        noHave: true,
+        owned: countItem(k) > 0 || hasT(k) || countItem(k, S.chests.alley, 36) > 0,
+        f: () => {
+          if (S.cred < t.cred) return;
+          if (addItem(k, 1) > 0) return toast('Backpack full.', 'bad');
+          S.cred -= t.cred;
+          toast('Got the ' + t.name + '!', 'good');
+          slyMenu();
+        },
+      };
+    });
+  const cards = [
+    { h: 'Trinkets for Cred' },
+    ...trinkets,
+    { h: 'Tools' },
+    tool('lockpick', 0, 2),
+    tool('w_knife', 250),
+    tool('w_pistol', 1500, 8),
+  ];
   let hard = '';
   if (unl('white')) {
     const ownsLabSpot = S.props.trap || S.props.wh;
@@ -440,69 +463,75 @@ function slyMenu() {
     ]
       .filter((x) => unl(x.u))
       .map((x) => ({ ...x, c: x.id.startsWith('seed_') ? Math.round(x.c * seedMult()) : x.c }));
-    hard =
-      '<p style="margin-top:14px"><b>The heavy stuff</b> <span class="k">(cash)</span></p>' +
-      cash
-        .map((it) => {
-          acts.push(() => {
-            if (addItem(it.id, 1) > 0) return toast('Backpack full.', 'bad');
-            if (!pay(it.c)) {
-              removeItem(it.id, 1);
-              return toast('Not enough cash.', 'bad');
-            }
-            toast('Bought ' + it.name);
-            slyMenu();
-          });
-          return `<div class="item"><img class="ic" src="${icon(it.id)}" alt=""><div><b>${it.name}</b> ${haveTag(it.id)}<br><span class="k">${it.d}</span></div><button class="mini" data-a="${acts.length - 1}" ${S.dirty + S.clean < it.c ? 'disabled' : ''}>${fmt(it.c)}</button></div>`;
-        })
-        .join('');
-    acts.push(() => {
-      closeModal();
-      labMenu(true);
-    });
-    hard += `<div class="item"><div><b>Sly's back-room bench</b><br><span class="k">Process product here any time. Sly keeps 1 of every batch.</span></div><button class="mini" data-a="${acts.length - 1}">Use bench</button></div>`;
-    acts.push(() => {
-      if (!pay(2500)) return toast('Not enough cash.', 'bad');
-      S.lab = true;
-      toast('Lab gear installed at your Trap House and Warehouse benches.', 'good');
-      slyMenu();
-    });
-    hard += `<div class="item"><div><b>Lab gear</b><br><span class="k">Sets up the workbench in your Trap House or Dock Warehouse so you can process product.${ownsLabSpot ? '' : ' You need to own one of them first.'}</span></div>${S.lab ? '<span class="up">OWNED</span>' : `<button class="mini" data-a="${acts.length - 1}" ${!ownsLabSpot || S.dirty + S.clean < 2500 ? 'disabled' : ''}>$2,500</button>`}</div>`;
+    cards.push(
+      { h: 'The heavy stuff (cash)' },
+      ...cash.map((it) => ({
+        id: it.id,
+        name: it.name,
+        desc: it.d,
+        price: it.c,
+        f: () => {
+          if (addItem(it.id, 1) > 0) return toast('Backpack full.', 'bad');
+          if (!pay(it.c)) {
+            removeItem(it.id, 1);
+            return toast('Not enough cash.', 'bad');
+          }
+          toast('Bought ' + it.name);
+          slyMenu();
+        },
+      })),
+      {
+        name: 'Lab gear',
+        desc: `Sets up the workbench in your Trap House or Dock Warehouse so you can process product.${ownsLabSpot ? '' : ' You need to own one of them first.'}`,
+        icon: icon('labkit'),
+        price: 2500,
+        owned: !!S.lab,
+        dis: !ownsLabSpot,
+        f: () => {
+          if (!pay(2500)) return toast('Not enough cash.', 'bad');
+          S.lab = true;
+          toast('Lab gear installed at your Trap House and Warehouse benches.', 'good');
+          slyMenu();
+        },
+      },
+    );
   }
-  const again = () => slyMenu();
+  const grid = shopGrid(cards, acts);
   const fv = fenceValue();
   acts.push(() => {
     sellLoot(0.7, false, 'Sly');
     slyMenu();
   });
-  let crime =
-    `<p style="margin-top:14px"><b>Fencing & tools</b></p><div class="item"><div><b>Fence stolen goods</b><br><span class="k">Sly pays 70% of street value, dirty cash. ${fv ? '' : 'You have nothing to fence.'}</span></div><button class="mini" data-a="${acts.length - 1}" ${fv ? '' : 'disabled'}>${fmt(Math.round(fv * 0.7))}</button></div>` +
-    shopRow('lockpick', 0, acts, again, 2) +
-    shopRow('w_knife', 250, acts, again) +
-    shopRow('w_pistol', 1500, acts, again, 8);
+  let services = `<div class="shop-h">Services</div><div class="item"><div><b>Fence stolen goods</b><br><span class="k">Sly pays 70% of street value, dirty cash. ${fv ? '' : 'You have nothing to fence.'}</span></div><button class="mini" data-a="${acts.length - 1}" ${fv ? '' : 'disabled'}>${fmt(Math.round(fv * 0.7))}</button></div>`;
+  if (unl('white')) {
+    acts.push(() => {
+      closeModal();
+      labMenu(true);
+    });
+    services += `<div class="item"><div><b>Sly's back-room bench</b><br><span class="k">Process product here any time. Sly keeps 1 of every batch.</span></div><button class="mini" data-a="${acts.length - 1}">Use bench</button></div>`;
+  }
   openModal(
     "Sly's · The Fence",
-    `<p>"Cash is for squares. I deal in Cred."</p><p>You have <b style="color:var(--cyan)">${S.cred} Cred</b>. <span class="k">Earn Cred from challenges, story chapters and big jobs.</span></p>${rows}${crime}${hard}`,
+    `<p>"Cash is for squares. I deal in Cred."</p>${shopWallet()} <span class="shop-cash">Cred <b class="c">${S.cred}</b></span><p class="k">Earn Cred from challenges, story chapters and big jobs.</p>${grid}${services}`,
     [closeBtn],
     acts,
   );
 }
 function inesMenu() {
   const r = RODS[2];
-  openModal(
-    'Captain Ines · Port Office',
-    `<p>"The harbor pays for what the ocean gives up. Swordfish, sharks. And they say a ghost swims out past the docks."</p><p class="k">Ines buys fish for clean cash too, and sells the Carbon rod (Angler Lv5).</p>`,
+  const acts = [];
+  const grid = shopGrid(
     [
       {
-        l: 'Sell all fish',
-        f: () => {
-          sellFish('Ines');
-          inesMenu();
-        },
-      },
-      {
-        l: `${r.name} ${fmt(r.cost)}`,
-        dis: S.gear.rod >= 2 || lvl('fish') < r.req || !crossOK(r.cross) || S.dirty + S.clean < r.cost,
+        name: r.name,
+        desc: `Hooks fish up to ★${r.tier}. Much bigger catch bar.`,
+        icon: icon('rod'),
+        price: r.cost,
+        owned: S.gear.rod >= 2,
+        lock:
+          lvl('fish') < r.req || !crossOK(r.cross)
+            ? `Needs ${SKILLS.fish.name} Lv${r.req}${r.cross ? ', ' + crossTxt(r.cross) : ''}`
+            : '',
         f: () => {
           pay(r.cost);
           S.gear.rod = 2;
@@ -512,17 +541,32 @@ function inesMenu() {
         },
       },
       {
-        l: 'Bait ×10 $15',
-        have: 'bait',
-        dis: S.dirty + S.clean < 15,
+        id: 'bait',
+        qty: 10,
+        price: 15,
         f: () => {
           if (addItem('bait', 10) > 0) return toast('Backpack full.', 'bad');
           pay(15);
           inesMenu();
         },
       },
+    ],
+    acts,
+  );
+  openModal(
+    'Captain Ines · Port Office',
+    `<p>"The harbor pays for what the ocean gives up. Swordfish, sharks. And they say a ghost swims out past the docks."</p><p class="k">Ines buys fish for clean cash too, and sells the Carbon rod (Angler Lv5).</p>${shopWallet()}${grid}`,
+    [
+      {
+        l: 'Sell all fish',
+        f: () => {
+          sellFish('Ines');
+          inesMenu();
+        },
+      },
       closeBtn,
     ],
+    acts,
   );
 }
 function sellFish(who) {
