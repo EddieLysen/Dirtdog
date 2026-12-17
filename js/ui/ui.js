@@ -6,7 +6,7 @@ let modalOpen = false,
 function openModal(title, html, btns = [], acts = [], sc = null) {
   if (phoneOn) return phoneApp(title, html, btns, acts);
   sceneReset();
-  $('modal').classList.remove('jr');
+  $('modal').classList.remove('jr', 'pm');
   const wasOpen = modalOpen;
   modalOpen = true;
   panelOpen = false;
@@ -47,7 +47,7 @@ function closeModal() {
   modalOpen = false;
   panelOpen = false;
   $('modal').style.display = 'none';
-  $('modal').classList.remove('jr');
+  $('modal').classList.remove('jr', 'pm');
   sceneReset();
   hotSig = '';
 }
@@ -344,87 +344,7 @@ function startOverMenu() {
           startNew();
         },
       },
-      { l: 'Cancel', f: pauseMenu },
+      { l: 'Cancel', f: () => pauseMenu('save') },
     ],
   );
-}
-function pauseMenu() {
-  openModal('Paused', `<p>Day ${S.day}. Progress saves automatically every time you sleep.</p>`, [
-    { l: 'Resume', f: closeModal },
-    { l: 'Backpack', f: invMenu },
-    { l: 'Wardrobe', f: wardrobe },
-    { l: 'Mirror & names', f: () => creator(false) },
-    { l: 'Sound', f: soundMenu },
-    {
-      l: quickFights() ? 'Fights: quick (dice)' : 'Fights: action',
-      f: () => {
-        AU.set.quickFight = !quickFights();
-        auSave();
-        toast(
-          AU.set.quickFight
-            ? 'Fights resolve instantly with the odds shown.'
-            : 'Fights are real-time brawls.',
-        );
-        pauseMenu();
-      },
-    },
-    {
-      l: `Look: ${uiTheme() === 'noir' ? 'neon noir' : 'parchment'}`,
-      f: () => {
-        AU.set.theme = uiTheme() === 'noir' ? 'parchment' : 'noir';
-        auSave();
-        applyTheme();
-        pauseMenu();
-      },
-    },
-    {
-      l: `Cutscenes: ${{ all: 'all', story: 'story only', off: 'off' }[csMode()]}`,
-      f: () => {
-        AU.set.cutscenes = { all: 'story', story: 'off', off: 'all' }[csMode()];
-        auSave();
-        toast(
-          {
-            all: 'Every cutscene plays once.',
-            story: 'Only chapter scenes play. Rewatch any of them in the Memories app.',
-            off: 'Cutscenes are off. Rewatch any of them in the Memories app.',
-          }[csMode()],
-        );
-        pauseMenu();
-      },
-    },
-    { l: 'Journal', f: () => journal('story') },
-    { l: 'Map', f: () => worldMap() },
-    { l: 'How to play', f: guideModal },
-    { l: 'Patch notes', f: () => patchNotes(pauseMenu) },
-    {
-      l: 'Show all panels',
-      f: () => {
-        UI.all = false;
-        UI.hud = false;
-        UI.q = false;
-        UI.help = false;
-        UI.tut = false;
-        uiSave();
-        closeModal();
-      },
-    },
-    {
-      l: 'Restart tutorial',
-      f: () => {
-        closeModal();
-        tutStart();
-        tutSig = '';
-      },
-    },
-    {
-      l: 'Save now',
-      f: () => {
-        save();
-        toast('Saved');
-        closeModal();
-      },
-    },
-    { l: 'Save and quit', f: saveAndQuit },
-    { l: 'Start over', f: startOverMenu },
-  ]);
 }

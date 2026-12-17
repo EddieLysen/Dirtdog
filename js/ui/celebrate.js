@@ -9,6 +9,10 @@ function celebrate(o) {
   if (!CEL) celNext();
 }
 function celNext() {
+  if (modalOpen && CEL_Q.length) {
+    CEL = { wait: true };
+    return setTimeout(celNext, 400);
+  }
   const o = CEL_Q.shift();
   if (!o) {
     CEL = null;
@@ -54,6 +58,7 @@ function celNext() {
   CEL = { o };
   const step = (now) => {
     const t = (now - t0) / 1000;
+    el.style.visibility = modalOpen ? 'hidden' : '';
     g.clearRect(0, 0, c.width, c.height);
     for (const p of P) {
       const dt = 1 / 60;
