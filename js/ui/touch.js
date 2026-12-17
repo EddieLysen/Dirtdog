@@ -30,6 +30,21 @@ function touchInit() {
 
   $('csHint').textContent = 'Tap to continue · × to skip';
 
+  // No zooming. iOS Safari ignores user-scalable=no, so stop its pinch
+  // gesture and any two-finger move here (pointer events still fire, so the
+  // stick and Use keep working). Double-tap zoom is off via touch-action in
+  // css/touch.css, which leaves fast repeated taps alone.
+  const noZoom = (e) => e.preventDefault();
+  for (const t of ['gesturestart', 'gesturechange', 'gestureend'])
+    document.addEventListener(t, noZoom, { passive: false });
+  document.addEventListener(
+    'touchmove',
+    (e) => {
+      if (e.touches.length > 1 || (e.scale !== undefined && e.scale !== 1)) e.preventDefault();
+    },
+    { passive: false },
+  );
+
   // joystick
   const st = $('tStick'),
     knob = st.firstElementChild;
