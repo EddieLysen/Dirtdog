@@ -178,6 +178,11 @@
       g('S') ? g('RANKS')[g('rankIdx')()][1] : '',
     )}</select><button class="go" data-x="rank">Set</button></div>
     <h4>Items</h4><div class="row"><input id="dItem" list="dItems" placeholder="item id" style="width:170px"><input id="dQty" type="number" value="10"><button class="go" data-x="give">Give</button></div>
+    <div class="row"><label>Fill bag</label><select id="dFill">${opts([
+      ['all', 'All product'],
+      ['weed', 'Weed'],
+      ['hard', 'Hard'],
+    ])}</select><button class="go" data-x="fill">Fill bag with product</button></div>
     <datalist id="dItems">${opts(Object.keys(g('ITEMS')).map((k) => [k, g('ITEMS')[k].name]))}</datalist>
     <h4>Places and gear</h4><div class="row"><select id="dProp">${opts(['motel', ...Object.keys(g('PROPS'))])}</select><button class="go" data-x="own">Own</button></div>
     <div class="row"><select id="dGear">${opts(Object.keys(s.gear || {}))}</select><input id="dGearLv" type="number" value="2"><button class="go" data-x="gear">Set gear</button></div>
@@ -203,6 +208,7 @@
             ),
           rank: () => run(() => D.rank(val('dRank'))),
           give: () => run(() => D.give(val('dItem'), val('dQty'))),
+          fill: () => run(() => D.fillBag(val('dFill'))),
           own: () => run(() => D.own(val('dProp'))),
           gear: () => run(() => D.gear(val('dGear'), val('dGearLv'))),
           car: () => run(() => D.car(val('dCar'))),
