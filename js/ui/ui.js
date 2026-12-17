@@ -217,6 +217,24 @@ function saveAndQuit() {
   running = false;
   Promise.race([save(), new Promise((r) => setTimeout(r, 4000))]).then(() => location.reload());
 }
+// Same safeguard as the title screen's New game: confirm and back up the current run first.
+function startOverMenu() {
+  openModal(
+    'Start over?',
+    `<p style="font-size:18px">You're on Day ${S.day}. A new game replaces this one.</p><p class="k">Your current game is backed up first.</p>`,
+    [
+      {
+        l: 'Start a new game',
+        f: () => {
+          closeModal();
+          storeBackup(JSON.stringify(S));
+          startNew();
+        },
+      },
+      { l: 'Cancel', f: pauseMenu },
+    ],
+  );
+}
 function pauseMenu() {
   openModal('Paused', `<p>Day ${S.day}. Progress saves automatically every time you sleep.</p>`, [
     { l: 'Resume', f: closeModal },
@@ -240,6 +258,7 @@ function pauseMenu() {
     { l: 'Journal', f: () => journal('story') },
     { l: 'Map', f: () => worldMap() },
     { l: 'How to play', f: guideModal },
+    { l: 'Patch notes', f: () => patchNotes(pauseMenu) },
     {
       l: 'Show all panels',
       f: () => {
@@ -269,12 +288,6 @@ function pauseMenu() {
       },
     },
     { l: 'Save and quit', f: saveAndQuit },
-    {
-      l: 'Start over',
-      f: () => {
-        closeModal();
-        startNew();
-      },
-    },
+    { l: 'Start over', f: startOverMenu },
   ]);
 }

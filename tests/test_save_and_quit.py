@@ -1,10 +1,10 @@
 """Title screen buttons (no export/import) and the pause menu's Save and quit:
 it saves the current game, then goes back to the title screen with Continue.
-Runs once with the fake Cloud from t55 and once with local saves."""
+Runs once with the fake Cloud from test_save_cloud and once with local saves."""
 import asyncio,sys,os,json
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from fonts import setup, GAME
-from t55 import FAKE
+from test_save_cloud import FAKE
 from playwright.async_api import async_playwright
 BTNS="[...document.querySelectorAll('#title button')].filter(b=>getComputedStyle(b).display!=='none').map(b=>b.id).join(',')"
 async def run(b,cloud):

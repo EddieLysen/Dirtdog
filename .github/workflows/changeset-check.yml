@@ -1,0 +1,28 @@
+name: Changeset
+
+# Reminds a pull request into dev to add a patch note (npx changeset) when
+# it has none. A warning, not a failure: changes players won't notice
+# (tests, tools, docs) don't need one. See .changeset/README.md.
+on:
+  pull_request:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+jobs:
+  changeset:
+    if: ${{ !startsWith(github.head_ref, 'changeset-release/') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Look for a changeset
+        run: |
+          added="$(git diff --name-only --diff-filter=A "origin/${{ github.base_ref }}...HEAD" -- '.changeset/*.md' | grep -v README.md || true)"
+          if [ -n "$added" ]; then
+            echo "Patch notes in this PR:"; echo "$added"
+          else
+            echo "::warning title=No patch note::This PR has no changeset. If players will notice the change, run 'npx changeset' and commit the file."
+          fi

@@ -77,11 +77,17 @@ function touchInit() {
   });
   for (const ev of ['pointerup', 'pointercancel', 'pointerleave'])
     use.addEventListener(ev, () => (PAD.hold = false));
-  const tap = (id, f) =>
+  // These act on finger-down. Cancelling touchend stops the browser's follow-up click, which
+  // would otherwise land on whatever just opened under the finger (a pause menu button, say).
+  const noClick = (el) => el.addEventListener('touchend', (e) => e.cancelable && e.preventDefault());
+  noClick(use);
+  const tap = (id, f) => {
     $(id).addEventListener('pointerdown', (e) => {
       e.preventDefault();
       f();
     });
+    noClick($(id));
+  };
   tap('tMenu', () => act('back'));
   tap('tPhone', () => act('phone'));
   tap('tBag', () => act('backpack'));

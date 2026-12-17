@@ -1,0 +1,119 @@
+---
+name: dirtdog-deploy
+description: Use when shipping a Dirtdogs change - branching, opening a PR into dev, checking the staging copy at /Dirtdog/dev/, adding a changeset, cutting a versioned release with patch notes from dev to main, redeploying, rolling back, or fixing a failed Pages deploy.
+---
+
+# Shipping Dirtdogs
+
+```
+feature branch ──PR──▶ dev ──auto──▶ staging  https://eddielysen.github.io/Dirtdog/dev/
+                        │
+                        └──release PR (version + patch notes)──▶ main ──auto──▶ live  https://eddielysen.github.io/Dirtdog/
+```
+
+`dev` is the integration branch and is treated as deployed: anything merged there is public at
+`/dev/` within a couple of minutes (not secret, just unlisted). `main` is what players get.
+Never push or commit straight to `main` or `dev`; everything goes through a PR.
+
+## 1. Make the change on a branch from dev
+
+```bash
+git fetch origin dev
+git checkout -b <short-topic> origin/dev     # Claude cloud sessions use the claude/... branch they were given
+```
+
+Then follow "After every code change" in `CLAUDE.md`: Prettier, `python tests/run_all.py`,
+rebuild the wiki if game data changed, and add a test for any new system. If players will
+notice the change, add a changeset (step 3).
+
+## 2. PR into dev, merge, check staging
+
+1. Push and open a PR with **base `dev`** (never `main`):
+   `gh pr create --base dev --title "..." --body "..."`
+   Say what changed, how it was tested, and anything to check on staging.
+2. The **Tests** workflow runs the full suite on the PR. Wait for it to pass. If a test flakes
+   (`test_story_act2` has fixed waits), re-run the failed job once; if it fails again, it's real.
+3. Merge into `dev`. Claude may merge its own PRs into `dev` once tests pass. If GitHub says
+   the branch is out of date or has conflicts, merge `origin/dev` into the branch, fix, re-test, push.
+4. The merge triggers **Deploy to GitHub Pages**. When it's green, open
+   https://eddielysen.github.io/Dirtdog/dev/ (tab title starts with `[DEV]`), hard-refresh, and
+   check the change. Staging has its own saves (`g2g_dev_*` keys) and uses Google sign-in;
+   admins can jump straight to the right state with the Dev panel (`dirtdog-admin` skill).
+
+## 3. Patch notes (changesets) and releases
+
+Full details: `docs/releasing.md`. The version lives in `package.json` (`"version"`), the notes in
+`CHANGELOG.md`, managed with Changesets. npm is only for release tools; the game has no build step.
+
+**Every player-facing PR into dev** adds a changeset (one patch note). People run
+`npm ci` once, then `npx changeset` and answer its prompts. Claude can't answer interactive
+prompts, so it writes the file directly, named for the change:
+
+```markdown
+<!-- .changeset/night-fishing-eels.md -->
+---
+"dirtdogs": minor
+---
+
+Fishing at night now catches eels at the pier, and the Kingfisher rod lands them more often.
+```
+
+- The package name is always `"dirtdogs"`. Bump: **patch** for fixes and small tweaks,
+  **minor** for new things to do (a system, a district, a side story), **major** only for a big
+  release (a new act, a save reset) and only when a person asks for it.
+- Write for players, in a sentence or two: what changed in the game, in game words. No file
+  names, function names, PR numbers or "refactor". The text is copied word for word into
+  `CHANGELOG.md`, the in-game patch notes and `/patch-notes/`.
+- One changeset per player-visible change; a PR with two unrelated changes can add two files.
+  Fixing a change that hasn't been released yet: edit its existing `.changeset/*.md` instead
+  of adding another.
+- No changeset for changes players won't see (tests, tools, docs, refactors). The **Changeset**
+  check only warns; say in the PR body why there's none.
+- Never edit `package.json`'s version, `CHANGELOG.md`'s new entries, `js/data/patch-notes.js` or
+  `patch-notes/` by hand; the release PR does that. `tests/test_release_patch_notes.py` fails if the generated
+  files don't match `CHANGELOG.md`. To reword an already-released note, edit `CHANGELOG.md` and
+  run `npm run release:notes`.
+
+**Cutting a release** (no manual version bump):
+
+1. On every push to `dev`, `release-pr.yml` keeps a PR "Release the next version (patch notes)"
+   open against `dev`. It bumps `package.json`, writes the dated `CHANGELOG.md` entry and
+   regenerates `js/data/patch-notes.js` and `patch-notes/index.html`.
+2. Read its notes and fix wording right in that PR if needed (edit `CHANGELOG.md`, then
+   `npm run release:notes`). Merging it decides that a version is cut, so a person merges it,
+   or Claude when the person asks. Tests don't run on bot PRs; they run on the `dev` push after
+   the merge, so check that run is green. Check the version and Patch notes on https://eddielysen.github.io/Dirtdog/dev/
+   (title screen and pause menu).
+3. Open the release PR from `dev` to `main`, titled `Release vX.Y.Z`, with that version's notes in
+   the body: `gh pr create --base main --head dev --title "Release vX.Y.Z"`. Only one at a time;
+   if one is open, update it instead.
+4. Tests must pass. A person (Rusty or Eddie) merges it; Claude never merges into `main`.
+5. `deploy-pages.yml` deploys live and, if `vX.Y.Z` has no tag yet, tags it and creates the GitHub
+   release with that version's notes. Open https://eddielysen.github.io/Dirtdog/ and check the game
+   loads, an existing save continues, the version shows on the title screen, and /wiki/ and
+   /patch-notes/ open.
+
+A push to `main` that doesn't change the version (an urgent fix with no release PR) still
+deploys but makes no new release; avoid it, and give the fix a changeset anyway so the next
+release lists it. One-time repo setting: Settings → Actions → General → "Allow GitHub Actions to
+create and approve pull requests".
+
+## Redeploy, roll back, troubleshoot
+
+- **Redeploy without a commit:** Actions → Deploy to GitHub Pages → Run workflow
+  (`gh workflow run deploy-pages.yml`). Every deploy publishes both `main` and `dev`.
+- **Roll back live:** revert the release merge on a branch and PR it into `main`
+  (`git revert -m 1 <merge-sha>`), then bring the revert into `dev` too. Don't force-push `main`.
+- **"Branch dev is not allowed to deploy to github-pages":** the repo setting in
+  `docs/deploy-setup.md` step 2 is missing (repo admin only).
+- **Dev build fails with "still uses the live save key":** a storage key isn't written as
+  `'g2g_...'` in single quotes. Fix the key so the workflow can rename it.
+- **Players see old files:** every css/js link gets `?v=<commit>` and `sw.js` gets the build
+  stamp at deploy; check the new file is linked in `index.html` (`test_file_layout` test).
+
+## Never
+
+- Rename the repo, move the game out of the repo root, or change the save key: saves are tied to
+  that address and every player would lose progress.
+- Merge into `main`, or deploy `firestore.rules`, without the person's go-ahead. Rules hit the one
+  shared Firebase project, dev and live together (`dirtdog-admin` skill).

@@ -8,12 +8,12 @@
 """
 import os, re, glob, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-html = open(os.path.join(ROOT, 'index.html')).read()
+html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
 linked = re.findall(r'<link rel="stylesheet" href="(css/[^"]+)">', html) + re.findall(r'<script src="(js/[^"]+)"></script>', html)
-on_disk = sorted(os.path.relpath(p, ROOT) for d in ('css', 'js') for p in glob.glob(os.path.join(ROOT, d, '**', '*.*'), recursive=True))
+on_disk = sorted(os.path.relpath(p, ROOT).replace(os.sep, '/') for d in ('css', 'js') for p in glob.glob(os.path.join(ROOT, d, '**', '*.*'), recursive=True))
 errs = []
 errs += [f'missing {p}' for p in linked if not os.path.isfile(os.path.join(ROOT, p))]
-ON_DEMAND = [p for p in on_disk if p.startswith('js' + os.sep + 'dev' + os.sep)]
+ON_DEMAND = [p for p in on_disk if p.startswith('js/dev/')]
 errs += [f'not linked from index.html: {p}' for p in on_disk if p not in linked and p not in ON_DEMAND]
 errs += [f'js/dev/ file is linked, so every player would download it: {p}' for p in ON_DEMAND if p in linked]
 errs += [f'linked twice: {p}' for p in set(linked) if linked.count(p) > 1]
