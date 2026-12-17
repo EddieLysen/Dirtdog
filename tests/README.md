@@ -36,6 +36,7 @@ Run them after every change. GitHub Actions also runs them on every pull request
 | `t57` | Real-time brawler: arena, jab/heavy/block/dodge, KO, losing, running, quick-fight option |
 | `t58` | Batch cooking and bench upgrades, plant-a-row and harvest-all, the Mesa farm |
 | `t59` | Teal's Tavern: Last Call side story, co-ownership, register, event nights |
+| `trelease` | Version number and patch notes: generated files match `CHANGELOG.md`, title screen and pause menu open them, deploy publishes them |
 | `tlayout` | Every `css/` and `js/` file is linked from `index.html` and deployed (no browser) |
 
 ## Dev tools

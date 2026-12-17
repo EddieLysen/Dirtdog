@@ -85,7 +85,8 @@ async def main():
         await ev(f"{g}.act('back')"); await pg.wait_for_timeout(300)
         await ev(f"{g}.closeModal()")
         # lockpick on touch: the bar and Pick fire on finger-down, and the hint says so
-        await ev("window.__lk=null;" + f"lockGame({{title:'Lock',text:'A lock.',pins:1,zone:1,misses:0}},(ok)=>window.__lk=ok)")
+        # zone 2.2 covers the whole bar wherever the gold zone lands (zone 1 missed when the marker sat at the far edge)
+        await ev("window.__lk=null;" + f"lockGame({{title:'Lock',text:'A lock.',pins:1,zone:2.2,misses:0}},(ok)=>window.__lk=ok)")
         await pg.wait_for_timeout(200)
         assert 'Tap Pick' in await pg.inner_text('#body')
         await ev("document.getElementById('lk').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}))")

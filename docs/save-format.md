@@ -11,7 +11,7 @@ is about what is inside it.
   `mergeDefaults()`. Plain objects are merged at every depth, so a field added to `newState()`
   anywhere gets its default in older saves. Arrays, `null` and other values come from the save
   as they are.
-- `tests/t60.py` checks that a save from the current build loads back unchanged and that
+- `tests/t61.py` checks that a save from the current build loads back unchanged and that
   defaults fill in at any depth. `tests/tmig.py` loads a save from an old build.
 
 ## Changing the save

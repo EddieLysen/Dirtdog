@@ -9,6 +9,8 @@ The game is plain HTML, CSS and JavaScript. No install, no build step.
 - **In a browser:** open `index.html` (keep it next to the `css/` and `js/` folders).
 - **Online:** [play here](https://eddielysen.github.io/Dirtdog/) — the wiki is at [/wiki/](https://eddielysen.github.io/Dirtdog/wiki/). Every push to `main` republishes both automatically via GitHub Actions. The `dev` branch is published as a staging copy at [/dev/](https://eddielysen.github.io/Dirtdog/dev/), with its own saves; see [docs/deploy-setup.md](docs/deploy-setup.md).
 
+Each release has patch notes: on the title screen, in the pause menu and at [/patch-notes/](https://eddielysen.github.io/Dirtdog/patch-notes/). How versions and releases work: [docs/releasing.md](docs/releasing.md).
+
 ## Player wiki
 
 `wiki/index.html` covers every item, fish, car, skill, quest, casino game and rule, with search. Story steps are hidden behind spoiler toggles.

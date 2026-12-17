@@ -15,6 +15,10 @@ permissions:
   pages: write
   id-token: write
 
+# A push to main that changes package.json's version (a release PR from dev)
+# also gets a git tag and a GitHub release, made once the live site is up.
+# See docs/releasing.md.
+
 # Let a running deploy finish rather than cancelling it, so the live
 # site is never left half-published.
 concurrency:
@@ -50,7 +54,8 @@ jobs:
           path: staging
 
       # Publish only what players need: the game (index.html, plus css/
-      # and js/ when the branch has them) and the wiki at /wiki/. tools/,
+      # and js/ when the branch has them), the wiki at /wiki/ and the
+      # patch notes at /patch-notes/. tools/,
       # tests/ and the .md files stay out of the site.
       #
       # Every css/js link gets ?v=<commit> so a player's browser never
@@ -63,9 +68,12 @@ jobs:
             for d in css js icons; do [ -d "$1/$d" ] && cp -r "$1/$d" "$2/"; done
             for f in manifest.webmanifest sw.js; do [ -f "$1/$f" ] && cp "$1/$f" "$2/"; done
             cp -r "$1/wiki" "$2/wiki"
+            [ -d "$1/patch-notes" ] && cp -r "$1/patch-notes" "$2/patch-notes"
             v="$(git -C "$1" rev-parse --short=8 HEAD)"
-            # the service worker's cache is named for the build, so each deploy starts a fresh one
+            # the service worker's cache is named for the build, so each deploy starts a fresh one;
+            # the game shows the build next to its version number
             [ -f "$2/sw.js" ] && sed -i "s/__BUILD__/$v/" "$2/sw.js"
+            [ -f "$2/js/data/patch-notes.js" ] && sed -i "s/__BUILD__/$v/g" "$2/js/data/patch-notes.js"
             sed -E -i "s#(href=\"css/[^\"?]+\.css|src=\"js/[^\"?]+\.js)\"#\1?v=$v\"#g" "$2/index.html"
           }
           declare -f stage > stage.sh
@@ -101,3 +109,38 @@ jobs:
 
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # After a successful live deploy, tag the release and publish its patch
+  # notes as a GitHub release. Runs on every main deploy but only acts when
+  # package.json has a version that has no tag yet, so re-runs are harmless.
+  release:
+    needs: deploy
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Tag and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="$(node -p "require('./package.json').version")"
+          if git rev-parse -q --verify "refs/tags/v$v" >/dev/null; then
+            echo "v$v is already released; nothing to do."; exit 0
+          fi
+          node tools/release/sync.mjs --notes "$v" > notes.md
+          {
+            echo
+            echo "Play it: https://eddielysen.github.io/Dirtdog/ · All patch notes: https://eddielysen.github.io/Dirtdog/patch-notes/"
+          } >> notes.md
+          gh release create "v$v" --target "$(git rev-parse HEAD)" --title "Dirtdogs v$v" --notes-file notes.md
+
