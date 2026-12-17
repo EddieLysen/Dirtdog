@@ -9,26 +9,30 @@ window.Cloud =
   (() => {
     const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
     // Firebase web configs are public by design: access is controlled by firestore.rules.
+    // Live and dev share one Firebase project for now. Their players are kept apart by
+    // collection (players/ for live, dev_players/ for dev), so a dev build never touches a
+    // live save. To split them later, give live its own project here.
+    const SHARED = {
+      apiKey: 'AIzaSyCs-K65FYj4sPlhtAqQDpCOwB4OerwsW28',
+      authDomain: 'gutter-glory-9fab9.firebaseapp.com',
+      projectId: 'gutter-glory-9fab9',
+      storageBucket: 'gutter-glory-9fab9.firebasestorage.app',
+      messagingSenderId: '966997292001',
+      appId: '1:966997292001:web:381ef1b65512ed55a718a0',
+    };
     const CONFIGS = {
       live: null, // https://eddielysen.github.io/Dirtdog/
-      dev: {
-        // https://eddielysen.github.io/Dirtdog/dev/
-        apiKey: 'AIzaSyCs-K65FYj4sPlhtAqQDpCOwB4OerwsW28',
-        authDomain: 'gutter-glory-9fab9.firebaseapp.com',
-        projectId: 'gutter-glory-9fab9',
-        storageBucket: 'gutter-glory-9fab9.firebasestorage.app',
-        messagingSenderId: '966997292001',
-        appId: '1:966997292001:web:381ef1b65512ed55a718a0',
-      },
+      dev: SHARED, // https://eddielysen.github.io/Dirtdog/dev/
     };
     const env = /\/dev\//.test(location.pathname) ? 'dev' : 'live';
     const cfg = CONFIGS[env];
+    // localhost only with the Firebase emulators, so local test runs never reach the real project.
     const served =
       location.protocol === 'https:' ||
-      location.hostname === 'localhost' ||
-      location.hostname === '127.0.0.1';
+      (!!window.__fbEmu && (location.hostname === 'localhost' || location.hostname === '127.0.0.1'));
     if (!cfg || !served) return { enabled: false, env };
 
+    const PLAYERS = env === 'dev' ? 'dev_players' : 'players';
     const device = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2)) + '';
     let A,
       F,
@@ -38,7 +42,10 @@ window.Cloud =
       rev = 0,
       locked = false,
       pending = 0,
-      unsub = null;
+      unsub = null,
+      last = null, // the newest save handed to save(), kept for a retry or the backup
+      checking = null,
+      gen = 0; // goes up whenever rev is reset, so refusals of writes sent before that are ignored
     const C = {
       enabled: true,
       env,
@@ -50,6 +57,7 @@ window.Cloud =
       },
       onTakeover: null,
       onConflict: null,
+      onError: null,
       onStatus: null,
     };
     const status = () => {
@@ -61,9 +69,9 @@ window.Cloud =
     addEventListener('online', status);
     addEventListener('offline', status);
     const refs = () => ({
-      me: F.doc(db, 'players', user.uid),
-      main: F.doc(db, 'players', user.uid, 'saves', 'main'),
-      prev: F.doc(db, 'players', user.uid, 'saves', 'prev'),
+      me: F.doc(db, PLAYERS, user.uid),
+      main: F.doc(db, PLAYERS, user.uid, 'saves', 'main'),
+      prev: F.doc(db, PLAYERS, user.uid, 'saves', 'prev'),
     });
     const track = (p) => {
       pending++;
@@ -155,6 +163,7 @@ window.Cloud =
       const [ms, me] = await Promise.all([get(r.main), get(r.me)]);
       const m = ms.exists() ? ms.data() : null;
       rev = (m && m.rev) || 0;
+      gen++;
       track(
         F.setDoc(
           r.me,
@@ -184,23 +193,59 @@ window.Cloud =
     };
     // One write per save. rev must go up by one (firestore.rules), so a device that
     // missed a newer save from elsewhere is refused instead of overwriting it.
-    C.save = (text, day) => {
+    // rev counts ahead of the server so saves queued offline go up in order.
+    const saveMain = (text, day) => {
       if (locked || !user) return Promise.resolve(false);
-      rev++;
+      last = { text, day: day | 0 };
+      const r = ++rev,
+        g = gen;
       return track(
-        F.setDoc(refs().main, { data: text, rev, day: day | 0, updatedAt: F.serverTimestamp() }),
+        F.setDoc(refs().main, { data: text, rev: r, day: day | 0, updatedAt: F.serverTimestamp() }),
       ).then(
         () => true,
-        (e) => {
-          if (e && e.code === 'permission-denied' && !locked) {
-            locked = true;
-            status();
-            if (C.onConflict) C.onConflict();
-          }
-          return false;
-        },
+        (e) => (e && e.code === 'permission-denied' && g === gen ? refused(r) : false),
       );
     };
+    // A write was refused. Ask the server why: either another device saved first
+    // (a real conflict), or this write broke a rule and rev drifted ahead of the server.
+    const refused = (r) => {
+      if (locked) return Promise.resolve(false);
+      if (!checking)
+        // Let the other queued saves finish first: until then the SDK shows them in what it reads.
+        checking = F.waitForPendingWrites(db)
+          .catch(() => {})
+          .then(() => F.getDocFromServer(refs().main))
+          .then(
+            (d) => (d.metadata.hasPendingWrites ? null : d.exists() ? d.data().rev || 0 : 0),
+            () => null,
+          )
+          .then((srv) => {
+            checking = null;
+            if (locked) return false;
+            // Another device's save is newer than ours, or we can't tell: stop saving here,
+            // and keep this device's progress as the backup save so nothing is thrown away.
+            if (srv === null || srv >= r) {
+              const keep = last;
+              const b = keep ? C.backup(keep.text, keep.day) : Promise.resolve();
+              locked = true;
+              status();
+              if (C.onConflict) C.onConflict();
+              return b.then(() => false);
+            }
+            const drifted = srv < r - 1;
+            rev = srv;
+            gen++;
+            // This exact save was refused (too big, or a bad field): report it and carry on.
+            if (!drifted) {
+              if (C.onError) C.onError('refused');
+              return false;
+            }
+            // rev had run ahead after an earlier failed write: save the newest state again.
+            return last ? saveMain(last.text, last.day) : false;
+          });
+      return checking;
+    };
+    C.save = saveMain;
     C.backup = (text, day) =>
       user && !locked
         ? track(F.setDoc(refs().prev, { data: text, day: day | 0, updatedAt: F.serverTimestamp() })).catch(
@@ -247,7 +292,7 @@ window.Cloud =
       if (slot === 'main') return mainSave(text, day);
       if (!user || locked) return Promise.resolve(false);
       return track(
-        F.setDoc(F.doc(db, 'players', user.uid, 'saves', 'sandbox'), {
+        F.setDoc(F.doc(db, PLAYERS, user.uid, 'saves', 'sandbox'), {
           data: text,
           day: day | 0,
           updatedAt: F.serverTimestamp(),
@@ -281,17 +326,23 @@ window.Cloud =
         ),
       snapDel: (id) => F.deleteDoc(F.doc(db, 'devSnapshots', id)),
       // A player's save, by Google email (as stored on their profile) or uid. Read-only.
+      // Looks at live players first, then dev testers (dev_players), from either copy.
       playerSave: async (who, which = 'main') => {
-        let uid = who;
-        if (String(who).includes('@')) {
-          const q = await F.getDocs(
-            F.query(F.collection(db, 'players'), F.where('email', '==', who), F.limit(1)),
-          );
-          if (q.empty) return null;
-          uid = q.docs[0].id;
+        for (const col of ['players', 'dev_players']) {
+          let uid = who;
+          if (String(who).includes('@')) {
+            const q = await F.getDocs(
+              F.query(F.collection(db, col), F.where('email', '==', who), F.limit(1)),
+            );
+            if (q.empty) continue;
+            uid = q.docs[0].id;
+          }
+          const d = await F.getDoc(F.doc(db, col, uid, 'saves', which));
+          // An email match settles which copy it is; a bare uid falls through to dev if live has none.
+          if (d.exists() || String(who).includes('@') || col === 'dev_players')
+            return d.exists() ? { uid, ...d.data() } : { uid, data: null };
         }
-        const d = await F.getDoc(F.doc(db, 'players', uid, 'saves', which));
-        return d.exists() ? { uid, ...d.data() } : { uid, data: null };
+        return null;
       },
     };
     return C;

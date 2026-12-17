@@ -1,8 +1,12 @@
 rules_version = '2';
-// Gutter to Glory cloud saves. Each player can only touch players/{their uid}.
+// Gutter to Glory cloud saves. Each player can only touch their own players/{uid} doc.
+// Live and dev share this project: live players are in players/, dev testers in
+// dev_players/. Both collections have the same rules (see players() below).
 // Deploy: firebase deploy --only firestore:rules (see docs/firebase-setup.md)
 service cloud.firestore {
   match /databases/{database}/documents {
+    // The two player collections: live (players) and dev (dev_players).
+    function players(col) { return col == 'players' || col == 'dev_players'; }
     function me(uid) { return request.auth != null && request.auth.uid == uid; }
     function myEmail() {
       return request.auth != null && request.auth.token.email_verified == true
@@ -35,20 +39,20 @@ service cloud.firestore {
 
     // Profile: email, name, UI settings, lastSeen, and which device is playing.
     // Admins can read (never write) any player's profile and saves, to reproduce bugs.
-    match /players/{uid} {
-      allow read: if me(uid) || isAdmin();
-      allow delete: if me(uid);
-      allow create, update: if me(uid)
+    match /{col}/{uid} {
+      allow read: if players(col) && (me(uid) || isAdmin());
+      allow delete: if players(col) && me(uid);
+      allow create, update: if players(col) && me(uid)
         && request.resource.data.keys().hasOnly(['email', 'name', 'ui', 'lastSeen', 'activeDevice'])
         && (!('ui' in request.resource.data) || request.resource.data.ui is map);
     }
 
     // The live save. rev must go up by exactly one, so a device that missed a
     // newer save from another device is refused instead of overwriting it.
-    match /players/{uid}/saves/main {
-      allow read: if me(uid) || isAdmin();
-      allow delete: if me(uid);
-      allow create, update: if me(uid)
+    match /{col}/{uid}/saves/main {
+      allow read: if players(col) && (me(uid) || isAdmin());
+      allow delete: if players(col) && me(uid);
+      allow create, update: if players(col) && me(uid)
         && request.resource.data.keys().hasOnly(['data', 'rev', 'day', 'updatedAt'])
         && request.resource.data.data is string
         && request.resource.data.data.size() < 900000
@@ -58,10 +62,10 @@ service cloud.firestore {
     }
 
     // The backup save (previous game, or the one not picked on import).
-    match /players/{uid}/saves/prev {
-      allow read: if me(uid) || isAdmin();
-      allow delete: if me(uid);
-      allow create, update: if me(uid)
+    match /{col}/{uid}/saves/prev {
+      allow read: if players(col) && (me(uid) || isAdmin());
+      allow delete: if players(col) && me(uid);
+      allow create, update: if players(col) && me(uid)
         && request.resource.data.keys().hasOnly(['data', 'day', 'updatedAt'])
         && request.resource.data.data is string
         && request.resource.data.data.size() < 900000
@@ -69,9 +73,9 @@ service cloud.firestore {
     }
 
     // An admin's sandbox: where dev-tool games save, so the real save is never touched.
-    match /players/{uid}/saves/sandbox {
-      allow read, delete: if me(uid) && isAdmin();
-      allow create, update: if me(uid) && isAdmin()
+    match /{col}/{uid}/saves/sandbox {
+      allow read, delete: if players(col) && me(uid) && isAdmin();
+      allow create, update: if players(col) && me(uid) && isAdmin()
         && request.resource.data.keys().hasOnly(['data', 'day', 'updatedAt'])
         && request.resource.data.data is string
         && request.resource.data.data.size() < 900000
