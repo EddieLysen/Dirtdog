@@ -13,12 +13,12 @@ The game is `index.html` (markup only) plus the styles in `css/` and the scripts
   - `test-hook.js` exposes `window.__g` for the tests and the wiki exporter. Keep its names working.
   - `main.js` starts the game. It loads last.
 - Load order matters only for code that runs as a file loads (top-level statements). A function can call anything, but top-level code can only use files listed before it.
-- New file: start it with `'use strict';` and add a `<script src>` line to `index.html` in the right place. `tests/tlayout.py` fails if a file isn't linked.
+- New file: start it with `'use strict';` and add a `<script src>` line to `index.html` in the right place. `tests/test_file_layout.py` fails if a file isn't linked.
 
 ## After every code change
 
 1. Format: `npx prettier --write "css/**/*.css" "js/**/*.js"` (settings in `.prettierrc.json`).
-2. Run the tests: `python tests/run_all.py` (no page errors; `tmig` confirms old saves still load). GitHub Actions runs the same suite on every PR. Add a test for any new system.
+2. Run the tests: `python tests/run_all.py` (no page errors; `test_save_old_build_loads` confirms old saves still load). GitHub Actions runs the same suite on every PR. Add a test for any new system.
 3. If items, fish, cars, skills, quests or rules changed, rebuild the wiki:
    `python tools/wiki/export_data.py && python tools/wiki/gen.py`
 4. Commit with a short message that says what changed, and push to `dev`. That publishes the staging copy at https://eddielysen.github.io/Dirtdog/dev/. Check it there, then open a pull request from `dev` to `main`; merging it publishes to players.
