@@ -4563,12 +4563,16 @@ setInterval(nmSync,500);
 function nmClean(v,d){v=String(v||'').replace(/[^A-Za-z\u00C0-\u024F' -]/g,'').replace(/\s+/g,' ').trim().slice(0,14);return v||d;}
 function setNames(p,k){S.names={partner:nmClean(p,'Jenn'),kid:nmClean(k,'Nathan')};nmSync();nmWalk(document.body);}
 const LOOK_PRESETS=[
- {n:'Classic',skin:'#e0a982',style:'short',color:'#3a2a22',beard:null},
- {n:'Fade & beard',skin:'#8a5a3a',style:'buzz',color:'#1a1210',beard:'full'},
- {n:'Locs',skin:'#5e3a24',style:'dreads',color:'#1a1210',beard:'goatee'},
- {n:'Surfer',skin:'#f0c8a0',style:'long',color:'#d8b060',beard:'stubble'},
- {n:'Slick',skin:'#c98a6a',style:'slick',color:'#1a1210',beard:'mustache'},
- {n:'Curls',skin:'#a86a48',style:'curly',color:'#6a3a1a',beard:null},
+ {n:'The Original',skin:'#e0a982',style:'short',color:'#3a2a22',beard:null},
+ {n:'Corner Kid',skin:'#8a5a3a',style:'buzz',color:'#1a1210',beard:'stubble'},
+ {n:'Locs & Gold',skin:'#5e3a24',style:'dreads',color:'#1a1210',beard:'goatee'},
+ {n:'Mountain Man',skin:'#e8b890',style:'short',color:'#6a3a1a',beard:'full'},
+ {n:'Old School',skin:'#c98a6a',style:'slick',color:'#1a1210',beard:'mustache'},
+ {n:'Fade & Beard',skin:'#8a5a3a',style:'buzz',color:'#1a1210',beard:'full'},
+ {n:'Silver Fox',skin:'#e0a982',style:'slick',color:'#8a8a8a',beard:'full'},
+ {n:'Afro',skin:'#5e3a24',style:'afro',color:'#1a1210',beard:'mustache'},
+ {n:'Punk',skin:'#f0c8a0',style:'mohawk',color:'#e86aa8',beard:null},
+ {n:'Beach Bum',skin:'#f0c8a0',style:'long',color:'#d8b060',beard:'stubble'},
 ];
 const BEARDS=[[null,'Clean'],['stubble','Stubble'],['mustache','Mustache'],['goatee','Goatee'],['full','Full beard']];
 function creator(isNew,back){
@@ -4606,7 +4610,7 @@ function creator(isNew,back){
 }
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-window.__g={creator,setNames,nmFix,pawsApp,petMenu,petNight,petFind,petSprite,newPet,PET_TYPES,get S(){return S;},wikiData,csPlay,get CS(){return CS;},csNext,csEnd,closeModal,phoneMenu,cookMenu,crewMenu,carMenu,toggleDrive,raceMenu,lawyerMenu,courtCase,bankMenu,deliveryMenu,calendarApp,bust,dukeNight,seasonName,endDay,genBoard,get npcs(){return npcs;},get fishing(){return fishing;},set fishing(v){fishing=v;},startFishing,fishPress,goInside,addItem,syncSide,copStop,netMenu,peteMenu,familyMenu,famGoOut:w=>famGoOut(w),casino:()=>{closeModal();tblOpen("bj");},casinoRL:()=>{closeModal();tblOpen("rl");},casinoCR:()=>{closeModal();tblOpen("cr");},casinoSL:()=>{closeModal();tblOpen("sl");},sideTalk,heistRun,pawnMenu,slyMenu,journal,mugEvent,CAR_SPOTS,HOUSE_SPOTS,collCount,townFree,findWalk,getInteractable};
+window.__g={spr:(L,d,f)=>charSprite(L,d,f).toDataURL(),creator,setNames,nmFix,pawsApp,petMenu,petNight,petFind,petSprite,newPet,PET_TYPES,get S(){return S;},wikiData,csPlay,get CS(){return CS;},csNext,csEnd,closeModal,phoneMenu,cookMenu,crewMenu,carMenu,toggleDrive,raceMenu,lawyerMenu,courtCase,bankMenu,deliveryMenu,calendarApp,bust,dukeNight,seasonName,endDay,genBoard,get npcs(){return npcs;},get fishing(){return fishing;},set fishing(v){fishing=v;},startFishing,fishPress,goInside,addItem,syncSide,copStop,netMenu,peteMenu,familyMenu,famGoOut:w=>famGoOut(w),casino:()=>{closeModal();tblOpen("bj");},casinoRL:()=>{closeModal();tblOpen("rl");},casinoCR:()=>{closeModal();tblOpen("cr");},casinoSL:()=>{closeModal();tblOpen("sl");},sideTalk,heistRun,pawnMenu,slyMenu,journal,mugEvent,CAR_SPOTS,HOUSE_SPOTS,collCount,townFree,findWalk,getInteractable};
 })();
 </script>
 </body>

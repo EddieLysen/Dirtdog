@@ -13,7 +13,7 @@ async def main():
         n=await pg.evaluate('window.__g.S.names'); assert n=={'partner':'Jenn','kid':'Nathan'},n
         # creator: pick a preset, a beard, rename
         await pg.evaluate('window.__g.creator(true)'); await pg.wait_for_timeout(200)
-        await pg.click('.cre-pre >> nth=1'); await pg.fill('#nmP','Maria <b>'); await pg.fill('#nmK','Lily')
+        await pg.click('.cre-pre >> nth=5'); await pg.fill('#nmP','Maria <b>'); await pg.fill('#nmK','Lily')
         await pg.click('#foot button >> nth=0'); await pg.wait_for_timeout(200)
         S=await pg.evaluate('({n:window.__g.S.names,b:window.__g.S.beard,s:window.__g.S.skin})')
         assert S['n']=={'partner':'Maria b','kid':'Lily'},S
