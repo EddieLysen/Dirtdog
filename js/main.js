@@ -292,7 +292,21 @@ function importLocal() {
 async function afterSignIn() {
   titleMsg('Loading your game…');
   $('btnSignIn').style.display = 'none';
-  const r = await Cloud.load();
+  let r;
+  try {
+    r = await Cloud.load();
+  } catch (e) {
+    console.error(e);
+    // Without this the title screen would sit on "Loading your game…" forever.
+    titleMsg(
+      e && e.code === 'permission-denied'
+        ? 'The save server refused to load your game (its rules may be out of date). Try again later.'
+        : "Couldn't load your game" +
+            (e && e.code ? ' (' + e.code + ')' : '') +
+            '. Check your connection, then reload.',
+    );
+    return;
+  }
   cloudSave = r.save;
   if (r.ui) Object.assign(UI, r.ui);
   await importLocal();
