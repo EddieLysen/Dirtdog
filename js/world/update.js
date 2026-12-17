@@ -239,12 +239,11 @@ function update(dt) {
       }
       if (
         !n.chase &&
-        pd < T * 4 &&
-        productTotal() > 0 &&
-        n.cool <= 0 &&
-        !(S.driving && myCar() && myCar().armor)
+        copSuspicion(n, dt, pd, productTotal() > 0 && !(S.driving && myCar() && myCar().armor)) &&
+        n.cool <= 0
       ) {
         n.cool = 2;
+        n.sus = 0;
         if (
           rnd() <
           (S.heat / 100) *

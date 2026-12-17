@@ -79,6 +79,7 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | `crew`, `orders` | array | Crew members and delivery orders. |
 | `texts`, `unread` | array, number | Phone messages, newest first. Bounded: last 40. |
 | `case`, `record`, `courtDebt` | object, number | Open court case, criminal record, unpaid court costs. |
+| `regs` | object | Regular buyers by id (`<district>_<n>`): `{name, dist, look, deals, burned, gone, met, last}`. |
 
 ### Markets and records
 
