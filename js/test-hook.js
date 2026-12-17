@@ -191,10 +191,13 @@ window.__g = {
   labMenu,
   farmMenu,
   potSets,
-  get BR() {
-    return BR;
+  get PO() {
+    return PO;
   },
-  brEnd,
+  poEnd,
+  poAct,
+  poStyleFor,
+  PO_STYLES,
   quickFights,
   fight,
   arcadePlay,
