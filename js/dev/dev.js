@@ -59,6 +59,7 @@ const PREREQ={
   'Dress the part':s=>{s.visited.hill=true;if(g('drip')()<6)drip(6);},
   'Kingpin':s=>{s.props.mansion=true;const R=g('RANKS');s.rep=Math.max(s.rep,R[R.length-1][0]);},
   'Be there':s=>{s.home.love=Math.max(s.home.love,80);s.home.lastSeen=s.day;},
+  'The sit-down':s=>{if(!s.flags.ending)s.flags.ending='kingpin';},
 };
 function where(){const s=S(),STORY=g('STORY'),c=STORY[s.story.ch];return c?`Chapter ${s.story.ch+1} "${c.t}", step ${s.story.st+1} "${c.steps[s.story.st].t}"`:'Story complete';}
 
@@ -107,6 +108,10 @@ function law(o){needS();const s=S();
   return done('law '+JSON.stringify(o),{heat:s.heat,case:s.case});}
 function side(k,st){needS();const s=S(),SD=g('SIDE');if(!SD[k])throw new Error(`Side stories: ${Object.keys(SD).join(', ')}`);if(st==='done')st=SD[k].steps.length;s.side[k].st=st;return done(`side ${k} ${st}`,{step:st>=SD[k].steps.length?'complete':SD[k].steps[st]&&SD[k].steps[st].t});}
 
+// ---------- Act II: karma and endings ----------
+function karma(n){needS();S().karma=Math.max(-100,Math.min(100,n|0));return done('karma '+n,{karma:S().karma,path:g('karmaName')()});}
+function ending(k){needS();const E=g('ENDINGS');if(!E[k])throw new Error(`Endings: ${Object.keys(E).join(', ')}`);S().flags.ending=k;return done('ending '+k);}
+
 // ---------- time ----------
 // sleep(n): the honest way to pass time. Runs the real endDay() n times in the best bed
 // you own. Stops early after a night that brings a court date, so you can play it.
@@ -142,6 +147,7 @@ function check(){const s=S();if(!s)return ['No game running.'];const P=[],STORY=
   if(s.story.ch>=3&&!s.unlock.harbor)P.push('Chapter 4+ but the Harbor is locked');
   if(s.story.ch>=4&&!s.unlock.canyon)P.push('Chapter 5+ but Pinewood is locked');
   if(s.story.ch>=5&&!s.unlock.hill)P.push('Chapter 6+ but Hillcrest is locked');
+  if(s.story.ch>=STORY.length&&!s.flags.ending)P.push('story complete but no ending chosen');
   if(s.flags.movedIn&&!s.props.mansion)P.push('family moved in without a mansion');
   const size=g('invSize')();for(let i=size;i<s.inv.length;i++)if(s.inv[i])P.push(`inventory slot ${i+1} is filled but the bag holds ${size}`);
   for(const loc in s.plants)if(!Array.isArray(s.plants[loc]))P.push(`plants.${loc} is not a list`);
@@ -161,7 +167,10 @@ const SC={
   pinewood:{d:'Chapter 5 start: trap house and warehouse, Angler 5, Kingfisher rod.',f:D=>{SC.harbor.f(D);D.story(4);D.skill('grow',6);D.skill('hustle',5);D.skill('player',4);D.skill('fish',5);D.skill('thief',3);D.skill('chem',3);D.own('trap','wh');D.gear('rod',3);D.gear('bag',2);D.gear('phone',2);D.money({dirty:8000,clean:20000});D.rank('Street Boss');D.day(40);}},
   hillcrest:{d:'Chapter 6 start: 6+ drip, cabin, mansion money in the bank.',f:D=>{SC.pinewood.f(D);D.story(5);D.skill('grow',7);D.skill('hustle',7);D.skill('player',6);D.skill('fish',6);D.skill('thief',5);D.skill('chem',5);D.own('cabin','laundry');D.drip(6);D.gear('can',3);D.gear('lights',2);D.gear('pots',2);D.money({dirty:20000,clean:100000});D.rank('Street Boss');D.day(60);}},
   kingpin:{d:'Chapter 7: mansion, all skills 8, two crew, a GT, family bond 60.',f:D=>{SC.hillcrest.f(D);D.own('mansion');D.rank('Kingpin');D.story(6);D.skill('all',8);D.crew('lookout');D.crew('grower');D.car('gt');D.family({love:60});D.money({dirty:50000,clean:200000});D.day(80);}},
-  postgame:{d:'Story and side stories done, every skill 10, $1M clean.',f:D=>{SC.kingpin.f(D);D.family({love:100});D.story(g('STORY').length);D.skill('all',10);for(const k in g('SIDE'))D.side(k,'done');D.trinket('t_ring');D.car('kaiser');D.money({dirty:250000,clean:1000000,bank:500000});D.day(120);}},
+  act2:{d:'Chapter 8 (Act II) start: family moved in, all skills 8, $300k clean.',f:D=>{SC.kingpin.f(D);D.family({love:85});D.story(7);D.money({dirty:60000,clean:300000});D.day(95);}},
+  boardwalk:{d:'Chapter 10 start: the Pit, Moose and the Boardwalk.',f:D=>{SC.act2.f(D);D.story(9);D.skill('all',9);D.karma(0);D.day(110);}},
+  finale:{d:'Chapter 13 start: one step from the sit-down, $300k clean, bond 85. Add {karma:40} or -40 for a path.',f:D=>{SC.boardwalk.f(D);D.story(12);D.family({love:85});D.money({clean:300000});D.day(130);}},
+  postgame:{d:'Act II done (Kingpin ending), side stories done, every skill 10, $1M clean. Change the ending with __dev.ending().',f:D=>{SC.finale.f(D);D.family({love:100});D.story(g('STORY').length);D.skill('all',10);for(const k in g('SIDE'))D.side(k,'done');D.trinket('t_ring');D.car('kaiser');D.money({dirty:250000,clean:1000000,bank:500000});D.day(150);}},
   busted:{d:'Chapter 3, heat 60, a court date tomorrow and $500 court debt.',f:D=>{SC.flats.f(D);D.law({heat:60,record:1,courtIn:1,sev:3,debt:500});}},
   winter:{d:'Chapter 4 on the first day of Winter, outdoor plants growing.',f:D=>{SC.harbor.f(D);D.season('Winter',1);D.plant('alley','kush',4);D.plant('lot','glue',3);}},
 };
@@ -174,6 +183,7 @@ function load(name='fresh',o={}){
   quiet(5000);sc.f(API);
   const ov={...o};delete ov.seed;
   const moneyKeys=['dirty','clean','chips','cred','bank'];const m={};for(const k of moneyKeys)if(k in ov){m[k]=ov[k];delete ov[k];}if(Object.keys(m).length)money(m);
+  if('karma' in ov){karma(ov.karma);delete ov.karma;}if('ending' in ov){ending(ov.ending);delete ov.ending;}
   for(const k in ov)S()[k]=ov[k];
   S().dev={touched:true,since:S().day,scenario:name,seed:seedVal,log:[`load ${name}`]};
   setS(g('fromSave')(JSON.parse(JSON.stringify(S()))));   // prove it round-trips like a real save
@@ -192,7 +202,7 @@ function dropSnap(name){const all=snaps();delete all[name];localStorage.setItem(
 function exportState(){needS();return JSON.stringify(S());}
 function importState(json,why='import'){const o=typeof json==='string'?JSON.parse(json):json;g('closeModal')();setS(g('fromSave')(o));g('begin')();seenCutscenes();g('save')();mark(why);quiet(3000);const P=check();return {ok:!P.length,day:S().day,at:where(),...(P.length?{problems:P}:{})};}
 
-const API={load,scenarios,story,where,skill,money,rank,give,own,gear,car,crew,pet,trinket,drip,family,law,side,sleep,day,season,festival,clock,grow,plant,seed,check,snap,restore,snaps:listSnaps,dropSnap,exportState,importState,
+const API={karma,ending,load,scenarios,story,where,skill,money,rank,give,own,gear,car,crew,pet,trinket,drip,family,law,side,sleep,day,season,festival,clock,grow,plant,seed,check,snap,restore,snaps:listSnaps,dropSnap,exportState,importState,
   help:()=>'Dirtdogs dev tools. See js/dev/dev.js for every command. Start with __dev.scenarios() and __dev.load(name).'};
 window.__dev=API;
 console.log('%c[dev] Dirtdogs dev tools ready: __dev.help()','color:#5ff2ff');

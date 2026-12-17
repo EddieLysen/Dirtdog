@@ -26,6 +26,9 @@ Run them after every change. Key ones:
 | `t50` | Every journal tab opens |
 | `tdev` | Dev tools: every scenario loads, sleeps and round-trips clean; full story walk; seeds repeat |
 | `t51` | Music themes, rests, N toggle, Sound menu, every sound effect |
+| `t52` | Map expansion: new districts, ferry, Teal's Tavern, new shops |
+| `t53` | Act II play-through (chapters 8-13), karma, Pit ladder, Rook's runs, endings |
+| `t54` | Achievements, crates and rarity, trinket effects, daily big score, payday, mastery |
 
 ## Dev tools
 

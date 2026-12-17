@@ -1,8 +1,13 @@
 name: Deploy to GitHub Pages
 
+# One Pages site serves two builds:
+#   main -> https://eddielysen.github.io/Dirtdog/       (live, players)
+#   dev  -> https://eddielysen.github.io/Dirtdog/dev/   (staging)
+# A free account gets one Pages site per repo, so every deploy publishes
+# both branches together. Pushing either branch republishes both.
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   workflow_dispatch:
 
 permissions:
@@ -24,15 +29,49 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: live
+
+      # The dev branch may not exist yet; the live site still deploys.
+      - name: Check for dev branch
+        id: dev
+        run: |
+          if git ls-remote --exit-code --heads "https://github.com/${{ github.repository }}" dev >/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.dev.outputs.exists == 'true'
+        with:
+          ref: dev
+          path: staging
 
       # Publish only what players need: the game at the root and the
       # wiki at /wiki/. tools/ and the .md files stay out of the site.
-      - name: Stage site
+      - name: Stage live site
         run: |
           mkdir -p _site
-          cp index.html _site/
-          cp -r wiki _site/wiki
+          cp live/index.html _site/
+          cp -r live/wiki _site/wiki
           touch _site/.nojekyll
+
+      # Staging shares the live site's browser storage (same origin), so
+      # rename every g2g_ storage key in the dev copy. Testing a dev build
+      # then never reads, migrates or overwrites a player's real save.
+      - name: Stage dev site at /dev/
+        if: steps.dev.outputs.exists == 'true'
+        run: |
+          mkdir -p _site/dev
+          sed -e "s/'g2g_/'g2g_dev_/g" \
+              -e "s|<title>|<title>[DEV] |" \
+              staging/index.html > _site/dev/index.html
+          if grep -q "'g2g_save'" _site/dev/index.html; then
+            echo "::error::dev build still uses the live save key"; exit 1
+          fi
+          cp -r staging/wiki _site/dev/wiki
 
       # enablement: create the Pages site on first run using the workflow
       # token, so turning Pages on does not need a repo admin in Settings.
