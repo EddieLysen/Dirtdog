@@ -1037,10 +1037,10 @@ const STORY = [
     steps: [
       {
         t: 'Meet Teal',
-        d: "Everybody on the Boardwalk says Teal knows everything. Find her behind the bar at Teal's Tavern (east along the coast highway, 11am to 3am).",
+        d: "Everybody on the Boardwalk says Teal knows everything. Find him behind the bar at Teal's Tavern (east along the coast highway, 11am to 3am).",
         talk: 'teal',
         lines: [
-          'A woman with teal hair slides a glass down the bar without being asked.',
+          'A man with teal hair and a goatee slides a glass down the bar without being asked.',
           '"You\'re the one who bought the Hillcrest place. Cash, I heard. Everybody heard."',
           '"That\'s your problem. Money that big needs a story. A business, a front, something with a receipt."',
           '"Get your books clean and I\'ll tell you who\'s asking about you."',

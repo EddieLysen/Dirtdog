@@ -8,6 +8,7 @@ const JR_TABS = [
   ['chal', 'Challenges', 'Goals'],
   ['prog', 'Progress', 'You'],
   ['skills', 'Skills', 'You'],
+  ['unlk', 'Unlocks', 'You'],
   ['gear', 'Gear', 'You'],
   ['trink', 'Trinkets', 'You'],
   ['ach', 'Achievements', 'Collect'],
@@ -17,12 +18,25 @@ const JR_TABS = [
   ['props', 'Property', 'Collect'],
   ['guide', 'Guide', 'Help'],
 ];
+// Every level-up and medal, newest first, so nothing you unlocked gets lost.
+function unlocksTab() {
+  const L = S.celLog || [];
+  const html = L.length
+    ? L.map(
+        (e) =>
+          `<div class="item unl${e.seen ? '' : ' new'}" style="--cc:${e.col || '#ffd56a'}"><div><span class="unl-k">${e.kicker}</span> <span class="k">· Day ${e.d}</span>${e.seen ? '' : ' <span class="up">NEW</span>'}<br><b class="unl-t">${e.title}</b>${e.sub ? ` <span class="k">· ${e.sub}</span>` : ''}${e.list.length ? `<ul>${e.list.map((t) => `<li>${t}</li>`).join('')}</ul>` : e.k === 'lvl' ? '<div class="k">No new perk at this level.</div>' : ''}${e.next ? `<div class="unl-n">${e.next}</div>` : ''}</div></div>`,
+      ).join('')
+    : '<p>Nothing yet. Level up a skill or earn a medal and it shows up here.</p>';
+  L.forEach((e) => (e.seen = true));
+  return `<p class="k">Your last ${CEL_LOG_MAX} level-ups and medals, newest first. Full perk lists are in Skills.</p>${html}`;
+}
 const collReady = () => (collTab().match(/data-claim=/g) || []).length;
 // Little counts beside each tab: things to do or collect there.
 function jrBadges() {
   const cr = cratesOpenable();
   return {
     story: { t: `Ch ${S.story.ch + 1}`, k: 'info' },
+    unlk: celUnseen() ? { t: celUnseen(), k: 'hot' } : null,
     jobs: S.active.length ? { t: S.active.length, k: 'info' } : null,
     ach: cr ? { t: cr, k: 'hot' } : null,
     coll: collReady() ? { t: collReady(), k: 'hot' } : null,
@@ -90,6 +104,7 @@ function journal(tab) {
         return `<div class="item"><div><b>${ch.name}</b> <span class="k">tier ${t}/${ch.tiers.length}</span>${it ? ` <span style="color:var(--pink);font-weight:600">· next reward: ${it}</span>` : ''}<br>${t >= ch.tiers.length ? 'Maxed out.' : `${ch.money ? fmt(v) : Math.floor(v)} / ${ch.money ? fmt(goal) : goal} ${ch.unit}`}${bar(t >= ch.tiers.length ? 100 : (v / goal) * 100, 'linear-gradient(#ff9ad8,#c84a9a)')}</div></div>`;
       }).join('');
   if (tab === 'skills') html = skillsTab();
+  if (tab === 'unlk') html = unlocksTab();
   if (tab === 'gear') {
     const ids = [...new Set(GEAR.map((g) => g.id))];
     html =

@@ -354,6 +354,8 @@ function drawFishing(ox, oy) {
       vx.fillStyle = '#e8c040';
       vx.fillRect(x + 5, ty - 1, 8, 1);
       vx.fillRect(x + 8, ty - 1, 2, 3);
+      vx.fillStyle = '#c9935a';
+      vx.fillRect(x - 10, y - 1, 7, F.H + 2);
       vx.fillStyle = '#140c14';
       vx.fillRect(x - 9, y, 5, F.H);
       const tp = Math.round(F.H * F.tr.p);

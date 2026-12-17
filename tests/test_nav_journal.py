@@ -46,6 +46,25 @@ async def main():
         assert await ev("document.getElementById('cel').className")=='show'
         assert 'LEVEL' in await pg.inner_text('#cel')
         await pg.screenshot(path='nav_celebrate.png')
+        # it says what you got and is saved in Journal -> Unlocks
+        assert 'YOU GOT' in await pg.inner_text('#cel')
+        log=await ev(f"JSON.stringify({S}.celLog[0])")
+        assert '"LEVEL' in log and '"seen":false' in log, log
+        await ev("journal('unlk')"); await pg.wait_for_timeout(150)
+        assert 'LEVEL' in await pg.inner_text('#modal #body')
+        assert await ev(f"{S}.celLog[0].seen")
+        assert not await ev("document.getElementById('cel').classList.contains('show')") or await ev("document.getElementById('cel').style.visibility")=='hidden'
+        await ev(f"{g}.closeModal()")
+        # mastery: one star per skill with a number, not a row of stars
+        await ev(f"{S}.xp.grow=3000+1500*10"); await ev("journal('ach')"); await pg.wait_for_timeout(150)
+        mt=await pg.inner_text('.msts'); assert 'Grower' in mt and '10' in mt, mt
+        assert await ev("document.querySelectorAll('.mst i').length")==await ev("Object.keys(SKILLS).length")
+        await ev(f"{g}.closeModal()")
+        # timing bars keep the gold zone and white marker on the dark theme
+        await ev("AU.set.theme='noir';applyTheme();lockGame({title:'t',text:'t',pins:2,speed:1,zone:.2,misses:0},()=>{})"); await pg.wait_for_timeout(200)
+        assert 'rgb(255, 22' in await ev("getComputedStyle(document.getElementById('lkz')).backgroundImage")
+        assert await ev("getComputedStyle(document.getElementById('lkm')).backgroundColor")=='rgb(255, 255, 255)'
+        await ev(f"{g}.closeModal()")
         assert errs==[],errs
         print('ok'); await b.close()
 asyncio.run(main())

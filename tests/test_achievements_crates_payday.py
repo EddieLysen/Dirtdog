@@ -35,7 +35,7 @@ async def main():
         await pg.screenshot(path='t54_ach.png')
         # mastery stars past level 9
         await ev(f"{g}.closeModal();{S}.xp.fish=3000+1500*3"); await ev(f"{g}.journal('ach')"); await pg.wait_for_timeout(200)
-        assert '★★★' in await pg.inner_text('#body')
+        mt=await pg.inner_text('.msts'); assert 'Angler' in mt and '3' in mt and '★★' not in mt, mt
         # payday modal
         await ev(f"{g}.closeModal();{g}.paydayModal({{day:3,dirty:420,clean:-50,sold:12,fished:3,xp:180,ach:2,bs:{g}.bigScore()}})"); await pg.wait_for_timeout(200)
         assert 'Payday' in await pg.inner_text('#mt'); await pg.screenshot(path='t54_payday.png')
