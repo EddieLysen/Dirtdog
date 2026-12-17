@@ -329,8 +329,14 @@ if (CLOUD) {
     try {
       if (await Cloud.signIn()) await afterSignIn();
     } catch (e) {
-      if (!e || (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request'))
-        toast("Couldn't sign in. Try again.", 'bad');
+      if (e && (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request')) return;
+      console.error(e);
+      // Toasts sit behind the title screen, so show the reason on it.
+      titleMsg(
+        e && e.code === 'auth/unauthorized-domain'
+          ? "Sign-in isn't allowed on this site yet (add it to Firebase's authorized domains)."
+          : "Couldn't sign in" + (e && e.code ? ' (' + e.code + ')' : '') + '. Try again.',
+      );
     }
   };
   titleButtons();
