@@ -225,7 +225,7 @@ function phoneApp(title, html, btns, acts) {
   const back = btns.find((b) => b.l === 'Back');
   const rest = btns.filter((b) => b !== back && b !== closeBtn && !/^(Leave|Close)$/.test(b.l));
   const sc = $('phScreen');
-  sc.innerHTML = `<div class="ph-app">${phoneStatus()}<div class="ph-bar"><button class="ph-back" aria-label="Back"><svg viewBox="0 0 12 20" width="13" height="22"><path d="M10 2L2 10l8 8" stroke="#2a7af0" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><b>${title}</b><span></span></div><div class="ph-cnt">${tw(html)}${rest.length ? `<div class="ph-btns">${rest.map((b, i) => `<button data-b="${i}" ${b.dis ? 'disabled' : ''}>${b.l}</button>`).join('')}</div>` : ''}</div></div>`;
+  sc.innerHTML = `<div class="ph-app">${phoneStatus()}<div class="ph-bar"><button class="ph-back" aria-label="Back"><svg viewBox="0 0 12 20" width="13" height="22"><path d="M10 2L2 10l8 8" stroke="#2a7af0" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button><b>${title}</b><span></span></div><div class="ph-cnt">${tw(html)}${rest.length ? `<div class="ph-btns">${rest.map((b, i) => `<button data-b="${i}" ${b.dis ? 'disabled' : ''}>${b.l}${b.have ? haveTag(b.have) : ''}</button>`).join('')}</div>` : ''}</div></div>`;
   sc.querySelector('.ph-back').onclick = () => (back ? back.f() : phoneMenu());
   sc.querySelectorAll('[data-b]').forEach((el) => (el.onclick = () => rest[+el.dataset.b].f()));
   sc.querySelectorAll('[data-a]').forEach((el) => (el.onclick = () => acts[+el.dataset.a]()));
