@@ -50,6 +50,6 @@ async def main():
         await ev("localStorage.setItem('g2g_save',JSON.stringify({...window.__g.S,day:500}));window.__g.S.day=94;dispatchEvent(new Event('pagehide'))")
         assert json.loads(await ev("localStorage.getItem('g2g_save')"))['day']==500,'overwrote a save written elsewhere'
         assert not errs, errs
-        print('PASS t61')
+        print('PASS test_save_round_trip')
         await b.close()
 asyncio.run(main())

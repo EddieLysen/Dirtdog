@@ -32,7 +32,7 @@ notice the change, add a changeset (step 3).
    `gh pr create --base dev --title "..." --body "..."`
    Say what changed, how it was tested, and anything to check on staging.
 2. The **Tests** workflow runs the full suite on the PR. Wait for it to pass. If a test flakes
-   (t53 has fixed waits), re-run the failed job once; if it fails again, it's real.
+   (`test_story_act2` has fixed waits), re-run the failed job once; if it fails again, it's real.
 3. Merge into `dev`. Claude may merge its own PRs into `dev` once tests pass. If GitHub says
    the branch is out of date or has conflicts, merge `origin/dev` into the branch, fix, re-test, push.
 4. The merge triggers **Deploy to GitHub Pages**. When it's green, open
@@ -70,7 +70,7 @@ Fishing at night now catches eels at the pier, and the Kingfisher rod lands them
 - No changeset for changes players won't see (tests, tools, docs, refactors). The **Changeset**
   check only warns; say in the PR body why there's none.
 - Never edit `package.json`'s version, `CHANGELOG.md`'s new entries, `js/data/patch-notes.js` or
-  `patch-notes/` by hand; the release PR does that. `tests/trelease.py` fails if the generated
+  `patch-notes/` by hand; the release PR does that. `tests/test_release_patch_notes.py` fails if the generated
   files don't match `CHANGELOG.md`. To reword an already-released note, edit `CHANGELOG.md` and
   run `npm run release:notes`.
 
@@ -109,7 +109,7 @@ create and approve pull requests".
 - **Dev build fails with "still uses the live save key":** a storage key isn't written as
   `'g2g_...'` in single quotes. Fix the key so the workflow can rename it.
 - **Players see old files:** every css/js link gets `?v=<commit>` and `sw.js` gets the build
-  stamp at deploy; check the new file is linked in `index.html` (`tlayout` test).
+  stamp at deploy; check the new file is linked in `index.html` (`test_file_layout` test).
 
 ## Never
 

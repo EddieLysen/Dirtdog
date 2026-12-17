@@ -46,7 +46,7 @@ exactly which build a player had.
 | `tools/release/changelog.mjs` | Keeps commit hashes out of the notes |
 | `tools/release/sync.mjs` | Builds `js/data/patch-notes.js` and `patch-notes/index.html` from `CHANGELOG.md`. Run it after editing `CHANGELOG.md` by hand (`npm run release:notes`) |
 | `js/ui/patch-notes.js` | The title screen version line and the in-game patch notes |
-| `tests/trelease.py` | Fails if the generated files don't match `CHANGELOG.md` |
+| `tests/test_release_patch_notes.py` | Fails if the generated files don't match `CHANGELOG.md` |
 
 ## One-time repo setting
 

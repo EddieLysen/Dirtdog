@@ -74,6 +74,6 @@ Paths below are for live; dev uses `dev_players/` in their place.
 
 ## Testing
 
-- `tests/t55.py` runs the cloud flow against a fake `Cloud` object; it's part of `tests/run_all.py`.
+- `tests/test_save_cloud.py` runs the cloud flow against a fake `Cloud` object; it's part of `tests/run_all.py`.
 - `tests/cloud-emu/` runs the real `cloud.js` and `firestore.rules` against the Firebase emulators in Node (`npm install && npm test` there; needs Java 21+). It covers dev and live collections, conflicts, a drifted `rev`, a refused save and signed-out reads. Run it after changing `cloud.js` or the rules.
 - In a browser against the emulators: `firebase emulators:start --only auth,firestore --project demo-g2g` (firebase-tools 15+ needs Java 25), then load the game on `http://localhost` with a `demo-g2g` config and `window.__fbEmu={auth:'http://127.0.0.1:9099',fs:8080}` set before the page loads.

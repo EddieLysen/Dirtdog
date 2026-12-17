@@ -6,12 +6,17 @@ setup(pg) call on every new page before goto():
   - serves the game's Google Fonts from a local @fontsource install if one exists
     (set FONTS_DIR, or leave it: fonts just fall back to system fonts)
   - skips the intro cutscene so tests start straight in the game
+Importing it also changes into tests/shots/, so screenshots never land in the repo.
 """
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
 GAME = 'file://' + os.path.join(ROOT, 'index.html')
 OLD_BUILD = 'file://' + os.path.join(HERE, 'fixtures', 'old_build.html')
+# Screenshots and downloads land in tests/shots/ (git-ignored), wherever a test is run from.
+SHOTS = os.path.join(HERE, 'shots')
+os.makedirs(SHOTS, exist_ok=True)
+os.chdir(SHOTS)
 F = os.environ.get('FONTS_DIR', os.path.join(ROOT, 'node_modules', '@fontsource'))
 css = ''
 for w in [500, 600, 700]:

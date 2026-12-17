@@ -5,39 +5,26 @@ Browser tests drive the real game (`../index.html`, which loads `../css/` and `.
 ```bash
 pip install -r tests/requirements.txt && playwright install chromium
 python tests/run_all.py            # everything (about 2.5 minutes, 4 at a time)
-python tests/run_all.py t38 tmig   # just some
+python tests/run_all.py pets save_ # just tests whose names contain these
 python tests/run_all.py -j 1       # one at a time
 ```
 
-Run them after every change. GitHub Actions also runs them on every pull request and on pushes to `main` and `dev` (`.github/workflows/tests.yml`); a failed run uploads `tests/shots/` as an artifact. Key ones:
+Run them after every change. GitHub Actions also runs them on every pull request and on pushes to `main` and `dev` (`.github/workflows/tests.yml`); a failed run uploads `tests/shots/` as an artifact. Each file is named `test_<area>_<what>.py` for what it checks:
 
-| Test | Covers |
+| Area | Tests |
 |---|---|
-| `tmig` | A save made in an older build (`fixtures/old_build.html`) loads in the current game with nothing lost |
-| `t19`, `t46` | Old-save migration and older open court cases |
-| `t33`, `t44` | Export/import saves (file and save code) |
-| `t29`, `t30` | Blackjack, roulette, crapless craps, slots |
-| `t31`, `t32` | Family outings, decorating |
-| `t35`–`t37b`, `t42` | Stocks, fishing, crab pots, fish difficulty tiers |
-| `t38`–`t41` | Phone, crew, cars, cooking, court, seasons, the Duke, cutscenes |
-| `t45` | Severity cap, court debt, lawyer on credit |
-| `t47` | Character creator, mirror, custom family names |
-| `t48` | Pets: alley stray, adoption, care, companion finds |
-| `t49` | Running and movement easing |
-| `t50` | Every journal tab opens |
-| `tadmin` | Admin tools: whitelist gate, sandbox save, shared snapshots, loading a player's save, every Dev panel tab |
-| `tdev` | Dev tools: every scenario loads, sleeps and round-trips clean; full story walk; seeds repeat |
-| `t51` | Music themes, rests, N toggle, Sound menu, every sound effect |
-| `t52` | Map expansion: new districts, ferry, Teal's Tavern, new shops |
-| `t53` | Act II play-through (chapters 8-13), karma, Pit ladder, Rook's runs, endings |
-| `t54` | Achievements, crates and rarity, trinket effects, daily big score, payday, mastery |
-| `t55` | Cloud saves: sign-in, moving old saves in, pick-one prompt, two-device pause (fake Cloud) |
-| `t56` | Arcade: Star Swarm and Maze Muncher, tickets, best scores, prize counter |
-| `t57` | Real-time brawler: arena, jab/heavy/block/dodge, KO, losing, running, quick-fight option |
-| `t58` | Batch cooking and bench upgrades, plant-a-row and harvest-all, the Mesa farm |
-| `t59` | Teal's Tavern: Last Call side story, co-ownership, register, event nights |
-| `trelease` | Version number and patch notes: generated files match `CHANGELOG.md`, title screen and pause menu open them, deploy publishes them |
-| `tlayout` | Every `css/` and `js/` file is linked from `index.html` and deployed (no browser) |
+| Saves | `test_save_old_build_loads` (a save from `fixtures/old_build.html` loads with nothing lost), `test_save_migrate_missing_fields`, `test_save_migrate_open_court_case`, `test_save_export_file`, `test_save_code_import`, `test_save_cloud` (fake Cloud, no network), `test_save_round_trip` (a save reloads unchanged, defaults fill at any depth, saving when the tab is hidden or closed). `cloud-emu/` (not in the suite) runs `cloud.js` and the rules against the Firebase emulators. |
+| Core play | `test_page_loads`, `test_first_day_loop`, `test_tutorial_steps`, `test_movement_running`, `test_input_actions`, `test_input_touch_controls`, `test_wardrobe_outfits`, `test_character_creator`, `test_item_tooltips`, `test_buyers_haggle_skills`, `test_pickpocket_and_fishing`, `test_seasons_clock` |
+| Story and side stories | `test_districts_visit`, `test_lab_buyers_heat_family`, `test_home_family_chapter7`, `test_side_heist_vipers_burglary`, `test_rosa_pests_stops_pete`, `test_family_outings`, `test_home_decorating`, `test_rival_boss_contacts`, `test_story_act2`, `test_teals_tavern` |
+| Phone-era systems | `test_phone_era_tour`, `test_car_driving_cooking`, `test_cutscenes_garage`, `test_court_debt_lawyer_credit`, `test_pets`, `test_achievements_crates_payday`, `test_batch_cooking_farming` |
+| Fishing | `test_fishing_spots_sterling`, `test_fishing_crab_pots`, `test_fishing_difficulty_tiers` |
+| Casino, arcade, fights, money | `test_casino_blackjack_roulette`, `test_casino_craps_slots`, `test_arcade`, `test_brawler`, `test_stocks_news` |
+| World and presentation | `test_map_expansion`, `test_journal_tabs`, `test_journal_progress_tab`, `test_hud_toggles`, `test_music_sound`, `test_installable_app`, `test_pause_start_over`, `test_file_layout` (every `css/` and `js/` file is linked and deployed; no browser) |
+| Releases | `test_release_patch_notes` (generated patch notes match `CHANGELOG.md`; title screen and pause menu open them; deploy publishes them) |
+| Screenshot passes | `test_screens_*`: take screenshots and fail only on page errors |
+| Tools | `test_tools_admin` (whitelist gate, sandbox save, snapshots, every Dev panel tab), `test_tools_dev_scenarios` (every scenario loads and round-trips; full story walk; seeds repeat) |
+
+Screenshots go to `tests/shots/` (git-ignored) however a test is run.
 
 ## Dev tools
 
@@ -47,4 +34,4 @@ Open `index.html?dev=1` (local file, localhost or the `/dev/` staging build) to 
 
 Fonts: the game loads Google Fonts. Set `FONTS_DIR` to a local `@fontsource` folder to serve them offline; otherwise the tests use fallback fonts, which is fine.
 
-Browser tests run with `navigator.webdriver` set, so fights resolve instantly (the old dice roll) unless a test sets `window.__brawlTest` (see `t57`).
+Browser tests run with `navigator.webdriver` set, so fights resolve instantly (the old dice roll) unless a test sets `window.__brawlTest` (see `test_brawler`).
