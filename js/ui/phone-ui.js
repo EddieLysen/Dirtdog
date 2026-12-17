@@ -236,7 +236,7 @@ function memoriesApp() {
     if (has)
       acts.push(() => {
         phoneExit();
-        csPlay(id, () => phoneMenu());
+        csPlay(id, () => phoneMenu(), true);
       });
     return `<button class="ph-mem${has ? '' : ' off'}" ${has ? `data-a="${acts.length - 1}"` : ''}><span>${has ? '▶' : '?'}</span><b>${has ? n : 'Not yet'}</b></button>`;
   }).join('');

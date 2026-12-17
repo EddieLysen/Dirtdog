@@ -12,7 +12,13 @@ const CS_LIST = [
   ['ch4', 'Pinewood'],
   ['ch5', 'Hillcrest'],
   ['ch6', 'Home'],
-  ['end', 'Glory'],
+  ['ch7', 'New Money'],
+  ['ch8', 'The Task Force'],
+  ['ch9', 'The Boardwalk'],
+  ['ch10', 'Across the Bay'],
+  ['ch11', 'Family Ties'],
+  ['ch12', 'Glory'],
+  ['end', 'The End'],
   ['bust', 'Cuffed'],
   ['car', 'First wheels'],
   ['exotic', 'Dream garage'],
@@ -292,17 +298,27 @@ const CUTS = {
     ];
   },
 };
+// Cutscene setting (Esc menu): 'all', 'story' (chapter scenes only) or 'off'. Skipped scenes are
+// still marked seen and can be rewatched from the Memories app.
+const CS_STORY = (id) => id === 'intro' || id === 'end' || /^ch\d+$/.test(id);
+const csMode = () => (AU.set.cutscenes === 'story' || AU.set.cutscenes === 'off' ? AU.set.cutscenes : 'all');
+const csAllowed = (id) => csMode() === 'all' || (csMode() === 'story' && CS_STORY(id));
 function csWant(id) {
   S.cs = S.cs || {};
   if (S.cs[id] || !CUTS[id]) return;
+  if (!csAllowed(id)) {
+    S.cs[id] = true;
+    return;
+  }
   if (!csQ.includes(id)) csQ.push(id);
 }
 function csTick() {
   if (!CS && csQ.length && !modalOpen && running && $('tbl').style.display !== 'flex' && !fishing)
     csPlay(csQ.shift());
 }
-function csPlay(id, done) {
-  if (!CUTS[id]) {
+function csPlay(id, done, replay) {
+  if (!CUTS[id] || (!replay && !csAllowed(id))) {
+    if (CUTS[id]) (S.cs = S.cs || {})[id] = true;
     if (done) done();
     return;
   }
