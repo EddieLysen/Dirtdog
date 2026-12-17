@@ -67,12 +67,17 @@ def recolor(val, prop):
     out = RGBA.sub(rg, out)
     return out, changed
 
+def notphone(s):
+    # the phone keeps its own light look: nothing here applies inside it
+    m = re.search(r'(::?(before|after|placeholder|selection)\b.*)$', s)
+    return s[:m.start()] + ':not(#phone *)' + m.group(1) if m else s + ':not(#phone *)'
+
 def scope(sel):
     s = sel.strip()
     if s.startswith(':root') or s.startswith('@'): return None
     if s.startswith('html'): return None
     if s.startswith('body'): return 'body.noir' + s[4:]
-    return 'body.noir ' + s
+    return 'body.noir ' + notphone(s)
 
 def blocks(css):
     css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
