@@ -162,12 +162,6 @@ window.__g = {
   get CG() {
     return CG;
   },
-  packMenu,
-  packStart,
-  pkEnd,
-  pkClose,
-  packHolds,
-  packCap,
   FL_EVENTS,
   flPlay,
   flNight,
@@ -211,9 +205,6 @@ window.__g = {
   quickFights,
   fight,
   arcadePlay,
-  get PK() {
-    return PK;
-  },
   get ARC() {
     return ARC;
   },
