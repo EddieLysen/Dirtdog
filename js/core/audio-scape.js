@@ -110,8 +110,9 @@ function scapeRoom(e) {
 // ----- synthesized beds, made once in memory (a few seconds each, looping seamlessly) -----
 const PROC = {};
 function mkLoop(sec, fill) {
+  // noise beds don't need full bandwidth: half the rate is half the work (the browser resamples)
   const a = AU.ctx,
-    sr = a.sampleRate,
+    sr = 22050,
     X = Math.floor(sr * 1.5),
     n = Math.floor(sr * sec),
     b = a.createBuffer(2, n, sr);
@@ -280,7 +281,12 @@ const PROC_GEN = {
 };
 function procBuf(k) {
   if (!PROC_GEN[k]) return null;
-  if (!PROC[k]) PROC[k] = mkLoop(k === 'drone' ? 16 : 12, PROC_GEN[k]);
+  if (!PROC[k]) {
+    // building one is real work: at most one per tick, so starting the game never stutters
+    if (SC.built) return null;
+    SC.built = true;
+    PROC[k] = mkLoop(k === 'drone' ? 16 : 12, PROC_GEN[k]);
+  }
   return PROC[k];
 }
 // bed id → where it plays (out: muffled indoors, in: inside only) and its synthesized stand-in
@@ -397,7 +403,7 @@ function bedsTick(dt, e) {
       have = asCount(id) > 0 && asReady(id),
       B = BEDS[id];
     let L = SC.beds[id];
-    if (want > 0.01) {
+    if (want > 0.01 && AS.man !== false) {
       // a recorded bed just finished loading: crossfade from the synthesized one
       if (L && !L.asset && have) {
         L.g.gain.setTargetAtTime(0, t, 1.5);
@@ -405,7 +411,7 @@ function bedsTick(dt, e) {
         SC.beds[id + '~old'] = L;
         L = null;
       }
-      if (!L && (have || (B.proc && !asCount(id)) || (B.proc && !have))) {
+      if (!L && (have || B.proc)) {
         L = bedStart(id, have);
         if (L) SC.beds[id] = L;
       }
@@ -843,6 +849,7 @@ function stemsTick(dt) {
 // ----- the tick -----
 function scapeTick(dt) {
   if (!AU.on || typeof S === 'undefined' || !S || typeof running === 'undefined') return;
+  SC.built = false;
   SC.envT -= dt;
   if (!SC.env || SC.envT <= 0) {
     SC.env = running ? scapeEnv() : { o: false, city: 0, green: 0, forest: 0, ocean: 0, river: 0 };
