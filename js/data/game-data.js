@@ -153,7 +153,7 @@ const PROPS = {
   laundry: {
     name: "Jeret's Laundry",
     cost: 9000,
-    d: 'A coin laundry. Drop dirty cash in the register and it comes out clean the next morning, minus a 10% fee.',
+    d: 'A coin laundry. Drop dirty cash in the register and it comes out clean the next morning, minus a 6% fee (3% at Player level 5). The casino keeps 12%.',
   },
   trap: {
     name: 'Trap House',

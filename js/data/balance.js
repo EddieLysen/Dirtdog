@@ -14,6 +14,8 @@ const BAL = {
   // The casino keeps this share of dirty money you turn into clean through chips. Chips bought with clean
   // cash are never charged.
   casinoFee: 0.12,
+  // Jeret's Laundry keeps less than the casino: that is what owning it buys you. [normal, at Player 5]
+  laundryFee: [0.06, 0.03],
   // Player-facing names for heat. Informational only: the game's own thresholds are unchanged.
   heatBands: [
     [90, 'Critical', 'One slip from a raid. Stop selling and lie low.'],
@@ -23,6 +25,7 @@ const BAL = {
     [0, 'Low Profile', 'Nobody is looking at you.'],
   ],
 };
+const laundryFee = () => BAL.laundryFee[lvl('player') >= 5 ? 1 : 0];
 const heatBand = (h = S.heat) => BAL.heatBands.find((b) => h >= b[0]);
 // base bags from one plant, before fertilizer, perks and pets
 const baseYield = (strain) => (strain === 'kush' ? pick(BAL.kushYield) : 3 + (rnd() < 0.5 ? 1 : 0));

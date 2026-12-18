@@ -480,7 +480,7 @@ function laundryMenu() {
   const nu = LAUNDRY_UP[S.laundry.up || 0];
   openModal(
     "Jeret's Laundry · Register",
-    `<p>Dirty cash in the register gets rung up as wash-and-fold overnight and comes out clean in the morning, minus a 10% fee.</p>
+    `<p>Dirty cash in the register gets rung up as wash-and-fold overnight and comes out clean in the morning, minus a ${Math.round(laundryFee() * 100)}% fee (the casino keeps ${BAL.casinoFee * 100}%).</p>
   <p class="k">In the register tonight: ${fmt(S.laundry.dep)} of ${fmt(cap)} max (the cap grows with your Player skill and upgrades).${nu ? ` Next upgrade: <b>${nu[0]}</b>, +${fmt(nu[2])} a night.` : ' Fully upgraded.'}<br>Dirty cash on you: ${fmt(S.dirty)}</p>`,
     [
       {
@@ -914,7 +914,7 @@ function endDay(where) {
   }
   S.today = { dirtyChips: 0, wagered: 0, cageDirty: 0 };
   if (S.props.laundry && S.laundry.dep > 0) {
-    const net = Math.floor(S.laundry.dep * (lvl('player') >= 5 ? 0.95 : 0.9));
+    const net = Math.floor(S.laundry.dep * (1 - laundryFee()));
     S.clean += net;
     S.stats.laundered += S.laundry.dep;
     gainXP('player', Math.ceil(S.laundry.dep / 50));
