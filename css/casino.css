@@ -1,0 +1,455 @@
+/* Casino menu (js/casino/casino.js): the floor from above. A gold-trimmed carpet holds one card per table,
+   each in its own felt with a row of marquee bulbs, a picture plate and a stakes tag. Like the quest board,
+   it keeps its own colors in both themes, so every rule is pinned to #modal #body to win over button styles. */
+#modal.casm #box {
+  width: min(920px, 96vw);
+}
+#modal #body .cas-say {
+  margin: 0 0 10px;
+  font-style: italic;
+  color: var(--dim);
+}
+#modal #body .cas-wallet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+#modal #body .cas-wallet span {
+  display: inline-flex;
+  gap: 6px;
+  align-items: baseline;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font: 800 13px var(--ui);
+  color: #d8c8a8;
+  background: #1a120c;
+  border: 1px solid #6a5220;
+}
+#modal #body .cas-wallet b {
+  font-size: 15px;
+  color: #fff3d8;
+}
+#modal #body .cas-wallet .chips {
+  border-color: #e8b830;
+  box-shadow: 0 0 10px #e8b83033;
+}
+#modal #body .cas-wallet .chips b {
+  color: #ffd24a;
+}
+#modal #body .cas-wallet b.d {
+  color: #ff7a8a;
+}
+#modal #body .cas-wallet b.c {
+  color: #7cf0a0;
+}
+/* the carpet: dark red with a gold diamond weave, framed in a brass rail */
+#modal #body .cas-floor {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+  padding: 16px;
+  border-radius: 10px;
+  border: 8px solid #8a6a24;
+  background:
+    repeating-linear-gradient(45deg, #0000 0 13px, #c8a04022 13px 14px),
+    repeating-linear-gradient(-45deg, #0000 0 13px, #c8a04022 13px 14px),
+    radial-gradient(circle at 50% 0, #4a1420, #24080e 70%);
+  box-shadow:
+    inset 0 0 0 2px #e8c86a,
+    inset 0 0 0 4px #4a3410,
+    inset 0 8px 18px #0008,
+    0 3px 0 #0006;
+}
+/* one table */
+#modal #body button.ct {
+  all: unset;
+  box-sizing: border-box;
+  position: relative;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 108px;
+  padding: 18px 12px 12px;
+  border-radius: 14px;
+  color: #fff8e8;
+  background: radial-gradient(ellipse at 50% 30%, #fff1, #0000 70%), var(--felt, #1f6a3a);
+  border: 4px solid var(--rim, #5a3418);
+  box-shadow:
+    inset 0 0 0 1px #fff2,
+    inset 0 -10px 18px #0004,
+    0 4px 0 #0008;
+  font: 700 14px/1.35 var(--ui);
+  text-align: left;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+}
+/* marquee bulbs along the top edge; they chase when you hover */
+#modal #body button.ct::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 14px;
+  right: 14px;
+  height: 6px;
+  background: radial-gradient(circle, var(--bulb, #ffe9a0) 0 2px, #0000 2.6px) 0 0/12px 6px repeat-x;
+  opacity: 0.75;
+}
+#modal #body button.ct:hover:not(:disabled),
+#modal #body button.ct:focus-visible {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 0 0 1px #fff3,
+    inset 0 -10px 18px #0004,
+    0 7px 0 #0008,
+    0 0 18px var(--glow, #ffd24a55);
+  outline: none;
+}
+#modal #body button.ct:hover:not(:disabled)::before,
+#modal #body button.ct:focus-visible::before {
+  opacity: 1;
+  animation: casBulbs 0.5s steps(2) infinite;
+}
+@keyframes casBulbs {
+  to {
+    background-position: 12px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #modal #body button.ct::before {
+    animation: none !important;
+  }
+}
+#modal #body button.ct:focus-visible {
+  outline: 3px solid #ffd27a;
+  outline-offset: 3px;
+}
+#modal #body button.ct:active:not(:disabled) {
+  transform: translateY(0);
+}
+#modal #body button.ct:disabled {
+  cursor: not-allowed;
+  filter: saturate(0.35) brightness(0.7);
+}
+#modal #body button.ct:disabled::before {
+  opacity: 0.25;
+}
+#modal #body .ct-pic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fff2, #0000 60%), #0006;
+  box-shadow:
+    inset 0 0 0 2px #fff2,
+    inset 0 3px 6px #0008;
+}
+#modal #body .ct-pic .ic {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+}
+#modal #body .ct-t {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+}
+#modal #body .ct-t > b {
+  font: 900 16px/1.2 var(--ui);
+  color: #fff;
+  text-shadow: 0 2px 0 #0007;
+}
+#modal #body .ct-t small {
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: #fff8e8cc;
+}
+#modal #body .ct-f {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+/* the stakes tag, a tilted brass plate like the quest board's reward stamp */
+#modal #body .ct-stake {
+  font-style: normal;
+  font: 900 12px var(--ui);
+  color: #ffe27a;
+  border: 2px solid #ffe27a;
+  border-radius: 4px;
+  padding: 0 6px;
+  background: #0005;
+  transform: rotate(-4deg);
+  white-space: nowrap;
+}
+#modal #body .ct-k {
+  margin-left: auto;
+  font: 800 11px var(--ui);
+  color: #fff8e8;
+  opacity: 0.65;
+  background: #0005;
+  border: 1px solid #fff4;
+  border-radius: 4px;
+  padding: 0 5px;
+}
+/* each table's felt and rail */
+#modal #body button.ct-cage {
+  grid-column: 1/-1;
+  --felt: #2a2014;
+  --rim: #c8a040;
+  --glow: #ffd24a66;
+}
+#modal #body .ct-bj {
+  --felt: #1f6a3a;
+  --rim: #5a3418;
+}
+#modal #body .ct-rl {
+  --felt: #8a1a2a;
+  --rim: #3a1a0c;
+  --glow: #ff4a6a55;
+}
+#modal #body .ct-cr {
+  --felt: #1f4a7a;
+  --rim: #3a2a14;
+  --glow: #4ad6ff55;
+}
+#modal #body .ct-sl {
+  --felt: #4a2a7a;
+  --rim: #e8b830;
+  --bulb: #ff8ad0;
+  --glow: #ff4fae66;
+}
+#modal #body .ct-cs {
+  --felt: #1f5a62;
+  --rim: #c8c8d8;
+  --bulb: #a8f4ff;
+  --glow: #4ad6ff55;
+}
+#modal #body .ct-pg {
+  --felt: #3a3440;
+  --rim: #5a5260;
+}
+/* Pai Gow: a velvet rope across the covered table */
+#modal #body .ct-pg::after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: 13px;
+  height: 5px;
+  border-radius: 3px;
+  background: #b01a3a;
+  box-shadow:
+    0 2px 0 #0008,
+    -2px -3px 0 3px #c8a040,
+    2px -3px 0 3px #c8a040;
+}
+/* the cage card's washing meters */
+#modal #body .ct-ms,
+#modal #body .cage-ms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 4px 18px;
+  margin-top: 4px;
+}
+#modal #body .ct-m {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  font-size: 12px;
+  color: #fff8e8cc;
+}
+#modal #body .ct-m b {
+  font: 800 12px var(--ui);
+  color: #fff3d8;
+}
+#modal #body .ct-bar {
+  grid-column: 1/-1;
+  grid-row: 2;
+  height: 7px;
+  border-radius: 4px;
+  background: #0008;
+  box-shadow: inset 0 0 0 1px #fff2;
+  overflow: hidden;
+}
+#modal #body .ct-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(#ffe27a, #c89020);
+}
+#modal #body .ct-m.warn b {
+  color: #ff7a8a;
+}
+#modal #body .ct-m.warn .ct-bar i {
+  background: linear-gradient(#ff7a8a, #b01a3a);
+}
+/* the cage: meters on the carpet, a row of chips to buy, then cash out */
+#modal #body .cas-floor.cage {
+  grid-template-columns: 1fr;
+}
+#modal #body .cage-ms {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #0007;
+  border: 1px solid #c8a04066;
+}
+#modal #body .cage-note {
+  margin: 0;
+  font-size: 13px;
+  color: #e8d8b8;
+}
+#modal #body .chips-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 12px;
+}
+#modal #body button.ct.chipb {
+  min-height: 84px;
+  padding: 12px;
+  --felt: #1f6a3a;
+  --rim: #5a3418;
+}
+#modal #body button.ct.chipb::before,
+#modal #body button.ct.cashout::before {
+  display: none;
+}
+#modal #body .chipb .ct-k {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+}
+/* a poker chip: edge spots around a solid center with the value */
+#modal #body .chip {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--chip) 0 54%, #fff 55% 58%, #0000 59%),
+    repeating-conic-gradient(#fff 0 14deg, var(--chip) 14deg 45deg);
+  box-shadow:
+    0 0 0 2px #0006,
+    0 4px 0 #0008;
+  transition: transform 0.15s;
+}
+#modal #body .chipb:hover:not(:disabled) .chip {
+  transform: rotate(45deg);
+}
+#modal #body .chip b {
+  font: 900 15px var(--ui);
+  color: #fff;
+  text-shadow: 0 1px 0 #000a;
+}
+#modal #body button.ct.cashout {
+  min-height: 72px;
+  padding: 10px 12px;
+  --felt: #2a2014;
+  --rim: #c8a040;
+}
+/* Phones: three tables across, no descriptions, smaller plates */
+body.phone #modal #body .cas-say {
+  display: none;
+}
+body.phone #modal #body .cas-wallet {
+  margin-bottom: 6px;
+  gap: 4px;
+}
+body.phone #modal #body .cas-wallet span {
+  padding: 1px 8px;
+  font-size: 11px;
+}
+body.phone #modal #body .cas-wallet b {
+  font-size: 12px;
+}
+body.phone #modal #body .cas-floor {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  padding: 8px;
+  border-width: 5px;
+}
+body.phone #modal #body button.ct {
+  min-height: 0;
+  gap: 6px;
+  padding: 12px 6px 5px;
+  border-width: 3px;
+  border-radius: 10px;
+}
+body.phone #modal #body button.ct::before {
+  top: 3px;
+}
+body.phone #modal #body .ct-pic {
+  width: 36px;
+  height: 36px;
+}
+body.phone #modal #body .ct-pic .ic {
+  width: 26px;
+  height: 26px;
+}
+body.phone #modal #body .ct-t > b {
+  font-size: 13px;
+}
+body.phone #modal #body .ct-t small,
+body.phone #modal #body .cage-note {
+  display: none;
+}
+body.phone #modal #body .ct-stake {
+  font-size: 10.5px;
+  padding: 0 4px;
+}
+body.phone #modal #body button.ct-cage {
+  grid-column: auto;
+}
+body.phone #modal #body .ct-ms {
+  display: none;
+}
+body.phone #modal #body .cage-ms {
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 10px;
+}
+body.phone #modal #body .ct-m,
+body.phone #modal #body .ct-m b {
+  font-size: 10.5px;
+}
+body.phone #modal #body .cage-ms {
+  padding: 6px 8px;
+}
+body.phone #modal #body .chips-row {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+body.phone #modal #body button.ct.chipb {
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 4px;
+  text-align: center;
+}
+body.phone #modal #body .chip {
+  width: 40px;
+  height: 40px;
+}
+body.phone #modal #body .chip b {
+  font-size: 12px;
+}
+body.phone #modal #body button.ct.cashout {
+  min-height: 0;
+}
+body.phone #modal #body .cas-floor.cage {
+  grid-template-columns: 1fr;
+}
+body.phone #modal #body .chipb .ct-t > b {
+  display: none;
+}
+body.phone #modal #body .chipb .ct-t small {
+  display: block;
+  font-size: 11px;
+}

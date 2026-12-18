@@ -1,7 +1,7 @@
 """Touch screens never zoom the page: the viewport forbids scaling, taps use
 touch-action: manipulation (no double-tap zoom, no tap delay) while the stick,
 game canvas and hotbar keep their own settings, iOS pinch gestures and
-two-finger moves are cancelled, and a fast double tap on Buy $1000 at the
+two-finger moves are cancelled, and a fast double tap on the $1,000 chip at the
 cashier cage buys twice without zooming."""
 import asyncio,sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -29,9 +29,9 @@ async def main():
           return !el.dispatchEvent(new TouchEvent('touchmove',{touches:ts,targetTouches:ts,changedTouches:ts,bubbles:true,cancelable:true}))}"""
         assert await ev(f"({two})(2)")
         assert not await ev(f"({two})(1)")
-        # fast double tap on Buy $1000 buys twice and the page stays at 100%
+        # fast double tap on the $1,000 chip buys twice and the page stays at 100%
         await ev(f"{g}.S.dirty=5000;{g}.S.chips=0;cageMenu()"); await pg.wait_for_timeout(300)
-        btn=pg.locator('#foot button', has_text='Buy $1000')
+        btn=pg.locator('#body .chipb', has_text='1K')
         await btn.tap(); await pg.wait_for_timeout(120); await btn.tap(); await pg.wait_for_timeout(400)
         assert await ev(f"{g}.S.chips")==2000, await ev(f"{g}.S.chips")
         assert await ev("visualViewport.scale")==1
