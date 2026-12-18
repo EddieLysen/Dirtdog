@@ -639,7 +639,7 @@ const STORY = [
         rw: () => {
           S.rep += 5;
           giveItem('seed_kush', 1);
-          return '+5 rep and 1 more Kush seed: you have three pots and now three seeds.';
+          return '+5 rep and 1 more Kush seed: a spare for the next time a pot is empty.';
         },
       },
       {

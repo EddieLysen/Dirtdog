@@ -425,11 +425,13 @@ function potAct(loc, i, pos, arr) {
         }
       });
       gainXP('grow', c);
+      S.flags.opWater = true;
       toast(`Watered ${c} pot${c > 1 ? 's' : ''}`);
       return;
     }
     if (!useEnergy(2)) return;
     p.w = true;
+    S.flags.opWater = true;
     gainXP('grow', 1);
     toast('Watered');
     return;

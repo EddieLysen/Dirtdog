@@ -42,10 +42,10 @@ const CUTS = {
       pan: [-2, 0],
       actors: [{ L: 'player', x: 3.2, y: 8.6, dir: 'down' }],
       lines: [
-        ['', 'In February the cannery let you go. By April the rent had bounced twice.'],
+        ['', 'In February the construction site let you go. By April the mortgage check had bounced twice.'],
         [
           '',
-          'Jenn said come back when you can carry your half. She\u2063 was not mean about it. That was worse.',
+          "Jenn said come back when you can carry your half. She\u2063 wasn't mean about it. That made it much worse.",
         ],
       ],
     },
@@ -69,13 +69,17 @@ const CUTS = {
       bg: [56, 39],
       night: 0.7,
       glow: true,
-      actors: [{ L: 'jenn', x: 56, y: 38.6, dir: 'down' }],
+      actors: [
+        { L: 'jenn', x: 56, y: 38.6, dir: 'down' },
+        { L: 'nathan', x: 57.2, y: 38.8, dir: 'side', face: -1 },
+      ],
       lines: [
         [
           '',
-          'Six blocks south, the porch light is on. Dinner is at six and you are still welcome at it. Nathan made sure.',
+          'Six blocks south, the porch light is on. Dinner is at six and you are still welcome at it. Nathan made sure of it.',
         ],
-        ['Jenn', '"Not tonight, baby. Tomorrow, maybe. Teeth."'],
+        ['Nathan', '"Will Dad\u2061 be here tonight?"'],
+        ['Jenn', '"Not tonight, baby. Maybe tomorrow."'],
         ['', 'She\u2063 sets a third plate anyway, then puts it back in the cupboard.'],
       ],
     },
@@ -95,7 +99,7 @@ const CUTS = {
       pan: [1, 0],
       actors: [{ L: 'player', x: 3.2, y: 8.6, to: [8.5, 8.8], dir: 'side', t1: 3 }],
       lines: [
-        ['', 'Morning. Forty dollars, two seeds, and a plant somebody left in a cracked pot. It is a start.'],
+        ['', "Morning. Forty dollars, two seeds and a plant. It's a start. I've got to get back home."],
       ],
     },
     { card: ['DIRTDOGS', ''], dur: 2.6 },
