@@ -13,6 +13,20 @@ node tools/sim/run.js --seeds 1-16 --persona all --days 200 -j 8 --out runs/toda
 
 `--seeds` (or `--persona all`, or `--out`) runs each seed and persona in its own process, `-j` at a time (default: cores minus one), writes `<persona>-seed<N>.json` per run and a `summary.json` with the last step, stuck flag, money, heat, the day each step was reached and a run hash. `runs/` is git-ignored. `node tools/sim/run.js --help` lists every option; they match `tools/playbot/playbot.py`.
 
+## Balance changes and sweeps
+
+`--set PATH=VALUE` changes any game value reachable from the game's global scope, after boot and before the new game: `--set STRAINS.kush.base=40`, `--set BAL.deliveryMult*=1.2` (also `+=`, `-=`), `--set "BAL.kushYield[0]=5"`. Values are JSON (a value that isn't is taken as a string). A path that doesn't exist stops the run, and each run's summary records every override with its value before and after. Batches (`--seeds`, `--out`) print progress with an ETA and skip runs whose JSON is already in `--out`, so running the same command again resumes a killed batch (`--redo` plays them again).
+
+`sweep.js` plays the same seeds and personas under several setups and compares each with the first:
+
+```bash
+node tools/sim/sweep.js --arm "kush40: STRAINS.kush.base=40; BAL.deliveryMult=1.5" --seeds 1-10 --persona all --days 200 -j 6 --out runs/kush40
+node tools/sim/sweep.js --grid "BAL.deliveryMult=1.2|1.5|2" --seeds 1-8 --days 120 --out runs/delivery
+node tools/sim/report/ab.js runs/kush40       # rebuild the report from what has run so far
+```
+
+An arm is `"name: set; set"`; a `base` arm with no changes is added first as the control unless `--grid` gives one (its first value). Runs go to `DIR/<arm>/<persona>-seed<N>.json`, arms interleaved, so a sweep stopped early still compares every arm on the first seeds. `report/ab.js` writes `ab.html` and `ab.csv`: for days in each chapter, cash on day N (`--money-days 30,60,90`), stuck rate, ending rate and last chapter reached, the two means, the paired difference (arm minus control) and a 95% bootstrap interval, overall and per persona. Compare against `--no-planner` and earlier sweeps on the same seeds before trusting a change.
+
 ## Files
 
 - `harness.js`: `boot({seed, query, scripts, draw})` returns `{w, ev, clock, advance, realtime, key, click, newGame, close}`. This is the contract other sim code builds on:
@@ -22,7 +36,7 @@ node tools/sim/run.js --seeds 1-16 --persona all --days 200 -j 8 --out runs/toda
   - `key('keydown', ' ')` sends a key; `click(/regex/)` presses a menu button; `newGame()` starts a game from the title screen.
 - `api.js`: actions and observations for bots. `attachApi(sim)` gives `choice()` (the open menu's buttons and cards, captured from `openModal`/`phoneApp`, so no DOM scraping), `choose(i | /regex/)`, `walkTime(x, y)` and `goto(x, y)`: the player walks a tile path while the game runs, so travel costs game time and meets cops and muggers on the way. `stats` counts walks, walking time and trips with no path (those teleport).
 - `play.js`: the day loop and minigame players, ported from `playbot.py` (fishing, the lab hold bar, pickpocketing, fights at The Pit, family outings). `play({days, seed, persona, minigames})`; pass `minigames` to swap in other players.
-- `run.js`: the command line, and many-run fan-out.
+- `run.js`: the command line, and many-run fan-out. `overrides.js`: `--set`. `sweep.js`: A/B sweeps; the report is `report/ab.js`.
 - `selftest.js`: quick checks of the harness and the action API (run by the test).
 - `metrics/` and `report/`: the metrics recorder (NDJSON events, a row per day, stall dumps) and the baseline report (one HTML page plus CSVs from many runs). See `metrics/README.md`.
 
