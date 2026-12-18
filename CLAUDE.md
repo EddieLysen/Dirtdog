@@ -32,7 +32,7 @@ Full steps are in the `dirtdog-deploy` skill (`.claude/skills/dirtdog-deploy/SKI
 - Never commit or push straight to `main` or `dev`. Branch from `dev`, and open a pull request into `dev`.
 - Tests run on every PR. Once they pass, merge into `dev` (Claude may merge its own PRs into `dev`).
 - Merging into `dev` publishes staging at https://eddielysen.github.io/Dirtdog/dev/. Check the change there; signed-in admins can use the Dev panel to jump to the right game state (`dirtdog-admin` skill). On the live site admins play normally and only get the Dev panel with `?dev=1` in the address; keep that gate (`devWanted()` in `js/test-hook.js`).
-- Players get changes only through a release. A person checks staging, then merges the bot's release PR into `dev`. That's the go-live step: once tests pass, the Ship release workflow merges `dev` into `main`, deploys live, tags `vX.Y.Z` and creates the GitHub release. Nobody opens a `dev` → `main` PR, and Claude never merges the release PR or pushes to `main` unless a person asks.
+- Players get changes only through a release. A person checks staging, then merges the bot's release PR into `dev`. That's the go-live step: once that PR's own tests have passed, the Ship release workflow merges `dev` into `main`, deploys live, tags `vX.Y.Z` and creates the GitHub release. Nobody opens a `dev` → `main` PR, and Claude never merges the release PR or pushes to `main` unless a person asks.
 - Versions and patch notes: the version is in `package.json`, notes in `CHANGELOG.md`, managed by Changesets. Never bump the version or write `CHANGELOG.md` entries by hand: every player-facing PR adds a changeset (step 3), and the bot PR "Release the next version (patch notes)" into `dev` turns them into the version bump and notes. Merging that PR ships the release. Details in `docs/releasing.md`.
 
 ## Deploying
@@ -42,7 +42,7 @@ Full steps are in the `dirtdog-deploy` skill (`.claude/skills/dirtdog-deploy/SKI
 - Live (`main`): https://eddielysen.github.io/Dirtdog/ and /wiki/
 - Staging (`dev`): https://eddielysen.github.io/Dirtdog/dev/ and /dev/wiki/
 
-Releases: a workflow keeps a release PR open against `dev` that turns the waiting changesets into a new version, `CHANGELOG.md` entry and patch notes (`js/data/patch-notes.js` and `patch-notes/` are generated; don't edit them by hand). When that PR is merged and tests pass on `dev`, `ship.yml` merges `dev` into `main` and starts the deploy, which tags the version and makes a GitHub release. Details in `docs/releasing.md`.
+Releases: a workflow keeps a release PR open against `dev` that turns the waiting changesets into a new version, `CHANGELOG.md` entry and patch notes (`js/data/patch-notes.js` and `patch-notes/` are generated; don't edit them by hand). When that PR is merged and its tests have passed, `ship.yml` merges `dev` into `main` and starts the deploy, which tags the version and makes a GitHub release. Details in `docs/releasing.md`.
 
 Players see a `main` push within a minute or two, so only merge a release PR once staging has been checked. The workflow publishes `index.html`, `css/`, `js/`, `wiki/` and the installable-app files (`manifest.webmanifest`, `sw.js`, `icons/`) and `patch-notes/` as committed, stamps the build into `sw.js` and the version line, and adds `?v=<commit>` to every css/js link so browsers never mix old and new files. It does not rebuild the wiki, so run step 4 before pushing. Keep the game at the repo root and the repo named `Dirtdog` — saves are tied to that address, and changing it wipes everyone's progress.
 
