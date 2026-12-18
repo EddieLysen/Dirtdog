@@ -1001,3 +1001,32 @@ body:not(.noir) #goalPin.ok small {
     display: none;
   }
 }
+
+/* Guest play (js/ui/guest.js): a reminder that nothing is being saved */
+#guestChip {
+  position: fixed;
+  left: 12px;
+  bottom: 44px;
+  z-index: 13;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #ff6f9a;
+  background: #1a0c16ee;
+  color: #ffd9e4;
+  font: 700 12px var(--ui);
+  cursor: pointer;
+}
+#guestChip u {
+  color: #ffd56a;
+  margin-left: 6px;
+}
+@media (max-width: 760px), (max-height: 520px) {
+  #guestChip {
+    left: 50%;
+    transform: translateX(-50%);
+    top: 4px;
+    bottom: auto;
+    padding: 3px 10px;
+    font-size: 10px;
+  }
+}

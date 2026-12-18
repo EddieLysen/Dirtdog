@@ -21,6 +21,7 @@ Run them after every change. GitHub Actions also runs them on every pull request
 | Story threads | `test_story_threads` (the watcher and her case file, one family scene per chapter, contact stories and their perks) |
 | Businesses | `test_businesses` (car wash, scanner, Boardwalk stall, export contracts, family business, the city's cut) |
 | Summary and safety nets | `test_summary_safety` (payday ledger by source, court floor, crew IOUs, day labor) |
+| Guest play | `test_guest_play` (start without signing in, nothing saved, sign in mid-game keeps the game, picking between two games, surviving a redirect sign-in; fake Cloud) |
 | Goals and orders | `test_goals_orders` (pinned goal chip, chapter payout, laundry upgrades, big orders from regulars) |
 | Fishing | `test_fishing_spots_sterling`, `test_fishing_crab_pots`, `test_fishing_difficulty_tiers` |
 | Casino, arcade, fights, money | `test_casino_floor_menu` (the casino menu as table cards, number keys, the cage's chip cards and washing meters, phone layout), `test_casino_blackjack_roulette`, `test_casino_craps_slots`, `test_casino_phone` (every table on a sideways iPhone SE and iPhone 13: controls fit, tap wording, hold to take a chip back, slide to aim a bet), `test_arcade`, `test_fights` (smooth cartoon fighters; read-the-tell boxing: slips, ducks, blocks, counters, stars, knockdowns, styles), `test_stocks_news` |

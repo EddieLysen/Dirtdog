@@ -81,3 +81,7 @@ Paths below are for live; dev uses `dev_players/` in their place.
 - `tests/test_save_cloud.py` runs the cloud flow against a fake `Cloud` object; it's part of `tests/run_all.py`.
 - `tests/cloud-emu/` runs the real `cloud.js` and `firestore.rules` against the Firebase emulators in Node (`npm install && npm test` there; needs Java 21+). It covers dev and live collections, conflicts, a drifted `rev`, a refused save and signed-out reads. Run it after changing `cloud.js` or the rules.
 - In a browser against the emulators: `firebase emulators:start --only auth,firestore --project demo-g2g` (firebase-tools 15+ needs Java 25), then load the game on `http://localhost` with a `demo-g2g` config and `window.__fbEmu={auth:'http://127.0.0.1:9099',fs:8080}` set before the page loads.
+
+## Guest play
+
+On the hosted game a signed-out player sees "Play as guest" next to "Sign in with Google". A guest game is never written anywhere: `save()`, `storeBackup()` and `uiSave()` do nothing while `GUEST` is true (`js/state/state.js`, `js/ui/guest.js`). Signing in mid-game (the on-screen reminder) calls the same `Cloud.signIn()` and `Cloud.load()` as the title screen, then saves the running game; if the account already has a save the player picks one and the other goes to the backup slot. A redirect sign-in reloads the page, so the running game is parked in this tab's `sessionStorage` under `g2g_guest` and offered back after sign-in. Nothing in `js/core/cloud.js` or `firestore.rules` changed for this.
