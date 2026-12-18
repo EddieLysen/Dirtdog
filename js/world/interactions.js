@@ -923,6 +923,7 @@ function endDay(where) {
   genBoard();
   bulkDay();
   caseDay();
+  bizDay();
   familyDay();
   homeDay();
   pestNight();

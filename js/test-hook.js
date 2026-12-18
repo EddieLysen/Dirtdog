@@ -122,6 +122,8 @@ window.__g = {
   celebrate,
   celLevel,
   bulkDay,
+  bizDay,
+  bizMenu,
   beatTick,
   beatDue,
   beatPlay,

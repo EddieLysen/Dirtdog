@@ -19,7 +19,7 @@ function copSees(n, pd) {
 function copSuspicion(n, dt, pd, holding) {
   const sees = holding && copSees(n, pd);
   n.sees = sees;
-  if (sees) n.sus = Math.min(1, (n.sus || 0) + dt * (pd < T * 2 ? 2.2 : 1.25));
+  if (sees) n.sus = Math.min(1, (n.sus || 0) + dt * (pd < T * 2 ? 2.2 : 1.25) * (scannerOn() ? 0.7 : 1));
   else n.sus = Math.max(0, (n.sus || 0) - dt * 0.6);
   return n.sus >= 1;
 }
