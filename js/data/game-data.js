@@ -1052,7 +1052,7 @@ const STORY = [
           '"Get your books clean and I\'ll tell you who\'s asking about you."',
         ],
       },
-      { t: 'Clean books', d: 'Have $25,000 in clean cash on hand.', chk: () => S.clean >= 25000 },
+      { t: 'Balance the books', d: 'Have $25,000 in clean cash on hand.', chk: () => S.clean >= 25000 },
       {
         t: 'A front',
         d: "Own Jeret's Laundry on Fifth Street. Nothing explains money like quarters.",
@@ -1215,7 +1215,7 @@ const STORY = [
         ],
       },
       {
-        t: 'Be there',
+        t: 'Make time for home',
         d: "Do 3 family outings (talk to Jenn for today's plan).",
         chk: () => stt('famOutings') - (S.flags.a2fam0 || 0) >= 3,
         onStart: () => {

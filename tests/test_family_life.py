@@ -45,7 +45,8 @@ async def main():
         # knows: suspicion grows at half speed
         await ev(f"{S}.heat=0;{S}.fl.nightsOut=0;{g}.flNight('motel')"); assert await ev(f"{S}.fl.sus")==28
         # too high: she leaves with Nathan, house empty, comes back later
-        await ev(f"{S}.fl.sus=90;{g}.flMorning()"); await pg.wait_for_timeout(1900)
+        # (she has already given all three warnings on earlier days; test_balance_dec18 covers the warnings)
+        await ev(f"{S}.fl.sus=90;{S}.fl.warn=3;{S}.fl.warnDay=0;{g}.flMorning()"); await pg.wait_for_timeout(1900)
         assert await ev(f"{g}.flAway()") and "mom" in (await pg.inner_text('#mt')).lower()
         await ev(f"{g}.closeModal()")
         assert await ev("window.__g.peopleIn ? true : true")

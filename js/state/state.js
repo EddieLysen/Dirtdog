@@ -89,6 +89,8 @@ function newState() {
     regs: {},
     fl: {
       sus: 0,
+      warn: 0,
+      warnDay: 0,
       knows: false,
       away: 0,
       left: 0,

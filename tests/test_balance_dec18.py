@@ -1,0 +1,67 @@
+"""December 2026 balance pass: Kush price and yield, the first-delivery premium, Lay Low pay, the casino's 12% fee on dirty money (once, never on clean chips, no negative balances), heat band names, the first fish, staged warnings before Jenn leaves, renamed duplicate objectives and the 2am note on the sleep prompt."""
+import asyncio,sys,os
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from fonts import setup, GAME
+from playwright.async_api import async_playwright
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':1280,'height':800})
+        errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
+        await setup(pg); await pg.goto(GAME); await pg.wait_for_timeout(900)
+        await pg.click('#btnNew'); await pg.wait_for_timeout(500)
+        g='window.__g'; S=g+'.S'; ev=pg.evaluate
+        await ev(f"{g}.closeModal();if({S}.tut){S}.tut.on=false")
+        # Kush: $35, $15 seed, 3 days, 3 to 5 bags averaging 4; other strains still 3 or 4
+        assert await ev("[STRAINS.kush.base,STRAINS.kush.seed,STRAINS.kush.days]")==[35,15,3]
+        ys=await ev("Array.from({length:4000},()=>baseYield('kush'))"); assert min(ys)==3 and max(ys)==5 and 3.9<sum(ys)/len(ys)<4.1
+        gs=await ev("Array.from({length:2000},()=>baseYield('glue'))"); assert set(gs)=={3,4}
+        # Kush still earns less per pot per day than the next strain
+        assert await ev("(4*STRAINS.kush.base-STRAINS.kush.seed)/STRAINS.kush.days < (3.5*STRAINS.glue.base-STRAINS.glue.seed)/STRAINS.glue.days")
+        # board: the first delivery is the $145 premium and says so; the next pays about street price plus 20%
+        await ev(f"{g}.addItem('bag_kush',8);{S}.flags.firstDelivery=false")
+        q=await ev("(()=>{for(let i=0;i<300;i++){genBoard();const d=window.__g.S.board.find(x=>x.type==='deliver'&&x.st==='kush');if(d)return {rw:d.rw.dirty,n:d.n,short:d.short,first:d.first}}return null})()")
+        assert q and q['rw']==145 and q['n']==3 and q['first'] and 'First-job bonus' in q['short'], q
+        await ev(f"{S}.flags.firstDelivery=true")
+        q2=await ev("(()=>{for(let i=0;i<300;i++){genBoard();const d=window.__g.S.board.find(x=>x.type==='deliver'&&x.st==='kush');if(d)return {rw:d.rw.dirty,n:d.n,first:!!d.first}}return null})()")
+        assert q2 and not q2['first'] and abs(q2['rw']-q2['n']*35*1.2*await ev("priceMult()"))<=5, q2
+        ll=await ev("(()=>{for(let i=0;i<400;i++){genBoard();const d=window.__g.S.board.find(x=>x.type==='lowheat');if(d)return d.rw}return null})()")
+        assert ll and ll['dirty']==25 and ll['rep']==3, ll
+        # casino: 12% of the dirty part only, charged once at cash-out
+        await ev(f"{S}.dirty=1000;{S}.clean=500;{S}.chips=0;{S}.dirtyChipsOut=0;{S}.today.dirtyChips=0;{S}.today.cageDirty=0;{S}.today.wagered=9999")
+        await ev("buyChips(200)"); await ev(f"{S}.clean-=100;{S}.chips+=100")       # 200 dirty + 100 clean in chips
+        tot0=await ev(f"{S}.dirty+{S}.clean+{S}.chips"); assert 'house fee' in await pg.inner_text('#modal')
+        await ev("cashOut()"); assert await ev(f"[{S}.dirty,{S}.clean,{S}.chips]")==[800,400+300-24,0]
+        assert await ev(f"{S}.dirty+{S}.clean+{S}.chips")==tot0-24
+        c0=await ev(f"{S}.clean"); await ev("cashOut()"); assert await ev(f"{S}.clean")==c0     # nothing left to charge twice
+        await ev(f"{S}.clean-=100;{S}.chips+=100;cashOut()"); assert await ev(f"{S}.clean")==c0  # clean chips: no fee
+        assert await ev(f"{S}.dirty>=0&&{S}.clean>=0&&{S}.chips>=0&&{S}.dirtyChipsOut>=0")
+        await ev(f"{g}.closeModal()")
+        # heat bands: names, a notice on crossing, HUD label
+        assert await ev("[0,24,25,49,50,74,75,89,90,100].map(h=>heatBand(h)[1])")==['Low Profile','Low Profile','Noticeable','Noticeable','Under Suspicion','Under Suspicion','High Risk','High Risk','Critical','Critical']
+        await ev(f"{S}.heat=10;heatWatch();NOTES.length=0;{S}.heat=55;heatWatch()"); assert 'Under Suspicion' in await ev("NOTES.map(n=>n.msg).join('|')")
+        await ev(f"NOTES.length=0;{S}.heat=66;heatWatch()"); assert 'Heat +11' in await ev("NOTES.map(n=>n.msg).join('|')")
+        await pg.wait_for_timeout(700); assert 'under suspicion' in (await pg.inner_text('#hud')).lower()
+        await ev(f"{S}.heat=0;heatWatch()")
+        # the first fish is never trash and never snaps the line
+        await ev(f"{S}.stats.fished=0"); r=await ev("Array.from({length:600},()=>pickFish('ocean')).filter(f=>!f||f.trash||f.snap).length"); assert r==0
+        await ev(f"{S}.stats.fished=5"); assert await ev("Array.from({length:3000},()=>pickFish('ocean')).some(f=>f&&(f.trash||f.snap))")
+        # Jenn warns three times, on three different days, before she leaves; getting better resets it
+        await ev(f"{S}.flags.metFamily=true;{S}.fl.sus=90;{S}.fl.warn=0;{S}.fl.warnDay=0;{S}.fl.away=0;{S}.texts=[]")
+        seen=[]
+        for d in range(3):
+            await ev(f"{S}.day+=1;flMorning()"); assert not await ev("flAway()"), d
+            seen.append(await ev(f"{S}.texts[0].msg"))
+        assert 'coming home tonight' in seen[0] and 'asking for you' in seen[1] and 'by myself' in seen[2], seen
+        n=await ev(f"{S}.texts.length"); await ev("flWarn();flAfter()"); assert await ev(f"{S}.texts.length")==n   # never the same line twice
+        await ev(f"{S}.day+=1;flMorning()"); await pg.wait_for_timeout(100); assert await ev("flAway()")
+        await ev(f"{S}.fl.away=0;{S}.fl.sus=10;{S}.fl.warn=3;flWarn()"); assert await ev(f"{S}.fl.warn")==0
+        await pg.wait_for_timeout(2200); await ev(f"{g}.closeModal()")
+        # renamed duplicates; the originals and the old-save table are untouched
+        ts=await ev("STORY.flatMap(c=>c.steps.map(s=>s.t))")
+        assert ts.count('Clean books')==1 and ts.count('Be there')==1 and 'Balance the books' in ts and 'Make time for home' in ts
+        assert await ev("OLD_STEPS[3].includes('Clean books')&&OLD_STEPS[6].includes('Be there')")
+        # sleep prompt says 2am
+        await ev("sleepMenu()"); await pg.wait_for_timeout(200); assert 'Be in bed by 2am' in await pg.inner_text('#modal')
+        assert errs==[],errs
+        print('ok'); await b.close()
+asyncio.run(main())

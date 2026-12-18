@@ -370,7 +370,7 @@ function potAct(loc, i, pos, arr) {
   const st = STRAINS[p.strain];
   if (p.days >= growDays(p.strain)) {
     if (!useEnergy(3)) return;
-    const n = 3 + (p.f ? 2 : 0) + yieldBonus() + (rnd() < 0.5 ? 1 : 0) + (rnd() < petFx('yield') ? 1 : 0);
+    const n = baseYield(p.strain) + (p.f ? 2 : 0) + yieldBonus() + (rnd() < petFx('yield') ? 1 : 0);
     arr[i] = null;
     if (p.left) leftoverHarvested(arr, i);
     S.stats.harvested++;
@@ -393,7 +393,7 @@ function potAct(loc, i, pos, arr) {
         if (!q || q.pest || q.days < growDays(q.strain) || S.energy < 1) continue;
         S.energy = Math.max(0, S.energy - 1);
         const qs = STRAINS[q.strain],
-          m = 3 + (q.f ? 2 : 0) + yieldBonus() + (rnd() < 0.5 ? 1 : 0);
+          m = baseYield(q.strain) + (q.f ? 2 : 0) + yieldBonus();
         arr[j] = null;
         S.stats.harvested++;
         S.stats.harvIn[loc] = (S.stats.harvIn[loc] || 0) + 1;
@@ -445,7 +445,7 @@ function sleepMenu() {
   const late = S.min >= 18 * 60 || S.min < 5 * 60;
   openModal(
     S.gear.tent ? 'Pop-up tent' : 'Your dumpster',
-    `<p>${late ? 'The alley is quiet enough. Mostly.' : "It's early, but you could crash and skip ahead to tomorrow."}</p><p class="k">Restores ${S.gear.tent ? 90 : 70}% energy. A real bed (motel or your own place) restores 100%.</p>`,
+    `<p>${late ? 'The alley is quiet enough. Mostly.' : "It's early, but you could crash and skip ahead to tomorrow."}</p><p class="k">Restores ${S.gear.tent ? 90 : 70}% energy. A real bed (motel or your own place) restores 100%.</p><p class="k"><b>Be in bed by 2am.</b> Still on the street then and you pass out, lose a quarter of your dirty cash and wake with half your energy.</p>`,
     [
       {
         l: 'Sleep until morning',

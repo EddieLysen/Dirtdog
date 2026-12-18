@@ -471,6 +471,7 @@ function bsNewDay() {
 }
 function hookTick() {
   if (S) {
+    heatWatch();
     if (S.flags.drawing === 'owed') {
       S.flags.drawing = '';
       drawingGive();
@@ -519,6 +520,7 @@ const LED = [
   ['family', 'Family'],
   ['rent', 'Rent'],
   ['court', 'Court'],
+  ['wash', 'Laundering fees'],
 ];
 function led(k, n) {
   if (S && S.dlog && S.dlog.led && n) S.dlog.led[k] = (S.dlog.led[k] || 0) + Math.round(n);
