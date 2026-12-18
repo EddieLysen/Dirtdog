@@ -289,3 +289,13 @@ body.noir .payday span:not(#phone *) {
 body.noir .ledger td:not(#phone *) {
   border-bottom-color: #2a2042;
 }
+
+/* quest board: footer line and reward stamps readable on the dark notes */
+body.noir .qfoot:not(#phone *) {
+  color: #a397c4;
+}
+body.noir .qnote .stamp:not(#phone *) {
+  color: #7cf0a0;
+  border-color: #7cf0a0;
+  background: #0f1a14;
+}

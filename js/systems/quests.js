@@ -125,8 +125,11 @@ function genBoard() {
   const out = [];
   const used = new Set();
   let guard = 0;
-  while (out.length < 3 && guard++ < 50) {
+  // on day one, only jobs a newcomer on Fifth Street can do
+  const DAY1 = ['deliver', 'water', 'lowheat'];
+  while (out.length < 3 && guard++ < 80) {
     const q = pick(pool)();
+    if (S.day === 1 && !DAY1.includes(q.type)) continue;
     const key = q.type + (q.who || '');
     if (used.has(key)) continue;
     used.add(key);

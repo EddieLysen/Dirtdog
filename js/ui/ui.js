@@ -192,6 +192,8 @@ const UI = (() => {
     return {};
   }
 })(); // cloud settings arrive after sign-in
+// The HUD starts small: a skill box shows up the first time you earn XP in it, and all six from day 3.
+const hudSkills = () => Object.keys(SKILLS).filter((k) => S.day > 2 || (S.xp[k] || 0) > 0);
 function uiSave() {
   if (GUEST) return;
   if (CLOUD) return Cloud.saveUI({ ...UI });
@@ -241,13 +243,13 @@ function drawHUD() {
   ${S.chips ? `<div class="row"><span class="lbl">Chips</span><span class="money" style="color:var(--amber)">${fmt(S.chips)}</span></div>` : ''}
   <div class="lbl" style="margin-top:8px">Energy</div>${bar(Math.round(S.energy), 'linear-gradient(#9ae86a,#4fa832)')}
   <div class="lbl">Heat${S.heatFloor && S.day <= S.heatFloor.until ? ' <span style="color:var(--red)">· wanted</span>' : ''}${starsHtml()}</div>${bar(Math.round(S.heat), S.heat > 60 ? 'linear-gradient(#ff7a5a,#d0301e)' : S.heat > 30 ? 'linear-gradient(#ffb05a,#e0702a)' : 'linear-gradient(#ffe08a,#e0b040)')}
-  <div class="sk">${Object.keys(SKILLS)
+  <div class="sk"${hudSkills().length ? '' : ' style="display:none"'}>${hudSkills()
     .map(
       (k) =>
         `<div><b>${lvl(k)}</b><span>${{ grow: 'Grow', hustle: 'Hustle', player: 'Player', fish: 'Fish', thief: 'Thief', chem: 'Chem' }[k]}</span></div>`,
     )
     .join('')}</div>
-  <div class="row" style="margin-top:8px"><span class="lbl">Completion</span><span style="font-weight:900;font-size:15px;color:var(--wood2)">${pc.toFixed(1)}%</span></div>${bar(pc, 'linear-gradient(90deg,#e8a040,#ff6fd8,#5ac8d8)')}`,
+  ${S.day < 2 ? '' : `<div class="row" style="margin-top:8px"><span class="lbl">Completion</span><span style="font-weight:900;font-size:15px;color:var(--wood2)">${pc.toFixed(1)}%</span></div>${bar(pc, 'linear-gradient(90deg,#e8a040,#ff6fd8,#5ac8d8)')}`}`,
   );
   setHTML(
     'clock',
@@ -303,7 +305,7 @@ function drawHUD() {
         '#c8641e',
         bs.done ? 'Done! Crate earned.' : `${bs.label} (${Math.min(bs.prog, bs.target)}/${bs.target})`,
         bs.done
-          ? 'Open it in Journal → Achievements.'
+          ? 'Open it in Journal → Trophy case.'
           : `Reward: ${bs.crate} crate. Streaks give better crates.`,
       );
   }

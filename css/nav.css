@@ -784,7 +784,7 @@ button.pm-danger {
   opacity: 0.5;
 }
 .crt-t.miss {
-  color: #7a6c98;
+  color: #a397c4;
 }
 .crt-t.own::after {
   content: '✓';
@@ -1029,4 +1029,27 @@ body:not(.noir) #goalPin.ok small {
     padding: 3px 10px;
     font-size: 10px;
   }
+}
+
+/* The pause menu is dark on both themes, so on parchment it needs the light text colours too. */
+body:not(.noir) #modal.pm {
+  --ink: #efe8ff;
+  --dim: #a397c4;
+  --wood: #a397c4;
+  --wood2: #efe8ff;
+  --amber: #ffcf6a;
+  --red: #ff6f9a;
+  --green: #7cf0a0;
+  --cyan: #4ad6ff;
+  color: #efe8ff;
+}
+body:not(.noir) #modal.pm #box h2,
+body:not(.noir) #modal.pm h3,
+body:not(.noir) #modal.pm b {
+  color: #efe8ff;
+}
+body:not(.noir) #modal.pm .k,
+body:not(.noir) #modal.pm small,
+body:not(.noir) #modal.pm .pm-g {
+  color: #a397c4;
 }

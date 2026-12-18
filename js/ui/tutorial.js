@@ -5,6 +5,15 @@ const potPx = (i) => {
   const [x, y] = HOME.pots[i];
   return [x * T + 8, y * T + 6];
 };
+// The tutorial is the first fifteen minutes: move, meet the dog, pick the plant somebody left,
+// sell it, plant your own, get home for dinner, sleep. Menus and maps wait until day two.
+const TUT_V = 2;
+const tutBuyer = () => {
+  const b = npcs
+    .filter((n) => n.type === 'buyer' && !n.done && !n.want.startsWith('hd_'))
+    .sort((a, c) => Math.hypot(a.x - S.px, a.y - S.py) - Math.hypot(c.x - S.px, c.y - S.py))[0];
+  return b ? [b.x, b.y - 14] : null;
+};
 const TUT = [
   {
     t: 'Look around',
@@ -12,13 +21,29 @@ const TUT = [
     chk: () => S.tut.moved > 40,
   },
   {
-    t: 'Grab your seeds',
-    d: 'Your hotbar is at the bottom of the screen. Press <kbd>2</kbd> to hold your Kush seeds, or click the slot.',
-    chk: () => (held() && held().id.startsWith('seed_')) || stt('planted') >= 1,
+    t: 'You have company',
+    d: 'The dog from last night is still here. Walk up to him and press <kbd>E</kbd>.',
+    chk: () => S.tut.dog || S.flags.strayDone || !strayHere(),
+    tg: () => (strayHere() ? [STRAY.x, STRAY.y - 10] : null),
   },
   {
-    t: 'Plant both pots',
-    d: 'Walk up to one of the cracked pots (follow the arrow) and press <kbd>E</kbd>. Plant both of them.',
+    t: 'Somebody left you a plant',
+    d: "The plant in the cracked pot is full and bushy. That means it's ready. Walk up and press <kbd>E</kbd> to harvest it.",
+    chk: () => stt('harvested') >= 1 || !S.plants.alley.some((p) => p && p.left),
+    tg: () => {
+      const i = S.plants.alley.findIndex((p) => p && p.left);
+      return i < 0 ? null : potPx(i);
+    },
+  },
+  {
+    t: 'Make your first sale',
+    d: 'Somebody with a green <b>$</b> bubble wants what you are holding. Follow the arrow, walk up and press <kbd>E</kbd>. Try <b>Haggle</b> for a better price.',
+    chk: () => stt('sold') >= 1,
+    tg: tutBuyer,
+  },
+  {
+    t: 'Now grow your own',
+    d: 'Press <kbd>2</kbd> to hold your Kush seeds (the hotbar is at the bottom). Walk up to an empty pot and press <kbd>E</kbd>. Plant both.',
     chk: () => stt('planted') >= 2,
     tg: () => {
       const i = [0, 1].find((i) => !S.plants.alley[i]);
@@ -27,7 +52,7 @@ const TUT = [
   },
   {
     t: 'Water them',
-    d: 'Press <kbd>1</kbd> to hold the watering can, stand next to each pot and press <kbd>E</kbd>. Plants only grow on days they get water.',
+    d: 'Press <kbd>1</kbd> to hold the watering can, stand next to each pot and press <kbd>E</kbd>. Plants only grow on days they get water. Kush takes 3 watered days.',
     chk: () => alleyPlants().length > 0 && alleyPlants().every((o) => o.p.w),
     tg: () => {
       const o = alleyPlants().find((o) => !o.p.w);
@@ -35,20 +60,13 @@ const TUT = [
     },
   },
   {
-    t: 'Check your goals',
-    d: 'Press <kbd>J</kbd> to open the Journal: story, side stories, skills, progress and a full Guide. The panel on the right always shows your next goal.',
-    chk: () => S.tut.j,
-  },
-  {
-    t: 'Open the map',
-    d: 'Press <kbd>M</kbd>. Fifth Street is your neighborhood. New districts open as the story moves on.',
-    chk: () => S.tut.m,
-  },
-  {
-    t: 'Take a job',
-    d: 'Follow the arrow to the quest board by the park fountain and press <kbd>E</kbd>. Take any job. Jobs pay cash and XP.',
-    chk: () => S.active.length > 0 || stt('quests') > 0,
-    tg: () => [BOARD.x * T + 8, BOARD.y * T + 10],
+    t: 'Be home for dinner',
+    d: 'Jenn and Nathan are at the south end of Fifth Street. Dinner is between 5pm and 9pm: follow the arrow, go inside and sit down. Until then, sell what you have left or take a job from the board by the park.',
+    chk: () => (S.home.dinners || 0) >= 1 || S.day >= 2,
+    tg: () => {
+      const b = navBuilding('home');
+      return b ? [b.x, b.y] : null;
+    },
   },
   {
     t: 'Get some rest',
@@ -57,48 +75,18 @@ const TUT = [
     tg: () => [HOME.shelter.x * T + 18, HOME.shelter.y * T + 20],
   },
   {
-    t: 'Morning routine',
-    d: "New day, so water every plant again. Do this each morning until they're ready.",
-    chk: () => stt('harvested') > 0 || (alleyPlants().length > 0 && alleyPlants().every((o) => o.p.w)),
-    tg: () => {
-      const o = alleyPlants().find((o) => !o.p.w);
-      return o ? potPx(o.i) : null;
-    },
-  },
-  {
-    t: 'Harvest',
-    d: 'Kush takes 3 watered days. Keep watering and sleeping. When a plant is full and bushy, the prompt says <b>Harvest</b>. Press <kbd>E</kbd>. If you see bugs, press <kbd>E</kbd> to deal with them first.',
-    chk: () => stt('harvested') >= 1,
-    tg: () => {
-      const o =
-        alleyPlants().find((o) => o.p.days >= growDays(o.p.strain)) || alleyPlants().find((o) => !o.p.w);
-      return o ? potPx(o.i) : null;
-    },
-  },
-  {
-    t: 'Make a sale',
-    d: 'Buyers with a green <b>$</b> bubble come out in the afternoon and evening on sidewalks and in the park. Walk up and press <kbd>E</kbd>. Try <b>Haggle</b> for a better price.',
-    chk: () => stt('sold') >= 1,
-    tg: () => {
-      const b = npcs
-        .filter((n) => n.type === 'buyer' && !n.done && !n.want.startsWith('hd_'))
-        .sort((a, c) => Math.hypot(a.x - S.px, a.y - S.py) - Math.hypot(c.x - S.px, c.y - S.py))[0];
-      return b ? [b.x, b.y - 14] : null;
-    },
-  },
-  {
     t: 'Heat and dirty money',
-    d: "Every sale adds <b>Heat</b> (top left). Cops in blue notice you when it's high. Lie low and sleep to cool off. Your cash is <b>dirty</b>: properties and stocks need <b>clean</b> money. Wash it at the Tidewater Casino cage or a laundromat.",
+    d: "Every sale adds <b>Heat</b> (top left). Cops in blue notice you when it's high. Lie low and sleep to cool off. Your cash is <b>dirty</b>: properties and stocks need <b>clean</b> money, which you get by washing it later on.",
     ack: true,
   },
   {
     t: "You're on your own",
-    d: 'Follow the goals on the right. If you get stuck, the <b>Guide</b> tab in the Journal (<kbd>J</kbd>) explains everything. Good luck out there.',
+    d: 'Water every morning. Your goals are on the right, the Journal is <kbd>J</kbd> and the map is <kbd>M</kbd>. If you get stuck, the <b>Guide</b> tab in the Journal explains everything.',
     ack: true,
   },
 ];
 function tutStart() {
-  S.tut = { on: true, i: 0, moved: 0, j: false, m: false };
+  S.tut = { on: true, i: 0, moved: 0, j: false, m: false, v: TUT_V };
   save();
 }
 function tutSkip() {
@@ -213,7 +201,7 @@ function tutArrow(ox, oy) {
 function tutOffer() {
   openModal(
     'Welcome to Fifth Street',
-    `<p style="font-size:18px">First time playing? The tutorial walks you through your first couple of days: planting, watering, jobs, sleeping and your first sale.</p><p class="k">It shows up as a small card on the left with an arrow pointing where to go. You can skip it any time.</p>`,
+    `<p style="font-size:18px">First time playing? The tutorial walks you through your first day: the dog, your first harvest and sale, planting your own, and getting home for dinner.</p><p class="k">It shows up as a small card on the left with an arrow pointing where to go. You can skip it any time.</p>`,
     [
       {
         l: 'Start the tutorial',

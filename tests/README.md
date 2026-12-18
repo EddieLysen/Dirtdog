@@ -22,7 +22,7 @@ Run them after every change. GitHub Actions also runs them on every pull request
 | Businesses | `test_businesses` (car wash, scanner, Boardwalk stall, export contracts, family business, the city's cut) |
 | Summary and safety nets | `test_summary_safety` (payday ledger by source, court floor, crew IOUs, day labor) |
 | Guest play | `test_guest_play` (start without signing in, nothing saved, sign in mid-game keeps the game, picking between two games, surviving a redirect sign-in; fake Cloud) |
-| Opening | `test_opening` (title scene, leftover plant and cracked pot, day-one buyers and stray, Rosa and Dee scenes, pinned first goal, first-dinner cutscene, old saves untouched) |
+| Opening | `test_opening` (title scene, the first-day tutorial and story order, an unfailable day one, leftover plant and cracked pot, day-one buyers and stray, Rosa and Dee scenes, pinned first goal, first-dinner cutscene, old saves untouched) |
 | Promises and festivals | `test_promises` (ask, keep or break, remembered in the next family scene, making it right), `test_festival` (zone decorations and crowds, first pitch kept or missed, news the day before) |
 | Goals and orders | `test_goals_orders` (pinned goal chip, chapter payout, laundry upgrades, big orders from regulars) |
 | Fishing | `test_fishing_spots_sterling`, `test_fishing_crab_pots`, `test_fishing_difficulty_tiers` |
