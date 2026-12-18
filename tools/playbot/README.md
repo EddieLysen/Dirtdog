@@ -46,3 +46,47 @@ Each row also records net worth, the day's revenue and expenses (from the game's
 - One run is one sample. Run a few seeds before drawing a conclusion.
 
 `tests/test_playbot_smoke.py` runs it for a few days so the bot keeps working as the game changes.
+
+## Where this stands (18 December 2026) — pick up here
+
+Goal: all three personas play every chapter from day 1 with real actions, then we review each chapter.
+
+**What the bot can do now**
+
+- Chapters 1–6 from a fresh start (crops, selling, board jobs, lab, fishing, pickpocketing, laundering, support, dinners).
+- Court dates: goes to court and pleads (aggressive goes to trial). Before this it skipped court, got a bench warrant
+  and sat at heat 41 for a week at a time.
+- Real fights (`fightAgent` in `playbot.js`): reads the other fighter's tell and slips or ducks, punches in the openings.
+  The bot turns off the game's quick-fight roll, so Pit fights, Junior, Benny and the Snorlax fight are all played.
+- Family outings: walk-to and shop plans in the page; catch with Nathan and the fishing lesson from `playbot.py`.
+- Late steps, each tested on its own from a dev scenario: Teal's rumor, Lay low, spa day, Benny, Moose, three Pit
+  wins, Boardwalk sales, Junior, Yacht Club, island sales, Rook's flying run, the talk, the championship (Saturday),
+  the sunset cruise, the sit-down and the ending choice.
+- `day()` can pause for a real minigame (`rec.pause` = pit, fight, hold, catch, lesson); `playbot.py` plays it and
+  calls `day(1)` to carry on with the same day.
+
+**Not verified yet**
+
+- One unbroken run through chapters 10–13 (it was stopped part-way; every step passed on its own).
+- `A.expand()` — buying the apartment, Trap House and warehouse, tending indoor pots, hiring a lookout and runners,
+  stocking the runners' chest, and Rook's daily run. Written and loads without errors, not yet seen working in a run.
+- A fresh natural run past Chapter 4. The last one (`docs/playtests/2026-12-18-conservative-60d-natural.json`)
+  stalled at "Rough trade" from day 30 because of the skipped court dates, which is now fixed.
+
+**Next steps**
+
+1. `python3 tools/playbot/playbot.py --days 60 --scenario boardwalk --persona conservative --stuck-days 14 --json /tmp/late.json`
+   to confirm chapters 10–13 end to end (a development check, not a natural run).
+2. `python3 tools/playbot/playbot.py --days 300 --seed 2 --persona conservative --stuck-days 40 --json out.json --save st.json`
+   for the first full natural run. About 20–40 seconds per game day; run one bot at a time (two cores).
+3. Watch the clean-cash gates: $5,000 (ch 4), $90,000 mansion (ch 6), $25,000 (ch 8), $100,000 (ch 11). If the bot
+   sits on one, check whether `A.expand()` is hiring and whether runners are selling before blaming the game.
+4. Then aggressive and casual, and the chapter-by-chapter review.
+
+**Things the bot found in the game (not yet changed)**
+
+- With Pinewood unlocked there are 7 family plans and `famToday()` uses `(day*7+3) % 7`, so "Today's plan" is
+  Grocery run every day (Fishing lesson on the days after one).
+- Skipping court pins heat at 45 for 7 days; one missed pop-up costs a week of selling.
+- "Sharpen up" is silently blocked by the cross-skill cap when any skill is 0.
+- Still shortcuts: the bot teleports, takes free bait when fishing, and pays the ferry fare without riding it.
