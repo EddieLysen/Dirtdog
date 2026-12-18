@@ -50,10 +50,12 @@ async def desktop(p):
         if await ev(f"!{DL}.hs"): break
         await pg.wait_for_timeout(500)
     await pg.wait_for_timeout(3300)
+    # let the bonus finish paying out before the next spin is staged (a fixed wait was not always enough)
+    await pg.wait_for_function(f"!{DL}.hs && !{DL}.spin", timeout=20000); await pg.wait_for_timeout(600)
     # three bowls: free games wait for a tap, then play themselves
     await ev(f"""(()=>{{const D={DL};const g=[['A','K','Q'],['bowl','K','Q'],['J','bowl','T'],['A','Q','bowl'],['K','J','T']];
       D.spin={{t0:0,g,vals:g.map(c=>c.map(()=>null)),free:false,bet:25,stops:[0,0,0,0,0]}};dlResolve()}})()""")
-    assert await ev(f"{DL}.fsReady && {DL}.fs===6")
+    await pg.wait_for_function(f"{DL}.fsReady && {DL}.fs===6", timeout=8000)
     await pg.wait_for_timeout(1500)
     assert await ev(f"{DL}.fs===6 && !{DL}.spin"), 'free games started on their own'
     assert 'Start free games' in await pg.inner_text('#tblbar')

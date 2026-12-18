@@ -248,6 +248,7 @@ function maybeMugger() {
   const d = curDist();
   let p = { flats: 0.18, harbor: 0.16, down: 0.08, hill: 0.03, canyon: 0.05 }[d.id] || 0.08;
   if (d.id === 'flats' && vipersActive()) p *= 2;
+  p *= 1 - petFx('mug');
   if (hasT('t_pager')) p *= 0.7;
   if (rnd() < p) {
     const sp = randomSpot([0, 1, 2, 4, 5, 6, 8, 9, 13, 14], S.px, S.py, 6);
