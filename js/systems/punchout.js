@@ -188,8 +188,8 @@ function brawl(en, c, w, done) {
     });
   }
   const cv = $('brc');
-  cv.width = W;
-  cv.height = H;
+  cv.width = W * PO_SCALE;
+  cv.height = H * PO_SCALE;
   el.style.display = 'flex';
   modalOpen = true;
   for (const k in keys) keys[k] = false;
@@ -204,7 +204,7 @@ function brawl(en, c, w, done) {
     done,
     W,
     H,
-    g: usePixelText(cv.getContext('2d')),
+    g: cv.getContext('2d'),
     t: 0,
     last: performance.now(),
     shake: 0,
@@ -251,7 +251,6 @@ function brawl(en, c, w, done) {
     hits: 0,
     taken: 0,
   };
-  PO.g.imageSmoothingEnabled = false;
   PO.kd = (e) => {
     const k = e.key.toLowerCase();
     e.preventDefault();
@@ -409,6 +408,7 @@ function poStrike() {
   const fake = mv.feint && e.hi === 0;
   const last = e.hi === mv.hits.length - 1;
   if (!fake) {
+    PO.punch = { cue, t: 0.2 };
     const ev = poEvading();
     const dmg = dmg0 * PO.edm;
     if (ev && PO_AVOID[cue][ev]) {
@@ -555,6 +555,94 @@ function poEnd() {
   B.done(B.res);
 }
 // ----- drawing -----
+// ---------- drawing ----------
+// Logical screen is 320x180, drawn at 3x with smooth vector art (js/art/fighter.js).
+const PO_SCALE = 3;
+let PO_FONT = '';
+function poText(g, txt, x, y, size, col, align = 'center', ink = '#0a0810') {
+  if (!PO_FONT)
+    PO_FONT =
+      (getComputedStyle(document.body).getPropertyValue('--ui') || '').trim() || 'system-ui, sans-serif';
+  g.font = `900 ${size}px ${PO_FONT}`;
+  g.textAlign = align;
+  g.lineJoin = 'round';
+  g.lineWidth = Math.max(1.6, size * 0.28);
+  g.strokeStyle = ink;
+  g.strokeText(txt, x, y);
+  g.fillStyle = col;
+  g.fillText(txt, x, y);
+}
+function poBackdrop(g, B, W, H) {
+  const wall = g.createLinearGradient(0, 0, 0, 104);
+  wall.addColorStop(0, '#1b1430');
+  wall.addColorStop(1, '#2c2040');
+  g.fillStyle = wall;
+  g.fillRect(-10, -10, W + 20, 114);
+  g.strokeStyle = 'rgba(0,0,0,.22)';
+  g.lineWidth = 0.8;
+  for (let y = 6; y < 100; y += 9) {
+    g.beginPath();
+    g.moveTo(-10, y);
+    g.lineTo(W + 10, y);
+    for (let x = ((y / 9) % 2) * 11 - 10; x < W + 10; x += 22) {
+      g.moveTo(x, y);
+      g.lineTo(x, y + 9);
+    }
+    g.stroke();
+  }
+  // lit windows and a neon sign
+  for (const [x, y, c] of [
+    [26, 22, '#ffd56a'],
+    [58, 22, '#4ad6ff'],
+    [268, 30, '#ff6fd8'],
+  ]) {
+    g.fillStyle = c;
+    g.globalAlpha = 0.16 + 0.05 * Math.sin(B.t * 3 + x);
+    g.fillRect(x, y, 20, 26);
+    g.globalAlpha = 1;
+    g.strokeStyle = '#0d0a16';
+    g.lineWidth = 2;
+    g.strokeRect(x, y, 20, 26);
+  }
+  // the crowd: heads along the back, bobbing
+  for (let i = 0; i < 22; i++) {
+    const x = i * 15.5 - 4 + (i % 3) * 2,
+      y = 96 + (i % 2) * 4 + Math.sin(B.t * (3 + (i % 4)) + i) * 1.2;
+    g.fillStyle = i % 2 ? '#120d1e' : '#181126';
+    g.beginPath();
+    g.arc(x, y, 7.5, 0, 7);
+    g.fill();
+    g.fillRect(x - 10, y + 5, 20, 14);
+  }
+  const fl = g.createLinearGradient(0, 104, 0, H);
+  fl.addColorStop(0, '#221a30');
+  fl.addColorStop(1, '#3a2e4c');
+  g.fillStyle = fl;
+  g.fillRect(-10, 104, W + 20, H - 94);
+  g.strokeStyle = 'rgba(0,0,0,.18)';
+  g.lineWidth = 1;
+  for (let i = -6; i <= 6; i++) {
+    g.beginPath();
+    g.moveTo(160 + i * 16, 104);
+    g.lineTo(160 + i * 62, H + 10);
+    g.stroke();
+  }
+  const sp = g.createRadialGradient(160, 138, 4, 160, 138, 120);
+  sp.addColorStop(0, 'rgba(255,225,150,.26)');
+  sp.addColorStop(1, 'rgba(255,225,150,0)');
+  g.fillStyle = sp;
+  g.fillRect(0, 60, W, H - 60);
+  const lamp = g.createLinearGradient(0, 0, 0, 140);
+  lamp.addColorStop(0, 'rgba(255,225,150,.2)');
+  lamp.addColorStop(1, 'rgba(255,225,150,0)');
+  g.fillStyle = lamp;
+  g.beginPath();
+  g.moveTo(148, -10);
+  g.lineTo(172, -10);
+  g.lineTo(236, 140);
+  g.lineTo(84, 140);
+  g.fill();
+}
 function poDraw() {
   const B = PO,
     g = B.g,
@@ -562,159 +650,206 @@ function poDraw() {
     H = B.H,
     p = B.p,
     e = B.e;
-  const R = (x, y, w, h, c) => {
-    g.fillStyle = c;
-    g.fillRect(Math.round(x), Math.round(y), w, h);
-  };
+  const now = performance.now(),
+    dt = Math.min(0.05, (now - (B.drawT || now)) / 1000);
+  B.drawT = now;
+  g.setTransform(PO_SCALE, 0, 0, PO_SCALE, 0, 0);
   g.save();
   if (B.shake > 0) g.translate((rnd() - 0.5) * B.shake, (rnd() - 0.5) * B.shake);
-  // back alley
-  R(0, 0, W, H, '#1a1420');
-  for (let y = 0; y < 96; y += 6)
-    for (let x = -6; x < W; x += 14)
-      R(x + ((y / 6) % 2) * 7, y, 13, 5, (x * 3 + y) % 5 ? '#2c2230' : '#332838');
-  R(0, 96, W, H - 96, '#26242c');
-  for (let i = 0; i < 9; i++) R(i * 40 - 10 + (i - 4) * 6, 96, 1, 84, '#1e1c24');
-  R(0, 96, W, 2, '#15131a');
-  R(250, 20, 3, 76, '#3a3a44');
-  R(244, 16, 16, 5, '#ffd56a');
-  g.fillStyle = 'rgba(255,213,106,.08)';
-  g.beginPath();
-  g.moveTo(252, 21);
-  g.lineTo(200, 130);
-  g.lineTo(300, 130);
-  g.fill();
-  // --- him ---
+  // the backdrop never changes, so paint it once and reuse it
+  if (!B.bg) {
+    B.bg = document.createElement('canvas');
+    B.bg.width = (W + 20) * PO_SCALE;
+    B.bg.height = (H + 20) * PO_SCALE;
+    const bg = B.bg.getContext('2d');
+    bg.setTransform(PO_SCALE, 0, 0, PO_SCALE, 10 * PO_SCALE, 10 * PO_SCALE);
+    poBackdrop(bg, { t: 0 }, W, H);
+  }
+  g.drawImage(B.bg, -10, -10, W + 20, H + 20);
+  for (let i = 0; i < 22; i++) {
+    const x = i * 15.5 - 4 + (i % 3) * 2,
+      y = 96 + (i % 2) * 4 + Math.sin(B.t * (3 + (i % 4)) + i) * 1.2;
+    g.fillStyle = i % 2 ? '#120d1e' : '#181126';
+    g.beginPath();
+    g.arc(x, y, 7.5, 0, 7);
+    g.fill();
+  }
+  // --- him: where his body and fists want to be ---
   const cue = e.state === 'tell' ? e.move.hits[e.hi][0] : null;
   const tp = e.state === 'tell' ? 1 - e.t / e.tellT : 0;
-  let ex = 160,
-    ey = 134,
-    sc = 5,
-    rot = 0;
-  if (cue === 'L') ex -= 10 * tp;
-  if (cue === 'R') ex += 10 * tp;
-  if (cue === 'U') ey += 9 * tp;
-  if (cue === 'C') {
-    sc = 5 - 0.6 * tp;
-    ey -= 8 * tp;
+  const bob = Math.sin(B.t * 5) * 1.5;
+  const T = {
+    lx: -13,
+    ly: -17 + bob,
+    rx: 13,
+    ry: -17 - bob,
+    lean: Math.sin(B.t * 1.7) * 3,
+    crouch: 0,
+    tilt: 0,
+    sc: 1,
+    rot: 0,
+    drop: 0,
+  };
+  let gl = 0,
+    gr = 0;
+  if (cue === 'L') ((T.lx = -42 - 10 * tp), (T.ly = -20 - 10 * tp), (T.lean = -9 * tp), (gl = 1));
+  if (cue === 'R') ((T.rx = 42 + 10 * tp), (T.ry = -20 - 10 * tp), (T.lean = 9 * tp), (gr = 1));
+  if (cue === 'J') ((T.rx = 16), (T.ry = -6 - 5 * tp), (T.lean = 3), (gr = 1));
+  if (cue === 'U') ((T.rx = 22), (T.ry = 16 + 8 * tp), (T.crouch = 9 * tp), (T.lean = 5 * tp), (gr = 1));
+  if (cue === 'O')
+    ((T.lx = -15), (T.rx = 15), (T.ly = T.ry = -52 - 12 * tp), (T.crouch = -4 * tp), (gl = gr = 1));
+  if (cue === 'H') ((T.lx = -48 - 16 * tp), (T.rx = 48 + 16 * tp), (T.ly = T.ry = -12), (gl = gr = 1));
+  if (cue === 'C')
+    ((T.lx = -32), (T.rx = 32), (T.ly = T.ry = 2), (T.crouch = 6), (T.sc = 1 + 0.14 * tp), (gl = gr = 1));
+  if (e.state === 'open')
+    ((T.lx = -36),
+      (T.rx = 36),
+      (T.ly = T.ry = 20),
+      (T.tilt = Math.sin(B.t * 6) * 0.5),
+      (T.lean = Math.sin(B.t * 6) * 5),
+      (T.crouch = 5));
+  if (e.state === 'taunt') {
+    if (B.style === 'nicky') ((T.rx = 20), (T.ry = -30), (T.lx = -40), (T.ly = 14));
+    else ((T.lx = -40), (T.rx = 40), (T.ly = T.ry = -36 + Math.sin(B.t * 12) * 3));
   }
-  if (cue === 'O' || cue === 'H') ey -= 4 * tp;
-  if (e.state === 'open') {
-    rot = Math.sin(B.t * 14) * 0.08;
-    ey += 3;
-  }
-  if (e.state === 'taunt') ey += Math.sin(B.t * 18) * 2;
-  if (e.hitT > 0) {
-    ex += (rnd() - 0.5) * 5;
-    ey -= 2;
-  }
+  if (e.hitT > 0) ((T.tilt = 0.5), (T.crouch = -3), (T.lean = 6));
   const down = e.state === 'down';
-  if (down) rot = 1.45;
-  if (e.state === 'rise') rot = 1.45 * (e.t / 0.6);
-  const spr = charSprite(e.L, 'down', 0);
-  g.fillStyle = 'rgba(0,0,0,.35)';
-  g.beginPath();
-  g.ellipse(160, 137, 36, 7, 0, 0, 7);
-  g.fill();
-  g.save();
-  g.translate(ex, ey + (down ? 4 : 0));
-  g.rotate(rot);
-  if (e.hitT > 0) g.filter = 'brightness(2.2)';
-  const wide = B.style === 'nicky' ? 1.3 : B.style === 'bruiser' ? 1.12 : 1;
-  g.drawImage(spr, (-spr.width * sc * wide) / 2, -spr.height * sc, spr.width * sc * wide, spr.height * sc);
-  g.filter = 'none';
-  g.restore();
-  // his fists: the one that's coming pulls back and blinks
+  if (down) ((T.rot = 1.25), (T.drop = 40), (T.lx = -30), (T.rx = 30), (T.ly = T.ry = 20));
+  if (e.state === 'rise') ((T.rot = 1.25 * (e.t / 0.6)), (T.drop = 40 * (e.t / 0.6)));
+  const Z = B.pz || (B.pz = { ...T });
+  const a = 1 - Math.exp(-dt * (e.hitT > 0 ? 30 : 15));
+  for (const k in T) Z[k] += (T[k] - Z[k]) * a;
+  // the punch itself: the fist that was wound up snaps toward you
+  let bigL = 1,
+    bigR = 1,
+    lx = Z.lx,
+    ly = Z.ly,
+    rx = Z.rx,
+    ry = Z.ry,
+    sc = Z.sc * (B.style === 'nicky' ? 1.14 : B.style === 'bruiser' ? 1.24 : 1.36);
+  if (B.punch) {
+    B.punch.t -= dt;
+    const q = Math.sin(Math.min(1, Math.max(0, 1 - B.punch.t / 0.2)) * Math.PI),
+      c = B.punch.cue,
+      mix = (v, to) => v + (to - v) * q;
+    if (c === 'L' || c === 'O' || c === 'H' || c === 'C')
+      ((lx = mix(lx, c === 'L' ? 8 : -9)), (ly = mix(ly, 6)), (bigL = 1 + 1.1 * q));
+    if (c !== 'L')
+      ((rx = mix(rx, c === 'R' ? -8 : 9)), (ry = mix(ry, c === 'U' ? -12 : 6)), (bigR = 1 + 1.1 * q));
+    if (c === 'C') sc += 0.12 * q;
+    if (B.punch.t <= 0) B.punch = null;
+  }
+  const ex = 160,
+    ey = 133 + Z.drop;
+  const face =
+    down || e.state === 'rise'
+      ? 'ko'
+      : e.hitT > 0
+        ? 'hurt'
+        : e.state === 'open'
+          ? 'dizzy'
+          : e.state === 'taunt'
+            ? B.style === 'nicky'
+              ? 'yawn'
+              : 'grin'
+            : cue
+              ? 'angry'
+              : B.style === 'nicky'
+                ? 'sleepy'
+                : 'idle';
+  const pulse = 0.65 + 0.35 * Math.sin(B.t * 22);
+  drawFighter(g, {
+    x: ex + (e.hitT > 0 ? (rnd() - 0.5) * 3 : 0),
+    y: ey,
+    L: e.L,
+    kind: B.style,
+    lx,
+    ly,
+    rx,
+    ry,
+    lean: Z.lean,
+    crouch: Z.crouch,
+    tilt: Z.tilt,
+    sc,
+    rot: Z.rot,
+    face,
+    glowL: gl * pulse,
+    glowR: gr * pulse,
+    bigL,
+    bigR,
+    white: e.hitT > 0 ? e.hitT * 4 : 0,
+    t: B.t,
+  });
+  const headY = ey - 54 * sc - (FT_BUILD[B.style] || FT_BUILD.swinger).hr * 2.3 * sc;
   if (!down && e.state !== 'rise') {
-    const fy = ey - spr.height * sc * 0.42,
-      blink = Math.floor(B.t * 16) % 2 ? '#ffd0a0' : '#ff5a4a';
-    let l = [ex - 22, fy],
-      r = [ex + 22, fy],
-      lc = '#e8b890',
-      rc = '#e8b890';
-    const guard = e.state === 'idle' || e.state === 'rise';
-    if (guard) {
-      l = [ex - 12, fy - 8];
-      r = [ex + 12, fy - 8];
-    }
-    if (cue === 'L') ((l = [ex - 34 - 10 * tp, fy - 6 - 8 * tp]), (lc = blink));
-    if (cue === 'R') ((r = [ex + 34 + 10 * tp, fy - 6 - 8 * tp]), (rc = blink));
-    if (cue === 'J') ((r = [ex + 8, fy + 2 - 10 * tp]), (rc = blink));
-    if (cue === 'U') ((r = [ex + 16, fy + 26 + 6 * tp]), (rc = blink));
-    if (cue === 'O')
-      ((l = [ex - 14, fy - 38 * tp - 14]), (r = [ex + 14, fy - 38 * tp - 14]), (lc = rc = blink));
-    if (cue === 'H')
-      ((l = [ex - 30 - 22 * tp, fy - 4]), (r = [ex + 30 + 22 * tp, fy - 4]), (lc = rc = blink));
-    if (cue === 'C') ((l = [ex - 26, fy + 4]), (r = [ex + 26, fy + 4]), (lc = rc = blink));
-    if (e.state === 'open') ((l = [ex - 30, fy + 26]), (r = [ex + 30, fy + 26]));
-    if (e.state === 'taunt') ((l = [ex - 34, fy - 26]), (r = [ex + 34, fy - 26]));
-    for (const [f, c] of [
-      [l, lc],
-      [r, rc],
-    ]) {
-      R(f[0] - 6, f[1] - 6, 12, 12, '#1a1418');
-      R(f[0] - 5, f[1] - 5, 10, 10, c);
-      R(f[0] - 5, f[1] - 5, 10, 2, 'rgba(255,255,255,.35)');
-    }
-    if (e.state === 'open') {
+    if (e.state === 'open')
       for (let i = 0; i < 3; i++) {
-        const a = B.t * 5 + i * 2.1;
-        R(ex + Math.cos(a) * 16 - 1, ey - spr.height * sc - 4 + Math.sin(a) * 4, 3, 3, '#ffd56a');
+        const q = B.t * 5 + i * 2.1;
+        ftStar(g, ex + Z.lean * sc + Math.cos(q) * 26, headY + 2 + Math.sin(q) * 5, 5, '#ffd56a');
       }
-    }
-    if (e.state === 'taunt') {
-      g.fillStyle = '#fff';
-      g.textAlign = 'center';
-      g.font = 'bold 8px monospace';
-      g.fillText(B.style === 'nicky' ? 'YAAAWN' : 'COME ON!', ex, ey - spr.height * sc - 6);
-    }
-    if (e.state === 'tell' && tp < 0.35) {
-      g.fillStyle = '#ff5a4a';
-      g.textAlign = 'center';
-      g.font = 'bold 16px monospace';
-      g.fillText('!', ex, ey - spr.height * sc - 4);
+    if (e.state === 'taunt')
+      poText(g, B.style === 'nicky' ? 'YAAAWN' : 'COME ON!', ex, Math.max(46, headY - 3), 9, '#fff');
+    if (e.state === 'tell' && tp < 0.45) {
+      const r = 8 + (1 - tp / 0.45) * 3,
+        bx = ex + Z.lean * sc + 30 * sc,
+        bY = headY + 10;
+      g.beginPath();
+      g.arc(bx, bY, r, 0, 7);
+      g.fillStyle = '#ff4a3a';
+      g.fill();
+      g.lineWidth = 1.6;
+      g.strokeStyle = '#0a0810';
+      g.stroke();
+      poText(g, '!', bx, bY + 4.6, 13, '#fff');
     }
   }
   // --- you, from behind ---
-  const ps = charSprite(playerLook(), 'up', 0);
   const ducking = p.act === 'duck' && p.at < PO_P.duck.b;
-  const px = 160 + p.pos * 54,
-    py = 240 + (ducking ? 22 : 0) + (p.stun > 0 ? 4 : 0);
-  g.save();
-  g.translate(px, py);
-  g.rotate(p.pos * 0.16);
-  if (p.stun > 0) g.filter = 'brightness(1.8) saturate(.5)';
-  g.globalAlpha = 0.94;
-  g.drawImage(ps, (-ps.width * 4) / 2, -ps.height * 4, ps.width * 4, ps.height * 4);
-  g.globalAlpha = 1;
-  g.filter = 'none';
-  g.restore();
-  // your fists
-  {
-    const by = py - ps.height * 4 + 22;
-    let l = [px - 34, by],
-      r = [px + 34, by];
-    const blk = poBlocking();
-    if (blk) ((l = [px - 12, by - 14]), (r = [px + 12, by - 14]));
-    if (p.act === 'jab') {
-      const k = Math.sin(Math.min(1, p.at / PO_P.jab.t) * Math.PI);
-      l = [px - 34 + (160 - px + 28) * k, by - 62 * k];
-    }
-    if (p.act === 'hook') {
-      const k = Math.sin(Math.min(1, p.at / PO_P.hook.t) * Math.PI);
-      r = [px + 34 + (160 - px - 26) * k + 10 * (1 - k), by - 66 * k];
-    }
-    if (p.act === 'star') {
-      const k = Math.min(1, p.at / PO_P.star.hit);
-      r = [px + 30 - 22 * k, by + 12 - 96 * k * k];
-    }
-    const col = p.gas > 0 ? '#b08aff' : '#c8483a';
-    for (const f of [l, r]) {
-      R(f[0] - 8, f[1] - 8, 16, 16, '#1a1418');
-      R(f[0] - 7, f[1] - 7, 14, 14, col);
-      R(f[0] - 7, f[1] - 7, 14, 3, 'rgba(255,255,255,.3)');
-    }
+  const Y = B.py || (B.py = { x: 160, duck: 0 });
+  const pa = 1 - Math.exp(-dt * 22);
+  Y.x += (160 + p.pos * 54 - Y.x) * pa;
+  Y.duck += ((ducking ? 24 : 0) + (p.stun > 0 ? 5 : 0) - Y.duck) * pa;
+  const px = Y.x,
+    by = 163 + Y.duck + Math.sin(B.t * 4) * 1.2;
+  let l = [px - 32, by],
+    r = [px + 32, by],
+    sl = 1,
+    sr = 1;
+  if (poBlocking()) ((l = [px - 11, by - 20]), (r = [px + 11, by - 20]));
+  if (p.stun > 0) ((l = [px - 36, by + 12]), (r = [px + 36, by + 12]));
+  const reach = (from, to, k) => [from[0] + (to[0] - from[0]) * k, from[1] + (to[1] - from[1]) * k];
+  if (p.act === 'jab') {
+    const k = Math.sin(Math.min(1, p.at / PO_P.jab.t) * Math.PI);
+    l = reach(l, [153, headY + 36], k);
+    sl = 1 - 0.18 * k;
   }
+  if (p.act === 'hook') {
+    const k = Math.sin(Math.min(1, p.at / PO_P.hook.t) * Math.PI);
+    r = reach(r, [170, headY + 40], k);
+    r[0] += 16 * Math.sin(k * Math.PI) * (1 - k);
+    sr = 1 - 0.15 * k;
+  }
+  if (p.act === 'star') {
+    const k = Math.min(1, p.at / PO_P.star.hit);
+    r = reach([px + 24, by + 16], [162, headY + 40], k * k);
+    sr = 1.35 - 0.4 * k;
+  }
+  if (p.stun > 0) g.filter = 'brightness(1.5) saturate(.6)';
+  drawFighterBack(g, {
+    x: px,
+    y: 203 + Y.duck,
+    L: playerLook(),
+    duck: 0,
+    lean: p.pos,
+    lx: l[0],
+    ly: l[1],
+    rx: r[0],
+    ry: r[1],
+    sl,
+    sr,
+    gl: p.gas > 0 ? '#9a7ae8' : '#d23a3a',
+  });
+  g.filter = 'none';
   g.restore();
   if (B.flash > 0) {
     g.fillStyle = `rgba(255,255,255,${B.flash * 1.6})`;
@@ -725,53 +860,66 @@ function poDraw() {
     g.fillRect(0, 0, W, H);
   }
   // HUD
-  const bar = (x, y, w, v, c) => {
-    R(x - 1, y - 1, w + 2, 7, '#0a0810');
-    R(x, y, w, 5, '#2a2042');
-    R(x, y, Math.max(0, w * v), 5, c);
+  const bar = (x, y, w, h, v, c, flip) => {
+    g.beginPath();
+    g.roundRect(x, y, w, h, h / 2);
+    g.fillStyle = '#0a0810';
+    g.fill();
+    const fw = Math.max(0, (w - 2) * Math.min(1, v));
+    if (fw > 0.5) {
+      g.beginPath();
+      g.roundRect(flip ? x + w - 1 - fw : x + 1, y + 1, fw, h - 2, (h - 2) / 2);
+      g.fillStyle = c;
+      g.fill();
+      g.fillStyle = 'rgba(255,255,255,.28)';
+      g.fillRect(flip ? x + w - 1 - fw + 2 : x + 3, y + 1.6, Math.max(0, fw - 5), 1.2);
+    }
+    g.lineWidth = 1;
+    g.strokeStyle = '#4a3a6e';
+    g.beginPath();
+    g.roundRect(x, y, w, h, h / 2);
+    g.stroke();
   };
-  bar(8, 8, 110, p.hp / p.max, '#7cf0a0');
-  bar(8, 17, 70, p.st / 100, p.gas > 0 ? '#b08aff' : '#4ad6ff');
-  bar(W - 118, 8, 110, e.hp / e.max, '#ff6f9a');
-  g.textAlign = 'left';
-  g.fillStyle = '#fff';
-  g.font = 'bold 8px monospace';
-  g.fillText('YOU', 8, 34);
-  g.fillStyle = '#ffd56a';
-  g.fillText('*'.repeat(p.stars), 84, 24);
-  g.textAlign = 'right';
-  g.fillStyle = '#fff';
-  g.fillText(B.en.name.toUpperCase().slice(0, 22), W - 8, 25);
-  for (let i = 0; i < e.maxKd; i++) R(W - 14 - i * 8, 28, 6, 4, i < e.maxKd - e.kd ? '#ffd56a' : '#3a2c58');
+  bar(8, 7, 112, 8, p.hp / p.max, '#7cf0a0');
+  bar(8, 17, 72, 5.5, p.st / 100, p.gas > 0 ? '#b08aff' : '#4ad6ff');
+  bar(W - 120, 7, 112, 8, e.hp / e.max, '#ff6f9a', true);
+  poText(g, 'YOU', 9, 32, 7, '#fff', 'left');
+  for (let i = 0; i < 3; i++) ftStar(g, 90 + i * 11, 20.5, 4.6, i < p.stars ? '#ffd56a' : '#2a2042');
+  poText(g, B.en.name.toUpperCase().slice(0, 22), W - 9, 25, 7, '#fff', 'right');
+  for (let i = 0; i < e.maxKd; i++) {
+    g.beginPath();
+    g.arc(W - 12 - i * 9, 31.5, 3, 0, 7);
+    g.fillStyle = i < e.maxKd - e.kd ? '#ffd56a' : '#2a2042';
+    g.fill();
+    g.lineWidth = 1;
+    g.strokeStyle = '#0a0810';
+    g.stroke();
+  }
   for (const n of B.nums) {
+    g.globalAlpha = Math.min(1, n.t * 3);
+    poText(g, n.txt, n.x, n.y, 10, n.c);
+    g.globalAlpha = 1;
+  }
+  const pill = (txt, col) => {
+    g.font = `900 8px ${PO_FONT}`;
+    const w = g.measureText(txt).width + 18;
+    g.beginPath();
+    g.roundRect(160 - w / 2, 163, w, 13, 6.5);
+    g.fillStyle = 'rgba(10,8,16,.88)';
+    g.fill();
+    g.lineWidth = 1;
+    g.strokeStyle = col;
+    g.stroke();
     g.textAlign = 'center';
-    g.fillStyle = '#0a0810';
-    g.fillText(n.txt, n.x + 1, n.y + 1);
-    g.fillStyle = n.c;
-    g.fillText(n.txt, n.x, n.y);
-  }
-  g.textAlign = 'center';
-  if (B.hints && e.state === 'tell' && !(e.move.feint && e.hi === 0)) {
-    g.fillStyle = '#0a0810';
-    g.fillRect(70, 164, 180, 12);
-    g.fillStyle = '#ffd56a';
-    g.fillText(PO_HINT[e.move.hits[e.hi][0]], 160, 174);
-  } else if (B.hints && e.state === 'open') {
-    g.fillStyle = '#0a0810';
-    g.fillRect(90, 164, 140, 12);
-    g.fillStyle = '#7cf0a0';
-    g.fillText("HE'S OPEN! PUNCH!", 160, 174);
-  }
+    g.fillStyle = col;
+    g.fillText(txt, 160, 172.4);
+  };
+  if (B.hints && e.state === 'tell' && !(e.move.feint && e.hi === 0))
+    pill(PO_HINT[e.move.hits[e.hi][0]], '#ffd56a');
+  else if (B.hints && e.state === 'open') pill("HE'S OPEN! PUNCH!", '#7cf0a0');
   if (B.msgT > 0) {
-    g.font = 'bold 16px monospace';
-    g.fillStyle = '#0a0810';
-    g.fillText(B.msg, W / 2 + 1, 71);
-    g.fillStyle = B.res === 'lose' ? '#ff6a5a' : '#ffd56a';
-    g.fillText(B.msg, W / 2, 70);
+    const k = Math.min(1, (B.msgT > 8 ? 9 - B.msgT : 1.4 - B.msgT) * 6 + 0.4);
+    poText(g, B.msg, W / 2, 62, 20 * Math.min(1, Math.max(0.6, k)), B.res === 'lose' ? '#ff6a5a' : '#ffd56a');
   }
-  if (B.res && B.over > 1.2) {
-    g.font = 'bold 8px monospace';
-    g.fillStyle = '#fff';
-    g.fillText('PRESS ENTER', W / 2, 88);
-  }
+  if (B.res && B.over > 1.2) poText(g, 'PRESS ENTER', W / 2, 78, 8, '#fff');
 }
