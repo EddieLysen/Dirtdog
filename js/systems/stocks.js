@@ -71,11 +71,11 @@ function stocksSync() {
     let o = S.stocks.find((x) => x.s === d.s);
     if (!o) {
       const h = [d.p];
-      for (let i = 0; i < 39; i++) h.unshift(h[0] * Math.exp(-d.mu + d.vol * randn() * 0.8));
+      for (let i = 0; i < 39; i++) h.unshift(h[0] * Math.exp(-d.mu + d.vol * randn('market') * 0.8));
       o = { s: d.s, p: d.p, open: d.p, hist: h.slice(0, -1) };
       S.stocks.push(o);
     }
-    if (!o.earn) o.earn = S.day + 3 + Math.floor(rnd() * 10);
+    if (!o.earn) o.earn = S.day + 3 + Math.floor(rnd('market') * 10);
     if (!o.intra) o.intra = [o.p];
   }
   S.stocks = STOCKS2.map((d) => S.stocks.find((x) => x.s === d.s));
@@ -84,7 +84,7 @@ function stepStocks(dt) {
   stocksSync();
   S.stocks.forEach((o) => {
     const d = SDEF(o.s);
-    o.p = Math.max(0.5, o.p * Math.exp(d.mu * dt + d.vol * Math.sqrt(dt) * randn() * 1.4));
+    o.p = Math.max(0.5, o.p * Math.exp(d.mu * dt + d.vol * Math.sqrt(dt) * randn('market') * 1.4));
     if (Math.random() < 0.25) {
       o.intra.push(o.p);
       if (o.intra.length > 80) o.intra.shift();
@@ -93,16 +93,16 @@ function stepStocks(dt) {
 }
 function overnightStocks() {
   stocksSync();
-  const crash = rnd() < 0.025,
-    rally = rnd() < 0.035;
+  const crash = rnd('market') < 0.025,
+    rally = rnd('market') < 0.035;
   if (crash) S.news.unshift(`Day ${S.day}: Markets tumble on recession fears.`);
   if (rally) S.news.unshift(`Day ${S.day}: Stocks rally after a rate cut.`);
   let secHit = null;
-  if (isWeekday() && rnd() < 0.25) {
+  if (isWeekday() && rnd('market') < 0.25) {
     const secs = Object.keys(SEC_NEWS);
     const sec = pick(secs),
-      up = rnd() < 0.5;
-    secHit = { sec, g: (up ? 1 : -1) * (0.03 + rnd() * 0.06) };
+      up = rnd('market') < 0.5;
+    secHit = { sec, g: (up ? 1 : -1) * (0.03 + rnd('market') * 0.06) };
     S.news.unshift(
       `Day ${S.day}: ${sec}: ${pick(SEC_NEWS[sec][up ? 0 : 1])} (${up ? '+' : ''}${(secHit.g * 100).toFixed(0)}% sector move)`,
     );
@@ -111,9 +111,9 @@ function overnightStocks() {
   S.mktEvents = [];
   S.stocks.forEach((o) => {
     const d = SDEF(o.s);
-    let g = randn() * d.vol * 0.6;
-    if (crash && d.sec !== 'Bonds') g -= (0.05 + rnd() * 0.05) * (d.vol / 0.02);
-    if (rally && d.sec !== 'Bonds') g += (0.02 + rnd() * 0.03) * (d.vol / 0.02);
+    let g = randn('market') * d.vol * 0.6;
+    if (crash && d.sec !== 'Bonds') g -= (0.05 + rnd('market') * 0.05) * (d.vol / 0.02);
+    if (rally && d.sec !== 'Bonds') g += (0.02 + rnd('market') * 0.03) * (d.vol / 0.02);
     if (secHit && secHit.sec === d.sec) g += secHit.g;
     for (const e of ev)
       if (e.s === o.s) {
@@ -121,15 +121,15 @@ function overnightStocks() {
         S.news.unshift(`Day ${S.day}: ${d.n} ${e.why} (${e.g > 0 ? '+' : ''}${(e.g * 100).toFixed(0)}%)`);
       }
     if (o.earn <= S.day && isWeekday() && d.sec !== 'Bonds' && d.sec !== 'Index fund') {
-      const up = rnd() < 0.55,
+      const up = rnd('market') < 0.55,
         bio = d.sec === 'Biotech' || d.sec === 'Crypto';
-      const mag = (bio ? 0.12 + rnd() * 0.3 : 0.03 + rnd() * 0.13) * (up ? 1 : -1);
+      const mag = (bio ? 0.12 + rnd('market') * 0.3 : 0.03 + rnd('market') * 0.13) * (up ? 1 : -1);
       g += mag;
       const pool = d.sec === 'Biotech' ? (up ? NEWS_BIO_UP : NEWS_BIO_DN) : up ? NEWS_UP : NEWS_DN;
       S.news.unshift(
         `Day ${S.day}: EARNINGS · ${d.n} ${pick(pool)} (${up ? '+' : ''}${(mag * 100).toFixed(0)}%)`,
       );
-      o.earn = S.day + 10 + Math.floor(rnd() * 6);
+      o.earn = S.day + 10 + Math.floor(rnd('market') * 6);
     }
     o.p = Math.max(0.5, o.p * Math.exp(g));
     o.hist.push(o.p);

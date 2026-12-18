@@ -7,14 +7,43 @@ const hash = (x, y, s = 0) => {
   h = ((h ^ (h >>> 13)) * 1274126177) | 0;
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 };
-const rnd = () => Math.random();
-const pick = (a) => a[Math.floor(rnd() * a.length)];
+// ---------- randomness ----------
+// rnd(stream) returns a number in [0, 1). Unseeded (live play), every stream is Math.random,
+// so the stream key changes nothing. Once seedRng(n) is called (the headless sim, or tests),
+// each stream gets its own PRNG seeded from n and its key, so extra rolls in one system
+// (say, more cop checks) don't shift the rolls of another (say, fishing).
+// Streams: weather, buyers, cops, loot, market, fishing, crime; anything else is 'misc'.
+let rngSeed = null;
+const rngStreams = {};
+function rngMake(seed, key) {
+  let a = seed >>> 0;
+  for (let i = 0; i < key.length; i++) a = Math.imul(a ^ key.charCodeAt(i), 2654435761) >>> 0;
+  a = a || 1;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+// seedRng(n) seeds every stream; seedRng(null) goes back to Math.random.
+function seedRng(n) {
+  for (const k in rngStreams) delete rngStreams[k];
+  rngSeed = n == null ? null : Number(n) >>> 0;
+  return rngSeed;
+}
+const rnd = (k = 'misc') => {
+  if (rngSeed === null) return Math.random();
+  return (rngStreams[k] || (rngStreams[k] = rngMake(rngSeed, k)))();
+};
+const pick = (a, k) => a[Math.floor(rnd(k) * a.length)];
 const pick2 = (a, f) => a[Math.floor(f) % a.length];
-const randn = () => {
+const randn = (k) => {
   let u = 0,
     v = 0;
-  while (!u) u = rnd();
-  while (!v) v = rnd();
+  while (!u) u = rnd(k);
+  while (!v) v = rnd(k);
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

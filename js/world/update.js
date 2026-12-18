@@ -148,7 +148,7 @@ function update(dt) {
   const wantBuyers =
     Math.max((evening ? 4 : 1) + Math.min(4, rankIdx()), S.day === 1 && stt('sold') < 3 ? 2 : 0) +
     festCrowd().buyers;
-  if (npcs.filter((n) => n.type === 'buyer').length < wantBuyers && rnd() < dt * 0.5) spawnBuyer();
+  if (npcs.filter((n) => n.type === 'buyer').length < wantBuyers && rnd('buyers') < dt * 0.5) spawnBuyer();
   const cd = curDist();
   const wantCops =
     Math.round((2 + Math.floor(S.heat / 25) + (evening ? 1 : 0)) * cd.cop * (S.taskforce >= S.day ? 2 : 1)) +
@@ -164,7 +164,7 @@ function update(dt) {
   const copCap = S.day === 1 ? (stt('sold') < 1 ? 0 : 1) : 99;
   if (
     npcs.filter((n) => n.type === 'cop' && !n.chase).length < Math.min(wantCops, copCap) &&
-    rnd() < dt * 0.2
+    rnd('cops') < dt * 0.2
   )
     spawnCop();
   const inTown = S.scene === 'town';
@@ -271,7 +271,7 @@ function update(dt) {
         n.cool = 2;
         n.sus = 0;
         if (
-          rnd() <
+          rnd('cops') <
           (S.heat / 100) *
             0.35 *
             (lvl('hustle') >= 3 ? 0.75 : 1) *
@@ -279,7 +279,7 @@ function update(dt) {
             (hardTotal() > 0 ? 1.5 : 1) *
             (hasT('t_pager') ? 0.85 : 1)
         ) {
-          if (rnd() < 0.55 && !modalOpen) {
+          if (rnd('cops') < 0.55 && !modalOpen) {
             n.cool = 40;
             if (fishing) fishing = null;
             copStop(n);

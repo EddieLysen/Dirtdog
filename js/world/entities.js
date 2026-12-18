@@ -49,7 +49,7 @@ function townFree(px, py) {
 const curDist = () => (S.scene === 'town' ? districtAt(S.px, S.py) : DIST.down);
 function spawnCop() {
   const p = randomSpot([1, 2, 9, 14], S.px, S.py, 22);
-  if (p && rnd() < districtAt(p[0], p[1]).cop + 0.1)
+  if (p && rnd('cops') < districtAt(p[0], p[1]).cop + 0.1)
     npcs.push({
       type: 'cop',
       x: p[0],
@@ -68,18 +68,22 @@ function spawnBuyer() {
   if (!p) return;
   const d = districtAt(p[0], p[1]);
   const ok = SKEYS.filter(strainOK);
-  let want = rnd() < 0.2 ? 'any' : pick(ok.concat(['kush']));
-  if (d.id === 'hill' && strainOK('violet') && rnd() < 0.6) want = 'violet';
+  let want = rnd('buyers') < 0.2 ? 'any' : pick(ok.concat(['kush']), 'buyers');
+  if (d.id === 'hill' && strainOK('violet') && rnd('buyers') < 0.6) want = 'violet';
   {
     const ho = hardOpen();
-    if (ho.length && rnd() < ({ flats: 0.4, harbor: 0.4, down: 0.2, hill: 0.25, canyon: 0.1 }[d.id] || 0)) {
-      const hk = d.id === 'hill' && ho.includes('white') && rnd() < 0.6 ? 'white' : pick(ho);
+    if (
+      ho.length &&
+      rnd('buyers') < ({ flats: 0.4, harbor: 0.4, down: 0.2, hill: 0.25, canyon: 0.1 }[d.id] || 0)
+    ) {
+      const hk =
+        d.id === 'hill' && ho.includes('white') && rnd('buyers') < 0.6 ? 'white' : pick(ho, 'buyers');
       want = 'hd_' + hk;
     }
   }
   const price = Math.round(
     (want.startsWith('hd_') ? HARD[want.slice(3)].base : STRAINS[want === 'any' ? 'kush' : want].base) *
-      (0.8 + rnd() * 0.5) *
+      (0.8 + rnd('buyers') * 0.5) *
       priceMult() *
       d.buy *
       (d.id === 'flats' && S.flags.vipersGone ? 1.1 : 1) *
@@ -96,11 +100,11 @@ function spawnBuyer() {
     want,
     price,
     dist: d.id,
-    undercover: S.rep >= 30 && rnd() < (d.id === 'hill' ? 0.08 : 0.05),
+    undercover: S.rep >= 30 && rnd('cops') < (d.id === 'hill' ? 0.08 : 0.05),
     look: randLook(false),
     face: 1,
     dir: 'down',
-    life: 240 + rnd() * 200,
+    life: 240 + rnd('buyers') * 200,
   });
   regAssign(npcs[npcs.length - 1]);
 }
