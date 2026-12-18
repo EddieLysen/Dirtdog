@@ -43,12 +43,12 @@ A.needs=()=>{const st=A.step(),n={};const chem=lvl('chem');
   return n;};
 // what you own of something, stashes included, and a way to bring it back to the backpack
 A.total=(id)=>countItem(id)+Object.values(S.chests||{}).reduce((a,c)=>a+(c||[]).reduce((x,q)=>x+(q&&q.id===id?q.n:0),0),0);
-A.fetch=(id)=>{for(const k in S.chests)(S.chests[k]||[]).forEach((q,i)=>{if(q&&q.id===id&&A.room()){const left=addItem(id,q.n);if(left>0)q.n=left;else S.chests[k][i]=null;}});return countItem(id);};
+A.fetch=(id)=>{const run=new Set((S.crew||[]).filter(c=>c.role==='runner').map(c=>S.chests[c.where]?c.where:'alley'));for(const k in S.chests)(S.chests[k]||[]).forEach((q,i)=>{if(run.has(k)&&/^(bag_|hd_)/.test(id)&&countItem(id)>0)return;if(q&&q.id===id&&A.room()){const left=addItem(id,q.n);if(left>0)q.n=left;else S.chests[k][i]=null;}});return countItem(id);};
 A.growing=(k)=>S.plants.alley.concat(S.plants.lot||[],S.plants.clear||[]).filter(p=>p&&p.strain===k).length;
 A.nextCrop=()=>{const n=A.needs(),poor=S.dirty+S.clean<300&&A.growing('glue')+A.growing('kush')+A.growing('violet')<2;if(!poor)for(const k in n)if(strainOK(k)&&A.growing(k)<n[k])return k;
   return ['violet','glue','kush'].find(k=>strainOK(k));};
 // keep one backpack slot free: move the biggest stack of something you are not about to use to the alley stash
-A.room=()=>{const N=invSize();if(S.inv.slice(0,N).some(s=>!s))return true;const keep=/^(can|seed_|bag_|hd_|groceries|crate|spray|narcan|labkit)/;const i=S.inv.slice(0,N).findIndex(s=>s&&!keep.test(s.id));if(i<0)return false;const it=S.inv[i];S.inv[i]=null;addItem(it.id,it.n,S.chests.alley,36);return true;};
+A.room=()=>{const N=invSize();if(S.inv.slice(0,N).some(s=>!s))return true;const keep=/^(can|seed_|bag_|hd_|groceries|crate|spray|narcan|labkit|rod|bait)/;const i=S.inv.slice(0,N).findIndex(s=>s&&!keep.test(s.id));if(i<0)return false;const it=S.inv[i];S.inv[i]=null;addItem(it.id,it.n,S.chests.alley,36);return true;};
 A.wantLab=()=>{const st=A.step(),chem=lvl('chem'),has=(id,n)=>A.total(id)>=n&&A.fetch(id)>=n;if(S.energy<12)return null;
   if(st==='The back room')return has('raw_leaf',5)?'white':null;
   if(st==='Black Tar')return chem>=2&&has('raw_pod',4)?'tar':has('raw_leaf',5)?'white':null;
