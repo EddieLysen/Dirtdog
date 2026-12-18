@@ -1,10 +1,53 @@
 'use strict';
 // Generated from CHANGELOG.md by tools/release/sync.mjs. Don't edit by hand:
 // add a changeset (npx changeset) and the release workflow rebuilds this file.
-const GAME_VERSION = "0.3.0";
+const GAME_VERSION = "0.4.0";
 // The deploy replaces __BUILD__ with the commit it published.
 const GAME_BUILD = '__BUILD__'.startsWith('__') ? 'local' : '__BUILD__';
 const PATCH_NOTES = [
+ {
+  "v": "0.4.0",
+  "date": "2026-12-18",
+  "sections": [
+   {
+    "t": "New",
+    "items": [
+     "The Tidewater Casino menu is now the casino floor. Each game is its own lit-up table card with a picture and its stakes (the Tidewater Riches card shows the current jackpot), and the cashier cage up top shows how much dirty cash you've bought in today and how much you still need to wager to cash out clean. At the cage, chips are real chips you tap to buy. Your chips, dirty and clean cash sit at the top of both screens.",
+     "Crates got a full rework.",
+     "Economy rebalance. Every product now pays a bit more than the one before it: White Line and Black Tar make 3 per batch (White Line also sells higher), Pink Lace makes 2 instead of 4, and lab kits cost $200. Sale bonuses still stack, but past 3x each extra bit counts half. Your costs grow with you: crew wages go up 50% per rank, child support and motel rent rise with rank, and quest board jobs pay more each chapter.",
+     "Fights got a new look. Opponents are now big, smooth cartoon fighters instead of blown-up pixel sprites: muggers, knife guys, bruisers, bare-chested boxers with gloves, and a very large Nicky Snorlax each have their own build. They wind up, snarl before a punch, go dizzy when they miss and see stars when you hit them, with their fist glowing red and lunging at you. Your guy is drawn from behind with red gloves, and the health bars, hints and messages are cleaner. The fighting itself works exactly as before.",
+     "Four things to keep you chasing the next win. Pin a goal (Journal → Progress): a bar under your objective shows how far you are from a property, car or gear upgrade and lights up the moment you can afford it. Finishing a chapter now gets a proper payout screen with cash, Cred, a crate key and a look at what's next. Regulars who trust you text big orders with a deadline (Errands → Big order): they pay above street price for the whole lot and don't flood the block, but missing one costs trust. And Jeret's Laundry has three upgrades you buy with dirty cash, each washing more every night.",
+     "Always know what's next. A bar at the top of the screen names your next story step, where it is and how far. An arrow floats over the place when it's on screen and sits on the edge of the screen pointing the way when it isn't (inside a building it points to the door). When you have crates to open or a collection to claim, a &quot;Rewards to collect&quot; button shows up above your hotbar (a dot on the Menu button on phones).",
+     "New pause menu (Esc): big options down the left side, and the page you pick on the right. The first page shows your character, money, completion and what's next. Settings are now one organized page (Gameplay, Display, Sound) with real switches and volume sliders, plus a new switch to hide the &quot;where to go next&quot; bar. Help and Save each have their own page, and Start over still asks before it erases anything.",
+     "Notifications no longer take over the screen on phones. They're small, sit under the status bar on the right, and show two at a time; repeats count up (×3) instead of piling on. Tap one to open it (a text opens the conversation) or swipe it away. Missed something? The new Alerts app on your phone lists every notification since you started playing, and the Phone button shows a red dot when there's something unread.",
+     "Fights are a whole new game. You square up over your own shoulder, boxing style, and winning takes skill: watch for the tell, then slip left or right, duck or block, and counter while he's wide open. Punching a raised guard just tires you out.",
+     "Shops got a makeover. Everything for sale is now a card with its picture, price and how many you already carry, grouped by type (seeds and grow gear, everyday supplies, bait, upgrades). Locked items say what unlocks them, owned gear is marked, and prices you can't afford show in red. Your cash is shown at the top of every shop. On phones the cards shrink to fit three across. Shrimp bait, squid bait and crab pots also have their own icons now.",
+     "Shops now show how many of each item you're already carrying (&quot;10 in bag&quot;), so you can stock up without checking your backpack first. Works at Boone's, every bait counter, Megan's, the Boutique, Logan's furniture floor and Sly's heavy stuff.",
+     "The alley stash menu has a clearer look. A Dirty cash card shows how much is on you and how much is behind the brick, and says that hidden cash is safe from cop stops, muggings and passing out. Hide or take any amount with All, Half, $100, $500, $1k or a typed number. On phones the stash grids now fit the screen.",
+     "Never lose track of your stuff: the Backpack has a new Stashes screen that lists every stash, property chest, grow spot and your trunk, with the district each is in, what's inside and which plants are ready. Hit &quot;Show the way&quot; and the arrow walks you there. The map now tags every stash that holds something with how many items are in it, and marks where you parked. Item cards also say where the rest is stashed (&quot;Also stashed: 12 at Trap House, 4 in the trunk&quot;).",
+     "Stashes and chests no longer move all or nothing. Pick All, Half, 1, 5, 10, 20, or type any number, and each click moves that many. Got 99 bags and only want to carry 20? Type 79 and click the stack."
+    ]
+   },
+   {
+    "t": "Fixes and tweaks",
+    "items": [
+     "Fixed the Collection badge in the journal and the &quot;Rewards to collect&quot; pill showing 5 when there was nothing to claim. They now count only finished sets you haven't claimed.",
+     "Level-ups now stay on screen longer and list exactly what you got, including every perk when you jump several levels at once, plus what's next. After the big burst the banner tucks under the top bar with a timer, and it pauses while a menu is open so you never miss one. Every level-up and medal is saved in the new Journal → Unlocks tab. The pickpocket and lockpick bar shows its gold zone and white marker again on the dark theme, and the fishing treasure meter has a frame so it stands out on dark water. Mastery now shows one star and a number per skill instead of a row of stars. Teal is a man.",
+     "Phones and tablets no longer zoom in when you tap a button twice quickly (like Buy $1000 at the cashier cage) or pinch the screen. Fast repeated taps all count.",
+     "Pickpocketing, lockpicking and the cooking heat bar are readable again in the neon noir look: the gold zone, the marker and the pin lights show up clearly instead of blending into the dark bar.",
+     "Phones held sideways: the Journal's tabs now sit in a column on the left so every tab is in reach and pages get the full height, the backpack grid fits small screens, the stash's Hide and Take buttons share the amount row so your items show without scrolling, and level-up and chapter banners no longer run off the top of the screen. Menus also always open at the top.",
+     "Easier to read: numbers and words in the arcade, fights, stash packing and the tunnels now use a crisp pixel font, so 2, 3 and 8 no longer blur together. In the neon look, the completion percentage, chapter names, guide headings and a few other labels that were dark on dark are now bright.",
+     "Removed the stash packing mini-game. Cop stops are back to how they were: answer calmly or get searched.",
+     "Walking and running scroll smoothly now. The camera used to move in chunky steps at uneven intervals, which looked like the screen shaking, especially on phones.",
+     "The game runs smoother, most of all at night near neon signs on phones. Nothing looks or plays differently.",
+     "The Stashes screen is easier to read: a quick summary at the top (items, hidden cash, plants ready, plants that need water), then a card for each stash with its district and a Go button. Empty spots fold into one row at the bottom, and a new &quot;By item&quot; view shows each item and where it's kept. Menu scrollbars are thin and match the game's colors now.",
+     "Smoother touch joystick: once you run by dragging past the ring, you keep running until your thumb comes back inside it, so walking and running no longer flicker on and off at the edge. Full walking speed also comes a little sooner, and the stick responds faster.",
+     "The touch joystick walks by default now: push a little to walk slowly, push further to walk at full speed, and drag your thumb past the ring to run (the ring lights up). Before, reaching the edge of the stick always ran.",
+     "The wiki now has Play and Patch notes links, so you can jump back into the game or read what's new without hunting for the address."
+    ]
+   }
+  ]
+ },
  {
   "v": "0.3.0",
   "date": "2026-12-17",
