@@ -40,7 +40,8 @@ Each row also records net worth, the day's revenue and expenses (from the game's
 - It teleports next to targets instead of walking, so it misses random cop encounters on the way.
 - Laundering ("Wash it") calls the cage functions directly instead of playing a table.
 - Fishing is played for real, in `playbot.py`.
-- Story steps have handlers through chapter 3's "The back room" (processing on a lab bench is a minigame the bot cannot play yet). A step without one is reported as STUCK. To add one, put an `else if (st === 'Step name') ...` branch in `A.hooks` in `playbot.js`.
+- Story steps have handlers into chapter 4 (The Harbor): the lab bench is played for real in `playbot.py` (`lab`), as is fishing in the Harbor. Known bot weaknesses past that point: it fills every pot with the crop the current step asks for and runs out of income at "Black Tar", the crate pickup in "Night shipment" does not always register, and the aggressive persona stalls at "The back room". Treat a STUCK there as the bot's, not the game's, until checked by hand.
+- After the "Wash it" step, personas that pay support also launder up to $1,000 every other day through the same cage shortcut. A step without one is reported as STUCK. To add one, put an `else if (st === 'Step name') ...` branch in `A.hooks` in `playbot.js`.
 - The UI pass finds overflow and clipping only. Animation, input feel and general look are not checked. The scripted checks in `tests/` and a person's eyes still cover those.
 - One run is one sample. Run a few seeds before drawing a conclusion.
 
