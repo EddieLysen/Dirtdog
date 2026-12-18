@@ -1,0 +1,68 @@
+"""Man/woman and husband/wife swap the story's words everywhere (scenes, popups, alerts, texts, cutscenes); every cutscene plays without an error; the HUD comes back after the pause menu; early banners wait for Got it; the Journal has a Crates tab."""
+import asyncio,sys,os
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from fonts import setup, GAME
+from playwright.async_api import async_playwright
+P='\\u2063';O='\\u2062';G='\\u2061'
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':1280,'height':800})
+        errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
+        await setup(pg); await pg.goto(GAME); await pg.wait_for_timeout(900)
+        await pg.click('#btnNew'); await pg.wait_for_timeout(500)
+        g='window.__g'; S=g+'.S'; ev=pg.evaluate
+        await ev(f"{g}.closeModal()")
+        line=f"'She{P} hands her{O} her{P} keys. \"Dad{G}!\" Mom{P} says hi to my husband{G}.'"
+        # default household: words unchanged, tags gone
+        assert await ev(f"gx({line})")=='She hands her her keys. "Dad!" Mom says hi to my husband.'
+        # a woman with a husband
+        await ev(f"{S}.sex='f';{S}.mate={{sex:'m',look:1}};setNames('Eddie','Nathan')")
+        assert await ev(f"gx({line})")=='He hands him his keys. "Mom!" Dad says hi to my wife.'
+        assert await ev("JENN.id")=='mate_h1' and await ev("JENN.style")=='slick'
+        # two dads, two moms
+        await ev(f"{S}.sex='m'"); assert await ev(f"gx('Dad{G} Mom{P}')")=='Dad Pop'
+        await ev(f"{S}.sex='f';{S}.mate.sex='f'"); assert await ev(f"gx('Dad{G} Mom{P} she{P}')")=='Mom Mama she'
+        await ev(f"{S}.mate.sex='m'")
+        # alerts, texts, popups and scenes all swap, with the partner's name
+        await ev(f"sms('Jenn','Jenn kept your plate. She{P} is waiting.')"); await pg.wait_for_timeout(700)
+        t=await pg.inner_text('#toasts'); assert 'Eddie kept your plate. He is waiting.' in t, t
+        await ev(f"openModal('Jenn','<p>Jenn folds her{P} arms. Tell her{O} the truth.</p>',[{{l:'Tell her{O}',f:closeModal}}])"); await pg.wait_for_timeout(700)
+        t=await pg.inner_text('#modal'); assert 'Eddie folds his arms. Tell him the truth.' in t and 'Tell him' in t and 'Jenn' not in t, t
+        await ev(f"{g}.closeModal()")
+        # no tag characters are left anywhere in the story text once shown
+        n=await ev("(()=>{let bad=0;for(const b of BEATS){for(const k of ['text','title'])if(typeof b[k]==='string'&&/[\\u2061-\\u2063]/.test(gx(b[k])))bad++}return bad})()"); assert n==0
+        # the creator offers both choices and the husband designs
+        await ev("creator(true)"); await pg.wait_for_timeout(300); t=await pg.inner_text('#modal')
+        for w in ['Man','Woman','Wife','Husband','Flannel dad','High Ponytail','Red Long']: assert w in t, w
+        assert 'Facial hair' not in t
+        await pg.screenshot(path='creator_household.png'); await ev(f"{g}.closeModal()")
+        # every cutscene plays through without an error (the intro's car shot used to crash and lose its text)
+        ids=await ev("Object.keys(CUTS)")
+        for cid in ids:
+            await ev(f"CUTS.zz_{cid}=CUTS['{cid}'];csPlay('zz_{cid}',null,true)")
+            for _ in range(60):
+                if not await ev("!!CS"): break
+                await pg.wait_for_timeout(60)
+                await ev("CS&&(csNext(),csNext())")
+            assert not await ev("!!CS"), cid
+            assert errs==[], (cid,errs)
+        await ev(f"{g}.closeModal();modalOpen=false")
+        # the HUD comes back after the pause menu
+        await ev("pauseMenu()"); await pg.wait_for_timeout(200); assert await ev("document.body.classList.contains('scn-on')")
+        await ev(f"{g}.closeModal()"); assert not await ev("document.body.classList.contains('scn-on')")
+        assert await ev("getComputedStyle(document.getElementById('hud')).opacity")!='0'
+        # early banners wait for Got it; later ones time out on their own
+        await ev(f"{S}.popSeen=0;celLevel('grow',2)"); await pg.wait_for_timeout(600)
+        assert await ev("document.getElementById('cel').classList.contains('stay')")
+        await pg.click('.cel-ok'); await pg.wait_for_timeout(500); assert await ev(f"{S}.popSeen")==1 and not await ev("document.getElementById('cel').classList.contains('show')")
+        await ev(f"{S}.popSeen=10;celLevel('grow',3)"); await pg.wait_for_timeout(600); assert not await ev("document.getElementById('cel').classList.contains('stay')")
+        await ev("celClear()")
+        # someone already playing is not treated as new
+        assert await ev("fromSave({day:9,xp:{}}).popSeen")==99
+        # Journal → Crates
+        await ev(f"crState();{S}.crates.rare=2;journal('crates')"); await pg.wait_for_timeout(300); t=await pg.inner_text('#modal')
+        assert 'Where crates come from' in t and 'ready to open' in t
+        await ev("journal('ach')"); await pg.wait_for_timeout(200); assert 'tap one to see' not in await pg.inner_text('#body')
+        assert errs==[],errs
+        print('ok'); await b.close()
+asyncio.run(main())

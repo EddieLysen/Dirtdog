@@ -10,6 +10,10 @@
 let SCN = null;
 const TYPE_ON = typeof navigator === 'undefined' || !navigator.webdriver;
 function talk(o) {
+  // swap he/she, Dad/Mom and the like before anything is typed out
+  for (const k of ['text', 'title', 'name']) if (typeof o[k] === 'string') o[k] = gx(o[k]);
+  for (const c of o.choices || []) if (typeof c.l === 'string') c.l = gx(c.l);
+  for (const m of o.msgs || []) if (typeof m.t === 'string') m.t = gx(m.t);
   const style = o.style === 'bubble' && (innerWidth < 760 || TOUCH) ? 'scene' : o.style || 'scene';
   const btns = (o.choices || []).map((c) => ({ l: c.l, f: c.f, dis: c.dis, fx: c.fx }));
   const body =
@@ -28,7 +32,8 @@ function sceneDecorate(style, o) {
   const M = $('modal'),
     box = $('box');
   M.className = 'scn scn-' + style;
-  document.body.classList.add('scn-on');
+  // a speech bubble over the street leaves the HUD alone; full scenes and chats hide it
+  document.body.classList.toggle('scn-on', style !== 'bubble');
   SCN = { style, o };
   for (const el of M.querySelectorAll('.scn-x')) el.remove();
   const add = (cls, html, where) => {
@@ -197,9 +202,10 @@ function sceneBubble(o) {
 // openModal and closeModal call this to clear scene styling.
 function sceneReset() {
   const M = $('modal');
+  // always give the HUD back, even when the menu's own class was already cleared (the pause menu)
+  document.body.classList.remove('scn-on');
   if (!M.className) return;
   M.className = '';
-  document.body.classList.remove('scn-on');
   for (const el of M.querySelectorAll('.scn-x')) el.remove();
   const box = $('box');
   box.style.left = box.style.top = box.style.width = '';

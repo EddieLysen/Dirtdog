@@ -12,6 +12,14 @@ function celebrate(o) {
 // How long a banner stays: the big burst, then a smaller card at the top until it times out.
 // Time only counts while nothing covers it (a menu or modal), so you never miss one.
 const CEL_DUR = { lvl: 8000, ach: 7000 };
+// While you are new, banners and new-item cards wait for you: they stay up until you press Got it
+// After POP_LEARN of them they go back to their normal timers; Got it still skips.
+const POP_LEARN = 10,
+  POP_STAY = 3600000;
+const popLearning = () => !!S && (S.popSeen || 0) < POP_LEARN;
+const popSeen = () => {
+  if (S) S.popSeen = (S.popSeen || 0) + 1;
+};
 const CEL_LOG_MAX = 60;
 function celLog(o) {
   if (!S || !Array.isArray(S.celLog) || o.kind === 'goal') return;
@@ -30,7 +38,7 @@ function celLog(o) {
 }
 const celUnseen = () => (S && Array.isArray(S.celLog) ? S.celLog.filter((e) => !e.seen).length : 0);
 function celHtml(o) {
-  return `<div class="cel-k" style="color:${o.col}">${o.kicker}</div><div class="cel-t">${o.title}</div>${o.sub ? `<div class="cel-s">${o.sub}</div>` : ''}<div class="cel-u"><small>${o.listHead || 'YOU GOT'}</small>${o.list && o.list.length ? o.list.map((t) => `<b>${t}</b>`).join('') : o.kind === 'lvl' ? '<b class="cel-none">No new perk at this level</b>' : ''}${o.next ? `<em>${o.next}</em>` : ''}<span class="cel-j">Saved in Journal → Unlocks (J)</span><span class="cel-tm"><i></i></span></div>`;
+  return `<div class="cel-k" style="color:${o.col}">${o.kicker}</div><div class="cel-t">${o.title}</div>${o.sub ? `<div class="cel-s">${o.sub}</div>` : ''}<div class="cel-u"><small>${o.listHead || 'YOU GOT'}</small>${o.list && o.list.length ? o.list.map((t) => `<b>${t}</b>`).join('') : o.kind === 'lvl' ? '<b class="cel-none">No new perk at this level</b>' : ''}${o.next ? `<em>${o.next}</em>` : ''}<span class="cel-j">Saved in Journal → Unlocks (J)</span><span class="cel-tm"><i></i></span></div><button type="button" class="cel-ok">Got it ✓</button>`;
 }
 // Drop anything queued or showing (dev tools skipping the story use this).
 function celClear() {
@@ -63,10 +71,16 @@ function celNext() {
     CEL.done = true;
     journal('unlk');
   };
+  const learn = popLearning();
+  box.querySelector('.cel-ok').onclick = (e) => {
+    e.stopPropagation();
+    CEL.done = true;
+    popSeen();
+  };
   el.style.setProperty('--cc', o.col);
-  const dur = o.dur || CEL_DUR[o.kind] || 7000;
+  const dur = learn ? POP_STAY : o.dur || CEL_DUR[o.kind] || 7000;
   el.style.setProperty('--dur', dur + 'ms');
-  el.className = 'show';
+  el.className = learn ? 'show stay' : 'show';
   sfx(o.sound || 'level');
   const cx = innerWidth / 2,
     cy = innerHeight * 0.38;
@@ -98,7 +112,7 @@ function celNext() {
     el.style.visibility = hide ? 'hidden' : '';
     el.classList.toggle('pause', hide);
     if (!hide) t += dt;
-    if (t > 2.4) el.classList.add('dock');
+    if (t > (learn ? 4 : 2.4)) el.classList.add('dock');
     g.clearRect(0, 0, c.width, c.height);
     const burst = 2.6;
     if (t < burst && !hide)

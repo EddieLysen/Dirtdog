@@ -376,7 +376,7 @@ function crDone() {
   const sets = crCheckSets();
   const left = cratesOpenable();
   const btns = [{ l: 'Nice', f: () => journal('ach') }];
-  if (left) btns.push({ l: `Open another (${left} left)`, f: () => journal('ach') });
+  if (left) btns.push({ l: `Open another (${left} left)`, f: () => journal('crates') });
   btns.push({ l: 'Trophy case', f: () => journal('case') });
   if (list.length === 1) {
     const { res } = list[0];
@@ -457,9 +457,74 @@ function crateInfo(c) {
     [
       { l: 'Open', dis: !crCanOpen(c), f: () => openCrate(c) },
       { l: `Open all (${all})`, dis: all < 2, f: openAllCrates },
-      { l: 'Back', f: () => journal('ach') },
+      { l: 'Back', f: () => journal('crates') },
     ],
   );
+}
+// A little crate picture in its tier's colour (wood for Common up to a gold-banded chest for Legendary).
+const crArtURL = {};
+function crateArt(r) {
+  if (crArtURL[r]) return crArtURL[r];
+  const [c, g] = mk(28, 26),
+    R = (x, y, w, h, col) => {
+      g.fillStyle = col;
+      g.fillRect(x, y, w, h);
+    };
+  const tc = RAR[r].c,
+    wood = { common: '#a87a48', rare: '#5a7aa8', epic: '#7a4aa8', legendary: '#b8862a', street: '#4a4a52' }[
+      r
+    ],
+    dk = shade(wood, -0.35),
+    lt = shade(wood, 0.3),
+    O = '#140c14';
+  R(2, 9, 24, 15, O); // body
+  R(3, 10, 22, 13, wood);
+  R(3, 10, 22, 1, lt);
+  R(3, 15, 22, 1, dk);
+  R(3, 20, 22, 1, dk);
+  R(1, 4, 26, 7, O); // lid
+  R(2, 5, 24, 5, lt);
+  R(2, 8, 24, 2, wood);
+  for (const x of [5, 20]) {
+    R(x, 4, 3, 20, O); // straps in the tier colour
+    R(x + 1, 5, 1, 18, tc);
+  }
+  R(11, 9, 6, 7, O); // lock plate
+  R(12, 10, 4, 5, tc);
+  R(13, 12, 2, 2, O);
+  if (r === 'epic' || r === 'legendary') {
+    R(2, 5, 24, 1, shade(tc, 0.4));
+    R(7, 1, 1, 2, tc);
+    R(22, 2, 1, 2, tc);
+  }
+  if (r === 'legendary') {
+    R(13, 0, 2, 3, '#fff2b0');
+    R(12, 1, 4, 1, '#fff2b0');
+    R(3, 23, 22, 1, tc);
+  }
+  return (crArtURL[r] = c.toDataURL());
+}
+// Journal → Crates: what you have, what opens them and where more come from.
+function cratesTab() {
+  crState();
+  const all = cratesOpenable();
+  setTimeout(() => {
+    document.querySelectorAll('[data-crate]').forEach((b) => (b.onclick = () => crateInfo(b.dataset.crate)));
+    const oa = $('crAll');
+    if (oa) oa.onclick = openAllCrates;
+  }, 0);
+  const tile = (r) => {
+    const n = S.crates[r] || 0,
+      lock = r === 'street' && n && !S.keys;
+    return `<button class="crtile ${n ? '' : 'none'}" data-crate="${r}" style="--rc:${RAR[r].c}"><b>${RAR[r].n}</b><img alt="" src="${crateArt(r)}"><span class="crn">×${n}</span><small>${!n ? 'none yet' : lock ? 'needs a key' : 'ready to open'}</small></button>`;
+  };
+  return `<p class="k">Crates hold cash, trinkets, outfits and gear. Tap one to see what is inside and open it.</p>
+  <div class="crgrid">${CR_TYPES.map(tile).join('')}</div>
+  <p><button class="mini" id="crAll" ${all < 2 ? 'disabled' : ''}>Open all (${all})</button></p>
+  <div class="item"><div><b>Keys: ${S.keys}</b> <span class="k">· Street crates need a key. Every other crate opens free. Keys come from a big-score streak (2 days in a row), finishing a chapter, a perfect trivia night, the arcade prize counter, or Scrap at Logan's.</span></div></div>
+  <div class="item"><div><b>Scrap: ${S.scrap}</b> <span class="k">· anything you already own turns into Scrap. Spend it at Logan's Pawn.</span></div></div>
+  <div class="item"><div><b>Luck</b> <span class="k">· an Epic or better within ${Math.max(1, PITY_E - S.pity.e)} more crates, a Legendary within ${Math.max(1, PITY_L - S.pity.l)}.</span></div></div>
+  <div class="item"><div><b>Where crates come from</b> <span class="k">· the daily big score, medals (Achievements) and the arcade prize counter.</span></div></div>`;
 }
 function cratesHtml() {
   crState();

@@ -27,14 +27,14 @@ async def main():
         await ev(f"{g}.journal('story')"); await pg.wait_for_timeout(200)
         assert await ev("getComputedStyle(document.getElementById('navBar')).display")=='none'
         await ev(f"{g}.closeModal()")
-        # rewards pill when there's a crate, and it opens the achievements page
+        # rewards pill when there's a crate, and it opens the Crates tab
         await ev(f"{S}.crates={{common:1,rare:0,epic:0,legendary:0}};NAV.rwT=0"); await pg.wait_for_timeout(300)
         assert await ev("getComputedStyle(document.getElementById('navRw')).display")=='flex'
         await pg.click('#navRw'); await pg.wait_for_timeout(200)
-        assert 'Crates' in await pg.inner_text('#body')
+        assert 'Where crates come from' in await pg.inner_text('#body')
         # sidebar: groups, badges, the active tab
         assert await pg.locator('#foot .jr-g').count()==4
-        assert await pg.locator('#foot button.on', has_text='Achievements').count()==1
+        assert await pg.locator('#foot button.on', has_text='Crates').count()==1
         assert await pg.locator('#foot .jr-b.hot').count()>=1
         await pg.locator('#foot button',has_text='Skills').click(); await pg.wait_for_timeout(150)
         assert await pg.locator('#foot button.on', has_text='Skills').count()==1

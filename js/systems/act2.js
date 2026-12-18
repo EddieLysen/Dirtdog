@@ -130,7 +130,7 @@ function juniorFight(done) {
           diff: 0.42,
           leave: true,
           run: false,
-          line: '"Let\'s go, old man."',
+          line: '"Let\'s go, old man\u2061."',
         },
         (r) => {
           if (r !== 'win') {

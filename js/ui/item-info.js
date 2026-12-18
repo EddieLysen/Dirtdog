@@ -264,9 +264,10 @@ function nextNewCard() {
   el.innerHTML = `<div class="lbl" style="color:${I.cat[1]}">New ${I.cat[0].toLowerCase()}</div>${itemInfoHTML(id, 1)}<button id="ncx" title="Dismiss">×</button>`;
   el.style.display = 'block';
   $('ncx').onclick = () => {
+    popSeen();
     clearTimeout(el._t);
     nextNewCard();
   };
   clearTimeout(el._t);
-  el._t = setTimeout(nextNewCard, 7000);
+  el._t = setTimeout(nextNewCard, popLearning() ? POP_STAY : 7000);
 }

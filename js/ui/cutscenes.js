@@ -70,9 +70,9 @@ const CUTS = {
       ],
     },
     {
-      bg: [30, 21],
+      bg: [22, 12.5],
       night: 0.75,
-      cars: [{ x: 18, y: 22.2, to: [40, 22.2], c: '#1a1a22', t1: 5 }],
+      cars: [{ x: 8, y: 13, to: [33, 13], c: '#1a1a22', t1: 5 }],
       lines: [
         ['', 'A black car rolls down Fifth Street with its lights off, slowing at every corner.'],
         ['', 'Everybody on this street pays a man named Nicky Snorlax.'],
@@ -108,7 +108,7 @@ const CUTS = {
         ['Nathan', '"That is our house. The big one on the hill. You said. Remember? You said."'],
         [
           'Jenn',
-          '"He has been working on the windows all week." She does not say anything else. She does not have to.',
+          '"He has been working on the windows all week." She\u2063 does not say anything else. She\u2063 does not have to.',
         ],
         ['', 'You fold it once and put it in your jacket, on the side nothing else goes.'],
       ],
@@ -214,7 +214,7 @@ const CUTS = {
       ],
       lines: [
         ['', STORY[6].intro],
-        ['Nathan', '"Dad! You came! You actually came!"'],
+        ['Nathan', '"Dad\u2061! You came! You actually came!"'],
         ['Jenn', '"Whatever you\'ve been doing out there... it was for this, right? Then stay."'],
       ],
     },
@@ -386,7 +386,7 @@ function csPlay(id, done, replay) {
   S.cs[id] = true;
   CS = {
     id,
-    shots: CUTS[id](),
+    shots: CUTS[id]().map((sh) => (sh.lines ? { ...sh, lines: sh.lines.map((l) => [l[0], gx(l[1])]) } : sh)),
     si: -1,
     done,
     lt: performance.now(),
@@ -566,7 +566,8 @@ function csFrame(now) {
         ee = 1 - (1 - k) * (1 - k);
       const x = (c.x + (c.to[0] - c.x) * ee) * T,
         y = (c.y + (c.to[1] - c.y) * ee) * T;
-      ents.push({ y, f: () => drawAuto(g, x - ox, y - oy - 4, c.c, c.dir || 'side', c.face || 1) });
+      const car = typeof c.c === 'string' ? { col: c.c, shape: 'sedan' } : c.c;
+      ents.push({ y, f: () => drawAuto(g, x - ox, y - oy - 4, car, c.dir || 'side', c.face || 1) });
     }
     ents.sort((a, b) => a.y - b.y).forEach((o) => o.f());
     g.drawImage(canopy, ox, oy, CS_W, CS_H, 0, 0, CS_W, CS_H);

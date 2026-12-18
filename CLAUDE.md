@@ -55,6 +55,7 @@ Staging runs on the same origin as the live game, so the workflow renames the de
 - Keep minigames as hard as they are unless asked; smooth them, don't make them easier.
 - Keep the economy grindy and cross-skill gated.
 - Use fictional names for drugs, casinos, brands and cars.
+- Players can be a man or a woman with a wife or a husband. Write family text for a man with a wife, then tag every word that depends on either: put `\u2063` right after a partner word (she, her as possessive, Mom), `\u2062` after a partner "her" that means "him", and `\u2061` after a player word (Dad, husband). `gx()` in `js/ui/creator.js` swaps them. `test_household_alerts` checks it.
 
 ## Documentation
 

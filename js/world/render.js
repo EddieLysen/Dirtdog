@@ -522,6 +522,7 @@ function renderTown(dark) {
   drawPuffs(ox, oy, 1 / 60);
   drawCopCones(ox, oy);
   ents.sort((a, b) => a.y - b.y).forEach((e) => e.f());
+  fountainFx(vx, ox, oy, VW, VH);
   vx.drawImage(canopy, ox, oy, VW, VH, 0, 0, VW, VH);
   drawFestival(ox, oy);
   drawSeasonFX();
@@ -769,5 +770,37 @@ function render() {
     ctx.strokeText(htx, cv.width / 2, cv.height - 150);
     ctx.fillStyle = '#fff3d8';
     ctx.fillText(htx, cv.width / 2, cv.height - 150);
+  }
+}
+
+// Moving water on the park fountain: falling streams, a jet on top and ripples in the basin.
+function fountainFx(g, ox, oy, w, h) {
+  const x = FOUNT.x - ox,
+    y = FOUNT.y - oy;
+  if (x < -30 || y < -30 || x > w + 30 || y > h + 30) return;
+  const t = performance.now() / 1000;
+  const P = (px, py, pw, ph, col) => {
+    g.fillStyle = col;
+    g.fillRect(Math.round(x + px), Math.round(y + py), pw, ph);
+  };
+  // jet
+  const jh = 4 + Math.round(Math.sin(t * 5) * 1);
+  P(-1, -20 - jh, 2, jh, '#bfe2ff');
+  P(-1, -21 - jh, 1, 1, '#ffffff');
+  // streams off the bowl, each a dashed line sliding down
+  for (const sx of [-8, -5, 4, 7]) {
+    for (let k = 0; k < 4; k++) {
+      const fy = (((t * 14 + k * 4 + sx * 3) % 14) + 14) % 14;
+      P(sx, -11 + fy, 1, 2, k % 2 ? '#a8d4f4' : '#d8eeff');
+    }
+    // splash where it lands
+    if (Math.floor(t * 6 + sx) % 2) P(sx - 1, 4, 3, 1, '#e8f6ff');
+    else P(sx, 5, 1, 1, '#e8f6ff');
+  }
+  // ripples
+  for (let i = 0; i < 5; i++) {
+    const a = t * 0.9 + i * 1.3,
+      r = 0.45 + 0.4 * ((t * 0.5 + i * 0.37) % 1);
+    P(Math.cos(a) * 15 * r, 2 + Math.sin(a) * 7 * r, 2, 1, 'rgba(200,232,255,.7)');
   }
 }

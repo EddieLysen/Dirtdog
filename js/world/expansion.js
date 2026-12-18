@@ -538,7 +538,7 @@ function yachtMenu() {
           closeModal();
           openModal(
             'Sunset cruise',
-            `<p style="font-size:18px">The sun goes down orange over the water. Jenn kicks her shoes off and leans on the rail. For two hours, nobody calls you.</p><p class="k">Family bond +12.</p>`,
+            `<p style="font-size:18px">The sun goes down orange over the water. Jenn kicks her\u2063 shoes off and leans on the rail. For two hours, nobody calls you.</p><p class="k">Family bond +12.</p>`,
             [{ l: 'Back to shore', f: closeModal }],
           );
         },

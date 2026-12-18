@@ -93,6 +93,9 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | `laborDay` | number | The day you last worked day labor (Errands, once a day). `dlog.led` holds the day's ledger by source for the payday screen, and crew members carry `iou` (unpaid days in a row). |
 | `repCap` | object or null | Rep earned today from off-street sources (`{ day, fish, jobs, home, biz, cook }`), so each has a daily cap. |
 | `rest` | object or null | How you slept (`{ day, k: 'good' or 'bad' }`), set each morning from the family bond. Crew members also carry `fed` (the day they last got a meal). |
+| `sex` | string | `'m'` or `'f'`: whether you play a man or a woman. |
+| `mate` | object | Who is at home: `{ sex: 'f' wife or 'm' husband, look: husband design 0-2 }`. Story text is written for a man with a wife; gendered words are tagged in the source with invisible characters (`\u2061` player, `\u2063` partner, `\u2062` partner "her" as an object) and swapped by `gx()` in `js/ui/creator.js`. |
+| `popSeen` | number | How many banners and new-item cards you have dismissed. Under 10, alerts wait for Got it. Saves past day 2 without it load as 99. |
 | opening flags | in `flags` | `opPlant` (leftover plant picked), `op1`/`op2` (Rosa's and Dee's scenes, the day they played), `opFront` (day you fronted Dee, 0 once settled, -1 if refused), `opDinner`. New games start with `potsOwned: 3` and a plant with `left: true` in the third alley pot; harvesting it drops back to 2. |
 | `cserv` | object or null | Community service sentence: `{need, done, due, spots}` (trash piles in the Fifth Street park, by tile). |
 

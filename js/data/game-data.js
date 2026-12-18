@@ -1062,7 +1062,7 @@ const STORY = [
       },
       {
         t: "Somebody's asking",
-        d: 'Teal has news. Go see her.',
+        d: 'Teal has news. Go see him.',
         talk: 'teal',
         lines: [
           "Teal doesn't smile this time.",
@@ -1199,7 +1199,7 @@ const STORY = [
     steps: [
       {
         t: 'The talk',
-        d: "Jenn wants to talk. She's at home.",
+        d: "Jenn wants to talk. She\u2063's at home.",
         talk: 'jenn',
         lines: [
           'Jenn is sitting at the kitchen table with a cup of coffee that went cold an hour ago.',
