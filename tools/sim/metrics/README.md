@@ -20,7 +20,7 @@ harness's `ev()`.
   `__dev.exportState()` (load it with `__dev.importState`) and the last 500 events and bot actions.
 
 Hooked: `storyAdvance`, `led` (the day ledger), `pay`, `addItem`, `sell`, `bust0`, `courtCase`,
-`payFine`, `courtSkip`, `buyOne`, `regOverdose`, `toast` (raids), `update` and `endDay`. Fights,
+`payFine`, `courtSkip`, `buyOne`, `odEvent` (overdoses), `toast` (overnight raids on the vacant lot), `update` and `endDay`. Fights,
 overdoses, purchases and court results are also read from counter and possession changes, so a code
 path that skips the hooked function is still counted. `run.json` lists any hook that went missing.
 

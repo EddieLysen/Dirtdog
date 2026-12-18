@@ -131,14 +131,22 @@
     if (safe(() => countOwned(a[0]), 0) > owned) push('buy', { what: a[0], cost: r0(a[1]) });
     return r;
   });
-  wrap('regOverdose', (o, me, a) => {
-    push('overdose', { died: !!a[1], reg: true });
-    return o.apply(me, a);
+  // an overdose in front of you: died, saved with Narcan, or walked away from
+  wrap('odEvent', (o, me, a) => {
+    const d0 = S.stats.odDeaths || 0,
+      s0 = S.stats.odSaved || 0;
+    const r = o.apply(me, a);
+    push('overdose', {
+      product: a[1],
+      died: (S.stats.odDeaths || 0) > d0,
+      saved: (S.stats.odSaved || 0) > s0,
+    });
+    return r;
   });
   // raids and other bad news only show up as toasts
   wrap('toast', (o, me, a) => {
     const msg = String(a[0] || '');
-    if (/raid/i.test(msg)) push('raid', { msg: msg.slice(0, 160) });
+    if (/raided/i.test(msg)) push('raid', { msg: msg.slice(0, 160) });
     if (a[1] === 'bad') M.day.toastsBad++;
     return o.apply(me, a);
   });
@@ -146,8 +154,6 @@
   // Counters and possessions are diffed instead of hooked, so nothing is missed whichever
   // code path changed them. Cheap enough to run every few updates.
   const STATS = {
-    odDeaths: 'overdose',
-    odSaved: 'overdose',
     fightsWon: 'fight',
     fightsLost: 'fight',
     escapes: 'escape',
@@ -167,8 +173,7 @@
       for (const k in STATS)
         if (now.stats[k] > prev.stats[k]) {
           const t = STATS[k];
-          if (t === 'overdose') push('overdose', { died: k === 'odDeaths', saved: k === 'odSaved' });
-          else if (t === 'fight') push('fight', { won: k === 'fightsWon' });
+          if (t === 'fight') push('fight', { won: k === 'fightsWon' });
           else push(t, {});
         }
       for (const p of now.props)
