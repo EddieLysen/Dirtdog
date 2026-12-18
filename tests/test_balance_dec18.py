@@ -76,6 +76,10 @@ async def main():
         await ev("boardMenu()"); await pg.wait_for_timeout(300); t=(await pg.inner_text('#modal')).lower()
         assert '● active' in t and '✓ done' in t and '✕ failed' in t and 'too much heat' in t, t
         await pg.screenshot(path='board_states.png'); await ev(f"{g}.closeModal()")
+        # Jeret's Laundry keeps 6% (3% at Player 5), less than the casino
+        await ev(f"{S}.xp.player=0"); assert await ev("laundryFee()")==0.06 and await ev("laundryFee()<BAL.casinoFee")
+        await ev(f"{S}.props.laundry=true;{S}.laundry.dep=1000;{S}.clean=0"); await ev(f"{g}.endDay('shelter')"); await pg.wait_for_timeout(600)
+        assert await ev(f"{S}.clean")>=940 and await ev(f"{S}.laundry.dep")==0, await ev(f"{S}.clean")
         assert errs==[],errs
         print('ok'); await b.close()
 asyncio.run(main())
