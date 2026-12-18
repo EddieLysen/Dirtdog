@@ -281,10 +281,6 @@ function drawHUD() {
           : 'Head right. Stay out of the flashlights. Running is loud.',
       ) + q;
   {
-    const pr = packRow();
-    if (pr) q += row('Stash', '#4a8a3a', pr.t, pr.d);
-  }
-  {
     const sv = serviceRow();
     if (sv) q += row(sv.t, '#c03a3a', `${S.cserv.done}/${S.cserv.need} bags`, sv.d);
   }

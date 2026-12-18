@@ -167,7 +167,6 @@ function chestMenu(loc, title) {
         redraw();
       },
     },
-    { l: 'Pack for a run', f: packMenu },
     { l: 'Close', f: closeModal },
   ];
   openModal(title, html, btns);
