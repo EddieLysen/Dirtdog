@@ -17,7 +17,7 @@ const FAM_M = [
     lines: [
       'The sun drops into the water like a coin into a slot.',
       'Jenn leans on the railing. "Remember when we used to do this every Friday?"',
-      '"Let\'s do it every Friday again."',
+      '"Friday, then. You bring chairs."',
     ],
     rw: () => {
       loveUp(8);
@@ -64,7 +64,7 @@ const FAM_M = [
     at: [29, 46.5],
     lines: [
       'Nathan runs ahead to every gull on the railing. Every single one.',
-      "Jenn takes your hand. Nobody says anything for a while, and that's the good part.",
+      'Jenn takes your hand. Nobody says anything as far as the bait shack.',
     ],
     rw: () => {
       loveUp(7);

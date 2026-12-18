@@ -22,7 +22,11 @@ function update(dt) {
   if (S.min >= 24 * 60) S.min -= 24 * 60;
   if (Math.floor(S.min / 60) !== prevH) {
     S.heat = clamp(
-      S.heat - 0.6 * (hasT('t_ghost') ? 2 : 1) * (S.flags.ending === 'legit' ? 2 : 1) * (1 + trFx('heat')),
+      S.heat -
+        0.6 *
+          (hasT('t_ghost') ? 2 : 1) *
+          (S.flags.ending === 'legit' ? 2 : 1) *
+          (1 + trFx('heat') + wearFx('heat')),
       0,
       100,
     );
@@ -108,7 +112,7 @@ function update(dt) {
       S.wd = (S.wd || 0) + mv * (MV.run ? 0.8 : 1);
       S.moving = mv > 0.01;
       if (MV.run && S.moving) {
-        S.energy = Math.max(0, S.energy - restCost(dt * 0.5) * (1 - petFx('run')));
+        S.energy = Math.max(0, S.energy - restCost(dt * 0.5) * (1 - petFx('run')) * (1 - wearFx('run')));
         MV.dust -= dt;
         if (MV.dust <= 0) {
           MV.dust = 0.09;

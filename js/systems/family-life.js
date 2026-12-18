@@ -39,9 +39,9 @@ function flTruth() {
   return `<p>${
     first
       ? k >= 10
-        ? 'She\u2063 is quiet for a long time. "I knew. I think I always knew. You\'re trying to get out of it, right? Promise me you\'re trying."'
+        ? 'She\u2063 is quiet for a long time. "I knew. I do the laundry. Is there a day this stops? Not a speech. A day."'
         : k <= -10
-          ? 'She\u2063 sits on the edge of the bed. "I knew. I just didn\'t want it to be true." She\u2063 doesn\'t look at you the rest of the night.'
+          ? 'She\u2063 sits on the edge of the bed. "I knew. I was hoping to be wrong for once." She\u2063 sleeps facing the wall.'
           : 'She\u2063 cries a little, then gets angry, then just tired. "No more lies. If you\'re in it, I need to know when it gets bad."'
       : '"Thank you for telling me. I hate it. But thank you."'
   }</p><p class="k">${first ? 'Jenn knows now. Suspicion drops and rises half as fast from here on, but the bond takes a hit.' : 'Suspicion down.'}</p>`;
@@ -131,7 +131,7 @@ const FL_EVENTS = [
     miss: () => {
       loveUp(-10);
       S.fl.flags.missedPlay = true;
-      return 'You missed Nathan\'s play. Jenn: "He kept looking for you."';
+      return 'You missed Nathan\'s play. Jenn: "He watched the door."';
     },
   },
   {
@@ -213,7 +213,7 @@ const FL_EVENTS = [
           S.heat = clamp(S.heat + 6, 0, 100);
           flSus(6);
           S.fl.flags.scaredDad = true;
-          return "<p>You find the dad washing his truck. You don't raise your voice. You don't have to. Nobody at that school says anything about Nathan's dad\u2061 again.</p><p class=\"k\">Karma down, heat +6. Jenn hears about it. Suspicion up.</p>";
+          return '<p>You find the dad washing his truck. You hold the hose for him while you talk. Nobody at that school says anything about Nathan\'s dad\u2061 again.</p><p class="k">Karma down, heat +6. Jenn hears about it. Suspicion up.</p>';
         },
       },
     ],
@@ -346,7 +346,7 @@ const FL_EVENTS = [
         l: "Skip it, you're busy",
         f: () => {
           loveUp(-5);
-          return '<p>Jenn goes alone. She\u2063 doesn\'t bring it up at dinner, which is worse.</p><p class="k">Family bond down.</p>';
+          return '<p>Jenn goes alone. She\u2063 leaves the math worksheet on your pillow.</p><p class="k">Family bond down.</p>';
         },
       },
     ],
@@ -512,7 +512,7 @@ const FL_EVENTS = [
         f: () =>
           flLie(
             'Nathan goes back to his cereal. Jenn changes the channel.',
-            "Jenn looks at you over his head. She\u2063 doesn't say anything. She\u2063 doesn't have to.",
+            'Jenn looks at you over his head and turns the volume up one notch.',
           ),
       },
       {
@@ -714,7 +714,7 @@ const FL_EVENTS = [
         f: () => {
           S.fl.flags.missedPlay = false;
           loveUp(-4);
-          return '<p>"I don\'t want stuff." He keeps drawing. It\'s a picture of a man\u2061 in a car, driving away.</p><p class="k">Family bond down.</p>';
+          return '<p>"I have stuff." He keeps drawing. It is the bleachers. Billy\'s dad is in them, twice.</p><p class="k">Family bond down.</p>';
         },
       },
     ],
@@ -738,7 +738,7 @@ const FL_CONFRONT = {
       l: 'Lie your way out of it',
       f: () =>
         flLie(
-          '"...Okay. Okay. I\'m sorry. I\'ve just been so worried." She\u2063 hugs you and you feel terrible.',
+          '"...Okay. Okay. I\'m sorry. I\'ve just been so worried." She\u2063 hugs you. You watch the clock.',
           '"Stop. Just stop. I\'m not stupid." She\u2063 goes to bed. You sleep on the couch.',
         ),
     },
@@ -929,7 +929,7 @@ function flMorning() {
       () =>
         openModal(
           "Jenn took Nathan to her\u2063 mom's",
-          `<p>There's a note on the counter in Jenn's handwriting.</p><p style="font-size:18px">"I can't do this right now. We're at my mom's. Nathan thinks it's a vacation. Don't call for a few days. Figure out what you want."</p><p class="k">The house is empty until Day ${F.away}. Family bond down. ${F.left > 1 ? `This is time number ${F.left}.` : ''}</p>`,
+          `<p>There's a note on the counter in Jenn's handwriting.</p><p style="font-size:18px">"We're at my mom's. Nathan thinks it's a vacation. He packed his glove in case you come. Don't call for a few days."</p><p class="k">The house is empty until Day ${F.away}. Family bond down. ${F.left > 1 ? `This is time number ${F.left}.` : ''}</p>`,
           [closeBtn],
         ),
       1800,
@@ -942,7 +942,7 @@ function flMorning() {
       () =>
         openModal(
           'She\u2063 found it',
-          '<p>Jenn is holding a bag from the closet. "You swore on Nathan." She\u2063 doesn\'t yell. That\'s the worst part.</p><p class="k">You broke your promise. Suspicion way up.</p>',
+          '<p>Jenn is holding a bag from the closet. "You swore on Nathan." She\u2063 sets it on the counter and waits.</p><p class="k">You broke your promise. Suspicion way up.</p>',
           [closeBtn],
         ),
       1800,

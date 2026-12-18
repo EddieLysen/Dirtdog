@@ -42,8 +42,11 @@ const CUTS = {
       pan: [-2, 0],
       actors: [{ L: 'player', x: 3.2, y: 8.6, dir: 'down' }],
       lines: [
-        ['', 'You have slept in worse places. Not many.'],
-        ['', 'Forty dollars. Two seeds. A phone with a cracked screen and one photo on it.'],
+        ['', 'In February the cannery let you go. By April the rent had bounced twice.'],
+        [
+          '',
+          'Jenn said come back when you can carry your half. She\u2063 was not mean about it. That was worse.',
+        ],
       ],
     },
     {
@@ -68,8 +71,11 @@ const CUTS = {
       glow: true,
       actors: [{ L: 'jenn', x: 56, y: 38.6, dir: 'down' }],
       lines: [
-        ['', 'Six blocks south, a porch light is on. It has been on every night this month.'],
-        ['Jenn', '"Not tonight, baby. Go brush your teeth."'],
+        [
+          '',
+          'Six blocks south, the porch light is on. Dinner is at six and you are still welcome at it. Nathan made sure.',
+        ],
+        ['Jenn', '"Not tonight, baby. Tomorrow, maybe. Teeth."'],
         ['', 'She\u2063 sets a third plate anyway, then puts it back in the cupboard.'],
       ],
     },
@@ -89,10 +95,7 @@ const CUTS = {
       pan: [1, 0],
       actors: [{ L: 'player', x: 3.2, y: 8.6, to: [8.5, 8.8], dir: 'side', t1: 3 }],
       lines: [
-        [
-          '',
-          'Morning. Whoever slept here last left a plant in a cracked pot. It is ready, and he is not coming back for it.',
-        ],
+        ['', 'Morning. Forty dollars, two seeds, and a plant somebody left in a cracked pot. It is a start.'],
       ],
     },
     { card: ['DIRTDOGS', ''], dur: 2.6 },

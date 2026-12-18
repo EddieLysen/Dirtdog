@@ -65,24 +65,24 @@ function homeLines(who) {
   if (who === 'jenn') {
     if (heat)
       return pick([
-        '"You look wound up. Whatever it is, leave it at the door, okay?"',
-        '"Sit. Breathe. You\'re home now."',
+        '"Your jaw is doing the thing. Wash your hands, we are eating."',
+        '"Sit. Eat. Talk after."',
       ]);
     if (H.love >= 80)
       return pick([
-        '"We\'re proud of you. You know that, right?"',
+        '"He set your place. Two forks, no knife."',
         '"Nathan told his whole class his dad\u2061 is the best fisherman in Port Paloma."',
-        '"Whatever happens out there, this is where you come back to."',
+        '"You\'re early. I haven\'t even started the rice."',
       ]);
     if (H.love >= 40)
       return pick([
         '"Nathan\'s been waiting by the window since four."',
         '"I made extra. You never eat enough."',
-        '"Rent\'s covered this month. One day at a time."',
+        '"Rent\'s covered this month. I checked twice."',
       ]);
     return pick([
-      '"We miss you around here. He asks about you every night."',
-      '"Just come home for dinner sometimes. That\'s all I ask."',
+      '"He asks at bedtime. I say working. He says, still?"',
+      '"Dinner\'s at six. It has been at six for nine years."',
     ]);
   }
   return pick([
@@ -229,7 +229,7 @@ function epilogue() {
   if (performance.now() < devQuietUntil) return;
   openModal(
     'Dirtdogs',
-    `<p style="font-size:19px;line-height:1.55">A year ago you were sleeping behind a dumpster on Fifth Street.</p><p style="font-size:19px;line-height:1.55">Tonight Jenn is laughing in a kitchen with too many cabinets, and Nathan is in the yard trying to teach a sprinkler to play catch.</p><p style="font-size:19px;line-height:1.55">Whatever the city says about you, this is the part that counts.</p><p class="k">Story complete. Your family lives with you in the Hillcrest Mansion now. Keep playing as long as you like.</p>`,
+    `<p style="font-size:19px;line-height:1.55">A year ago you were sleeping behind a dumpster on Fifth Street.</p><p style="font-size:19px;line-height:1.55">Tonight Jenn is laughing in a kitchen with too many cabinets, and Nathan is in the yard trying to teach a sprinkler to play catch.</p><p style="font-size:19px;line-height:1.55">The drawing is on the new fridge. You are short thirty windows.</p><p class="k">Story complete. Your family lives with you in the Hillcrest Mansion now. Keep playing as long as you like.</p>`,
     [{ l: 'Home', f: closeModal }],
   );
 }

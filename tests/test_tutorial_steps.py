@@ -41,13 +41,13 @@ async def main():
         # a finished step moves the card on without another toast
         assert await ev(f"{G}.tut.i")>=1 and 'Tutorial:' not in await pg.inner_text('#toasts')
         # rewards: nothing but the job pays cash, each one is an item for the next step, and the cash total went down
-        d0=await ev(f"{G}.dirty"); inv0=await ev("['bag_kush','fert','drink'].map(x=>countItem(x))"); out=[]
+        d0=await ev(f"{G}.dirty"); inv0=await ev("['bag_kush','seed_kush'].map(x=>countItem(x))"); out=[]
         for i in range(4):
             out.append(await ev(f"(()=>{{const b={G}.dirty,r=STORY[0].steps[{i}].rw();return [r,{G}.dirty-b]}})()"))
         assert [o[1] for o in out]==[0,0,0,30], out
-        assert await ev("['bag_kush','fert','drink'].map(x=>countItem(x))")==[inv0[0]+1,inv0[1]+1,inv0[2]+1]
-        assert all(':' in o[0] for o in out) and 'sell' in out[0][0] and 'plant' in out[1][0] and 'Energy' in out[2][0] and 'seeds' in out[3][0], out
-        await ev(f"{G}.dirty={d0};{G}.rep-=5;removeItem('bag_kush',1);removeItem('fert',1);removeItem('drink',1)")
+        assert await ev("['bag_kush','seed_kush'].map(x=>countItem(x))")==[inv0[0]+1,inv0[1]+1]
+        assert all(':' in o[0] for o in out) and 'sell' in out[0][0] and 'seed' in out[1][0] and 'Energy' in out[2][0] and 'seeds' in out[3][0], out
+        await ev(f"{G}.dirty={d0};{G}.rep-=5;removeItem('bag_kush',1);removeItem('seed_kush',1)")
         print('step',await ev(f"JSON.stringify([{G}.tut,{G}.plants.alley.slice(0,2),{G}.hot,{G}.active.length,{G}.day])")); await pg.screenshot(path='u_t3.png')
         # plant both via direct state
         await ev(f"{G}.plants.alley[0]={{strain:'kush',days:0,w:false}};{G}.plants.alley[1]={{strain:'kush',days:0,w:false}};{G}.stats.planted=2"); await pg.wait_for_timeout(300)
@@ -80,8 +80,13 @@ async def main():
         print('done',await ev(f"JSON.stringify({G}.tut)"),await ev(f"{G}.dirty"))
         # finished: $30, and everything that was held back arrives
         assert not await ev(f"{G}.tut.on") and not await ev("tutQuiet()")
+        # ...one thing at a time: the screen first, the crate after 6 seconds, new-item cards after 12
         await pg.wait_for_timeout(1500)
-        assert await ev(f"{G}.crates.common")==1 and not await ev(f"{G}.flags.tutCrate") and await ev(f"({vis})('newcard')")
+        assert await ev(f"{G}.flags.tutCrate")=='common' and not await ev(f"({vis})('newcard')") and not await ev("document.body.classList.contains('tutq')")
+        await ev("tutEndAt=performance.now()-7000"); await pg.wait_for_timeout(700)
+        assert await ev(f"{G}.crates.common")==1 and not await ev(f"{G}.flags.tutCrate") and not await ev(f"({vis})('newcard')")
+        await ev("tutEndAt=performance.now()-13000"); await pg.wait_for_timeout(700)
+        assert await ev(f"({vis})('newcard')")
         assert 'big score' in (await pg.inner_text('#quests')).lower() and await ev(f"({vis})('goalPin')") and not await ev("document.body.classList.contains('tutq')")
         print('errs',errs); await b.close()
 asyncio.run(main())

@@ -26,13 +26,23 @@ function dinnerText() {
   );
 }
 // Hand over what was held back, once the tutorial is finished, skipped or left open past day 2.
+// They come back one at a time, not all at once: the screen first, the crate a few seconds later, then
+// any new-item cards.
+let tutEndAt = 0;
 function tutRelease() {
-  if (!S || tutQuiet()) return;
+  if (!S || tutQuiet()) {
+    tutEndAt = 0;
+    return;
+  }
+  const now = performance.now();
+  if (!tutEndAt) tutEndAt = now;
+  if (now - tutEndAt < 6000) return;
   if (S.flags.tutCrate) {
     const r = S.flags.tutCrate;
     delete S.flags.tutCrate;
     giveCrate(r, 'Big score done.');
   }
+  if (now - tutEndAt < 12000) return;
   if (typeof newQ !== 'undefined' && newQ.length && !newShowing) nextNewCard();
 }
 const tutBuyer = () => {
@@ -129,7 +139,8 @@ function tutTick() {
   const el = $('tut');
   const quiet = tutQuiet();
   if (document.body.classList.contains('tutq') !== quiet) document.body.classList.toggle('tutq', quiet);
-  if (!quiet) tutRelease();
+  if (quiet) tutEndAt = 0;
+  else tutRelease();
   if (!S.tut || !S.tut.on) {
     if (el.style.display !== 'none') el.style.display = 'none';
     return;

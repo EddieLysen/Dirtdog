@@ -122,12 +122,17 @@ function itemInfo(id) {
     case 'trinket': {
       const T = TRINKETS[id];
       I.what = T ? T.d : I.what;
-      I.help = 'Works while equipped. You have 3 trinket slots.';
+      I.help = `${T && T.rar ? `${RAR[T.rar].n} loot from crates. ` : ''}Works while equipped. You have 3 trinket slots.`;
       I.where = `Press C (wardrobe) to equip it.${T && T.src ? ` Source: ${T.src}.` : ''}${T && T.cred ? ` Sly sells these for ${T.cred} Cred.` : ''}`;
       break;
     }
     case 'wear':
       I.help =
+        (wearPerkTxt(id)
+          ? `${RAR[WEAR[id].crate].n} crate piece: ${wearPerkTxt(id)}, on top of its drip. `
+          : WEAR[id] && WEAR[id].crate
+            ? `${RAR[WEAR[id].crate].n} crate piece. `
+            : '') +
         'Changes your look and adds drip. 6+ drip gets you through the Hillcrest gate, and buyers there pay more to people who look the part.';
       I.where = "Press C (wardrobe) to wear it. Megan's and the Hillcrest Boutique sell more.";
       break;
