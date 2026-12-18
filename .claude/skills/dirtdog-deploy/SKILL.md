@@ -131,6 +131,9 @@ create and approve pull requests".
   (`gh workflow run deploy-pages.yml`). Every deploy publishes both `main` and `dev`.
 - **Roll back live:** revert the release merge on a branch and PR it into `main`
   (`git revert -m 1 <merge-sha>`), then bring the revert into `dev` too. Don't force-push `main`.
+- **/dev/ is a 404 but live works:** the last deploy published without staging. Its
+  "Stage dev site at /dev/" step shows as skipped when "Check for dev branch" couldn't reach
+  GitHub; that check now retries and fails the deploy instead. Redeploy (above) to bring /dev/ back.
 - **"Branch dev is not allowed to deploy to github-pages":** the repo setting in
   `docs/deploy-setup.md` step 2 is missing (repo admin only).
 - **Dev build fails with "still uses the live save key":** a storage key isn't written as
