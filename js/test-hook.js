@@ -343,6 +343,10 @@ window.__g = {
     closeModal();
     tblOpen('sl');
   },
+  casinoDL: () => {
+    closeModal();
+    tblOpen('dl');
+  },
   sideTalk,
   heistRun,
   pawnMenu,

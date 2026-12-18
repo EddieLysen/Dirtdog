@@ -121,6 +121,7 @@ $('helpX').onclick = () => {
     if (TB.kind === 'bj') bjClick(X, Y);
     else if (TB.kind === 'cr') crBet(X, Y, false);
     else if (TB.kind === 'sl') slClick(X, Y);
+    else if (TB.kind === 'dl') dlClick(X, Y);
     else rlPlace(X, Y, false);
   });
   c.addEventListener('contextmenu', (e) => {

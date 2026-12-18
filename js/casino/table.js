@@ -50,6 +50,7 @@ function tblOpen(kind) {
   if (kind === 'bj') bjInit();
   else if (kind === 'cr') crInit();
   else if (kind === 'sl') slInit();
+  else if (kind === 'dl') dlInit();
   else rlInit();
   tblBar();
   requestAnimationFrame(tblFrame);
@@ -71,6 +72,7 @@ function tblKey(e) {
   if (TB.kind === 'bj') bjKey(k);
   else if (TB.kind === 'cr') crKey(k);
   else if (TB.kind === 'sl') slKey(k);
+  else if (TB.kind === 'dl') dlKey(k);
   else rlKey(k);
 }
 function tblFrame(now) {
@@ -82,6 +84,7 @@ function tblFrame(now) {
   if (TB.kind === 'bj') bjDrawScene(x, now);
   else if (TB.kind === 'cr') crDrawScene(x, now);
   else if (TB.kind === 'sl') slDrawScene(x, now);
+  else if (TB.kind === 'dl') dlDrawScene(x, now);
   else rlDrawScene(x, now);
   requestAnimationFrame(tblFrame);
 }
@@ -94,7 +97,9 @@ function tblBar() {
         ? crBarHTML()
         : TB.kind === 'sl'
           ? slBarHTML()
-          : rlBarHTML();
+          : TB.kind === 'dl'
+            ? dlBarHTML()
+            : rlBarHTML();
   // Touch hides the key hints, so drop them before tw() turns them into words
   $('tblbar').innerHTML = tw(TOUCH ? tblTouchWords(b.html.replace(/<kbd>[^<]*<\/kbd>/g, '')) : b.html);
   $('tblbar')

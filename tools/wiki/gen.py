@@ -128,6 +128,7 @@ sec('casino', 'Tidewater Casino', 'Money', '''<div class="grid2">
 <div class="card"><div class="cb"><h3>Roulette</h3><p>American wheel (0 and 00). Straight ups, splits, streets, corners, six lines, dozens, columns and even-money bets. Table max $5,000.</p></div></div>
 <div class="card"><div class="cb"><h3>Crapless craps</h3><p>No craps on the come-out except 7 wins. Pass and come bets with up to 5× odds, place bets on every number, field, hardways, props. Fire Bet pays 24× / 249× / 999× for making 4 / 5 / 6 different points.</p></div></div>
 <div class="card"><div class="cb"><h3>Tidewater Riches slots</h3><p>5 reels, 20 lines, $1–$25 a line. Wilds on reels 2–4. 3+ stars: 10 free spins at 3×. Crowns pay anywhere: 3/4/5 crowns pay 10×/100×/2,000× your line bet. Five crowns at max bet win the progressive jackpot (starts at $25,000 and grows with every spin).</p></div></div>
+<div class="card"><div class="cb"><h3>Dirt Dog Link slots</h3><p>5 reels, 243 ways, $25–$500 a spin. Six or more golden paw coins start Hold &amp; Spin: coins lock, you get 3 respins and every new coin resets them to 3. Coins carry cash or the MINI (10× bet) and MINOR (25× bet) jackpots, and rarely the MAJOR. Fill all 15 spots for the GRAND. MAJOR and GRAND are progressives (start at $50,000 and $250,000 at max bet; smaller bets win their share). Three bowls on reels 2–4: 6 free games on richer reels.</p></div></div>
 </div><p class="k">Dirty chips wash into clean money at the cage (up to a limit). Player levels earn comps every morning.</p>''')
 
 # ---------- Challenges
