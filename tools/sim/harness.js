@@ -179,6 +179,9 @@ async function boot(o = {}) {
     w.addEventListener('load', () => res());
   });
   const ev = (src) => w.eval(src);
+  // Per-system random streams (weather, buyers, cops, loot, market, fishing, crime) where the game has them,
+  // so a change in one system does not reshuffle the others' rolls. Math.random stays seeded for the rest.
+  if (seed != null && typeof w.seedRng === 'function') w.seedRng(seed);
   if (!o.draw) for (const f of ['render', 'drawHUD', 'drawHotbar']) if (typeof w[f] === 'function') w[f] = () => {};
   const sim = {
     w,
