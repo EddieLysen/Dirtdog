@@ -114,6 +114,7 @@ function newState() {
     pin: null,
     bulk: null,
     beats: {},
+    prom: { cur: null, last: 0, kept: 0, broken: 0, mem: {} },
     biz: { wash: false, scanner: false, stall: false, stock: {}, fam: '', exp: null, expLast: 0 },
     caseFile: 0,
     cst: { active: null, st: {} },

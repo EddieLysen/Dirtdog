@@ -89,6 +89,7 @@ function journal(tab) {
     const F = S.family,
       H = S.home;
     html =
+      promLine() +
       `<p><b>Jenn and Nathan</b> <span class="k">· ${S.flags.movedIn ? 'living with you in the Hillcrest Mansion' : 'home, at the south end of Fifth Street'}</span></p><div class="lbl">Family bond</div>${bar(H.love, 'linear-gradient(#ffd27a,#e0903a)')}<p>Family dinners: ${H.dinners || 0}<br><span class="k">Dinner 5pm-9pm, catch every day, fishing every other day, little league Saturdays, beach Sundays. Staying away lowers the bond a little each day, and getting busted hurts it. Keepsakes at 50, 75 and 95: ${KEEPSAKES.map(([th, id]) => `${ITEMS[id].name}${H.got[id] ? ' ✓' : ''}`).join(', ')}.</span></p><hr style="border:0;border-top:2px dotted #c9a070;margin:12px 0">` +
       `<p><b>Jess and Mia</b> <span class="k">· outside her building, northeast Fifth Street</span></p><div class="lbl">Jess trusts you</div>${bar(F.rel, 'linear-gradient(#ff9ad8,#c84a9a)')}<p>Support: ${F.owed > 0 ? `<b style="color:var(--red)">${fmt(F.owed)} due Day ${F.due}</b>` : '<b style="color:var(--green)">paid up</b>'} · ${fmt(supportAmt())} a week (grows with your rank)<br>Payments made: ${F.paid || 0} · Times reported to police: ${F.strikes}</p><p class="k">Miss the due date and Jess calls the police: heat +25, a 10% late fee, and heat can't drop below 30 for 2 days. Pay on time and spend afternoons with Mia to build trust. At high trust, Mia gives you something special.</p>`;
   }

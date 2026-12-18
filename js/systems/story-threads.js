@@ -330,6 +330,11 @@ function beatDue() {
   );
 }
 function beatPlay(b, i = 0) {
+  // what they remember about your last promise comes first
+  if (i === 0 && !b.mem && b.who !== 'w') {
+    const m = promMemory(b.who);
+    if (m) b = { ...b, mem: true, pages: [m, ...b.pages] };
+  }
   const w = beatWho(b),
     last = i === b.pages.length - 1,
     pg = b.pages[i];

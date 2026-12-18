@@ -877,6 +877,8 @@ function endDay(where) {
       );
     }
   }
+  const hadOpener = !!(festToday() && festToday().n === 'Opening Day'),
+    wasAtOpener = !!S.flags['pitch' + S.day];
   S.day++;
   S.min = 6 * 60 + 30;
   S.heat = clamp(
@@ -927,6 +929,8 @@ function endDay(where) {
   bulkDay();
   caseDay();
   openingDay();
+  promDay(S.day);
+  festNight(hadOpener, wasAtOpener);
   bizDay();
   familyDay();
   homeDay();

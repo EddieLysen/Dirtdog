@@ -136,15 +136,14 @@ function update(dt) {
   const h = S.min / 60,
     evening = h >= 16 || h < 3;
   // day one always has a couple of buyers out, so the first sale isn't a long wait
-  const wantBuyers = Math.max(
-    (evening ? 4 : 1) + Math.min(4, rankIdx()),
-    S.day === 1 && stt('sold') < 3 ? 2 : 0,
-  );
+  const wantBuyers =
+    Math.max((evening ? 4 : 1) + Math.min(4, rankIdx()), S.day === 1 && stt('sold') < 3 ? 2 : 0) +
+    festCrowd().buyers;
   if (npcs.filter((n) => n.type === 'buyer').length < wantBuyers && rnd() < dt * 0.5) spawnBuyer();
   const cd = curDist();
-  const wantCops = Math.round(
-    (2 + Math.floor(S.heat / 25) + (evening ? 1 : 0)) * cd.cop * (S.taskforce >= S.day ? 2 : 1),
-  );
+  const wantCops =
+    Math.round((2 + Math.floor(S.heat / 25) + (evening ? 1 : 0)) * cd.cop * (S.taskforce >= S.day ? 2 : 1)) +
+    festCrowd().cops;
   npcs = npcs.filter(
     (n) =>
       n.type === 'contact' ||
@@ -158,7 +157,13 @@ function update(dt) {
   famTick(dt);
   petFollowTick(dt);
   petHomeTick(dt);
-  if (inTown && h >= 8 && h < 23 && npcs.filter((n) => n.type === 'civ').length < 3 && rnd() < dt * 0.3)
+  if (
+    inTown &&
+    h >= 8 &&
+    h < 23 &&
+    npcs.filter((n) => n.type === 'civ').length < 3 + festCrowd().civ &&
+    rnd() < dt * (festCrowd().civ ? 1.2 : 0.3)
+  )
     spawnCiv();
   for (const n of npcs) {
     if (n.type === 'kid') {
