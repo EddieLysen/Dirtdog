@@ -124,6 +124,7 @@ function newState() {
     drops: [],
     regText: {},
     karma: 0,
+    ddl: { major: 50000, grand: 250000 }, // Dirt Dog Link progressives, at max-bet size
     pets: [],
     petOut: -1,
     xp: { grow: 0, hustle: 0, player: 0, fish: 0, thief: 0, chem: 0 },

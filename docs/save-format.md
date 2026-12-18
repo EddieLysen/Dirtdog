@@ -119,6 +119,7 @@ get no default from `fromSave()`, so code reading them must handle them missing.
 | `tut` | Tutorial progress. |
 | `fishRec`, `fspots`, `fmkt`, `cpots`, `baitSel`, `frenzy` | Fishing records, today's fishing spots and fish market, crab pots, chosen bait, feeding frenzy. |
 | `pit`, `tav`, `tavE`, `lb`, `tickets`, `jp` | Act II pit rank, today's tavern visit and event, arcade leaderboard, arcade tickets, casino jackpot. |
+| `ddl` | Dirt Dog Link slot progressives: `major` and `grand` at max-bet size (a smaller bet pays its share). |
 | `paws`, `petWalk` | Pet events and today's pet walk. |
 | `pp`, `wary`, `taskforce`, `warrant`, `probation`, `heatFloor` | Today's pickpocket target, wary marks, police task force, warrant and probation end days, minimum heat. |
 | `labTier`, `mktEvents`, `restedFor` | Lab tier, today's market events, the day a well-rested bonus applies to. |

@@ -227,6 +227,12 @@
   --bulb: #ff8ad0;
   --glow: #ff4fae66;
 }
+#modal #body .ct-dl {
+  --felt: #6a3a14;
+  --rim: #e8963a;
+  --bulb: #ffd27a;
+  --glow: #ff9a3a66;
+}
 #modal #body .ct-cs {
   --felt: #1f5a62;
   --rim: #c8c8d8;

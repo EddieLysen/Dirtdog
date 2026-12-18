@@ -7,8 +7,8 @@ function wager(n) {
   gainXP('player', Math.max(1, Math.round(n / 25)));
 }
 // The casino menu is the floor seen from above: a gold-trimmed carpet with one card per table (picture,
-// short line, stakes), the cashier cage across the top with today's washing progress. Number keys 1-7
-// pick the cards in order (pressFoot counts .ct cards before the footer buttons), 8 leaves.
+// short line, stakes), the cashier cage across the top with today's washing progress. Number keys 1-8
+// pick the cards in order (pressFoot counts .ct cards before the footer buttons), 9 leaves.
 function casTile(o, acts, n) {
   acts.push(o.f || (() => {}));
   const num = n < 9 && !TOUCH ? `<kbd class="ct-k">${n + 1}</kbd>` : '';
@@ -67,6 +67,13 @@ function casinoMenu() {
       desc: 'Three reels. Max bet triples the diamond bonus.',
       stake: '$5 a coin',
       f: slView,
+    },
+    {
+      id: 'dl',
+      name: 'Dirt Dog Link',
+      desc: 'Six paw coins start Hold & Spin. Four jackpots.',
+      stake: `Grand ${fmt(Math.floor((S.ddl && S.ddl.grand) || 250000))}`,
+      f: play('dl'),
     },
     { id: 'pg', name: 'Pai Gow', desc: "The table's still under a cover.", stake: 'Opening soon', dis: true },
   ];
