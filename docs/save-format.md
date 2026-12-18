@@ -88,6 +88,7 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | `celLog` | array | Journal → Unlocks: the last 60 level-ups and medals, newest first: `{d, k ('lvl'/'ach'), kicker, title, sub, list, next, col, seen}`. |
 | `pin`, `bulk`, `bulkLast` | object or null, object or null, number | Pinned goal `{k ('prop'/'gear'/'car'), id, lv, ready}`; the open big order from a regular `{reg, item, n, pay, due}`; and the day the last one ended. `laundry.up` counts laundry upgrades bought (0–3). |
 | `beats`, `caseFile`, `cst` | object, number, object | Story threads: which one-off scenes have played (`id: day`), the watcher's case file 0–100, and contact stories `{active, st: {key: step}, day}`. |
+| `biz` | object | Late-chapter businesses: `{wash, scanner, stall, stock: {item: n}, fam (name or ''), exp: {item, n, pay, due} or null, expLast}`. |
 | `cserv` | object or null | Community service sentence: `{need, done, due, spots}` (trash piles in the Fifth Street park, by tile). |
 
 ### Markets and records

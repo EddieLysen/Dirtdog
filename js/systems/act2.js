@@ -263,7 +263,7 @@ function pitLadder() {
     prize = 200 * (r + 1);
   openModal(
     'The Pit',
-    `<p>Bass you can feel in your teeth. A ring of shipping pallets and a crowd waving cash.</p><p>Moose checks his clipboard. "You're rank ${r + 1} of ${PIT.length}. Tonight you get <b>${nm}</b>."</p><p class="k">Entry ${fmt(entry)}, purse ${fmt(prize)}. Win to climb the ladder. ${3 - S.pit.n} fights left tonight. Rank ${PIT.length} means you beat Moose himself.</p>`,
+    `<p>Bass you can feel in your teeth. A ring of shipping pallets and a crowd waving cash.</p><p>Moose checks his clipboard. "You're rank ${r + 1} of ${PIT.length}. Tonight you get <b>${nm}</b>, ${pitCard(r).nick}."</p>${r < PIT.length && pitCard(r).head ? `<p class="k"><b style="color:var(--amber)">Headliner.</b> Fights their own way. Watch for the signature move: <b>${pitCard(r).sig}</b>.</p>` : ''}<p class="k">Entry ${fmt(entry)}, purse ${fmt(prize)}. Win to climb the ladder. ${3 - S.pit.n} fights left tonight. Rank ${PIT.length} means you beat Moose himself.</p>`,
     [
       {
         l: `Fight ${nm} (${fmt(entry)})`,
@@ -275,11 +275,13 @@ function pitLadder() {
           fight(
             {
               name: nm,
-              look: randLook(false),
+              nick: pitCard(r).nick,
+              style: pitCard(r).style,
+              look: pitCard(r).look,
               diff: Math.min(0.62, 0.12 + r * 0.055),
               leave: false,
               run: false,
-              line: pick(['"You\'re gonna remember my name."', '"Ring the bell."', '"Nothing personal."']),
+              line: pitCard(r).line,
             },
             (res) => {
               if (res === 'win') {

@@ -23,6 +23,11 @@ const ER_LIST = [
     () => rideMenu(),
   ],
   ['Big order', 'When a regular texts a big order, see it and hand it over here.', () => bulkMenu()],
+  [
+    'Businesses',
+    'The car wash, scanner, Boardwalk stall, exports and the rest. One opens each late chapter.',
+    () => bizMenu(),
+  ],
   ['Crew jobs', 'Send your crew on a drop or have them bring product from a stash.', () => crewJobs()],
   ['Check the stash', 'What is in every stash, fridge and trunk, from anywhere.', () => stashView()],
 ];

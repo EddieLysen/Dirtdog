@@ -104,6 +104,7 @@ function newState() {
     pin: null,
     bulk: null,
     beats: {},
+    biz: { wash: false, scanner: false, stall: false, stock: {}, fam: '', exp: null, expLast: 0 },
     caseFile: 0,
     cst: { active: null, st: {} },
     bulkLast: 0,
