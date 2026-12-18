@@ -395,7 +395,7 @@ function raiseAlarm(heat, msg) {
   toast(msg, 'bad');
   const c = copNearPlayer(10);
   if (c) {
-    sfx('siren');
+    sfxAt('siren', c.x, c.y);
     c.chase = 6 * (hasT('t_pager') ? 0.8 : 1);
     c.spd = [50, 46, 42][S.gear.shoes || 0];
   } else if (S.heat > 55) {

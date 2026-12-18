@@ -122,7 +122,9 @@ function pmPage(page, acts) {
       <div class="pm-row"><div><b>Volume</b></div>${volCtlHTML()}</div>
       ${pmSeg(
         'Music',
-        AU.cur && SONGS[AU.cur] ? `Now playing: ${SONGS[AU.cur].n}` : 'Each district has its own theme',
+        AU.on && musicNowName() !== 'nothing'
+          ? `Now playing: ${musicNowName()}`
+          : 'Each district has its own mood',
         [
           [true, 'On'],
           [false, 'Off'],
@@ -151,7 +153,9 @@ function pmPage(page, acts) {
         },
         acts,
       )}
-      <div class="pm-row"><div><b>Effects volume</b></div>${vols('svol')}</div>`;
+      <div class="pm-row"><div><b>Effects volume</b></div>${vols('svol')}</div>
+      <div class="pm-row"><div><b>Ambience volume</b><small>Wind, the city, wildlife, distant sounds</small></div>${vols('avol')}</div>
+      <div class="pm-row"><div><b>Weather volume</b><small>Rain and thunder</small></div>${vols('wvol')}</div>`;
   }
   if (page === 'help') {
     const b = (t, d, f) => {
