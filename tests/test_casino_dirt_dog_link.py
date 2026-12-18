@@ -35,9 +35,52 @@ async def desktop(p):
     # MINI/MINOR are fixed multiples; MAJOR/GRAND pay the bet's share of the max-bet meter
     assert await ev("dlCoinAmt('minor',100,{})")==2500
     assert await ev("dlCoinAmt('major',100,{major:50000})")==10000
+    # a Hold & Spin that lands waits for the player's tap before it plays
+    await ev(f"{DL}.auto=true")
+    await ev(f"""(()=>{{const D={DL};const g=[['paw','paw','A'],['paw','K','Q'],['paw','J','T'],['paw','A','K'],['paw','Q','J']];
+      const v=g.map(c=>c.map(k=>k==='paw'?1:null));D.spin={{t0:0,g,vals:v,free:false,bet:25,stops:[0,0,0,0,0]}};dlResolve()}})()""")
+    assert await ev(f"{DL}.hs && {DL}.hs.go===false") and await ev(f"{DL}.auto")==False
+    await pg.wait_for_timeout(1600)
+    assert await ev(f"!{DL}.hs.spin && {DL}.hs.left===3"), 'bonus started on its own'
+    assert 'Start Hold & Spin' in await pg.inner_text('#tblbar')
+    await pg.screenshot(path='dl_hs_ready.png')
+    await pg.keyboard.press(' '); await pg.wait_for_timeout(200)
+    assert await ev(f"!!{DL}.hs.spin")
+    for _ in range(80):
+        if await ev(f"!{DL}.hs"): break
+        await pg.wait_for_timeout(500)
+    await pg.wait_for_timeout(3300)
+    # three bowls: free games wait for a tap, then play themselves
+    await ev(f"""(()=>{{const D={DL};const g=[['A','K','Q'],['bowl','K','Q'],['J','bowl','T'],['A','Q','bowl'],['K','J','T']];
+      D.spin={{t0:0,g,vals:g.map(c=>c.map(()=>null)),free:false,bet:25,stops:[0,0,0,0,0]}};dlResolve()}})()""")
+    assert await ev(f"{DL}.fsReady && {DL}.fs===6")
+    await pg.wait_for_timeout(1500)
+    assert await ev(f"{DL}.fs===6 && !{DL}.spin"), 'free games started on their own'
+    assert 'Start free games' in await pg.inner_text('#tblbar')
+    await pg.keyboard.press(' '); await pg.wait_for_timeout(200)
+    assert await ev(f"!{DL}.fsReady && {DL}.fs===5")
+    for _ in range(60):
+        if await ev(f"{DL}.fs===0 && !{DL}.spin && !{DL}.hs"): break
+        await pg.wait_for_timeout(500)
+    assert await ev(f"{DL}.fs===0")
+    await pg.wait_for_timeout(3000)
+    # auto spin is a switch: on until turned off
+    w0=await ev(f"{S}.today.wagered")
+    await pg.keyboard.press('a'); await pg.wait_for_timeout(5000)
+    assert await ev(f"{DL}.auto") or await ev(f"!!{DL}.hs || {DL}.fsReady || !!{DL}.celebrate")
+    assert await ev(f"{S}.today.wagered")-w0>=2*25
+    assert 'Auto: On' in await pg.inner_text('#tblbar') or not await ev(f"{DL}.auto")
+    await pg.keyboard.press('a'); await pg.wait_for_timeout(100)
+    assert await ev(f"{DL}.auto")==False
+    for _ in range(40):
+        if await ev(f"!{DL}.spin"): break
+        await pg.wait_for_timeout(250)
+    if await ev(f"!!{DL}.hs"): await ev(f"{DL}.hs.go=true;dlHsEnd()")
+    if await ev(f"{DL}.fsReady"): await ev(f"{DL}.fsReady=false;{DL}.fs=0;{DL}.fsTot=0")
+    await pg.wait_for_timeout(3300)
     # Hold & Spin with six coins: respins run on their own, then the coins pay
     await ev(f"""(()=>{{const D={DL};D.bi=0;const c=Array(15).fill(null);[0,2,4,7,9,13].forEach(i=>c[i]={{v:2}});
-      D.hs={{cells:c,left:3,bet:25,spin:null,free:false}};window._c0={S}.chips;dlHsSpin()}})()""")
+      D.hs={{cells:c,left:3,bet:25,spin:null,free:false,go:true}};window._c0={S}.chips;dlHsSpin()}})()""")
     await pg.wait_for_timeout(300)
     assert await ev(f"!!{DL}.hs.spin")
     await pg.screenshot(path='dl_hold_spin.png')
