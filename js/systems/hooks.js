@@ -471,6 +471,10 @@ function bsNewDay() {
 }
 function hookTick() {
   if (S) {
+    if (S.flags.drawing === 'owed') {
+      S.flags.drawing = '';
+      drawingGive();
+    }
     courtTick();
     serviceTick();
     flTick();

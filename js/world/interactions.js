@@ -246,6 +246,9 @@ function getInteractable() {
     if (d.chest)
       consider(d.chest.x * T + 8, d.chest.y * T + 18, 'Open chest', () => chestMenu(S.scene, 'Chest'), 16);
     if (d.tv) consider(d.tv.x * T + 11, d.tv.y * T + 18, 'Watch TV', tvMenu, 18);
+    if (drawingCanHang()) consider(15 * T + 16, 2 * T + 24, "Hang Nathan's drawing", drawingHang, 24);
+    else if (S.scene === 'mansion' && S.flags.drawing === 'framed')
+      consider(15 * T + 16, 2 * T + 24, "Look at Nathan's drawing", drawingLook, 24);
     if (d.register)
       consider(d.register.x * T + 16, d.register.y * T + 22, 'Use the register', laundryMenu, 22);
     for (const [pid, px_, py_] of peopleIn(S.scene))

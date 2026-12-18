@@ -217,6 +217,8 @@ function mergeDefaults(d, v) {
 }
 function fromSave(saved) {
   const s = newState();
+  // players who already sat down to the first dinner get Nathan's drawing as well
+  if (saved && saved.flags && saved.flags.opDinner && !saved.flags.drawing) saved.flags.drawing = 'owed';
   // someone already playing does not get the beginner pacing for alerts
   if (saved && saved.popSeen === undefined && (saved.day || 1) > 2) saved.popSeen = 99;
   if (saved && !saved.capsV && saved.xp) {

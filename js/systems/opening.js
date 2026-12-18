@@ -29,9 +29,9 @@ const OPENING = [
     tag: 'YOUR NEIGHBOR',
     title: "Earl's plant",
     pages: [
-      'A woman is watching you from the end of the alley with her arms folded. Gardening gloves. No smile.',
-      '"That was Earl\'s plant. Earl has been gone since March, so I suppose it is yours now."',
-      '"You water the plants like you\'re angry at them. Here." She hands you a bag of fertilizer. "Next time, put this in the pot before the seed. I am Rosa. Do not waste it."',
+      'A woman stands at the end of the alley, arms crossed, still wearing her gardening gloves.',
+      "\"That was Earl's. Haven't seen him since March, so I guess it's yours now.\"",
+      '"You water the plants like you\'re angry at them. Here." She hands you a bag of fertilizer. "Next time, put this in the pot before the seed. I\'m Rosa, by the way. Don\'t kill it."',
     ],
     done: () => {
       giveItem('fert', 1);
@@ -49,8 +49,8 @@ const OPENING = [
     tag: 'A DECISION',
     title: 'On credit',
     pages: [
-      'A kid about sixteen falls in beside you like you have known each other for years.',
-      '"I am Dee. I saw that sale. I got a guy who wants two bags, but I get paid Friday. Front me and you get double tomorrow. Swear on my bike."',
+      'A kid about sixteen walks up alongside you.',
+      '"Yo, I\'m Dee. Saw you back there. I got somebody who wants two bags. Front me and I\'ll pay you double tomorrow."',
     ],
     pick: [
       {
@@ -63,7 +63,7 @@ const OPENING = [
         f: () => {
           removeItem('bag_kush', 2);
           S.flags.opFront = S.day;
-          return '"Tomorrow. Right here." He is gone before you can ask where he lives.';
+          return '"Bet. Same spot tomorrow." He\'s already halfway down the block.';
         },
       },
       {
@@ -72,7 +72,7 @@ const OPENING = [
         f: () => {
           S.flags.opFront = -1;
           addRep(2);
-          return '"Cold." He grins anyway. "Okay. Okay. That is how a real one talks." Word gets around that you do not get played.';
+          return '"Damn, alright." He laughs. "Had to ask." Word gets around that you do not get played.';
         },
       },
     ],
@@ -142,6 +142,7 @@ function openingDay() {
 function openingDinner() {
   if (S.flags.opDinner) return;
   S.flags.opDinner = S.day;
+  drawingGive();
   // something to come back for
   setTimeout(
     () =>
@@ -154,4 +155,54 @@ function openingDinner() {
   );
   if (typeof navigator !== 'undefined' && navigator.webdriver && !window.__beatsOn) return;
   csWant('dinner1');
+}
+
+// ---- Nathan's drawing ----
+// S.flags.drawing: 'kept' (in your jacket) then 'framed' (over the fireplace at Hillcrest).
+function drawingGive() {
+  if (S.flags.drawing) return;
+  S.flags.drawing = 'kept';
+  giveItem('drawing', 1);
+  setTimeout(() => toast("Nathan's drawing is in your backpack. It is yours to keep.", 'lvl'), 2500);
+}
+const drawingCanHang = () => S.scene === 'mansion' && S.flags.drawing === 'kept';
+function drawingHang() {
+  S.flags.drawing = 'framed';
+  // wherever it ended up, it comes out of storage and goes on the wall
+  if (countItem('drawing')) removeItem('drawing', countItem('drawing'));
+  for (const k in S.chests)
+    (S.chests[k] || []).forEach((s, i) => s && s.id === 'drawing' && (S.chests[k][i] = null));
+  loveUp(10);
+  talk({
+    style: 'scene',
+    look: NATHAN,
+    name: 'Nathan',
+    tag: 'THE HOUSE ON THE HILL',
+    title: 'Over the fireplace',
+    text: `<p>The fold lines never came out. You frame it anyway and hang it over the fireplace.</p><p>Nathan checks it against the real house from the doorway. "I got the dog right." A pause. "We still need the pool."</p><p class="k">Family bond up.</p>`,
+    choices: [{ l: 'Get him a pool someday', f: closeModal }],
+  });
+}
+function drawingLook() {
+  toast("Nathan's drawing. Three of you, a dog, a huge house. He was right about most of it.");
+}
+// the frame on the wall (interior pixels)
+function drawingFrame(g, ox, oy) {
+  if (S.scene !== 'mansion' || S.flags.drawing !== 'framed') return;
+  const x = 15 * T + 8 - ox,
+    y = 2 * T - 30 - oy,
+    R = (a, b, w, h, c) => {
+      g.fillStyle = c;
+      g.fillRect(x + a, y + b, w, h);
+    };
+  R(0, 0, 16, 14, '#140c14');
+  R(1, 1, 14, 12, '#c9a54a');
+  R(2, 2, 12, 10, '#f3ead8');
+  R(3, 8, 10, 3, '#6ab04a'); // grass
+  R(6, 4, 6, 5, '#e86a5a'); // the house
+  R(7, 3, 4, 1, '#8a3a2a');
+  R(3, 6, 1, 3, '#3a4a8a'); // three of you
+  R(4, 7, 1, 2, '#c95a8a');
+  R(5, 8, 1, 1, '#3a8a5a');
+  R(12, 9, 2, 1, '#4aa0e0'); // the pool
 }

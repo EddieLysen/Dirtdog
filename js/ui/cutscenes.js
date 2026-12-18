@@ -116,15 +116,12 @@ const CUTS = {
         { L: 'player', x: 53.6, y: 38.7, dir: 'side' },
       ],
       lines: [
-        ['', 'Spaghetti. The good bowls. A third chair that has been waiting a while.'],
-        ['Nathan', '"I made you something. Do not look yet. Okay, look."'],
-        ['', 'It is a drawing. Three stick people and a dog in front of a house with about forty windows.'],
-        ['Nathan', '"That is our house. The big one on the hill. You said. Remember? You said."'],
-        [
-          'Jenn',
-          '"He has been working on the windows all week." She\u2063 does not say anything else. She\u2063 does not have to.',
-        ],
-        ['', 'You fold it once and put it in your jacket, on the side nothing else goes.'],
+        ['', 'Spaghetti. Garlic bread. Your usual seat at the table.'],
+        ['Nathan', '"Dad\u2061, close your eyes. Okay, open \'em."'],
+        ['', "It's a drawing of the three of you and a dog standing outside a huge house."],
+        ['Nathan', '"It\'s that house on the hill you always talk about. I added a pool."'],
+        ['Jenn', '"Apparently we\'re getting a pool now." She\u2063 smiles and passes you the bread.'],
+        ['', 'You fold the drawing and tuck it into your jacket.'],
       ],
     },
     { card: ['BUILD THE EMPIRE.', 'Just make it home for dinner.'], dur: 3.4 },
@@ -141,7 +138,7 @@ const CUTS = {
       ],
       lines: [
         ['', STORY[1].intro],
-        ['Lil Dee', '"You\'re that alley kid. Heard your stuff is clean. Heard you\'re hungry."'],
+        ['Lil Dee', '"Alley guy. My cousins say your bags weigh right. Nobody\'s do."'],
       ],
     },
   ],
@@ -174,10 +171,7 @@ const CUTS = {
       ],
       lines: [
         ['', STORY[3].intro],
-        [
-          'Captain Ines',
-          '"Everything that comes into this county comes through my cranes. Some of it can be yours."',
-        ],
+        ['Captain Ines', '"Forty ships a week come under my cranes. Not every box gets written down."'],
       ],
     },
   ],
@@ -194,7 +188,7 @@ const CUTS = {
       ],
       lines: [
         ['', STORY[4].intro],
-        ['', 'Out here the only law is a tired park ranger and the river.'],
+        ['', 'One ranger for the whole canyon. His truck needs a jump.'],
       ],
     },
   ],
@@ -228,8 +222,8 @@ const CUTS = {
       ],
       lines: [
         ['', STORY[6].intro],
-        ['Nathan', '"Dad\u2061! You came! You actually came!"'],
-        ['Jenn', '"Whatever you\'ve been doing out there... it was for this, right? Then stay."'],
+        ['Nathan', '"Dad\u2061! I lost a tooth! Look! Look!"'],
+        ['Jenn', '"Shoes off, I mopped. Your plate is in the oven. It is still warm."'],
       ],
     },
   ],
@@ -246,13 +240,13 @@ const CUTS = {
         ...(S.pets && S.pets.some((p) => p.kind === 'dog') ? [{ pet: true, x: 34.6, y: 46.9 }] : []),
       ],
       lines: [
-        ['', 'The money, the houses, the Tidewater, Nicky Snorlax. None of it is what you remember.'],
-        ['', 'You remember the pier, and Nathan yelling that he caught one.'],
+        ['', 'In ten years the Tidewater and Nicky Snorlax will be stories you tell wrong.'],
+        ['', 'The pier you get right. Nathan yelling that he caught one.'],
         ...(S.pets && S.pets.some((p) => p.kind === 'dog')
           ? [
               [
                 '',
-                `And ${S.pets.find((p) => p.kind === 'dog').name}, who found you in an alley with half a sandwich and never once left.`,
+                `And ${S.pets.find((p) => p.kind === 'dog').name}, one ear still down, asleep on your shoes.`,
               ],
             ]
           : []),
@@ -274,7 +268,7 @@ const CUTS = {
         ],
         lines: [
           ['Officer', '"Hands where I can see \'em! On the ground!"'],
-          ['', 'The cuffs are cold. The back seat smells like old coffee and bad decisions.'],
+          ['', 'The cuffs are cold. The back seat is hard plastic, hosed down this morning.'],
           ['', 'A court date is coming. Better call somebody.'],
         ],
       },
@@ -310,8 +304,8 @@ const CUTS = {
         actors: [{ L: 'player', x: x - 1.5, y, dir: 'side' }],
         cars: [{ c, x: x + 12, y: y + 1.4, to: [x + 1.5, y + 1.4], t1: 2.6, dir: 'side', face: -1 }],
         lines: [
-          ['', 'It rolls off the trailer like it owns the street.'],
-          ['', `The ${c.name}. A kid who slept in an alley is holding the keys.`],
+          ['', 'It backs off the trailer. The block goes quiet.'],
+          ['', `The ${c.name}. You check your pocket for the keys twice.`],
         ],
       },
     ];
@@ -359,7 +353,7 @@ const CUTS = {
           { L: LK.duke, x: 122.4, y: 25.2, dir: 'side', face: -1 },
         ],
         lines: [
-          ['Nicky Snorlax', '"Thirty years I built this town. You think you can just take it?"'],
+          ['Nicky Snorlax', '"Thirty years I ran this town. You had a pot and two seeds."'],
           [
             '',
             p === 'leak' || p === 'peace' || p === 'expose'

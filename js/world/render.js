@@ -616,6 +616,7 @@ function renderInterior(dark) {
   vx.fillStyle = '#1a1014';
   vx.fillRect(-ox - 4, -oy - 4, W + 8, H + 8);
   vx.drawImage(interiorCanvas[S.scene], -ox, -oy);
+  drawingFrame(vx, ox, oy);
   runCones(ox, oy);
   for (const w of d.win) {
     vx.fillStyle = `rgba(12,8,40,${dark * 0.9})`;
