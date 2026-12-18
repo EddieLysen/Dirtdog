@@ -16,6 +16,8 @@ python tools/playbot/playbot.py --until "Meet Dre" --seed 3
 python tools/playbot/playbot.py --json /tmp/run.json      # keep the rows
 ```
 
+Add `--ui` (and `--phone` for the 844x390 touch layout) to scan the main screens at each new step; flagged screens are saved to `tests/shots/playbot_*.png`. Open those images before calling anything a bug.
+
 Run two or three seeds before drawing a conclusion; one run is one sample. A page error makes it exit 1. `STUCK` means one step took more than `--stuck-days` days.
 
 ## Reading the result

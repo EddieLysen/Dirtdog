@@ -45,14 +45,35 @@ async def fish(pg, ev):
     return False
 
 
-async def play(days=30, seed=None, until=None, stuck_days=10, viewport=(1280, 760)):
+SCREENS = [('hud', None), ('backpack', 'i'), ('journal', 'j'), ('wardrobe', 'c'), ('map', 'm'), ('phone', 'p')]
+
+
+async def ui_pass(pg, ev, tag, shots):
+    """Open each main screen, scan it, and screenshot the ones with problems. Returns {screen: [issues]}."""
+    found = {}
+    for name, key in SCREENS:
+        await ev('closeModal()')
+        if key:
+            await pg.keyboard.press(key); await pg.wait_for_timeout(350)
+        bad = await ev('window.__ap.scan()')
+        if bad:
+            found[name] = bad
+            await pg.screenshot(path=os.path.join(shots, f'playbot_{tag}_{name}.png'))
+        if key:
+            await pg.keyboard.press('Escape'); await pg.wait_for_timeout(120)
+        await ev('closeModal()')
+    return found
+
+
+async def play(days=30, seed=None, until=None, stuck_days=10, viewport=(1280, 760), ui=False, touch=False):
     rows, errs = [], []
+    shots = os.path.join(HERE, '..', '..', 'tests', 'shots'); os.makedirs(shots, exist_ok=True)
     async with async_playwright() as p:
         b = await p.chromium.launch()
         pg = await b.new_page(viewport={'width': viewport[0], 'height': viewport[1]})
         pg.on('pageerror', lambda e: errs.append(str(e)))
         await setup(pg)
-        await pg.goto(GAME + '?dev=1'); await pg.wait_for_timeout(800)
+        await pg.goto(GAME + '?dev=1' + ('&touch=1' if touch else '')); await pg.wait_for_timeout(800)
         await pg.click('#btnNew'); await pg.wait_for_timeout(500)
         ev = lambda s: pg.evaluate('window.__devBridge(' + json.dumps(s) + ')')
         await pg.evaluate("[...document.querySelectorAll('#foot button')].find(b=>/know what/i.test(b.innerText))?.click()")
@@ -64,6 +85,8 @@ async def play(days=30, seed=None, until=None, stuck_days=10, viewport=(1280, 76
             r = await ev('window.__ap.day()')
             r['errors'] = len(errs)
             rows.append(r)
+            if ui and (r['step1'] != r['step0'] or len(rows) == 1):
+                r['ui'] = await ui_pass(pg, ev, f"d{r['d']}", shots)
             if r['step1'] == 'Gone fishing' and not await ev("stt('fished')"): await fish(pg, ev)
             same = same + 1 if r['step1'] == last else 0
             last = r['step1']
@@ -80,15 +103,20 @@ def main():
     ap.add_argument('--seed', type=int)
     ap.add_argument('--until', help='stop when this story step becomes current')
     ap.add_argument('--stuck-days', type=int, default=10, help='report STUCK after this many days on one step')
+    ap.add_argument('--ui', action='store_true', help='scan and screenshot every main screen at each new story step')
+    ap.add_argument('--phone', action='store_true', help='with --ui: 844x390 touch layout')
     ap.add_argument('--json', help='write the rows to this file')
     a = ap.parse_args()
-    rows, errs, log = asyncio.run(play(a.days, a.seed, a.until, a.stuck_days))
+    rows, errs, log = asyncio.run(play(a.days, a.seed, a.until, a.stuck_days, (844, 390) if a.phone else (1280, 760), a.ui, a.phone))
     print('day  step reached                    dirty  clean  heat  rep  sold')
     prev = None
     for r in rows:
         mark = '*' if r['step1'] != prev else ' '
         print(f"{r['d']:>3} {mark} {str(r['step1'])[:30]:<30} {r['dirty']:>6} {r['clean']:>6} {r['heat']:>5} {r['rep']:>4} {r['sold']:>4}")
         prev = r['step1']
+    for r in rows:
+        for scr, bad in (r.get('ui') or {}).items():
+            print(f"UI day {r['d']} {scr}: " + '; '.join(bad[:4]) + (f' (+{len(bad) - 4} more)' if len(bad) > 4 else ''))
     if rows and rows[-1].get('stuck'): print(f"STUCK on '{rows[-1]['step1']}' for {a.stuck_days}+ days")
     if errs: print('PAGE ERRORS:', *errs[:5], sep='\n  ')
     if a.json: json.dump({'rows': rows, 'errors': errs, 'log': log}, open(a.json, 'w'), indent=1)

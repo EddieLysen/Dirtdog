@@ -87,3 +87,45 @@ A.day=()=>{
   return rec;
 };
 })();
+
+// ---- UI scan: what looks wrong on the screen that is open right now ----
+(() => {
+  const A = window.__ap;
+  A.scan = () => {
+    const W = innerWidth,
+      H = innerHeight,
+      bad = [];
+    const name = (el) =>
+      el.tagName.toLowerCase() +
+      (el.id ? '#' + el.id : '') +
+      (typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/)[0] : '');
+    for (const el of document.querySelectorAll('body *')) {
+      if (el.closest('canvas, svg')) continue;
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) continue;
+      // anything inside a hidden ancestor reports a zero box, so skip empty boxes
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) continue;
+      if (el.closest('[aria-hidden="true"]')) continue;
+      if (r.right > W + 2 || r.left < -2 || r.bottom > H + 2 || r.top < -2) {
+        // a scrolling panel is allowed to be taller than the screen
+        let p = el.parentElement,
+          scrolls = false;
+        while (p && p !== document.body) {
+          const o = getComputedStyle(p).overflowY;
+          if (o === 'auto' || o === 'scroll' || getComputedStyle(p).overflow === 'hidden') scrolls = true;
+          p = p.parentElement;
+        }
+        if (!scrolls) bad.push(`off-screen ${name(el)} ${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.right)},${Math.round(r.bottom)}`);
+      }
+      if (
+        el.children.length === 0 &&
+        el.innerText &&
+        el.scrollWidth > el.clientWidth + 3 &&
+        cs.overflowX !== 'visible'
+      )
+        bad.push(`clipped-text ${name(el)} "${el.innerText.trim().slice(0, 30)}"`);
+    }
+    return [...new Set(bad)].slice(0, 15);
+  };
+})();

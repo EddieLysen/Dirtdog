@@ -8,9 +8,15 @@ python tools/playbot/playbot.py                     # 30 days from a new game
 python tools/playbot/playbot.py --days 60 --seed 3  # more days, fixed randomness
 python tools/playbot/playbot.py --until "Meet Dre"  # stop at a story step
 python tools/playbot/playbot.py --json out.json     # also save the day-by-day table
+python tools/playbot/playbot.py --ui                # also scan every main screen at each new story step
+python tools/playbot/playbot.py --ui --phone        # same at 844x390 with the touch layout
 ```
 
 It prints one row per day. A `*` marks the day a new story step became current. It exits non-zero on a page error and prints `STUCK` when one step takes more than `--stuck-days` days.
+
+## UI pass
+
+`--ui` opens the HUD, backpack, journal, wardrobe, map and phone at the first day and each new story step. It flags anything that sits off the screen (outside a scrolling panel) or has clipped text, prints `UI day N screen: ...` lines and saves a screenshot of each flagged screen to `tests/shots/playbot_dN_<screen>.png`. Look at those shots: the scan finds candidates, a person decides if it is a real problem. Known false alarm: none yet. It does not judge looks, colours or wording.
 
 ## How it works
 
@@ -24,7 +30,7 @@ It prints one row per day. A `*` marks the day a new story step became current. 
 - Laundering ("Wash it") calls the cage functions directly instead of playing a table.
 - Fishing is played for real, in `playbot.py`.
 - Only about a dozen story steps have handlers (chapters 1 and 2 up to "Vacant lot"). A step without one is reported as STUCK. To add one, put an `else if (st === 'Step name') ...` branch in `A.hooks` in `playbot.js`.
-- Animation, input feel and layout are not checked. The scripted checks in `tests/` and a person's eyes still cover those.
+- The UI pass finds overflow and clipping only. Animation, input feel and general look are not checked. The scripted checks in `tests/` and a person's eyes still cover those.
 - One run is one sample. Run a few seeds before drawing a conclusion.
 
 `tests/test_playbot_smoke.py` runs it for a few days so the bot keeps working as the game changes.
