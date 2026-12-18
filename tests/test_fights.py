@@ -71,7 +71,7 @@ async def main():
         # losing
         await ev(f"{P}.p.hp=1;{P}.p.act=null;{P}.p.stun=0;{P}.msgT=0"); await ev(tell('C')); await pg.wait_for_timeout(700)
         assert await ev(f"{P}.res")=='lose'
-        await pg.wait_for_timeout(1400); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(300)
+        await pg.wait_for_function('window.__g.PO&&window.__g.PO.over>1.25',timeout=8000); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(300)
         assert await ev("window.__res")=='lose'
         # running
         await ev(f"{S}.gear.shoes=2;"+start('Mugger',0.1,',rob:true')); await pg.click('#foot button >> nth=0'); await pg.wait_for_timeout(1500)

@@ -40,8 +40,8 @@
 }
 #brc {
   width: min(92vw, 960px);
-  image-rendering: pixelated;
   display: block;
+  border-radius: 10px;
 }
 
 /* touch button row for fights (.pob in js/systems/punchout.js) */

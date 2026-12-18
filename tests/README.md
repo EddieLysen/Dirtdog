@@ -20,7 +20,7 @@ Run them after every change. GitHub Actions also runs them on every pull request
 | Economy | `test_economy_balance` (product ladder per pot-day, 3x soft cap on stacked sale bonuses, wages, support, rent and board jobs growing with rank and chapter) |
 | Goals and orders | `test_goals_orders` (pinned goal chip, chapter payout, laundry upgrades, big orders from regulars) |
 | Fishing | `test_fishing_spots_sterling`, `test_fishing_crab_pots`, `test_fishing_difficulty_tiers` |
-| Casino, arcade, fights, money | `test_casino_blackjack_roulette`, `test_casino_craps_slots`, `test_casino_phone` (every table on a sideways iPhone SE and iPhone 13: controls fit, tap wording, hold to take a chip back, slide to aim a bet), `test_arcade`, `test_fights` (read-the-tell boxing: slips, ducks, blocks, counters, stars, knockdowns, styles), `test_stocks_news` |
+| Casino, arcade, fights, money | `test_casino_blackjack_roulette`, `test_casino_craps_slots`, `test_casino_phone` (every table on a sideways iPhone SE and iPhone 13: controls fit, tap wording, hold to take a chip back, slide to aim a bet), `test_arcade`, `test_fights` (smooth cartoon fighters; read-the-tell boxing: slips, ducks, blocks, counters, stars, knockdowns, styles), `test_stocks_news` |
 | World and presentation | `test_map_expansion`, `test_journal_tabs`, `test_journal_progress_tab`, `test_hud_toggles`, `test_render_perf_caches` (per-frame caches give the same output; no DOM rewrites while idle), `test_music_sound`, `test_title_volume_mute` (speaker mutes, slider, kept on reload, phone tap starts audio), `test_installable_app`, `test_pause_start_over`, `test_file_layout` (every `css/` and `js/` file is linked and deployed; no browser) |
 | Releases | `test_release_patch_notes` (generated patch notes match `CHANGELOG.md`; title screen and pause menu open them; deploy publishes them) |
 | Screenshot passes | `test_screens_*`: take screenshots and fail only on page errors |
@@ -36,4 +36,4 @@ Open `index.html?dev=1` (local file or localhost; a signed-in admin on `/dev/` g
 
 Fonts: the game loads Google Fonts. Set `FONTS_DIR` to a local `@fontsource` folder to serve them offline; otherwise the tests use fallback fonts, which is fine.
 
-Browser tests run with `navigator.webdriver` set, so fights resolve instantly (the old dice roll) unless a test sets `window.__brawlTest` (see `test_fights` (read-the-tell boxing: slips, ducks, blocks, counters, stars, knockdowns, styles)).
+Browser tests run with `navigator.webdriver` set, so fights resolve instantly (the old dice roll) unless a test sets `window.__brawlTest` (see `test_fights` (smooth cartoon fighters; read-the-tell boxing: slips, ducks, blocks, counters, stars, knockdowns, styles)).
