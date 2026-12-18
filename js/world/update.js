@@ -33,10 +33,14 @@ function update(dt) {
     maybeMugger();
     bedtimeWarn(Math.floor(S.min / 60));
   }
-  if (S.min >= 2 * 60 && S.min < 2 * 60 + 1 && !S._passed) {
+  // 2am ends the day. Anything between 2am and 6am counts, so a ride or a cook that jumps
+  // the clock past 2:00 can't skip it. Only a bed of your own (or the family home) is a real
+  // night; anywhere else you pass out and wake in the alley with lighter pockets.
+  if (S.min >= 2 * 60 && S.min < 6 * 60 && !S._passed) {
     S._passed = true;
     closeModal();
-    endDay(S.scene === 'town' ? 'passout' : S.scene);
+    const d = INTERIORS[S.scene];
+    endDay(S.scene !== 'town' && d && (d.bed || S.scene === 'home') ? S.scene : 'passout');
     return;
   }
   if (S.min >= 6 * 60) S._passed = false;

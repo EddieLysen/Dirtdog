@@ -59,6 +59,12 @@ function giveItem(id, n, where) {
       );
   }
 }
+// how many you have in the backpack and every chest
+function countOwned(id) {
+  let n = countItem(id);
+  for (const k in S.chests) n += countItem(id, S.chests[k], 36);
+  return n;
+}
 const held = () => S.inv[S.hot];
 const heldDef = () => (held() ? ITEMS[held().id] : null);
 const productTotal = () => PRODUCT_IDS.reduce((a, id) => a + countItem(id), 0);

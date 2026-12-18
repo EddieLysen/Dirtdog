@@ -169,12 +169,9 @@ function baseline(q) {
   };
   q.failed = false;
 }
+// every pot with something growing in it, wherever it is (alley, properties, the lot, the clearing, the farm)
 function allPots() {
-  const out = [];
-  for (let i = 0; i < S.potsOwned; i++) out.push(S.plants.alley[i]);
-  if (S.props.apt) out.push(...S.plants.apt);
-  if (S.props.wh) out.push(...S.plants.wh);
-  return out;
+  return Object.values(S.plants).flat();
 }
 function qProg(q) {
   const st = S.stats,
@@ -228,6 +225,9 @@ function completeQuest(q) {
   S.active = S.active.filter((a) => a !== q);
   toast(`QUEST DONE: ${q.title}. ${rewardStr(r)}, +${q.xp[1]} ${SKILLS[q.xp[0]].name} XP`, 'good');
 }
+// Minutes since 6am, so a deadline is still "passed" after midnight or after a jump of the clock
+const dayMin = (m) => (m - 360 + 1440) % 1440;
+const pastDue = (dl) => dayMin(S.min) >= dayMin(dl);
 function checkQuests() {
   for (const q of [...S.active]) {
     if (q.type === 'lowheat') {
@@ -238,7 +238,7 @@ function checkQuests() {
       }
       continue;
     }
-    if (q.dl && S.min >= q.dl && S.min < q.dl + 60) {
+    if (q.dl && pastDue(q.dl)) {
       S.active = S.active.filter((a) => a !== q);
       toast(`Quest failed: ${q.title}. Missed the deadline.`, 'bad');
       continue;
@@ -262,19 +262,23 @@ function boardMenu() {
   const PAP = ['#fff8dc', '#e2f2ff', '#ffe4ea', '#eaffdc', '#fff0c8', '#efe6ff'],
     PIN = ['#d8302a', '#2a7ae0', '#e0a020', '#3a9a3a'];
   const full = S.active.length >= 3;
+  // a note whose deadline has passed comes down
+  S.board = S.board.filter((q) => !(q.dl && pastDue(q.dl)));
   const notes = S.board
     .map((q, i) => {
       acts.push(() => {
+        // take it now; the 260ms tear is only the animation, so fast clicks can't take a note twice or a 4th quest
+        if (S.active.includes(q)) return;
         if (S.active.length >= 3) return toast('You can only juggle 3 quests at once.', 'bad');
+        baseline(q);
+        S.active.push(q);
+        S.board = S.board.filter((x) => x !== q);
+        toast('Quest accepted: ' + q.title, 'good');
         const el = document.querySelector(`.qnote[data-a="${i}"]`);
         if (el) el.classList.add('torn');
         setTimeout(() => {
-          baseline(q);
-          S.active.push(q);
-          S.board = S.board.filter((x) => x !== q);
-          toast('Quest accepted: ' + q.title, 'good');
           typeof sfx === 'function' && sfx('paper');
-          boardMenu();
+          if (modalOpen && $('mt').textContent === 'Quest board') boardMenu();
         }, 260);
       });
       const rot = (((i * 37) % 7) - 3) * 0.9;

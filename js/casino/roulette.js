@@ -264,7 +264,7 @@ function rlResolve() {
   for (const b of Object.values(RL.bets)) if (b.nums.includes(res)) ret += b.amt * (b.pay + 1);
   S.chips += ret;
   if (ret > tot) S.stats.chipsWon += ret - tot;
-  if (ret >= tot * 20) S.stats.jackpots++;
+  if (ret >= tot * 25) S.stats.jackpots++; // the board's "big win": 25x your bet or more
   const net = ret - tot;
   RL.sess += net;
   if (net > 0) {
