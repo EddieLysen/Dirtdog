@@ -135,7 +135,7 @@ function journal(tab) {
         .map((k) => {
           const t = TRINKETS[k],
             own = hasT(k) || countItem(k) > 0;
-          return `<div class="item" style="${own ? '' : 'opacity:.6'}"><img class="ic" src="${icon(k)}" alt=""><div><b>${t.name}</b> ${hasT(k) ? '<span class="up">EQUIPPED</span>' : own ? '<span class="up">OWNED</span>' : ''}<br><span class="k">${t.d} · ${t.src}</span></div></div>`;
+          return `<div class="item" style="${own ? '' : 'opacity:.6'}"><img class="ic" src="${icon(k)}" alt=""><div><b>${t.name}</b> ${hasT(k) ? '<span class="up">EQUIPPED</span>' : own ? '<span class="up">OWNED</span>' : ''}<br><span class="k">${t.d} · ${t.rar ? `<b style="color:${RAR[t.rar].c}">${t.src}</b>` : t.src}</span></div></div>`;
         })
         .join('');
   if (tab === 'props')
