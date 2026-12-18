@@ -44,6 +44,8 @@ Each row also records net worth, the day's revenue and expenses (from the game's
 - After the "Wash it" step, personas that pay support also launder up to $1,000 every other day through the same cage shortcut. A step without one is reported as STUCK. To add one, put an `else if (st === 'Step name') ...` branch in `A.hooks` in `playbot.js`.
 - The UI pass finds overflow and clipping only. Animation, input feel and general look are not checked. The scripted checks in `tests/` and a person's eyes still cover those.
 - One run is one sample. Run a few seeds before drawing a conclusion.
+- During "Rough trade" the bot sells up to 20 heat past its persona's limit, since the step is selling. It fires a runner who has had nothing to sell for two days.
+- The `exp` column includes the overnight charges (crew wages, court debt, rent) that `endDay()` books, shown on their own as `night` in the JSON.
 
 `tests/test_playbot_smoke.py` runs it for a few days so the bot keeps working as the game changes.
 
