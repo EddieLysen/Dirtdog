@@ -76,9 +76,11 @@ function update(dt) {
     const base = driving
       ? 62 * myCar().spd * 1.45
       : 62 * (S.energy < 15 ? 0.6 : 1) * [1, 1.25, 1.45][S.gear.shoes || 0] * (MV.run ? 1.6 : 1) * runSpeed();
+    // Keys give full speed in any direction; the touch stick can ask for less
     const l = Math.hypot(dx, dy) || 1,
-      tvx = (dx / l) * base,
-      tvy = (dy / l) * base,
+      pace = Math.min(1, l),
+      tvx = (dx / l) * base * pace,
+      tvy = (dy / l) * base * pace,
       acc = dx || dy ? (driving ? 6 : 16) : driving ? 5 : 22;
     MV.vx += (tvx - MV.vx) * Math.min(1, dt * acc);
     MV.vy += (tvy - MV.vy) * Math.min(1, dt * acc);

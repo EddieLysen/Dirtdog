@@ -103,21 +103,26 @@ function boutiqueMenu() {
         cost: TRINKETS[k].cost,
       })),
     );
-  const rows = items
-    .map((it) => {
-      acts.push(() => {
+  const rows = shopGrid(
+    items.map((it) => ({
+      id: it.id,
+      name: it.name,
+      desc: it.d,
+      price: it.cost,
+      clean: true,
+      f: () => {
         if (S.clean < it.cost) return;
         if (addItem(it.id, 1) > 0) return toast('Backpack full.', 'bad');
         S.clean -= it.cost;
         toast('Bought ' + it.name, 'good');
         boutiqueMenu();
-      });
-      return `<div class="item"><img class="ic" src="${icon(it.id)}" alt=""><div><b>${it.name}</b><br><span class="k">${it.d}</span></div><button class="mini" data-a="${acts.length - 1}" ${S.clean < it.cost ? 'disabled' : ''}>${fmt(it.cost)}</button></div>`;
-    })
-    .join('');
+      },
+    })),
+    acts,
+  );
   openModal(
     'Hillcrest Boutique',
-    `<p>"We accept clean money only. Naturally."</p><p class="k">Clean cash ${fmt(S.clean)}. Drip from your outfit and watches raises what buyers pay.</p>${rows}`,
+    `<p>"We accept clean money only. Naturally."</p>${shopWallet(true)}<p class="k">Drip from your outfit and watches raises what buyers pay.</p>${rows}`,
     [closeBtn],
     acts,
   );
@@ -175,97 +180,118 @@ function propMenu(id) {
   );
 }
 function booneMenu() {
-  const items = [
-    { l: `Narcan ${fmt(40)}`, c: 40, id: 'narcan', lock: !unl('white') },
-    { l: `Test strips ${fmt(5)}`, c: 5, id: 'strips', lock: !unl('white') },
-    { l: `Bug spray ${fmt(12)}`, c: 12, id: 'spray', lock: !unl('glue') },
-    ...SKEYS.map((k) => ({
-      l: `${STRAINS[k].name} seeds ${fmt(Math.round(STRAINS[k].seed * seedMult()))}`,
-      c: Math.round(STRAINS[k].seed * seedMult()),
-      id: 'seed_' + k,
-      lock: !strainOK(k),
-    })),
-    { l: `Fertilizer ${fmt(25)}`, c: 25, id: 'fert' },
-    ...(sq('fair').st === 2 && !countItem('poster')
-      ? [{ l: `Poster kit ${fmt(20)}`, c: 20, id: 'poster' }]
-      : []),
-    { l: `Groceries ${fmt(8)}`, c: 8, id: 'groceries' },
-    { l: `Pet food ${fmt(4)}`, c: 4, id: 'petfood' },
-    { l: `Energy drink ${fmt(8)}`, c: 8, id: 'drink' },
-    { l: `Flower pot ${fmt(50)}`, c: 50, pot: true, lock: S.potsOwned >= S.potsMax },
-  ];
-  openModal(
-    "Boone's Corner Store",
-    `<p>"Cash only. I don't ask, you don't tell."</p>
-  <p class="k">Pays with dirty cash first. Alley pots ${S.potsOwned}/${S.potsMax}.<br>New strains unlock as the story moves on. Seeds are ${lvl('grow') >= 7 ? '20% off (Grower Lv7)' : 'full price'}.</p>`,
+  // One purchase: pay, add to the backpack, refresh the menu
+  const buy = (id, c) => () => {
+    if (addItem(id, 1) > 0) toast('Backpack full.', 'bad');
+    else if (!pay(c)) removeItem(id, 1);
+    else toast('Bought ' + ITEMS[id].name);
+    booneMenu();
+  };
+  const card = (id, c, lockIf, lockTxt) => ({
+    id,
+    price: c,
+    lock: lockIf ? lockTxt || 'Later in the story' : '',
+    f: buy(id, c),
+  });
+  const seeds = SKEYS.map((k) => {
+    const c = Math.round(STRAINS[k].seed * seedMult());
+    return card('seed_' + k, c, !strainOK(k));
+  });
+  const acts = [];
+  const grid = shopGrid(
     [
-      ...items.map((it) => ({
-        l: it.l + (it.lock ? ' (locked)' : ''),
-        dis: it.lock || S.dirty + S.clean < it.c,
+      { h: 'Grow' },
+      ...seeds,
+      card('fert', 25),
+      card('spray', 12, !unl('glue')),
+      {
+        name: 'Flower pot',
+        desc: `Another pot in the alley. You have ${S.potsOwned} of ${S.potsMax}.`,
+        icon: potIcon(),
+        price: 50,
+        owned: S.potsOwned >= S.potsMax ? 'Alley full' : '',
         f: () => {
-          if (it.pot) {
-            if (pay(it.c)) {
-              S.potsOwned++;
-              toast('New pot set up in the alley');
-            }
-          } else {
-            if (addItem(it.id, 1) > 0) {
-              toast('Backpack full.', 'bad');
-            } else if (!pay(it.c)) {
-              removeItem(it.id, 1);
-            } else toast('Bought ' + ITEMS[it.id].name);
+          if (pay(50)) {
+            S.potsOwned++;
+            toast('New pot set up in the alley');
           }
           booneMenu();
         },
-      })),
-      closeBtn,
+      },
+      { h: 'Everyday' },
+      card('groceries', 8),
+      card('drink', 8),
+      card('petfood', 4),
+      ...(sq('fair').st === 2 && !countItem('poster') ? [card('poster', 20)] : []),
+      { h: 'Behind the counter' },
+      card('narcan', 40, !unl('white')),
+      card('strips', 5, !unl('white')),
     ],
+    acts,
+  );
+  openModal(
+    "Boone's Corner Store",
+    `<p>"Cash only. I don't ask, you don't tell."</p>${shopWallet()}
+  <p class="k">Pays with dirty cash first. New strains unlock as the story moves on. Seeds are ${lvl('grow') >= 7 ? '20% off (Grower Lv7)' : 'full price'}.</p>${grid}`,
+    [closeBtn],
+    acts,
   );
 }
 function pawnMenu() {
   const acts = [];
-  const rows = GEAR.map((g) => {
+  const again = () => pawnMenu();
+  const gear = GEAR.map((g) => {
     const own = S.gear[g.id] >= g.lv,
       prev = S.gear[g.id] >= g.lv - 1,
       reqOK = !g.req || lvl(g.req[0]) >= g.req[1];
-    let btn;
-    if (own) btn = '<span class="up">OWNED</span>';
-    else {
-      acts.push(() => {
+    return {
+      name: g.name,
+      desc: g.d,
+      icon: gearIcon(g.id),
+      price: g.cost,
+      owned: own,
+      lock: !prev ? 'Needs the one before' : !reqOK ? `Needs ${SKILLS[g.req[0]].name} Lv${g.req[1]}` : '',
+      f: () => {
         if (pay(g.cost)) {
           S.gear[g.id] = g.lv;
           toast('Got the ' + g.name + '!', 'good');
         }
         pawnMenu();
-      });
-      btn = `<button class="mini" data-a="${acts.length - 1}" ${!prev || !reqOK || S.dirty + S.clean < g.cost ? 'disabled' : ''}>${fmt(g.cost)}</button>`;
-    }
-    return `<div class="item"><div><b>${g.name}</b><br><span class="k">${g.d}${g.req ? ` Needs ${SKILLS[g.req[0]].name} Lv${g.req[1]}.` : ''}${!prev ? ' Needs the previous upgrade.' : ''}</span></div>${btn}</div>`;
-  }).join('');
-  const again = () => pawnMenu();
-  let more =
-    (sq('pete').st === 1
-      ? '<p style="margin-top:14px"><b>For Sterling</b></p>' + shopRow('parts', 600, acts, again)
-      : '') +
-    '<p style="margin-top:14px"><b>Self defense & hardware</b></p>' +
+      },
+    };
+  });
+  const tool = (id, price) => ({
+    id,
+    price,
+    noHave: true,
+    owned: countItem(id) > 0,
+    f: () => buyOne(id, price, 0, again),
+  });
+  const grid = shopGrid(
     [
-      ['w_knucks', 80],
-      ['w_bat', 120],
-      ['w_taser', 300],
-      ['crowbar', 60],
-    ]
-      .map(([id, c]) => shopRow(id, c, acts, again))
-      .join('');
+      { h: 'Upgrades' },
+      ...gear,
+      ...(sq('pete').st === 1 ? [{ h: 'For Sterling' }, tool('parts', 600)] : []),
+      { h: 'Self defense & hardware' },
+      ...[
+        ['w_knucks', 80],
+        ['w_bat', 120],
+        ['w_taser', 300],
+        ['crowbar', 60],
+      ].map(([id, c]) => tool(id, c)),
+    ],
+    acts,
+  );
   const fv = fenceValue();
   acts.push(() => {
     sellLoot(0.4, true, 'Logan');
     pawnMenu();
   });
-  more += `<div class="item"><div><b>Sell "secondhand" goods</b><br><span class="k">Logan pays 40% of value, in clean money, and doesn't ask. Sly pays 70% in dirty cash.</span></div><button class="mini" data-a="${acts.length - 1}" ${fv ? '' : 'disabled'}>${fmt(Math.round(fv * 0.4))}</button></div>`;
+  const sell = `<div class="shop-h">Sell</div><div class="item"><div><b>Sell "secondhand" goods</b><br><span class="k">Logan pays 40% of value, in clean money, and doesn't ask. Sly pays 70% in dirty cash.</span></div><button class="mini" data-a="${acts.length - 1}" ${fv ? '' : 'disabled'}>${fmt(Math.round(fv * 0.4))}</button></div>`;
   openModal(
     "Logan's Pawn & Hardware",
-    `<p>"Everything's secondhand. Nothing's stolen. Officially."</p>${rows}${more}`,
-    [{ l: 'Furniture floor', f: furnMenu }, closeBtn],
+    `<p>"Everything's secondhand. Nothing's stolen. Officially."</p>${shopWallet()}${grid}${sell}`,
+    [{ l: 'Furniture floor', f: furnMenu }, { l: `Scrap trade (${S.scrap || 0})`, f: scrapMenu }, closeBtn],
     acts,
   );
 }
@@ -323,54 +349,6 @@ function peteMenu() {
       },
     },
     {
-      l: 'Bamboo rod $25',
-      dis: countItem('rod') > 0 || S.dirty + S.clean < 25,
-      f: () => {
-        if (addItem('rod', 1) > 0) return toast('Backpack full.', 'bad');
-        pay(25);
-        toast('Got a fishing rod!', 'good');
-        peteMenu();
-      },
-    },
-    {
-      l: 'Fiberglass rod $350',
-      dis: S.gear.rod > 0 || lvl('fish') < 2 || S.dirty + S.clean < 350,
-      f: () => {
-        pay(350);
-        S.gear.rod = 1;
-        if (!countItem('rod')) addItem('rod', 1);
-        toast('Fiberglass rod! Now you can hook ★4 fish.', 'good');
-        peteMenu();
-      },
-    },
-    {
-      l: 'Worms ×10 $15',
-      dis: S.dirty + S.clean < 15,
-      f: () => {
-        if (addItem('bait', 10) > 0) return toast('Backpack full.', 'bad');
-        pay(15);
-        peteMenu();
-      },
-    },
-    {
-      l: 'Shrimp ×10 $35',
-      dis: S.dirty + S.clean < 35,
-      f: () => {
-        if (addItem('bait_shrimp', 10) > 0) return toast('Backpack full.', 'bad');
-        pay(35);
-        peteMenu();
-      },
-    },
-    {
-      l: lvl('fish') < 3 ? 'Squid ×10 (Angler 3)' : 'Squid ×10 $70',
-      dis: lvl('fish') < 3 || S.dirty + S.clean < 70,
-      f: () => {
-        if (addItem('bait_squid', 10) > 0) return toast('Backpack full.', 'bad');
-        pay(70);
-        peteMenu();
-      },
-    },
-    {
       l: `On the hook: ${(BAITS.find((b) => b[0] === (S.baitSel || 'bait')) || BAITS[0])[1]}`,
       f: () => {
         const i = BAITS.findIndex((b) => b[0] === (S.baitSel || 'bait'));
@@ -378,28 +356,75 @@ function peteMenu() {
         peteMenu();
       },
     },
-    {
-      l: lvl('fish') < 2 ? 'Crab pot (Angler 2)' : 'Crab pot $120',
-      dis: lvl('fish') < 2 || S.dirty + S.clean < 120,
-      f: () => {
-        if (addItem('crabpot', 1) > 0) return toast('Backpack full.', 'bad');
-        pay(120);
-        toast('Hold it by the water and press E to drop it.', 'good');
-        peteMenu();
-      },
-    },
-    {
-      l: S.gear.rod >= 4 ? 'Tournament Pro (owned)' : `Tournament Pro rod $6,000`,
-      dis: S.gear.rod >= 4 || lvl('fish') < 8 || !crossOK(RODS[4].cross) || S.dirty + S.clean < 6000,
-      f: () => {
-        pay(6000);
-        S.gear.rod = 4;
-        if (!countItem('rod')) addItem('rod', 1);
-        toast('Tournament Pro rod! The rarest fish take notice.', 'lvl');
-        peteMenu();
-      },
-    },
     closeBtn,
+  );
+  const A = SKILLS.fish.name;
+  const bait = (id, n, c) => ({
+    id,
+    qty: n,
+    price: c,
+    f: () => {
+      if (addItem(id, n) > 0) return toast('Backpack full.', 'bad');
+      pay(c);
+      peteMenu();
+    },
+  });
+  const rod = (i, lockTxt) => ({
+    name: RODS[i].name,
+    desc: `Hooks fish up to ★${RODS[i].tier}.`,
+    icon: icon('rod'),
+    price: RODS[i].cost,
+    owned: S.gear.rod >= i,
+    lock: lockTxt,
+    f: () => {
+      pay(RODS[i].cost);
+      S.gear.rod = i;
+      if (!countItem('rod')) addItem('rod', 1);
+      toast(
+        i === 4
+          ? 'Tournament Pro rod! The rarest fish take notice.'
+          : `${RODS[i].name}! Now you can hook ★${RODS[i].tier} fish.`,
+        i === 4 ? 'lvl' : 'good',
+      );
+      peteMenu();
+    },
+  });
+  const acts = [];
+  const grid = shopGrid(
+    [
+      { h: 'Bait' },
+      bait('bait', 10, 15),
+      bait('bait_shrimp', 10, 35),
+      { ...bait('bait_squid', 10, 70), lock: lvl('fish') < 3 ? `Needs ${A} Lv3` : '' },
+      { h: 'Gear' },
+      {
+        name: 'Bamboo rod',
+        desc: 'A starter rod. Hold it by the water and press E to cast.',
+        icon: icon('rod'),
+        price: 25,
+        owned: countItem('rod') > 0,
+        f: () => {
+          if (addItem('rod', 1) > 0) return toast('Backpack full.', 'bad');
+          pay(25);
+          toast('Got a fishing rod!', 'good');
+          peteMenu();
+        },
+      },
+      rod(1, lvl('fish') < 2 ? `Needs ${A} Lv2` : ''),
+      {
+        id: 'crabpot',
+        price: 120,
+        lock: lvl('fish') < 2 ? `Needs ${A} Lv2` : '',
+        f: () => {
+          if (addItem('crabpot', 1) > 0) return toast('Backpack full.', 'bad');
+          pay(120);
+          toast('Hold it by the water and press E to drop it.', 'good');
+          peteMenu();
+        },
+      },
+      rod(4, lvl('fish') < 8 || !crossOK(RODS[4].cross) ? `Needs ${A} Lv8, ${crossTxt(RODS[4].cross)}` : ''),
+    ],
+    acts,
   );
   openModal(
     "Sterling's Bait & Fish",
@@ -408,14 +433,15 @@ function peteMenu() {
       .join(
         ' and ',
       )} sell for +50%. Too much ${FISH.find((f) => f.id === fishMarket().glut[0]).name} around: −40%.<br><b>Rods:</b> ${RODS.map((r, i) => `${r.name} (★${r.tier})${i === (S.gear.rod || 0) ? ' ✓' : ''}${r.cost && i > (S.gear.rod || 0) ? ` (Angler ${r.req}${r.cross ? ', ' + crossTxt(r.cross) : ''})` : ''}`).join(' · ')}. Better rods hook bigger, rarer, tougher fish. Bubbling water = a hot spot: faster bites, rarer fish.</p><p class="k" style="margin:0 0 6px"><b>Sterling's pick today:</b> ${S.pp.done ? 'done, come back tomorrow' : `a ${pf.name}, pays triple in clean cash`}.</p><p>"${pick(["Ocean don't care who you are, kid.", 'Fish money spends clean. Nobody audits a mackerel.', 'Rain brings up the snapper. Night brings the squid and eels.', "Folks say there's a Kingfish out there. Gold as a coin."])}"</p>
-  <p class="k">Sterling buys fish for clean cash. Fiberglass rod needs Angler Lv2. Bait makes fish bite faster.</p>${q ? `<p>Order: ${ITEMS['fish_' + q.fid].name}</p>` : ''}`,
+  <p class="k">Sterling buys fish for clean cash. Fiberglass rod needs Angler Lv2. Bait makes fish bite faster.</p>${q ? `<p>Order: ${ITEMS['fish_' + q.fid].name}</p>` : ''}${shopWallet()}${grid}`,
     btns,
+    acts,
   );
 }
 function motelMenu() {
   openModal(
     'Seaview Motel',
-    `<p>The manager looks you up and down. "First week plus deposit, $400. Clean money. I don't want trouble."</p><p class="k">You get a room with a bed and a chest. $200 rent every Monday.</p>`,
+    `<p>The manager looks you up and down. "First week plus deposit, $400. Clean money. I don't want trouble."</p><p class="k">You get a room with a bed and a chest. ${fmt(motelRent())} rent every Monday.</p>`,
     [
       {
         l: 'Rent a room ($400 clean)',

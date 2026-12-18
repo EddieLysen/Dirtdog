@@ -30,8 +30,9 @@ async def main():
         # Memories still replays a skipped scene
         await ev(f"{g}.csPlay('ch2',()=>{{}},true)"); await pg.wait_for_timeout(200)
         assert await ev(f"!!{g}.CS"); await pg.click('#csSkip')
-        # pause menu toggle cycles all -> story -> off
-        await ev(f"{g}.AU.set.cutscenes='all';{g}.pauseMenu()"); await pg.click("#foot button:has-text('Cutscenes')"); await pg.wait_for_timeout(150)
+        # pause menu settings: All / Story / Off
+        await ev(f"{g}.AU.set.cutscenes='all';{g}.pauseMenu()"); await pg.click("#foot button:has-text('Settings')"); await pg.wait_for_timeout(150)
+        await pg.locator(".pm-row", has_text='Cutscenes').locator("button:has-text('Story')").click(); await pg.wait_for_timeout(150)
         assert await ev(f"{g}.csMode()")=='story'
         print('errs',errs); await b.close()
 asyncio.run(main())

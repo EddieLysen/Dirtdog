@@ -47,16 +47,20 @@ div.guide{background:var(--card);border:2px solid var(--line);border-radius:12px
 .hid{display:none!important}
 .empty{display:none;padding:40px;text-align:center;color:var(--muted);font-size:18px}
 #menuBtn{display:none}
+.out{display:flex;gap:8px;margin:14px 4px 0}.out a{flex:1;text-align:center;padding:8px 6px;border-radius:10px;font-weight:900;font-size:13.5px;text-decoration:none;color:#2a1a10;background:var(--gold)}.out a+a{background:#ffffff14;color:#e8dcd0;border:1px solid #4a3a52}.out a:hover{filter:brightness(1.1)}
+.heroLinks{margin:14px 0 0;font-weight:900}.heroLinks a{margin-right:18px}
 @media(max-width:860px){aside{transform:translateX(-100%);transition:transform .25s;width:85vw;max-width:320px}aside.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.5)}main{margin:0;padding:0 16px 60px}
  #menuBtn{display:flex;position:fixed;right:14px;bottom:14px;z-index:6;font:900 15px var(--ui);background:var(--ink);color:#fff;border:0;border-radius:999px;padding:13px 18px;box-shadow:0 6px 16px rgba(0,0,0,.3)}
  .grid2{grid-template-columns:1fr}h2{font-size:28px}}
 </style></head><body>
 <aside id="side"><div class="logo">DIRT<br>DOGS<small>PLAYER WIKI</small></div>
+<div class="out"><a href="../">▶ Play</a><a href="../patch-notes/">Patch notes</a></div>
 <div class="search"><input id="q" type="search" placeholder="Search items, fish, cars, people…" autocomplete="off"><small id="qn"></small></div>
 <nav>{{NAV}}</nav></aside>
 <button id="menuBtn">☰ Menu</button>
 <main>
 <header class="hero"><h1>Dirt<span>dogs</span></h1><p>Everything in Port Paloma: how to play, every item and what it's for, fish, cars, crew, the casino, the stock market, and the full story (spoilers are hidden until you tap).</p>
+<p class="heroLinks"><a href="../">▶ Back to the game</a><a href="../patch-notes/">Patch notes</a></p>
 <div class="stats"><b>{{NITEMS}} items</b><b>7 story chapters</b><b>6 skills</b><b>38 fish</b><b>8 cars</b><b>4 casino games</b></div></header>
 {{MAIN}}
 <div class="empty" id="empty">Nothing matches that search.</div>

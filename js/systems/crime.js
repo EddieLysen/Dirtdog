@@ -602,8 +602,3 @@ function buyOne(id, cost, cred, again) {
   toast('Got the ' + ITEMS[id].name + '.', 'good');
   again();
 }
-function shopRow(id, price, acts, again, cred) {
-  const own = countItem(id) > 0;
-  acts.push(() => buyOne(id, price, cred, again));
-  return `<div class="item"><img class="ic" src="${icon(id)}" alt=""><div><b>${ITEMS[id].name}</b><br><span class="k">${ITEMS[id].desc}</span></div>${own ? '<span class="up">OWNED</span>' : `<button class="mini" data-a="${acts.length - 1}">${[price ? fmt(price) : '', cred ? cred + ' Cred' : ''].filter(Boolean).join(' + ')}</button>`}</div>`;
-}

@@ -1,22 +1,79 @@
 'use strict';
 // ---------- JOURNAL ----------
+// Tabs in sidebar order, grouped. The sidebar is the modal's own button row, restyled (css/nav.css).
+const JR_TABS = [
+  ['story', 'Story', 'Goals'],
+  ['side', 'Side', 'Goals'],
+  ['jobs', 'Quests', 'Goals'],
+  ['chal', 'Challenges', 'Goals'],
+  ['prog', 'Progress', 'You'],
+  ['skills', 'Skills', 'You'],
+  ['unlk', 'Unlocks', 'You'],
+  ['gear', 'Gear', 'You'],
+  ['trink', 'Trinkets', 'You'],
+  ['ach', 'Achievements', 'Collect'],
+  ['coll', 'Collection', 'Collect'],
+  ['case', 'Trophy case', 'Collect'],
+  ['family', 'Family', 'Collect'],
+  ['props', 'Property', 'Collect'],
+  ['guide', 'Guide', 'Help'],
+];
+// Every level-up and medal, newest first, so nothing you unlocked gets lost.
+function unlocksTab() {
+  const L = S.celLog || [];
+  const html = L.length
+    ? L.map(
+        (e) =>
+          `<div class="item unl${e.seen ? '' : ' new'}" style="--cc:${e.col || '#ffd56a'}"><div><span class="unl-k">${e.kicker}</span> <span class="k">· Day ${e.d}</span>${e.seen ? '' : ' <span class="up">NEW</span>'}<br><b class="unl-t">${e.title}</b>${e.sub ? ` <span class="k">· ${e.sub}</span>` : ''}${e.list.length ? `<ul>${e.list.map((t) => `<li>${t}</li>`).join('')}</ul>` : e.k === 'lvl' ? '<div class="k">No new perk at this level.</div>' : ''}${e.next ? `<div class="unl-n">${e.next}</div>` : ''}</div></div>`,
+      ).join('')
+    : '<p>Nothing yet. Level up a skill or earn a medal and it shows up here.</p>';
+  L.forEach((e) => (e.seen = true));
+  return `<p class="k">Your last ${CEL_LOG_MAX} level-ups, medals and chapter payouts, newest first. Full perk lists are in Skills.</p>${html}`;
+}
+// Sets that are complete and not claimed yet (not every unclaimed set).
+const collReady = () => COLL.filter((c) => !S.collect[c.id] && c.ids().every(seenId)).length;
+// Little counts beside each tab: things to do or collect there.
+function jrBadges() {
+  const cr = cratesOpenable();
+  return {
+    story: { t: `Ch ${S.story.ch + 1}`, k: 'info' },
+    unlk: celUnseen() ? { t: celUnseen(), k: 'hot' } : null,
+    jobs: S.active.length ? { t: S.active.length, k: 'info' } : null,
+    ach: cr ? { t: cr, k: 'hot' } : null,
+    coll: collReady() ? { t: collReady(), k: 'hot' } : null,
+  };
+}
+function jrSidebar(tab) {
+  const M = $('modal'),
+    f = $('foot');
+  M.classList.add('jr');
+  const bd = jrBadges();
+  let grp = '';
+  [...f.querySelectorAll('button')].forEach((b, i) => {
+    const T = JR_TABS[i];
+    b.textContent = b.textContent.replace(/^\d\. /, '');
+    if (!T) {
+      b.classList.add('jr-close');
+      return;
+    }
+    if (T[2] !== grp) {
+      grp = T[2];
+      b.insertAdjacentHTML('beforebegin', `<div class="jr-g">${grp}</div>`);
+    }
+    const x = bd[T[0]];
+    if (x) b.insertAdjacentHTML('beforeend', `<span class="jr-b ${x.k}">${x.t}</span>`);
+  });
+  // Keep the open tab in view when the tab list scrolls (phones show it as a short column)
+  const on = f.querySelector('button.on');
+  if (on) {
+    const t = on.offsetTop - f.offsetTop,
+      h = f.clientHeight;
+    if (t < f.scrollTop || t + on.offsetHeight > f.scrollTop + h) f.scrollTop = t - (h - on.offsetHeight) / 2;
+  }
+}
 function journal(tab) {
   if (S.tut) S.tut.j = true;
-  const tabs = [
-    ['guide', 'Guide'],
-    ['prog', 'Progress'],
-    ['story', 'Story'],
-    ['side', 'Side'],
-    ['family', 'Family'],
-    ['jobs', 'Quests'],
-    ['ach', 'Achievements'],
-    ['chal', 'Challenges'],
-    ['skills', 'Skills'],
-    ['gear', 'Gear'],
-    ['trink', 'Trinkets'],
-    ['props', 'Property'],
-    ['coll', 'Collection'],
-  ];
+  const tabs = JR_TABS;
   let html = '';
   if (tab === 'story')
     html =
@@ -55,6 +112,7 @@ function journal(tab) {
         return `<div class="item"><div><b>${ch.name}</b> <span class="k">tier ${t}/${ch.tiers.length}</span>${it ? ` <span style="color:var(--pink);font-weight:600">· next reward: ${it}</span>` : ''}<br>${t >= ch.tiers.length ? 'Maxed out.' : `${ch.money ? fmt(v) : Math.floor(v)} / ${ch.money ? fmt(goal) : goal} ${ch.unit}`}${bar(t >= ch.tiers.length ? 100 : (v / goal) * 100, 'linear-gradient(#ff9ad8,#c84a9a)')}</div></div>`;
       }).join('');
   if (tab === 'skills') html = skillsTab();
+  if (tab === 'unlk') html = unlocksTab();
   if (tab === 'gear') {
     const ids = [...new Set(GEAR.map((g) => g.id))];
     html =
@@ -85,17 +143,19 @@ function journal(tab) {
             `<div class="item"><div><b>${PROPS[k].name}</b> ${S.props[k] ? '<span class="up">OWNED</span>' : `<span class="k">${fmt(PROPS[k].cost)} clean</span>`}<br><span class="k">${PROPS[k].d}</span></div></div>`,
         )
         .join('') +
-      `<div class="item"><div><b>Seaview Motel room</b> ${S.room ? '<span class="up">RENTING</span>' : '<span class="k">$400 clean</span>'}<br><span class="k">Bed and a chest. $200 rent each Monday.</span></div></div>`;
+      `<div class="item"><div><b>Seaview Motel room</b> ${S.room ? '<span class="up">RENTING</span>' : '<span class="k">$400 clean</span>'}<br><span class="k">Bed and a chest. ${fmt(motelRent())} rent each Monday (goes up with your rank).</span></div></div>`;
   if (tab === 'prog') html = progTab();
   if (tab === 'guide') html = guideHTML();
   if (tab === 'side') html = sideTab();
   if (tab === 'coll') html = collTab();
   if (tab === 'ach') html = achTab();
+  if (tab === 'case') html = caseTab();
   openModal(
     'Journal',
     html,
     tabs.map(([k, l]) => ({ l, on: k === tab, f: () => journal(k) })).concat([{ l: 'Close', f: closeModal }]),
   );
+  jrSidebar(tab);
   panelOpen = true;
   document.querySelectorAll('[data-claim]').forEach(
     (b) =>

@@ -16,12 +16,14 @@ function frame(now) {
     if (fishing) {
       pr.style.display = 'block';
       pr.dataset.l = '';
-      pr.textContent =
+      setText(
+        pr,
         fishing.phase === 'wait'
           ? `Waiting for a bite... (${TOUCH ? 'Reel' : 'E'} to reel in)`
           : fishing.phase === 'bite'
             ? `! BITE! ${TOUCH ? 'Tap Reel' : 'Press E'} now!`
-            : 'Keep the fish in the green bar!';
+            : 'Keep the fish in the green bar!',
+      );
     } else if (it) {
       pr.style.display = 'block';
       if (pr.dataset.l !== it.label) {
@@ -35,10 +37,13 @@ function frame(now) {
     }
   }
   touchTick();
+  navFrame();
   requestAnimationFrame(frame);
 }
 function begin() {
   $('title').style.display = 'none';
+  NOTES = []; // a new or loaded game starts with an empty Alerts list
+  notesUnseen = 0;
   if (S.car && (!S.garage || !S.garage.length)) S.garage = [S.car.id];
   if (S.car && !carDef(S.car.id)) S.car = null;
   if (S.case && !S.case.parts) {
@@ -315,7 +320,8 @@ async function afterSignIn() {
   saved = load();
   titleMsg('');
   titleButtons();
-  if (Cloud.isAdmin)
+  // On live, admins play like everyone else unless the address has ?dev=1 (devWanted, test-hook.js).
+  if (Cloud.isAdmin && devWanted(Cloud.env))
     Cloud.isAdmin().then(
       (a) => {
         if (a) devTools();

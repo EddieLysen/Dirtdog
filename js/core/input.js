@@ -18,8 +18,9 @@ const KEYMAP = {
   h: 'hud',
   n: 'music',
 };
+// Number keys press a menu's shop or casino cards first (see shopGrid, casinoMenu), then its footer buttons.
 function pressFoot(n) {
-  const b = document.querySelectorAll('#foot button')[n - 1];
+  const b = [...document.querySelectorAll('#body .sc, #body .ct, #foot button')][n - 1];
   if (b && !b.disabled) b.click();
 }
 addEventListener('keydown', (e) => {
@@ -37,6 +38,9 @@ addEventListener('keydown', (e) => {
     return;
   }
   if (modalOpen) {
+    // Typing in a text or number box (like the stash amount) must not press menu buttons.
+    const t = e.target;
+    if (t && t.tagName === 'INPUT' && !['range', 'checkbox'].includes(t.type) && k !== 'escape') return;
     if (!lockModal && (a === 'back' || (PANEL_ACTS.includes(a) && panelOpen))) {
       act(a);
       e.preventDefault();

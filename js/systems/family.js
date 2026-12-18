@@ -1,6 +1,6 @@
 'use strict';
 // ---------- FAMILY ----------
-const supportAmt = () => 100 + 50 * rankIdx();
+const supportAmt = () => 100 + 50 * rankIdx() + 50 * rankIdx() * rankIdx();
 function familyDay() {
   const F = S.family;
   if (S.day >= F.next) {

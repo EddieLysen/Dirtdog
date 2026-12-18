@@ -300,6 +300,7 @@ function eatHeld() {
   eatBuff(d);
   toast(`Ate ${d.name}. +${e} energy.`);
 }
+const motelRent = () => 200 + 100 * rankIdx();
 function useEnergy(n) {
   if (S.energy < n) {
     toast('Too tired. Get some sleep or eat something.', 'bad');
@@ -459,12 +460,21 @@ function tvMenu() {
     { l: 'Turn it off', f: closeModal },
   ]);
 }
+// Laundry upgrades: bought with dirty cash, each one raises how much the register can wash a night.
+const LAUNDRY_UP = [
+  ['Second row of machines', 12000, 1500],
+  ['Dry-cleaning counter', 40000, 3000],
+  ['Commercial contracts (hotels and the casino)', 120000, 6000],
+];
+const laundryCap = () =>
+  1000 + 250 * lvl('player') + LAUNDRY_UP.slice(0, S.laundry.up || 0).reduce((a, u) => a + u[2], 0);
 function laundryMenu() {
-  const cap = 1000 + 250 * lvl('player');
+  const cap = laundryCap();
+  const nu = LAUNDRY_UP[S.laundry.up || 0];
   openModal(
     "Jeret's Laundry · Register",
     `<p>Dirty cash in the register gets rung up as wash-and-fold overnight and comes out clean in the morning, minus a 10% fee.</p>
-  <p class="k">In the register tonight: ${fmt(S.laundry.dep)} of ${fmt(cap)} max (the cap grows with your Player skill).<br>Dirty cash on you: ${fmt(S.dirty)}</p>`,
+  <p class="k">In the register tonight: ${fmt(S.laundry.dep)} of ${fmt(cap)} max (the cap grows with your Player skill and upgrades).${nu ? ` Next upgrade: <b>${nu[0]}</b>, +${fmt(nu[2])} a night.` : ' Fully upgraded.'}<br>Dirty cash on you: ${fmt(S.dirty)}</p>`,
     [
       {
         l: 'Deposit $100',
@@ -485,6 +495,21 @@ function laundryMenu() {
           laundryMenu();
         },
       },
+      ...(nu
+        ? [
+            {
+              l: `Upgrade: ${fmt(nu[1])} dirty`,
+              dis: S.dirty < nu[1],
+              f: () => {
+                S.dirty -= nu[1];
+                S.laundry.up = (S.laundry.up || 0) + 1;
+                toast(`${nu[0]} installed. The register washes ${fmt(nu[2])} more a night.`, 'good');
+                sfx('rare');
+                laundryMenu();
+              },
+            },
+          ]
+        : []),
       {
         l: 'Take it back',
         dis: !S.laundry.dep,
@@ -883,9 +908,10 @@ function endDay(where) {
     S.laundry.dep = 0;
   }
   if (S.room && (S.day - 1) % 7 === 0) {
-    if (S.clean >= 200) {
-      S.clean -= 200;
-      toast('Paid $200 motel rent (clean).');
+    const rent = motelRent();
+    if (S.clean >= rent) {
+      S.clean -= rent;
+      toast(`Paid ${fmt(rent)} motel rent (clean).`);
     } else {
       S.room = false;
       toast("Couldn't cover rent. The motel kicked you out.", 'bad');
@@ -893,6 +919,7 @@ function endDay(where) {
   }
   overnightStocks();
   genBoard();
+  bulkDay();
   familyDay();
   homeDay();
   pestNight();

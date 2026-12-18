@@ -464,7 +464,7 @@ function runDraw(ents, ox, oy) {
           vx.fillStyle = '#fff';
           vx.font = 'bold 9px monospace';
           vx.textAlign = 'center';
-          vx.fillText(gd.sus > 0.6 ? '!' : '?', x, y);
+          pxText(vx, gd.sus > 0.6 ? '!' : '?', x, y + 1, 8);
           vx.textAlign = 'left';
         }
       },
@@ -718,6 +718,7 @@ function runFinish(fled) {
     for (const [id, k] of Object.entries(RUN.bags)) removeItem(id, k);
     S.dirty += pay;
     R.smug++;
+    if (rnd() < 0.5) giveStreetCrate('Found in the tunnels.');
     R.last[RUN.route.id] = S.day;
     S.stats.sold += n;
     gainXP('hustle', n * 3);
@@ -738,6 +739,7 @@ function runFinish(fled) {
       h = RUN.h;
     S.dirty += cut;
     R.heists++;
+    giveStreetCrate('Lifted on the way out.');
     R.last[h.id] = S.day;
     R.best = Math.max(R.best || 0, cut);
     S.heat = clamp(S.heat + 10, 0, 100);

@@ -12,6 +12,9 @@
   const css = `
 #devBadge{position:fixed;left:8px;bottom:8px;z-index:9998;font:700 12px/1 monospace;padding:6px 8px;border-radius:6px;background:#1a1418;color:#5ff2ff;border:1px solid #5ff2ff;cursor:pointer;opacity:.85}
 #devBadge.touched{color:#ff5a5a;border-color:#ff5a5a}
+body.t-modal #devBadge{left:auto;right:8px;right:max(8px,env(safe-area-inset-right))}
+body.touch #devPanel{width:min(400px,calc(100vw - 16px))}
+body.touch #devPanel nav button{padding:6px 9px;font-size:13px}
 #devPanel{position:fixed;top:8px;right:8px;bottom:8px;width:400px;z-index:9999;display:none;flex-direction:column;background:#16121a;color:#e8e0d0;border:1px solid #5ff2ff;border-radius:10px;font:13px/1.35 system-ui,sans-serif;box-shadow:0 8px 30px #000a}
 #devPanel.open{display:flex}
 #devPanel header{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #333}
@@ -178,6 +181,11 @@
       g('S') ? g('RANKS')[g('rankIdx')()][1] : '',
     )}</select><button class="go" data-x="rank">Set</button></div>
     <h4>Items</h4><div class="row"><input id="dItem" list="dItems" placeholder="item id" style="width:170px"><input id="dQty" type="number" value="10"><button class="go" data-x="give">Give</button></div>
+    <div class="row"><label>Fill bag</label><select id="dFill">${opts([
+      ['all', 'All product'],
+      ['weed', 'Weed'],
+      ['hard', 'Hard'],
+    ])}</select><button class="go" data-x="fill">Fill bag with product</button></div>
     <datalist id="dItems">${opts(Object.keys(g('ITEMS')).map((k) => [k, g('ITEMS')[k].name]))}</datalist>
     <h4>Places and gear</h4><div class="row"><select id="dProp">${opts(['motel', ...Object.keys(g('PROPS'))])}</select><button class="go" data-x="own">Own</button></div>
     <div class="row"><select id="dGear">${opts(Object.keys(s.gear || {}))}</select><input id="dGearLv" type="number" value="2"><button class="go" data-x="gear">Set gear</button></div>
@@ -203,6 +211,7 @@
             ),
           rank: () => run(() => D.rank(val('dRank'))),
           give: () => run(() => D.give(val('dItem'), val('dQty'))),
+          fill: () => run(() => D.fillBag(val('dFill'))),
           own: () => run(() => D.own(val('dProp'))),
           gear: () => run(() => D.gear(val('dGear'), val('dGearLv'))),
           car: () => run(() => D.car(val('dCar'))),

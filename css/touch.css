@@ -15,6 +15,13 @@ body.touch {
 body.touch #c {
   touch-action: none;
 }
+/* No page zoom on touch screens: a quick second tap (Buy chips twice) or a
+   pinch must never zoom the game. manipulation still allows scrolling and
+   sends every tap straight away. Rules above with an id or class (stick,
+   buttons, hotbar) keep their own touch-action: :where() adds no weight. */
+:where(html:has(body.touch), body.touch, body.touch *) {
+  touch-action: manipulation;
+}
 body.touch #help,
 body.touch #hudTog,
 body.touch #qTog,
@@ -99,6 +106,11 @@ body.touch.t-play #tc {
   border: 3px solid #e8d4b088;
   touch-action: none;
 }
+/* Running: the ring lights up */
+#tStick.run {
+  border-color: #ffd77a;
+  background: #ffd77a33;
+}
 #tStick i {
   position: absolute;
   left: 50%;
@@ -156,8 +168,104 @@ body.phone.t-hud #hotbar {
 body.phone #prompt {
   bottom: 62px;
 }
+/* Phone notifications: small, under the status strip on the right, clear of the buttons.
+   Tap one to open it, swipe it sideways to dismiss it (ui.js toastTouch). */
 body.phone #toasts {
-  bottom: 110px;
+  z-index: 9;
+  left: auto;
+  right: max(10px, env(safe-area-inset-right));
+  top: calc(max(6px, env(safe-area-inset-top)) + 44px);
+  bottom: auto;
+  transform: none;
+  align-items: flex-end;
+  gap: 4px;
+  pointer-events: none;
+}
+body.phone .toast {
+  pointer-events: auto;
+  touch-action: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: min(280px, 45vw);
+  padding: 5px 9px 6px;
+  font-size: 12.5px;
+  line-height: 1.3;
+  text-align: left;
+  border-width: 3px;
+  box-shadow:
+    inset 0 0 0 2px #d79a58,
+    0 3px 0 #0008;
+}
+body.phone .toast > span:nth-child(2) {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+body.phone .toast .tic {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  line-height: 16px;
+  font-size: 11px;
+  margin: 0;
+}
+body.phone .toast .tx {
+  flex: none;
+  font-weight: 900;
+}
+body.phone .toast.bad {
+  box-shadow:
+    inset 0 0 0 2px #e0705a,
+    0 3px 0 #0008;
+}
+body.phone .toast.good {
+  box-shadow:
+    inset 0 0 0 2px #8fcf6a,
+    0 3px 0 #0008;
+}
+body.phone .toast.lvl {
+  box-shadow:
+    inset 0 0 0 2px #e88ad0,
+    0 3px 0 #0008;
+}
+/* In a menu, the phone or at a casino table: one slim line along the bottom edge */
+body.phone.t-modal #toasts,
+body.phone.t-table #toasts {
+  z-index: 80;
+  top: auto;
+  bottom: max(4px, env(safe-area-inset-bottom));
+  right: 50%;
+  transform: translateX(50%);
+  align-items: center;
+}
+body.phone.t-modal .toast,
+body.phone.t-table .toast {
+  max-width: min(460px, 80vw);
+}
+body.phone.t-modal .toast > span:nth-child(2),
+body.phone.t-table .toast > span:nth-child(2) {
+  -webkit-line-clamp: 1;
+}
+body.phone.t-modal .toast:not(:last-child),
+body.phone.t-table .toast:not(:last-child) {
+  display: none;
+}
+/* Phone button: a red dot for unread texts or notifications missed while busy */
+#tPhone.dot {
+  position: relative;
+}
+#tPhone.dot::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ff3a30;
+  border: 2px solid #fff8ea;
 }
 
 /* A close button for any open menu (phones have no Esc key) */
@@ -405,4 +513,192 @@ body.phone #tblbar .tt {
     padding: 4px 9px;
     font-size: 13px;
   }
+}
+
+/* Stash menu on phones: tighter cards and a smaller cash note */
+body.phone .ch-card {
+  padding: 6px 8px 2px;
+  margin-bottom: 8px;
+}
+body.phone .ch-cash p {
+  font-size: 12px;
+  line-height: 1.35;
+}
+body.phone .ch-acts button {
+  padding: 5px 10px 6px;
+  font-size: 14px;
+}
+
+/* Backpack and other slot grids: shrink the 12 columns to fit a 568px-wide screen */
+body.phone .grid {
+  grid-template-columns: repeat(12, minmax(0, 46px));
+}
+body.phone .grid .slot {
+  width: auto;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+/* Stash menu: the amount picker and Hide/Take buttons share one row,
+   so the Items grids start on the first screen */
+body.phone .ch-cash {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+}
+body.phone .ch-cash .ch-hd,
+body.phone .ch-cash p {
+  flex: 1 1 100%;
+}
+body.phone .ch-cash .amtrow {
+  flex: 0 1 auto;
+  margin: 2px 0 8px;
+}
+body.phone .ch-cash .amtrow .lbl {
+  display: none;
+}
+body.phone .amtrow button.mini {
+  min-height: 32px;
+  padding: 3px 7px;
+}
+body.phone .amtin input {
+  width: 44px;
+}
+body.phone .ch-cash .ch-acts {
+  flex: 1 1 160px;
+  margin: 2px 0 8px;
+}
+body.phone .ch-t {
+  font-size: 17px;
+}
+body.phone .ch-sum {
+  font-size: 13px;
+}
+body.phone .ch-sum b {
+  font-size: 15px;
+}
+
+/* Journal: a slim tab column on the left (a phone held sideways has width to spare,
+   not height), so every tab is in reach and the page gets the full height */
+body.phone #modal.jr #box {
+  width: 100%;
+  height: calc(100vh - 12px);
+  height: calc(100dvh - 12px);
+  grid-template-columns: 132px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  padding: 0;
+}
+body.phone #modal.jr #box h2 {
+  margin: 0;
+}
+body.phone #modal.jr #foot {
+  grid-column: 1;
+  grid-row: 2;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px 6px 8px;
+  gap: 1px;
+  border-bottom: 0;
+  border-right: 1px solid rgba(128, 110, 170, 0.25);
+}
+body.phone #modal.jr #foot button {
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 8px;
+  font-size: 13px;
+}
+body.phone #modal.jr #foot .jr-close {
+  display: none;
+}
+body.phone .jr-g {
+  display: block;
+  margin: 8px 8px 2px;
+  font-size: 10px;
+}
+body.phone .jr-g:first-child {
+  margin-top: 2px;
+}
+body.phone .jr-b {
+  min-width: 18px;
+  height: 18px;
+  font-size: 10px;
+  padding: 0 5px;
+}
+body.phone #modal.jr #body {
+  grid-column: 2;
+  grid-row: 2;
+  padding: 10px 14px 16px;
+}
+
+/* Level-up, achievement and chapter banners: sized for a 320px-tall screen.
+   The burst stays clear of the top bar, and the card it docks into sits
+   under the status strip without covering the stick or hotbar */
+body.phone .cel-in {
+  top: 52%;
+}
+/* a dark pool behind the burst so the HUD panels under it don't bleed through the words */
+body.phone #cel:not(.dock) .cel-in {
+  padding: 10px 0 14px;
+  background: radial-gradient(closest-side, #0b0812f0 70%, #0b081200);
+}
+body.phone .cel-k {
+  font-size: 14px;
+  letter-spacing: 4px;
+}
+body.phone .cel-t {
+  font-size: clamp(34px, 7vw, 56px);
+}
+body.phone .cel-s {
+  font-size: 14px;
+  margin-top: 6px;
+}
+body.phone .cel-u {
+  margin-top: 8px;
+  padding: 8px 14px;
+}
+body.phone .cel-u b {
+  font-size: 14px;
+}
+body.phone .cel-u em {
+  font-size: 13px;
+  margin-top: 4px;
+}
+body.phone .cel-j {
+  margin-top: 4px;
+}
+body.phone #cel.dock .cel-in {
+  top: 40px;
+  min-width: 0;
+  max-width: min(440px, calc(100vw - 280px));
+  padding: 8px 14px;
+}
+body.phone #cel.dock .cel-k {
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+body.phone #cel.dock .cel-t {
+  font-size: 26px;
+}
+body.phone #cel.dock .cel-s {
+  font-size: 12px;
+  margin-top: 2px;
+}
+body.phone #cel.dock .cel-u {
+  margin-top: 4px;
+  flex-flow: row wrap;
+  justify-content: center;
+  gap: 0 10px;
+}
+body.phone #cel.dock .cel-u small {
+  flex-basis: 100%;
+  text-align: center;
+}
+body.phone #cel.dock .cel-u em,
+body.phone #cel.dock .cel-j,
+body.phone #cel.dock .cel-tm {
+  flex-basis: 100%;
+  text-align: center;
 }

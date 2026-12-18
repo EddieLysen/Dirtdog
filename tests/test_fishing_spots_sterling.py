@@ -18,8 +18,8 @@ async def main():
         # sterling menu
         await ev(f"{G}.px=29*16+8;{G}.py=46.5*16"); await pg.wait_for_timeout(300)
         await ev('window.__g.peteMenu()'); await pg.wait_for_timeout(300); await pg.screenshot(path='fi_sterling.png'); print(await pg.inner_text('#foot'))
-        await ev("[...document.querySelectorAll('#foot button')].find(b=>b.textContent.includes('Crab pot')).click()"); await pg.wait_for_timeout(200)
-        await ev("[...document.querySelectorAll('#foot button')].find(b=>b.textContent.includes('Shrimp')).click()"); await pg.wait_for_timeout(200)
+        await ev("[...document.querySelectorAll('#body .sc')].find(b=>b.textContent.includes('Crab pot')).click()"); await pg.wait_for_timeout(200)
+        await ev("[...document.querySelectorAll('#body .sc')].find(b=>b.textContent.includes('Shrimp')).click()"); await pg.wait_for_timeout(200)
         await ev("document.querySelector('#foot button:last-child').click()")
         # spots
         print('spots',await ev(f"JSON.stringify({G}.fspots)"))

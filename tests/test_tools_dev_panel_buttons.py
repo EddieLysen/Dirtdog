@@ -103,6 +103,26 @@ async def main():
         need(await ev(f"!!({G}.CS&&{G}.CS.id==='prop')"), 'cutscene: seen cutscene did not replay')
         await reset()
 
+        # Fill bag with product: every slot of the biggest bag full of 99s, only the chosen kind,
+        # existing product stacks topped up, nothing else in the bag touched.
+        await ev(f"__dev.gear('bag',2);{G}.S.inv.fill(null);{G}.S.inv[0]={{id:'hd_white',n:5}};{G}.S.inv[1]={{id:'fert',n:3}}")
+        await ev("__dev.panel.tab('Stuff')"); await pg.wait_for_timeout(80)
+        await pg.select_option('#dFill', 'hard'); need(await click('fill'), 'fill bag button missing'); await pg.wait_for_timeout(100)
+        inv = await ev(f"{G}.S.inv.slice(0,36)")
+        need(inv[1] == {'id': 'fert', 'n': 3}, f'fill bag touched other items: {inv[1]}')
+        prod = [x for i, x in enumerate(inv) if i != 1]
+        need(all(x and x['id'].startswith('hd_') and x['n'] == 99 for x in prod), f'fill bag hard: {prod}')
+        need(len(set(x['id'] for x in prod)) > 1, 'fill bag used only one kind')
+        await ev(f"{G}.S.inv.fill(null)")
+        r = await ev("__dev.fillBag('weed')")
+        need(r['ok'] and r['added'] == 36 * 99, f'fillBag weed: {r}')
+        need(all(x['id'].startswith('bag_') for x in (await ev(f"{G}.S.inv.slice(0,36)"))), 'fillBag weed put in hard product')
+        try:
+            await ev("__dev.fillBag('nope')"); need(False, 'fillBag with a bad kind did not throw')
+        except Exception:
+            pass
+        await reset()
+
         # The scripted API lists the same events and rejects unknown ones.
         names = list((await ev("__dev.events()")).keys())
         need(set(['copStop', 'mugging', 'overdose', 'bust', 'courtToday', 'payday', 'crate', 'questBoard', 'rivalHit', 'nextMorning']) <= set(names), f'events: {names}')

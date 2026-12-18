@@ -48,7 +48,7 @@ function copStop(n) {
         label: `Stay calm: ${calm} of ${need} calm answer${need > 1 ? 's' : ''}`,
         v: (calm / need) * 100,
       },
-      text: `<p>${q}</p><p class="k">${productTotal() ? (packCap() ? `You're carrying product. ${Math.min(packCap(), productTotal())} bags are packed out of sight.` : "You're carrying product.") : "You're clean right now."}</p>`,
+      text: `<p>${q}</p><p class="k">${productTotal() ? "You're carrying product." : "You're clean right now."}</p>`,
       choices: order.map((o) => ({
         l: ans[o].replace(/"/g, ''),
         f: () => {
@@ -69,9 +69,6 @@ function copStop(n) {
       gainXP('hustle', 10);
       S.heat = clamp(S.heat + 2, 0, 100);
       toast('"Alright. Get out of here." You keep walking.', 'good');
-    } else if (productTotal() > 0 && packHolds()) {
-      S.heat = clamp(S.heat + 6, 0, 100);
-      toast('He pats you down and checks your bag. The packing holds. He finds nothing. Heat +6.', 'good');
     } else if (productTotal() > 0) {
       bust();
     } else {

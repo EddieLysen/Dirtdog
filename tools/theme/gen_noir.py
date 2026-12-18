@@ -5,6 +5,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 FILES = ['base', 'controls', 'hud', 'modal', 'panels', 'overlays', 'touch', 'tables']
 HEX = re.compile(r'#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b')
 RGBA = re.compile(r'rgba?\(([^)]*)\)')
+# Minigame parts whose colors are the mechanic (gold zone, marker, hit/miss lights). The recolor would turn
+# them dark and unreadable, so they are left out here and styled by hand in noir-base.css.
+KEEP = {'.lockbar.good', '.lockbar.bad', '.lkzone', '.lkmark', '.pin', '.pin.on', '.cgbeats i.ok', '.cgbeats i.no'}
 
 def parse(h):
     h = h.lstrip('#')
@@ -67,12 +70,17 @@ def recolor(val, prop):
     out = RGBA.sub(rg, out)
     return out, changed
 
+def notphone(s):
+    # the phone keeps its own light look: nothing here applies inside it
+    m = re.search(r'(::?(before|after|placeholder|selection)\b.*)$', s)
+    return s[:m.start()] + ':not(#phone *)' + m.group(1) if m else s + ':not(#phone *)'
+
 def scope(sel):
     s = sel.strip()
     if s.startswith(':root') or s.startswith('@'): return None
     if s.startswith('html'): return None
     if s.startswith('body'): return 'body.noir' + s[4:]
-    return 'body.noir ' + s
+    return 'body.noir ' + notphone(s)
 
 def blocks(css):
     css = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
@@ -103,7 +111,7 @@ def convert(css):
             inner = convert(body)
             if inner.strip(): res.append(f'{sel} {{\n{inner}}}\n')
             continue
-        if sel.startswith('@'): continue
+        if sel.startswith('@') or sel in KEEP: continue
         decls = []
         for d in body.split(';'):
             if ':' not in d: continue

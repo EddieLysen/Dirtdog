@@ -1037,10 +1037,10 @@ const STORY = [
     steps: [
       {
         t: 'Meet Teal',
-        d: "Everybody on the Boardwalk says Teal knows everything. Find her behind the bar at Teal's Tavern (east along the coast highway, 11am to 3am).",
+        d: "Everybody on the Boardwalk says Teal knows everything. Find him behind the bar at Teal's Tavern (east along the coast highway, 11am to 3am).",
         talk: 'teal',
         lines: [
-          'A woman with teal hair slides a glass down the bar without being asked.',
+          'A man with teal hair and a goatee slides a glass down the bar without being asked.',
           '"You\'re the one who bought the Hillcrest place. Cash, I heard. Everybody heard."',
           '"That\'s your problem. Money that big needs a story. A business, a front, something with a receipt."',
           '"Get your books clean and I\'ll tell you who\'s asking about you."',
@@ -1308,7 +1308,22 @@ function storyAdvance() {
     S.story.st = 0;
     S.cred += 3;
     S.clean += 250 * S.story.ch;
-    toast(`Chapter complete: ${c.t}! +3 Cred, +${fmt(250 * S.story.ch)} clean.`, 'lvl');
+    giveKey(1);
+    const nx = STORY[S.story.ch];
+    celebrate({
+      kind: 'ch',
+      kicker: `CHAPTER ${S.story.ch} COMPLETE`,
+      title: c.t,
+      col: '#ff6fd8',
+      cols: ['#ff6fd8', '#ffd56a', '#4ad6ff'],
+      listHead: 'PAYOUT',
+      list: [`${fmt(250 * S.story.ch)} clean`, '3 Cred', '1 crate key'],
+      next: nx
+        ? `Next: Chapter ${S.story.ch + 1} · ${nx.t}${nx.prod ? `. New product: ${nx.prod}` : nx.perk ? `. ${nx.perk}` : ''}`
+        : 'The city is yours.',
+      dur: 10000,
+      sound: 'rare',
+    });
     csWant(S.story.ch >= STORY.length ? 'end' : 'ch' + S.story.ch);
     const n = STORY[S.story.ch];
     if (n) setTimeout(() => toast(`Chapter ${S.story.ch + 1}: ${n.t}. ${n.intro}`, 'lvl'), 900);

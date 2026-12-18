@@ -84,6 +84,31 @@ function icon(id) {
     R(7, 9, 1, 3, '#e88aa0');
     R(8, 11, 2, 1, '#e88aa0');
     R(6, 6, 1, 1, '#fff');
+  } else if (id === 'bait_shrimp' || id === 'bait_squid') {
+    // the bait tub, with a shrimp or a squid inside
+    R(4, 4, 8, 11, '#2a2228');
+    R(5, 5, 6, 9, '#c8d8d0');
+    R(4, 3, 8, 2, id === 'bait_shrimp' ? '#2a5a7a' : '#4a2a6a');
+    if (id === 'bait_shrimp') {
+      R(6, 7, 4, 2, '#ff8a6a');
+      R(9, 9, 1, 3, '#ff8a6a');
+      R(6, 11, 3, 1, '#ff8a6a');
+      R(6, 7, 1, 1, '#2a2228');
+    } else {
+      R(6, 6, 4, 4, '#c88ae0');
+      R(6, 10, 1, 3, '#c88ae0');
+      R(8, 10, 1, 3, '#c88ae0');
+      R(9, 10, 1, 2, '#c88ae0');
+      R(7, 7, 1, 1, '#2a2228');
+    }
+  } else if (id === 'crabpot') {
+    // a wire cage on a rope
+    R(7, 1, 1, 3, '#c8a868');
+    R(2, 4, 12, 10, '#3a4a58');
+    for (let x = 3; x < 13; x += 2) R(x, 5, 1, 8, '#8aa0b0');
+    for (let y = 6; y < 13; y += 3) R(3, y, 10, 1, '#8aa0b0');
+    R(2, 13, 12, 1, '#2a3440');
+    R(6, 9, 4, 2, '#e05a3a');
   } else if (id === 'trash_can') {
     R(5, 4, 6, 10, '#2a2228');
     R(6, 5, 4, 8, '#c03a3a');
@@ -706,4 +731,117 @@ function drawHotbar() {
           hotSig = '';
         }),
     );
+}
+// Casino floor pictures (16x16), one per game, for the casino menu's table cards
+function casinoIcon(id) {
+  const key = '_cas_' + id;
+  if (iconURL[key]) return iconURL[key];
+  const [c, g] = mk(16, 16),
+    R = (x, y, w, h, col) => {
+      g.fillStyle = col;
+      g.fillRect(x, y, w, h);
+    };
+  if (id === 'bj') {
+    // two cards fanned: a red heart and a black spade
+    R(1, 4, 8, 11, '#3a2a2a');
+    R(2, 3, 8, 11, '#f4efe4');
+    R(3, 6, 2, 2, '#d8303a');
+    R(6, 6, 2, 2, '#d8303a');
+    R(3, 8, 5, 1, '#d8303a');
+    R(4, 9, 3, 1, '#d8303a');
+    R(5, 10, 1, 1, '#d8303a');
+    R(6, 1, 9, 12, '#3a2a2a');
+    R(7, 1, 8, 11, '#ffffff');
+    R(10, 3, 2, 1, '#1a1626');
+    R(9, 4, 4, 2, '#1a1626');
+    R(8, 6, 6, 1, '#1a1626');
+    R(10, 7, 2, 2, '#1a1626');
+    R(9, 9, 4, 1, '#1a1626');
+  } else if (id === 'rl') {
+    // wheel from above: red/black pockets, wood rim, green hub, the ball
+    for (let y = 0; y < 16; y++)
+      for (let x = 0; x < 16; x++) {
+        const dx = x - 7.5,
+          dy = y - 7.5,
+          d = Math.hypot(dx, dy),
+          a = Math.floor(((Math.atan2(dy, dx) + Math.PI) / (2 * Math.PI)) * 12);
+        if (d > 7.6) continue;
+        let col = '#7a4a22';
+        if (d < 6.4) col = a % 2 ? '#d8303a' : '#1a1626';
+        if (d < 3.6) col = '#c8a040';
+        if (d < 2.2) col = '#2a8a4a';
+        if (d > 6.9) col = '#4a2a12';
+        R(x, y, 1, 1, col);
+      }
+    R(3, 4, 2, 2, '#ffffff');
+  } else if (id === 'cr') {
+    // a pair of red dice
+    R(1, 5, 8, 8, '#8a1a24');
+    R(1, 4, 8, 8, '#e0404a');
+    R(2, 5, 2, 2, '#fff');
+    R(4, 7, 2, 2, '#fff');
+    R(6, 9, 2, 2, '#fff');
+    R(8, 2, 7, 7, '#8a1a24');
+    R(8, 1, 7, 7, '#f05a64');
+    R(9, 2, 2, 2, '#fff');
+    R(12, 2, 2, 2, '#fff');
+    R(9, 5, 2, 2, '#fff');
+    R(12, 5, 2, 2, '#fff');
+  } else if (id === 'sl') {
+    // the Riches crown
+    R(2, 5, 2, 6, '#e8b830');
+    R(7, 3, 2, 8, '#e8b830');
+    R(12, 5, 2, 6, '#e8b830');
+    R(4, 7, 3, 4, '#e8b830');
+    R(9, 7, 3, 4, '#e8b830');
+    R(2, 11, 12, 3, '#c89020');
+    R(2, 11, 12, 1, '#ffe27a');
+    R(2, 4, 2, 1, '#ff4fae');
+    R(7, 2, 2, 1, '#4ad6ff');
+    R(12, 4, 2, 1, '#7cf0a0');
+    R(7, 12, 2, 1, '#d8303a');
+  } else if (id === 'cs') {
+    // two cherries on a stem
+    R(7, 1, 3, 1, '#3f8a2c');
+    R(9, 2, 1, 3, '#3f8a2c');
+    R(6, 2, 1, 3, '#3f8a2c');
+    R(5, 5, 1, 3, '#3f8a2c');
+    R(10, 5, 1, 4, '#3f8a2c');
+    R(1, 8, 6, 6, '#b01a2a');
+    R(2, 7, 4, 1, '#b01a2a');
+    R(2, 14, 4, 1, '#b01a2a');
+    R(2, 8, 2, 2, '#ff8a8a');
+    R(8, 9, 6, 6, '#d8303a');
+    R(9, 8, 4, 1, '#d8303a');
+    R(9, 10, 2, 2, '#ffb0b0');
+  } else if (id === 'cage') {
+    // chip stacks behind the cashier's brass bars
+    const chip = (x, y, col) => {
+      R(x, y, 6, 2, col);
+      R(x + 1, y, 1, 2, '#fff');
+      R(x + 4, y, 1, 2, '#fff');
+    };
+    for (let i = 0; i < 5; i++) chip(1, 13 - i * 2, i % 2 ? '#2a7ae0' : '#d8303a');
+    for (let i = 0; i < 3; i++) chip(9, 13 - i * 2, i % 2 ? '#2a8a4a' : '#1a1626');
+    for (let x = 0; x < 16; x += 4) R(x, 0, 1, 16, '#c8a040');
+    R(0, 0, 16, 1, '#e8c860');
+  } else if (id === 'pg') {
+    // two dominoes, covered up
+    R(1, 2, 6, 12, '#f4efe4');
+    R(1, 7, 6, 1, '#8a7a68');
+    R(3, 4, 2, 2, '#d8303a');
+    R(2, 9, 1, 1, '#1a1626');
+    R(5, 12, 1, 1, '#1a1626');
+    R(3, 10, 2, 2, '#1a1626');
+    R(9, 2, 6, 12, '#f4efe4');
+    R(9, 7, 6, 1, '#8a7a68');
+    R(10, 3, 1, 1, '#1a1626');
+    R(13, 5, 1, 1, '#1a1626');
+    R(10, 10, 1, 1, '#d8303a');
+    R(13, 10, 1, 1, '#d8303a');
+    R(10, 12, 1, 1, '#d8303a');
+    R(13, 12, 1, 1, '#d8303a');
+  }
+  iconURL[key] = c.toDataURL();
+  return iconURL[key];
 }

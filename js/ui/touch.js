@@ -2,7 +2,7 @@
 // ---------- TOUCH CONTROLS ----------
 // Phones and tablets get on-screen controls that call the same actions as the
 // keyboard (actions.js). Add ?touch=1 to the address to try them on a desktop.
-//   left: joystick (push it to the edge to run)
+//   left: joystick (push further to walk faster; drag past the ring to run)
 //   right: Use (tap to interact, hold to reel), Menu, Phone, Bag, Car
 //   top: a thin status strip; tap it to open the full HUD (the game pauses)
 // Phones play in landscape only. In portrait a card asks to turn the phone, and
@@ -30,21 +30,50 @@ function touchInit() {
 
   $('csHint').textContent = 'Tap to continue · × to skip';
 
+  // No zooming. iOS Safari ignores user-scalable=no, so stop its pinch
+  // gesture and any two-finger move here (pointer events still fire, so the
+  // stick and Use keep working). Double-tap zoom is off via touch-action in
+  // css/touch.css, which leaves fast repeated taps alone.
+  const noZoom = (e) => e.preventDefault();
+  for (const t of ['gesturestart', 'gesturechange', 'gestureend'])
+    document.addEventListener(t, noZoom, { passive: false });
+  document.addEventListener(
+    'touchmove',
+    (e) => {
+      if (e.touches.length > 1 || (e.scale !== undefined && e.scale !== 1)) e.preventDefault();
+    },
+    { passive: false },
+  );
+
   // joystick
   const st = $('tStick'),
     knob = st.firstElementChild;
   let sid = null;
+  // How far the thumb is from the centre (1 = the ring's edge) sets the pace:
+  // a small push walks slowly, most of the way walks at full speed, and
+  // dragging past the ring runs (like holding Shift). Running then holds until
+  // the thumb comes back inside the ring, so a thumb resting near the edge
+  // doesn't flicker between walking and running.
+  const STICK = { dead: 0.18, full: 0.65, slow: 0.4, runOn: 1.2, runOff: 0.95 };
+  let ring = null; // the ring's centre and radius, measured once per touch
   const stickMove = (e) => {
-    const r = st.getBoundingClientRect(),
-      R = r.width / 2;
-    let x = (e.clientX - r.left - R) / R,
-      y = (e.clientY - r.top - R) / R;
+    const { cx, cy, R } = ring;
+    let x = (e.clientX - cx) / R,
+      y = (e.clientY - cy) / R;
     const m = Math.hypot(x, y);
     if (m > 1) ((x /= m), (y /= m));
-    const dead = m < 0.2;
-    PAD.x = dead ? 0 : x;
-    PAD.y = dead ? 0 : y;
-    PAD.run = m > 0.95;
+    const k = Math.min(1, m);
+    const pace =
+      m < STICK.dead
+        ? 0
+        : STICK.slow + (1 - STICK.slow) * Math.min(1, (m - STICK.dead) / (STICK.full - STICK.dead));
+    PAD.x = pace ? (x / k) * pace : 0;
+    PAD.y = pace ? (y / k) * pace : 0;
+    const run = PAD.run ? m > STICK.runOff : m > STICK.runOn;
+    if (run !== PAD.run) {
+      PAD.run = run;
+      st.classList.toggle('run', run);
+    }
     knob.style.transform = `translate(${x * R * 0.6}px,${y * R * 0.6}px)`;
   };
   const stickEnd = (e) => {
@@ -52,11 +81,14 @@ function touchInit() {
     sid = null;
     PAD.x = PAD.y = 0;
     PAD.run = false;
+    st.classList.remove('run');
     knob.style.transform = '';
   };
   st.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     sid = e.pointerId;
+    const r = st.getBoundingClientRect();
+    ring = { cx: r.left + r.width / 2, cy: r.top + r.height / 2, R: r.width / 2 };
     try {
       st.setPointerCapture(sid);
     } catch (er) {}

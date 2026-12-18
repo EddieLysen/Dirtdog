@@ -59,7 +59,7 @@ async def main():
         for i in range(5): await pg.keyboard.press('1'); await pg.wait_for_timeout(100)
         print('pete',await ev(f"JSON.stringify({G}.side.pete)"))
         await ev(f"{G}.dirty+=1000;{W}.pawnMenu()"); await pg.wait_for_timeout(200)
-        await ev("[...document.querySelectorAll('#body .item')].find(d=>d.textContent.includes('Outboard')).querySelector('button').click()"); await pg.wait_for_timeout(300);await ev("document.querySelector('#foot button').click()");await pg.wait_for_timeout(900)
+        await ev("[...document.querySelectorAll('#body .sc')].find(d=>d.textContent.includes('Outboard')).click()"); await pg.wait_for_timeout(300);await ev("document.querySelector('#foot button').click()");await pg.wait_for_timeout(900)
         print('pete',await ev(f"JSON.stringify([{G}.side.pete,{G}.inv.filter(Boolean).map(s=>s.id),{G}.dirty,{G}.story])"),await pg.inner_text('#body'))
         print('errs',errs); await b.close()
 asyncio.run(main())

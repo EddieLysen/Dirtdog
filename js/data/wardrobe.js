@@ -79,6 +79,104 @@ const WEAR = {
   shoes_designer: { slot: 'shoes', name: 'Italian loafers', shoes: '#5a2a1a', p: 1200, style: 7, lux: true },
   hat_white_cap: { slot: 'hat', name: 'Club cap', hat: 'cap', hatc: '#f3ead8', p: 300, style: 3, lux: true },
   acc_chain: { slot: 'acc', name: 'Gold chain', acc: 'chain', p: 300, style: 4 },
+  // crate-only clothes (p: 0 keeps them out of the shops; `crate` is the rarity they drop at)
+  hat_teal_cap: {
+    slot: 'hat',
+    name: 'Teal cap',
+    hat: 'cap',
+    hatc: '#2aa8a0',
+    p: 0,
+    style: 2,
+    crate: 'common',
+  },
+  top_orange_tee: {
+    slot: 'top',
+    name: 'Sunset tee',
+    top: '#f08a3a',
+    ts: 'tee',
+    p: 0,
+    style: 1,
+    crate: 'common',
+  },
+  shoes_green: { slot: 'shoes', name: 'Lime runners', shoes: '#7ad84a', p: 0, style: 2, crate: 'common' },
+  pants_camo: { slot: 'pants', name: 'Olive cargos', pants: '#5a6a3a', p: 0, style: 2, crate: 'common' },
+  top_teal_bomber: {
+    slot: 'top',
+    name: 'Teal bomber',
+    top: '#1f8a8a',
+    ts: 'jacket',
+    inner: '#f0a030',
+    p: 0,
+    style: 4,
+    crate: 'rare',
+  },
+  hat_pink_beanie: {
+    slot: 'hat',
+    name: 'Hot pink beanie',
+    hat: 'beanie',
+    hatc: '#ff4fae',
+    p: 0,
+    style: 3,
+    crate: 'rare',
+  },
+  shoes_purple: { slot: 'shoes', name: 'Violet high-tops', shoes: '#8a4ad8', p: 0, style: 3, crate: 'rare' },
+  top_neon_hoodie: {
+    slot: 'top',
+    name: 'Neon hoodie',
+    top: '#4ad6ff',
+    ts: 'hoodie',
+    p: 0,
+    style: 3,
+    crate: 'rare',
+  },
+  top_snake: {
+    slot: 'top',
+    name: 'Midnight snake jacket',
+    top: '#3a1a5a',
+    ts: 'jacket',
+    inner: '#ffd56a',
+    p: 0,
+    style: 6,
+    crate: 'epic',
+  },
+  shoes_chrome: { slot: 'shoes', name: 'Chrome kicks', shoes: '#d8e0f0', p: 0, style: 6, crate: 'epic' },
+  hat_gold_bucket: {
+    slot: 'hat',
+    name: 'Gold bucket hat',
+    hat: 'bucket',
+    hatc: '#e8c040',
+    p: 0,
+    style: 5,
+    crate: 'epic',
+  },
+  pants_white: { slot: 'pants', name: 'All-white slacks', pants: '#f0ece4', p: 0, style: 5, crate: 'epic' },
+  top_dogfather: {
+    slot: 'top',
+    name: 'The Dogfather coat',
+    top: '#f6f0e0',
+    ts: 'jacket',
+    inner: '#c8902a',
+    p: 0,
+    style: 11,
+    crate: 'legendary',
+  },
+  shoes_diamond: {
+    slot: 'shoes',
+    name: 'Diamond-sole kicks',
+    shoes: '#b8f0ff',
+    p: 0,
+    style: 9,
+    crate: 'legendary',
+  },
+  hat_crown_cap: {
+    slot: 'hat',
+    name: 'Kingpin cap',
+    hat: 'cap',
+    hatc: '#ffb020',
+    p: 0,
+    style: 8,
+    crate: 'legendary',
+  },
 };
 for (const k in WEAR)
   ITEMS[k] = {
@@ -112,7 +210,7 @@ const HAIR_COLORS = [
   '#3a8ac0',
 ];
 const drip = () =>
-  Object.values(S.wear).reduce((a, k) => a + (k && WEAR[k] ? WEAR[k].style : 0), 0) +
+  Object.values(S.wear).reduce((a, k) => a + (k && WEAR[k] ? WEAR[k].style + crateQDrip(k) : 0), 0) +
   (hasT('t_locket') ? 3 : 0) +
   (hasT('t_style') ? 6 : 0) +
   (hasT('t_nribbon') ? 3 : 0) +
@@ -259,22 +357,27 @@ function wardrobe() {
 }
 function threadsMenu() {
   const acts = [];
-  const rows = Object.keys(WEAR)
+  const cards = Object.keys(WEAR)
     .filter((k) => WEAR[k].p > 0 && !WEAR[k].lux)
     .map((id) => {
       const w = WEAR[id];
-      acts.push(() => {
-        if (addItem(id, 1) > 0) return toast('Backpack full.', 'bad');
-        if (!pay(w.p)) {
-          removeItem(id, 1);
-          return toast('Not enough cash.', 'bad');
-        }
-        toast('Bought ' + w.name);
-        threadsMenu();
-      });
-      return `<div class="item"><img class="ic" src="${icon(id)}" alt=""><div>${w.name} <span class="k">${SLOT_NAMES[w.slot]}${w.style ? ` · +${w.style} drip` : ''}</span></div><button class="mini" data-a="${acts.length - 1}" ${S.dirty + S.clean < w.p ? 'disabled' : ''}>${fmt(w.p)}</button></div>`;
-    })
-    .join('');
+      return {
+        id,
+        name: w.name,
+        desc: `${SLOT_NAMES[w.slot]}${w.style ? ` · +${w.style} drip` : ''}`,
+        price: w.p,
+        f: () => {
+          if (addItem(id, 1) > 0) return toast('Backpack full.', 'bad');
+          if (!pay(w.p)) {
+            removeItem(id, 1);
+            return toast('Not enough cash.', 'bad');
+          }
+          toast('Bought ' + w.name);
+          threadsMenu();
+        },
+      };
+    });
+  const rows = shopWallet() + shopGrid(cards, acts);
   openModal(
     "Megan's · Clothing & Barber",
     `<p>"Look like money and people pay like you got money."</p><p class="k">Drip from your outfit raises the price buyers pay, up to +15%. Clothes go in your backpack; open your wardrobe with C to put them on.</p>${rows}`,

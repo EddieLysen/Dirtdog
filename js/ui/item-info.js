@@ -169,6 +169,12 @@ function itemInfo(id) {
   }
   return I;
 }
+// "Also stashed: 12 at Trap House, 4 in the trunk", so you know where the rest of it is
+function stashLine(id) {
+  if (typeof S === 'undefined' || !S || !S.chests) return '';
+  const w = stashWhereText(id);
+  return w ? `<p class="tips"><b>Also stashed:</b> ${w}</p>` : '';
+}
 function itemInfoHTML(id, n) {
   return tw(itemInfoText(id, n));
 }
@@ -177,7 +183,7 @@ function itemInfoText(id, n) {
     I = itemInfo(id);
   if (!I) return '';
   return `<div class="tiph"><img src="${icon(id)}" alt=""><div><b>${it.name}${n > 1 ? ` ×${n}` : ''}</b><span class="tipc" style="background:${I.cat[1]}">${I.cat[0]}</span></div></div>
-  ${I.what ? `<p>${I.what}</p>` : ''}${I.help ? `<p><b>Helps:</b> ${I.help}</p>` : ''}${I.where ? `<p><b>Where:</b> ${I.where}</p>` : ''}${I.value ? `<p class="tipv">${I.value}</p>` : ''}`;
+  ${I.what ? `<p>${I.what}</p>` : ''}${I.help ? `<p><b>Helps:</b> ${I.help}</p>` : ''}${I.where ? `<p><b>Where:</b> ${I.where}</p>` : ''}${I.value ? `<p class="tipv">${I.value}</p>` : ''}${stashLine(id)}`;
 }
 (function () {
   const tip = document.createElement('div');
@@ -190,7 +196,7 @@ function itemInfoText(id, n) {
       tip.style.display = 'none';
       return;
     }
-    const k = id + '|' + (el.dataset.n || 1);
+    const k = id + '|' + (el.dataset.n || 1) + '|' + stashLine(id);
     if (tip.dataset.k !== k) {
       tip.dataset.k = k;
       tip.innerHTML = itemInfoHTML(id, +el.dataset.n || 1);

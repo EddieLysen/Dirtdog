@@ -6,6 +6,7 @@ let modalOpen = false,
 function openModal(title, html, btns = [], acts = [], sc = null) {
   if (phoneOn) return phoneApp(title, html, btns, acts);
   sceneReset();
+  $('modal').classList.remove('jr', 'pm', 'chest');
   const wasOpen = modalOpen;
   modalOpen = true;
   panelOpen = false;
@@ -15,11 +16,16 @@ function openModal(title, html, btns = [], acts = [], sc = null) {
   if (!wasOpen || $('mt').textContent !== title) $('box').scrollTop = 0;
   $('mt').textContent = title;
   $('body').innerHTML = tw(html);
+  // Shops and the casino get a wider box for their card grid; footer numbers continue after the cards
+  const cards = $('body').querySelectorAll('.sc, .ct').length;
+  $('modal').classList.toggle('shopm', !!$('body').querySelector('.sc'));
+  $('modal').classList.toggle('casm', !!$('body').querySelector('.ct'));
   const f = $('foot');
   f.innerHTML = '';
   btns.forEach((b, i) => {
     const el = document.createElement('button');
-    el.textContent = (i < 9 && !TOUCH ? i + 1 + '. ' : '') + b.l;
+    el.textContent = (i + cards < 9 && !TOUCH ? i + cards + 1 + '. ' : '') + b.l;
+    if (b.have) el.insertAdjacentHTML('beforeend', haveTag(b.have));
     el.disabled = !!b.dis;
     if (b.on) el.className = 'on';
     el.onclick = () => {
@@ -45,7 +51,10 @@ function closeModal() {
   lockModal = false;
   modalOpen = false;
   panelOpen = false;
+  // Reset now: a hidden box ignores scrollTop, so the next menu would open scrolled
+  $('box').scrollTop = 0;
   $('modal').style.display = 'none';
+  $('modal').classList.remove('jr', 'pm', 'shopm', 'casm', 'chest');
   sceneReset();
   hotSig = '';
 }
@@ -55,34 +64,105 @@ const uiTheme = () => (AU.set.theme === 'parchment' ? 'parchment' : 'noir');
 function applyTheme() {
   document.body.classList.toggle('noir', uiTheme() === 'noir');
 }
-function toast(msg, cls = '') {
+// Every notification also goes into the phone's Alerts app (this session only, not saved).
+// On a phone they are small, sit under the status strip, and at most 2 show at once;
+// tap one to open it (a text opens its thread), swipe it sideways to dismiss it.
+let NOTES = [],
+  notesUnseen = 0; // pushed off the screen before it could be read
+function noteBadge() {
+  const b = $('tPhone');
+  if (b) b.classList.toggle('dot', notesUnseen > 0 || (S && S.unread > 0));
+}
+function toast(msg, cls = '', from = '') {
   if (performance.now() < devQuietUntil) return;
   if (cls === 'lvl') sfx('level');
   else if (cls === 'good') sfx('coin');
   else if (cls === 'bad') sfx('bad');
   const box = $('toasts');
+  const last = NOTES[0];
+  if (last && last.msg === msg && S && last.day === S.day && Math.abs(S.min - last.t) < 30) last.n++;
+  else {
+    NOTES.unshift({ msg, cls, from, n: 1, day: S ? S.day : 1, t: S ? Math.floor(S.min) : 0 });
+    if (NOTES.length > 40) NOTES.length = 40;
+  }
+  // the same message again: count it on one notification instead of stacking another
+  let n = 1;
   for (const el of box.children)
     if (el.dataset.m === msg) {
+      n = (+el.dataset.n || 1) + 1;
       el.remove();
     }
   const t = document.createElement('div');
   t.className = 'toast pnl ' + cls;
   t.dataset.m = msg;
+  t.dataset.n = n;
   const ic = { bad: '!', good: '✓', lvl: '★' }[cls] || '•';
-  t.innerHTML = `<span class="tic">${ic}</span><span></span>`;
+  t.innerHTML = `<span class="tic">${ic}</span><span></span>${n > 1 ? `<b class="tx">×${n}</b>` : ''}`;
   const safe = String(msg).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
-  if (TOUCH && tw(safe) !== safe) t.lastChild.innerHTML = tw(safe);
-  else t.lastChild.textContent = msg;
+  if (TOUCH && tw(safe) !== safe) t.children[1].innerHTML = tw(safe);
+  else t.children[1].textContent = msg;
+  if (PHONE) toastTouch(t, from);
   box.appendChild(t);
-  setTimeout(
-    () => {
-      t.style.opacity = '0';
-      t.style.transform = 'translateY(-6px)';
-      setTimeout(() => t.remove(), 300);
-    },
-    cls === 'lvl' ? 5200 : 3800,
-  );
-  while (box.children.length > 3) box.firstChild.remove();
+  const gone = () => {
+    t.style.opacity = '0';
+    t.style.transform = 'translateY(-6px)';
+    setTimeout(() => t.remove(), 300);
+  };
+  setTimeout(gone, PHONE ? (cls === 'lvl' ? 4500 : 3000) : cls === 'lvl' ? 5200 : 3800);
+  while (box.children.length > (PHONE ? 2 : 3)) {
+    box.firstChild.remove();
+    notesUnseen++;
+  }
+  noteBadge();
+}
+// Phone notifications: tap opens it, a sideways swipe dismisses it
+function toastTouch(t, from) {
+  let x0 = null,
+    dx = 0;
+  t.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    x0 = e.clientX;
+    dx = 0;
+    t.setPointerCapture(e.pointerId);
+  });
+  t.addEventListener('pointermove', (e) => {
+    if (x0 === null) return;
+    dx = e.clientX - x0;
+    t.style.transition = 'none';
+    t.style.transform = `translateX(${dx}px)`;
+    t.style.opacity = String(Math.max(0.2, 1 - Math.abs(dx) / 160));
+  });
+  t.addEventListener('pointerup', () => {
+    if (x0 === null) return;
+    x0 = null;
+    t.style.transition = '';
+    if (Math.abs(dx) > 50) return t.remove();
+    t.style.transform = '';
+    t.style.opacity = '';
+    if (Math.abs(dx) < 10) {
+      t.remove();
+      noteOpen(from);
+    }
+  });
+  t.addEventListener('pointercancel', () => {
+    x0 = null;
+    t.style.transform = '';
+    t.style.opacity = '';
+  });
+}
+// Open what a notification is about: a text's thread, otherwise the Alerts app
+function noteOpen(from) {
+  if (typeof running !== 'undefined' && !running) return;
+  if (CS || TB || lockModal) return;
+  if (!phoneOn) {
+    closeModal();
+    phoneMenu();
+  }
+  if (from && (S.texts || []).some((x) => x.from === from)) {
+    S.unread = Math.max(0, (S.unread || 0) - 1); // that text is read now
+    noteBadge();
+    textThread(from);
+  } else alertsApp();
 }
 function pay(n) {
   if (S.dirty >= n) {
@@ -151,6 +231,7 @@ function uiApply() {
 function drawHUD() {
   uiApply();
   tutTick();
+  const pc = completion();
   setHTML(
     'hud',
     `
@@ -165,7 +246,7 @@ function drawHUD() {
         `<div><b>${lvl(k)}</b><span>${{ grow: 'Grow', hustle: 'Hustle', player: 'Player', fish: 'Fish', thief: 'Thief', chem: 'Chem' }[k]}</span></div>`,
     )
     .join('')}</div>
-  <div class="row" style="margin-top:8px"><span class="lbl">Completion</span><span style="font-weight:900;font-size:15px;color:var(--wood2)">${completion().toFixed(1)}%</span></div>${bar(completion(), 'linear-gradient(90deg,#e8a040,#ff6fd8,#5ac8d8)')}`,
+  <div class="row" style="margin-top:8px"><span class="lbl">Completion</span><span style="font-weight:900;font-size:15px;color:var(--wood2)">${pc.toFixed(1)}%</span></div>${bar(pc, 'linear-gradient(90deg,#e8a040,#ff6fd8,#5ac8d8)')}`,
   );
   setHTML(
     'clock',
@@ -201,10 +282,6 @@ function drawHUD() {
           ? `Your cut so far: ${fmt(runCut())}. Walk back out the left side to leave with it.`
           : 'Head right. Stay out of the flashlights. Running is loud.',
       ) + q;
-  {
-    const pr = packRow();
-    if (pr) q += row('Stash', '#4a8a3a', pr.t, pr.d);
-  }
   {
     const sv = serviceRow();
     if (sv) q += row(sv.t, '#c03a3a', `${S.cserv.done}/${S.cserv.need} bags`, sv.d);
@@ -271,87 +348,7 @@ function startOverMenu() {
           startNew();
         },
       },
-      { l: 'Cancel', f: pauseMenu },
+      { l: 'Cancel', f: () => pauseMenu('save') },
     ],
   );
-}
-function pauseMenu() {
-  openModal('Paused', `<p>Day ${S.day}. Progress saves automatically every time you sleep.</p>`, [
-    { l: 'Resume', f: closeModal },
-    { l: 'Backpack', f: invMenu },
-    { l: 'Wardrobe', f: wardrobe },
-    { l: 'Mirror & names', f: () => creator(false) },
-    { l: 'Sound', f: soundMenu },
-    {
-      l: quickFights() ? 'Fights: quick (dice)' : 'Fights: action',
-      f: () => {
-        AU.set.quickFight = !quickFights();
-        auSave();
-        toast(
-          AU.set.quickFight
-            ? 'Fights resolve instantly with the odds shown.'
-            : 'Fights are real-time brawls.',
-        );
-        pauseMenu();
-      },
-    },
-    {
-      l: `Look: ${uiTheme() === 'noir' ? 'neon noir' : 'parchment'}`,
-      f: () => {
-        AU.set.theme = uiTheme() === 'noir' ? 'parchment' : 'noir';
-        auSave();
-        applyTheme();
-        pauseMenu();
-      },
-    },
-    {
-      l: `Cutscenes: ${{ all: 'all', story: 'story only', off: 'off' }[csMode()]}`,
-      f: () => {
-        AU.set.cutscenes = { all: 'story', story: 'off', off: 'all' }[csMode()];
-        auSave();
-        toast(
-          {
-            all: 'Every cutscene plays once.',
-            story: 'Only chapter scenes play. Rewatch any of them in the Memories app.',
-            off: 'Cutscenes are off. Rewatch any of them in the Memories app.',
-          }[csMode()],
-        );
-        pauseMenu();
-      },
-    },
-    { l: 'Journal', f: () => journal('story') },
-    { l: 'Map', f: () => worldMap() },
-    { l: 'How to play', f: guideModal },
-    { l: 'Patch notes', f: () => patchNotes(pauseMenu) },
-    {
-      l: 'Show all panels',
-      f: () => {
-        UI.all = false;
-        UI.hud = false;
-        UI.q = false;
-        UI.help = false;
-        UI.tut = false;
-        uiSave();
-        closeModal();
-      },
-    },
-    {
-      l: 'Restart tutorial',
-      f: () => {
-        closeModal();
-        tutStart();
-        tutSig = '';
-      },
-    },
-    {
-      l: 'Save now',
-      f: () => {
-        save();
-        toast('Saved');
-        closeModal();
-      },
-    },
-    { l: 'Save and quit', f: saveAndQuit },
-    { l: 'Start over', f: startOverMenu },
-  ]);
 }

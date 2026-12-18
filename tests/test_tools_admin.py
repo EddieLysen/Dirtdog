@@ -1,5 +1,5 @@
-"""Admin tools: dev tools load only for whitelisted Google accounts, admin games save to the
-sandbox slot (never the real save), snapshots are shared through Cloud, a player's save can be
+"""Admin tools: dev tools load only for whitelisted Google accounts (on the live site only with ?dev=1),
+admin games save to the sandbox slot (never the real save), snapshots are shared through Cloud, a player's save can be
 loaded read-only, and every Dev panel tab opens and works.
 Runs against a fake window.Cloud with the same methods as js/core/cloud.js, so no network."""
 import asyncio, sys, os, json
@@ -10,7 +10,7 @@ from playwright.async_api import async_playwright
 FAKE = """
 (()=>{const K='__fake',db=()=>JSON.parse(localStorage.getItem(K)||'{}'),put=d=>localStorage.setItem(K,JSON.stringify(d));
 let user=null,locked=false,slot='main',admin=null;
-const C={enabled:true,env:'test',get user(){return user;},get locked(){return locked;},get slot(){return slot;},onTakeover:null,onConflict:null,onStatus:null,
+const C={enabled:true,env:window.__env||'test',get user(){return user;},get locked(){return locked;},get slot(){return slot;},onTakeover:null,onConflict:null,onStatus:null,
  init:async()=>{user=db().user||null;return user;},
  signIn:async()=>{const d=db();d.user={uid:'u1',email:window.__email||'rusty@example.com'};put(d);user=d.user;return user;},
  signOut:async()=>{const d=db();delete d.user;put(d);user=null;},
@@ -37,14 +37,15 @@ async def main():
         def need(c, m):
             if not c: bad.append(m)
 
-        async def page(email, admins):
+        async def page(email, admins, env='test', query=''):
             pg = await b.new_page(viewport={'width': 1280, 'height': 860})
             pg.on('pageerror', lambda e: errs.append(str(e)))
             await pg.add_init_script("window.claude={use:async n=>null}")
             await pg.add_init_script(f"window.__email={json.dumps(email)}")
+            await pg.add_init_script(f"window.__env={json.dumps(env)}")
             await pg.add_init_script(FAKE)
             await setup(pg)
-            await pg.goto(GAME); await pg.wait_for_timeout(500)
+            await pg.goto(GAME + query); await pg.wait_for_timeout(500)
             await pg.evaluate(f"localStorage.setItem('__fake',JSON.stringify({{admins:{json.dumps(admins)}}}))")
             await pg.click('#btnSignIn'); await pg.mouse.move(5,5); await pg.wait_for_timeout(900)
             return pg
@@ -55,7 +56,19 @@ async def main():
         need(await pg.evaluate("!document.getElementById('devBadge')"), 'non-admin sees DEV badge')
         await pg.close()
 
-        # An admin gets them right after sign-in, with no ?dev=1.
+        # On the live site an admin plays like everyone else: no tools, badge or sandbox...
+        pg = await page('rusty@example.com', ['rusty@example.com'], env='live')
+        need(await pg.evaluate("typeof window.__dev") == 'undefined', 'live admin got dev tools without ?dev=1')
+        need(await pg.evaluate("!document.getElementById('devBadge')"), 'live admin sees DEV badge without ?dev=1')
+        need(await pg.evaluate("Cloud.slot") == 'main', 'live admin not on the main save slot')
+        await pg.close()
+        # ...unless the address has ?dev=1.
+        pg = await page('rusty@example.com', ['rusty@example.com'], env='live', query='?dev=1')
+        need(await pg.evaluate("devWanted('live')") is True, 'devWanted ignores ?dev=1 on live')
+        need(await pg.evaluate("typeof window.__dev") == 'object', 'live admin with ?dev=1 got no dev tools')
+        await pg.close()
+
+        # On staging an admin gets them right after sign-in, with no ?dev=1.
         pg = await page('rusty@example.com', ['rusty@example.com', 'eddie@example.com'])
         ev = pg.evaluate
         need(await ev("typeof window.__dev") == 'object', 'admin did not get dev tools')

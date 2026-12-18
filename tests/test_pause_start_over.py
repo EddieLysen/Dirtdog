@@ -15,7 +15,8 @@ async def main():
         syms=await ev(f"{S}.stocks.map(o=>o.s).join()"); assert 'TBIL' in syms and 'PPX' in syms,syms
         await ev(f"{S}.day=9;{S}.clean=4321;{g}.save()")
         # Start over opens a confirm instead of wiping the run
-        await ev(f"{g}.pauseMenu()"); await pg.click("#foot button:has-text('Start over')"); await pg.wait_for_timeout(200)
+        await ev(f"{g}.pauseMenu()"); await pg.click("#foot button:has-text('Save & quit')"); await pg.wait_for_timeout(150)
+        await pg.click("#body button:has-text('Start over')"); await pg.wait_for_timeout(200)
         assert 'Start over?' in await pg.inner_text('#mt')
         assert await ev(f"{S}.day")==9
         # Cancel goes back to the pause menu with the game untouched
@@ -23,7 +24,7 @@ async def main():
         assert await pg.inner_text('#mt')=='Paused'
         assert await ev(f"{S}.day")==9
         # Confirming backs up the old game, then starts fresh
-        await pg.click("#foot button:has-text('Start over')"); await pg.wait_for_timeout(200)
+        await pg.click("#body button:has-text('Start over')"); await pg.wait_for_timeout(200)
         await pg.click("#foot button:has-text('Start a new game')"); await pg.wait_for_timeout(600)
         await ev('window.__g.csEnd()'); await pg.wait_for_timeout(300)
         bk=await ev("localStorage.getItem('g2g_save_backup')"); assert bk,'no backup'

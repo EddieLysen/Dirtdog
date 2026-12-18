@@ -15,11 +15,15 @@ const GUIDE = [
   ],
   [
     'Selling',
-    `<p>Walk up to a buyer and press <kbd>E</kbd>. <b>Haggle</b> is a timing game: nail it for a better price, miss and they want a discount.</p><p>Selling the same product on the same block floods the market and drops the price. Move between districts and products. Prices recover each day.</p><p><b>Hard products</b> pay a lot more but bring more heat, and a buyer can overdose. Test strips lower the risk, and carrying Narcan lets you save someone. A death brings heavy heat and a task force.</p><p>Watch for undercover cops once you're known. Hustler level 8 gives them away.</p>`,
+    `<p>Walk up to a buyer and press <kbd>E</kbd>. <b>Haggle</b> is a timing game: nail it for a better price, miss and they want a discount.</p><p>Selling the same product on the same block floods the market and drops the price. Move between districts and products. Prices recover each day.</p><p><b>Bonuses stack:</b> rank, Hustler level, drip, mastery and trinkets all raise your price. Past 3x, each extra bit counts half, so no single build runs away with it.</p><p><b>Hard products</b> pay a lot more but bring more heat, and a buyer can overdose. Test strips lower the risk, and carrying Narcan lets you save someone. A death brings heavy heat and a task force.</p><p>Watch for undercover cops once you're known. Hustler level 8 gives them away.</p>`,
   ],
   [
     'Heat and cops',
     `<p><b>Heat</b> (top left) rises when you sell, steal or fight. Cops in blue walk the streets. The higher your heat, the more likely they notice you.</p><p>Sometimes a cop stops you and asks questions. Pick the calm answer. Other times they chase you, so run. Better shoes help.</p><p><b>Busted:</b> you lose product, some dirty cash, stolen goods and illegal weapons, and spend the night in holding.</p><p>Heat cools over time and when you sleep. Lie low after a big day.</p>`,
+  ],
+  [
+    'Fights',
+    `<p>A fight is a boxing match seen over your shoulder. Don't swing wildly: punching a raised guard just tires you out. Watch for the <b>!</b> and the fist that pulls back and blinks, then answer it:</p><p><kbd>A</kbd> / <kbd>D</kbd> slip left or right · <kbd>S</kbd> duck · hold <kbd>W</kbd> or <kbd>L</kbd> to block · <kbd>J</kbd> jab · <kbd>K</kbd> hook · <kbd>Space</kbd> star punch.</p><p>A hook from one side: slip to the other side, or duck. A wide swing at your head: duck. A rush, an overhand or an uppercut: get out of the way. Blocking only softens jabs and hooks. Slip or duck at the last moment and he stumbles <b>wide open</b>: that's when your punches count.</p><p><b>Stars</b> come from cheap shots while he's showing off, and from beating an uppercut to the punch. Spend one on a star punch. The blue bar is your wind: empty it and you can't punch for a couple of seconds.</p><p>Everyone fights their own way. Muggers swing big and slow, knife guys stab twice and fake, bruisers only open up after they miss, boxers throw combinations, and bosses get back up faster each time. Your first three fights show hints. Prefer dice? Switch to quick fights in Settings.</p>`,
   ],
   [
     'Dirty and clean money',

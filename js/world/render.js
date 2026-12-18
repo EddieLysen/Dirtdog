@@ -262,6 +262,43 @@ function drawHome(ox, oy) {
       vx.fillRect(X + 2, Y + 2, 8, 1);
     }
 }
+// A neon sign's lettering never changes, so it's drawn once into two small canvases
+// instead of as hundreds of fillRects every night frame: `txt` is the lit letters
+// (the rects never overlap) and `glow` the halo, each rect one pixel wider on both
+// sides and added with 'lighter'. Halo rects overlap up to 3 deep, so the glow is
+// built at 1/3 alpha (no clipping) and drawn at 3x the alpha.
+const signArt = new Map();
+function signSprites(s) {
+  if (signArt.has(s)) return signArt.get(s);
+  let sp = null;
+  if (s.txt.length) {
+    let x0 = Infinity,
+      y0 = Infinity,
+      x1 = -Infinity,
+      y1 = -Infinity;
+    for (const [a, b, c, d] of s.txt) {
+      x0 = Math.min(x0, a - 1);
+      y0 = Math.min(y0, b);
+      x1 = Math.max(x1, a + c + 1);
+      y1 = Math.max(y1, b + d);
+    }
+    const [tc, tg] = mk(x1 - x0, y1 - y0),
+      [gc, gg] = mk(x1 - x0, y1 - y0);
+    const n1 = s.n1 || 0,
+      small = shade(s.col, 0.6);
+    s.txt.forEach(([a, b, c, d], i) => {
+      tg.fillStyle = s.big ? (i < n1 ? '#ffd77a' : '#ffd6f0') : small;
+      tg.fillRect(a - x0, b - y0, c, d);
+    });
+    gg.globalCompositeOperation = 'lighter';
+    gg.globalAlpha = 1 / 3;
+    gg.fillStyle = s.col;
+    for (const [a, b, c, d] of s.txt) gg.fillRect(a - x0 - 1, b - y0, c + 2, d);
+    sp = { txt: tc, glow: gc, x: x0, y: y0 };
+  }
+  signArt.set(s, sp);
+  return sp;
+}
 function drawLights(ox, oy, dark) {
   if (dark <= 0.02) return;
   vx.save();
@@ -326,22 +363,17 @@ function drawLights(ox, oy, dark) {
         vx.fillRect(x + k, y + s.h - 3, 2, 2);
       }
       vx.globalAlpha = A * fl;
-      const n1 = s.n1 || 0;
-      s.txt.forEach(([a, b2, c, d], i) => {
-        vx.fillStyle = i < n1 ? '#ffd77a' : '#ffd6f0';
-        vx.fillRect(a - ox, b2 - oy, c, d);
-      });
-    } else {
-      vx.fillStyle = shade(s.col, 0.6);
-      for (const [a, b2, c, d] of s.txt) vx.fillRect(a - ox, b2 - oy, c, d);
     }
+    const sp = signSprites(s);
+    if (sp) vx.drawImage(sp.txt, sp.x - ox, sp.y - oy);
   }
   vx.globalCompositeOperation = 'lighter';
   for (const s of vis) {
-    const fl = flick(s);
-    vx.globalAlpha = A * fl * (s.big ? 0.22 : 0.18);
-    vx.fillStyle = s.col;
-    for (const [a, b2, c, d] of s.txt) vx.fillRect(a - ox - 1, b2 - oy, c + 2, d);
+    const sp = signSprites(s);
+    if (!sp) continue;
+    // the glow sprite holds a third of the colour (see signSprites), so 3x the alpha
+    vx.globalAlpha = Math.min(1, 3 * A * flick(s) * (s.big ? 0.22 : 0.18));
+    vx.drawImage(sp.glow, sp.x - ox, sp.y - oy);
   }
   vx.globalAlpha = A;
   for (const [lx, ly] of lamps) {
@@ -418,9 +450,31 @@ function drawWaterFX(ox, oy) {
   }
 }
 let rainDrops = Array.from({ length: 220 }, () => [rnd(), rnd(), 0.6 + rnd() * 0.6]);
+// The camera's top-left corner in world pixels, with fractions. The world is
+// drawn into the low-res view from the whole-pixel corner, then the view is
+// shifted by the fraction on screen, so walking scrolls one screen pixel at a
+// time instead of jumping a whole world pixel (2-3 screen pixels) at uneven
+// intervals, which looked like the screen shaking on phones.
+function camView() {
+  const sw = cv.width / SCALE,
+    sh = cv.height / SCALE;
+  if (S.scene === 'town')
+    return {
+      x: clamp(S.px - sw / 2, 0, Math.max(0, WW - sw)),
+      y: clamp(S.py - sh / 2, 0, Math.max(0, WH - sh)),
+    };
+  const d = INTERIORS[S.scene],
+    W = d.w * T,
+    H = d.h * T;
+  return {
+    x: W < sw ? Math.round((W - sw) / 2) : clamp(S.px - sw / 2, 0, W - sw),
+    y: H < sh ? Math.round((H - sh) / 2) : clamp(S.py - sh / 2, 0, H - sh),
+  };
+}
 function renderTown(dark) {
-  const ox = Math.round(clamp(S.px - VW / 2, 0, Math.max(0, WW - VW))),
-    oy = Math.round(clamp(S.py - VH / 2, 0, Math.max(0, WH - VH)));
+  const cam = camView(),
+    ox = Math.floor(cam.x),
+    oy = Math.floor(cam.y);
   vx.drawImage(base, ox, oy, VW, VH, 0, 0, VW, VH);
   drawWaterFX(ox, oy);
   drawHome(ox, oy);
@@ -535,14 +589,15 @@ function renderTown(dark) {
     vx.fillStyle = 'rgba(30,40,80,0.12)';
     vx.fillRect(0, 0, VW, VH);
   }
-  return [ox, oy];
+  return [ox, oy, cam.x - ox, cam.y - oy];
 }
 function renderInterior(dark) {
   const d = INTERIORS[S.scene],
     W = d.w * T,
     H = d.h * T;
-  const ox = W < VW ? Math.round((W - VW) / 2) : Math.round(clamp(S.px - VW / 2, 0, W - VW)),
-    oy = H < VH ? Math.round((H - VH) / 2) : Math.round(clamp(S.py - VH / 2, 0, H - VH));
+  const cam = camView(),
+    ox = Math.floor(cam.x),
+    oy = Math.floor(cam.y);
   vx.fillStyle = '#0b0910';
   vx.fillRect(0, 0, VW, VH);
   vx.fillStyle = '#1a1014';
@@ -641,14 +696,17 @@ function renderInterior(dark) {
     vx.fillRect(d.lamp.x - ox - d.lamp.w, d.lamp.y - oy - 20, d.lamp.w * 2, d.lamp.w * 2);
     vx.restore();
   }
-  return [ox, oy];
+  return [ox, oy, cam.x - ox, cam.y - oy];
 }
 function render() {
   const dark = darkness();
   vx.fillStyle = '#0b0910';
   vx.fillRect(0, 0, VW, VH);
-  const [ox, oy] = S.scene === 'town' ? renderTown(dark) : renderInterior(dark);
-  ctx.drawImage(view, 0, 0, VW * SCALE, VH * SCALE);
+  const [vox, voy, fx, fy] = S.scene === 'town' ? renderTown(dark) : renderInterior(dark);
+  ctx.drawImage(view, Math.round(-fx * SCALE), Math.round(-fy * SCALE), VW * SCALE, VH * SCALE);
+  // Labels and arrows drawn on top use the exact camera
+  const ox = vox + Math.round(fx * SCALE) / SCALE,
+    oy = voy + Math.round(fy * SCALE) / SCALE;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   if (S.scene === 'town') {

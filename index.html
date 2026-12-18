@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Dirtdogs</title>
 <meta name="claude:search" content="A top-down pixel-art street life sim played in the browser, in the spirit of cozy farming sims. You grow and sell product from an alley, hold items in a hotbar and backpack, buy properties and walk inside them, fish off a pier with a reeling minigame, take quests, level up skills, dodge cops, launder cash at a casino and trade fictional stocks. Warm colors by day turn to rainy neon at night.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -22,12 +22,15 @@
 <link rel="stylesheet" href="css/modal.css">
 <link rel="stylesheet" href="css/scene.css">
 <link rel="stylesheet" href="css/controls.css">
+<link rel="stylesheet" href="css/shop.css">
 <link rel="stylesheet" href="css/title.css">
 <link rel="stylesheet" href="css/creator.css">
 <link rel="stylesheet" href="css/flash.css">
 <link rel="stylesheet" href="css/quest-board.css">
+<link rel="stylesheet" href="css/casino.css">
 <link rel="stylesheet" href="css/overlays.css">
 <link rel="stylesheet" href="css/touch.css">
+<link rel="stylesheet" href="css/nav.css">
 <link rel="stylesheet" href="css/theme-noir.css">
 </head>
 <body>
@@ -75,6 +78,8 @@
 <script src="js/art/sprites.js"></script>
 <script src="js/art/plants.js"></script>
 <script src="js/art/sign-font.js"></script>
+<script src="js/art/pixel-text.js"></script>
+<script src="js/art/fighter.js"></script>
 <script src="js/art/world-prerender.js"></script>
 <script src="js/art/interior-prerender.js"></script>
 <script src="js/world/entities.js"></script>
@@ -82,7 +87,12 @@
 <script src="js/core/actions.js"></script>
 <script src="js/core/input.js"></script>
 <script src="js/ui/ui.js"></script>
+<script src="js/ui/shop.js"></script>
 <script src="js/ui/scene.js"></script>
+<script src="js/ui/nav.js"></script>
+<script src="js/ui/celebrate.js"></script>
+<script src="js/ui/goal-pin.js"></script>
+<script src="js/ui/pause.js"></script>
 <script src="js/ui/inventory-ui.js"></script>
 <script src="js/systems/quests.js"></script>
 <script src="js/ui/journal.js"></script>
@@ -92,9 +102,9 @@
 <script src="js/systems/family.js"></script>
 <script src="js/systems/home.js"></script>
 <script src="js/systems/family-life.js"></script>
-<script src="js/systems/stash-pack.js"></script>
 <script src="js/systems/runs.js"></script>
 <script src="js/ui/world-map.js"></script>
+<script src="js/ui/stashes.js"></script>
 <script src="js/systems/stocks.js"></script>
 <script src="js/casino/casino.js"></script>
 <script src="js/casino/cards.js"></script>
@@ -146,9 +156,10 @@
 <script src="js/world/expansion.js"></script>
 <script src="js/systems/act2.js"></script>
 <script src="js/systems/hooks.js"></script>
+<script src="js/systems/crates.js"></script>
 <script src="js/ui/creator.js"></script>
 <script src="js/systems/arcade.js"></script>
-<script src="js/systems/brawler.js"></script>
+<script src="js/systems/punchout.js"></script>
 <script src="js/systems/scale.js"></script>
 <script src="js/systems/tavern.js"></script>
 <script src="js/ui/touch.js"></script>

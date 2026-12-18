@@ -10,6 +10,7 @@
 //   __dev.load('busted',{seed:7})     same, with fixed randomness
 //   __dev.story(4,2)                  walk the story forward to Chapter 5, step 3
 //   __dev.skill('fish',7)             set a skill level
+//   __dev.fillBag('hard')             fill the backpack with product to sell (weed, hard, all)
 //   __dev.sleep(10)                   pass 10 real nights (rent, growth, court, texts)
 //   __dev.check()                     list anything inconsistent in the save
 //   __dev.event('copStop')            fire an event now (__dev.events() lists them)
@@ -107,6 +108,7 @@
       g('storyAdvance')();
       n++;
     }
+    if (typeof celClear === 'function') celClear();
     return done(`story ${ch},${st}`, { steps: n, at: where() });
   }
   // Steps whose check is about what you own or wear: forcing them sets that up too,
@@ -209,6 +211,38 @@
     if (!I[id]) throw new Error(`No item "${id}".`);
     g('giveItem')(id, n);
     return done(`give ${id} x${n}`);
+  }
+  // Fill every free backpack slot with full stacks (99) of product to sell, cycling through the
+  // kinds. 'weed' = the bagged strains, 'hard' = hd_*, 'all' = both. Tops up product stacks
+  // already in the bag too. Nothing spills into chests. A bigger bag first: __dev.gear('bag', 2).
+  function fillBag(kind = 'all') {
+    needS();
+    const P = g('PRODUCT_IDS');
+    const ids =
+      kind === 'weed'
+        ? P.filter((k) => k.startsWith('bag_'))
+        : kind === 'hard'
+          ? P.filter((k) => k.startsWith('hd_'))
+          : kind === 'all'
+            ? P
+            : null;
+    if (!ids) throw new Error('fillBag: weed, hard or all.');
+    const s = S(),
+      size = g('invSize')();
+    let n = 0,
+      j = 0;
+    for (let i = 0; i < size; i++) {
+      const slot = s.inv[i];
+      if (slot && ids.includes(slot.id)) {
+        n += 99 - slot.n;
+        slot.n = 99;
+      } else if (!slot) {
+        s.inv[i] = { id: ids[j++ % ids.length], n: 99 };
+        n += 99;
+      }
+    }
+    for (const id of ids) s.seen[id] = 1;
+    return done(`fill bag ${kind}`, { added: n });
   }
 
   // ---------- places, gear, cars, crew, pets, trinkets ----------
@@ -910,6 +944,7 @@
     money,
     rank,
     give,
+    fillBag,
     own,
     gear,
     car,

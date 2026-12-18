@@ -176,3 +176,186 @@
   padding: 2px 8px 2px 2px;
   font-size: 14px;
 }
+
+/* Stashes screen (ui/stashes.js) */
+.st-sum {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 0 0 6px;
+}
+.st-stat {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  background: var(--paper2);
+  border: 1px solid var(--wood);
+  border-radius: 10px;
+  padding: 5px 8px;
+  white-space: nowrap;
+}
+.st-stat b {
+  font-size: 17px;
+  line-height: 1.1;
+}
+.st-stat span {
+  font-size: 12px;
+  color: var(--dim);
+}
+.st-stat.good b {
+  color: var(--green);
+}
+.st-stat.bad b {
+  color: var(--red);
+}
+.st-h {
+  margin: 14px 0 6px;
+  font-family: var(--ui);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.st-grid,
+.st-list {
+  columns: 240px 3;
+  column-gap: 10px;
+}
+.st-card,
+.st-it {
+  break-inside: avoid;
+  background: var(--paper2);
+  border: 1px solid var(--wood);
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin: 0 0 10px;
+}
+.st-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.st-top b {
+  display: block;
+  font-size: 15px;
+  line-height: 1.2;
+}
+.st-top small {
+  font-size: 12px;
+  color: var(--dim);
+}
+.st-go {
+  flex: none;
+}
+.st-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  font-size: 14px;
+}
+.st-row .ic {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  image-rendering: pixelated;
+}
+.st-nm {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-n {
+  font-weight: 800;
+  color: var(--amber);
+}
+.st-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 2px 0 4px;
+}
+.st-pill {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 1px 8px;
+  border-radius: 99px;
+  border: 1px solid var(--wood);
+  color: var(--dim);
+}
+.st-pill.cash {
+  color: var(--amber);
+}
+.st-pill.good {
+  color: var(--green);
+}
+.st-pill.bad {
+  color: var(--red);
+}
+.st-at {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  padding-left: 32px;
+  font-size: 12px;
+  color: var(--dim);
+}
+.st-at b {
+  color: var(--ink);
+}
+.st-empty {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.st-chip {
+  font: inherit;
+  font-size: 13px;
+  color: var(--dim);
+  background: transparent;
+  border: 1px dashed var(--wood);
+  border-radius: 99px;
+  padding: 3px 10px;
+}
+button.st-chip {
+  cursor: pointer;
+}
+button.st-chip:hover {
+  color: var(--ink);
+}
+.st-chip small {
+  margin-left: 6px;
+  opacity: 0.75;
+}
+@media (max-width: 600px) {
+  .st-sum {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Menu scrollbars: thin and in the theme's colors instead of the system's grey bar */
+#box,
+#box * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--edge) transparent;
+}
+#box::-webkit-scrollbar,
+#box *::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+#box::-webkit-scrollbar-thumb,
+#box *::-webkit-scrollbar-thumb {
+  background: var(--edge);
+  border-radius: 8px;
+}
+#box::-webkit-scrollbar-track,
+#box *::-webkit-scrollbar-track {
+  background: transparent;
+}

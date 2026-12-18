@@ -7,15 +7,19 @@ description: Use for Dirtdogs admin work - the in-game Dev panel and window.__de
 
 Admins are Google accounts on a whitelist in Firestore. A signed-in admin gets the dev tools
 (`js/dev/dev.js` and the Dev panel in `js/dev/panel.js`); players never download them.
+On the live site admins only get them with `?dev=1` in the address (see below).
 Eddie and Rusty are admins.
 
 ## Facts to keep straight
 
-- **One Firebase project for everything:** `gutter-glory-9fab9`. Its config is `CONFIGS.dev` in
-  `js/core/cloud.js`. `CONFIGS.live` is `null`, so the live site has no sign-in and no cloud saves
-  yet: today the admin tools only work signed in on https://eddielysen.github.io/Dirtdog/dev/.
-  When live gets a config it will point at the same project, so a rules change or a data change
-  affects dev and live together.
+- **One Firebase project for everything:** `gutter-glory-9fab9`. `CONFIGS.live` and
+  `CONFIGS.dev` in `js/core/cloud.js` share its config (live saves in `players/`, staging in
+  `dev_players/`), so a rules change or a data change affects dev and live together.
+- **Live needs `?dev=1`:** on https://eddielysen.github.io/Dirtdog/ an admin plays like any player
+  (no DEV badge, no panel, no sandbox) so admins can actually play. Open
+  https://eddielysen.github.io/Dirtdog/?dev=1 to get the tools there. On `/dev/` staging admins
+  always get them. The gate is `devWanted(Cloud.env)` in `js/test-hook.js`, called from
+  `afterSignIn` in `js/main.js`; `test_tools_admin` covers it. Keep it when changing either file.
 - **Whitelist:** the `admins` collection. Document ID = the account's Gmail address in lowercase
   (or its Firebase uid). Fields don't matter; `name: "Eddie"` helps. Deleting the doc removes access.
   `firestore.rules` makes `admins/` unwritable from the game, so changes are made by hand in
@@ -28,10 +32,11 @@ Eddie and Rusty are admins.
 
 ## Using the tools in the game
 
-1. Open https://eddielysen.github.io/Dirtdog/dev/ and sign in with the whitelisted Google account.
+1. Open https://eddielysen.github.io/Dirtdog/dev/ (or the live site with `?dev=1`) and sign in
+   with the whitelisted Google account.
 2. The DEV badge shows bottom-left. Press backtick (`` ` ``) to open the panel.
 3. Tabs: **Start** (scenarios + seed), **Story** (chapter/step, karma, ending, side stories),
-   **Skills**, **Stuff** (money, rank, items, gear, cars, crew, pets, drip, family, court),
+   **Skills**, **Stuff** (money, rank, items, fill the bag with product to sell, gear, cars, crew, pets, drip, family, court),
    **Time** (sleep N nights, jump day/season/festival, clock), **Events** (cop stop, bust,
    mugging, overdose, rival hit, court today, payday, loot crate, quest board, next morning, and
    replay any cutscene; each sets up what it needs first), **State** (inspect and
@@ -46,6 +51,7 @@ __dev.scenarios()                 // fresh, flats, harbor, pinewood, hillcrest, 
 __dev.load('harbor', {seed: 7})   // fresh character at a chapter, fixed randomness
 __dev.story(4, 2)                 // walk the story to Chapter 5 step 3 (0-based)
 __dev.skill('fish', 7); __dev.money({clean: 50000}); __dev.give('id', 3); __dev.car('id')
+__dev.gear('bag', 2); __dev.fillBag('hard')  // biggest bag, every slot 99 product ('weed', 'hard', 'all')
 __dev.sleep(10)                   // real overnight ticks: rent, growth, court, texts
 __dev.check()                     // list anything inconsistent in the save
 __dev.events(); __dev.event('copStop')    // fire an event now; __dev.cutscene('prop') replays one

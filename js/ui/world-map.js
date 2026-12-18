@@ -9,7 +9,7 @@ function worldMap() {
     'Map of Port Paloma',
     `<canvas id="wm" width="${Math.round(W)}" height="${H}" style="width:${Math.round(W)}px;height:${H}px;border:3px solid var(--wood2);border-radius:6px;display:block;image-rendering:auto"></canvas>
    <div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:14px">
-   <span><b style="color:#d22a1e">●</b> You</span><span><b style="color:#2a6ac0">■</b> Bus stop</span><span><b style="color:#b5601c">■</b> Shop</span><span><b style="color:#2f7a2a">⌂</b> Your property</span><span><b style="color:#8a6440">⌂</b> For sale</span><span><b style="color:#e0a020">!</b> Story or quest</span>${S.gear.phone >= 2 ? '<span><b style="color:#3a9a3a">$</b> Buyer</span>' : ''}${hasT('t_scanner') ? '<span><b style="color:#3d6dff">●</b> Cop</span>' : ''}</div>
+   <span><b style="color:#d22a1e">●</b> You</span><span><b style="color:#2a6ac0">■</b> Bus stop</span><span><b style="color:#b5601c">■</b> Shop</span><span><b style="color:#2f7a2a">⌂</b> Your property</span><span><b style="color:#8a6440">⌂</b> For sale</span><span><b style="color:#e0a020">!</b> Story or quest</span><span><b style="color:#7a4ab0">▣</b> Your stash (items in it)</span>${S.car && S.car.px != null ? '<span><b style="color:#c03a3a">C</b> Your car</span>' : ''}${S.gear.phone >= 2 ? '<span><b style="color:#3a9a3a">$</b> Buyer</span>' : ''}${hasT('t_scanner') ? '<span><b style="color:#3d6dff">●</b> Cop</span>' : ''}</div>
    <div style="margin-top:10px">${DISTRICTS.map((d) => {
      const open = distOpen(d),
        vis = S.visited[d.id];
@@ -86,6 +86,28 @@ function worldMap() {
       else dot(x, y, '#b5601c', 4);
     }
   dot(HOME.shelter.x * T + 16, HOME.shelter.y * T + 16, '#2f7a2a', 5, '⌂');
+  // Stashes holding something get a tag with how many items, so you can see where your stuff is
+  const tag = (px, py, txt, col) => {
+    g.font = '700 11px Pixelify Sans, sans-serif';
+    const w = Math.max(16, g.measureText(txt).width + 8),
+      x = px * sc - w / 2,
+      y = py * sc - 24;
+    g.fillStyle = '#1a100c';
+    g.fillRect(x - 1.5, y - 1.5, w + 3, 17);
+    g.fillStyle = col;
+    g.fillRect(x, y, w, 14);
+    g.fillStyle = '#fff';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(txt, x + w / 2, y + 7.5);
+  };
+  for (const sp of stashSpots()) {
+    if (!sp.pos || sp.k === 'car') continue;
+    const ready = sp.plants ? sp.plants.ready : 0;
+    if (sp.count || sp.cash) tag(sp.pos.x, sp.pos.y, '▣ ' + (sp.count || '$'), '#7a4ab0');
+    else if (ready) tag(sp.pos.x, sp.pos.y, '✿ ' + ready, '#3a8a2a');
+  }
+  if (S.car && S.car.px != null && myCar()) dot(S.car.px, S.car.py, '#c03a3a', 6, 'C');
   const stp = curStep();
   const targets = [];
   if (stp && stp.talk) targets.push(stp.talk);

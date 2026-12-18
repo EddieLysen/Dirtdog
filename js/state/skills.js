@@ -55,6 +55,7 @@ function gainXP(k, n) {
   const a = lvl(k);
   if (a > b) {
     toast(`${SKILLS[k].name} reached level ${a}!`, 'lvl');
+    if (typeof celLevel === 'function') celLevel(k, a, b);
   }
 }
 const growDays = (st) => Math.max(2, STRAINS[st].days - (lvl('grow') >= 4 ? 1 : 0) - (S.gear.lights || 0));
@@ -66,7 +67,11 @@ const yieldBonus = () =>
   (lvl('grow') >= 9 ? 1 : 0) +
   (S.gear.pots || 0) +
   (hasT('t_gloves') ? 1 : 0);
-const priceMult = () =>
+// Sale bonuses stack, but past 3x each extra point only counts half.
+const PRICE_SOFT = 3;
+const priceSoft = (m) => (m > PRICE_SOFT ? PRICE_SOFT + (m - PRICE_SOFT) / 2 : m);
+const priceMult = () => priceSoft(priceRaw());
+const priceRaw = () =>
   frenzyMult() *
   (1 + trFx('price') + masteryPrice()) *
   (typeof festToday === 'function' && festToday() && festToday().n === 'Boardwalk Festival' ? 1.2 : 1) *
