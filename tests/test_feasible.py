@@ -38,17 +38,17 @@ async def main():
                 if q['type']=='harvest': assert q['n']==1, q
                 if q['type']=='deliver': assert q['n']<=8, q
         # crate cash follows a day's income: small early, large late, never the old flat amounts
-        d0=await ev("dayIncome()"); assert d0==120, d0
+        d0=await ev("dayIncome()"); assert d0==140, d0
         for i in range(20):
-            c=await ev("crateCash('common')"); assert 35<=c<=75, c
-        assert await ev("crateCash('legendary')")==475
+            c=await ev("crateCash('common')"); assert 40<=c<=85, c
+        assert await ev("crateCash('legendary')")==550
         await ev(f"{S}.rep=2000;{S}.story.ch=6;{S}.xp.hustle=3000")
         d1=await ev("dayIncome()"); assert d1>10000, d1
         c=await ev("crateCash('common')"); assert 0.29*d1<=c<=0.61*d1, (c,d1)
         assert await ev("crateCash('epic')")>await ev("crateCash('rare')")*1.2
         # opening a street crate early pays early money
         await ev(f"{S}.rep=0;{S}.story.ch=0;{S}.xp.hustle=0;{S}.dirty=0;{S}.clean=0;Math.random=()=>0.99")
-        r=await ev("crCash('common')"); assert await ev(f"{S}.dirty")<=75 and 'dirty' in r['name'], r
+        r=await ev("crCash('common')"); assert await ev(f"{S}.dirty")<=85 and 'dirty' in r['name'], r
         assert errs==[],errs
         print('ok'); await b.close()
 asyncio.run(main())

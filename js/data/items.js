@@ -1,7 +1,7 @@
 'use strict';
 // ---------- ITEMS ----------
 const STRAINS = {
-  kush: { name: 'Alley Kush', short: 'Kush', seed: 15, base: 30, days: 3, bud: '#a8d870', leaf: '#4f9a3c' },
+  kush: { name: 'Alley Kush', short: 'Kush', seed: 15, base: 35, days: 3, bud: '#a8d870', leaf: '#4f9a3c' },
   glue: { name: 'Gutter Glue', short: 'Glue', seed: 40, base: 65, days: 4, bud: '#d0f0c0', leaf: '#3f8a4a' },
   violet: {
     name: 'Velvet Violet',

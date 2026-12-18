@@ -918,8 +918,9 @@ function flMorning() {
     );
     return;
   }
-  if (!flAway() && F.sus >= FL_SUS_LEAVE) {
+  if (!flAway() && F.sus >= FL_SUS_LEAVE && flWarn(true)) {
     F.away = S.day + 3;
+    F.warn = 0;
     F.left = (F.left || 0) + 1;
     F.pend = null;
     loveUp(-10);
@@ -948,11 +949,14 @@ function flMorning() {
       1800,
     );
   }
+  flWarn();
   flSchedule();
 }
 function flAfter() {
   const F = S.fl;
-  if (F.sus >= FL_SUS_LEAVE && !flAway()) toast("Jenn has had enough. She\u2063's packing a bag.", 'bad');
+  if (F.sus >= FL_SUS_LEAVE && !flAway() && (F.warn || 0) >= 3)
+    toast("Jenn has had enough. She\u2063's packing a bag.", 'bad');
+  else flWarn();
 }
 // Walking into the house.
 function flHome() {
@@ -989,4 +993,36 @@ function flBusted() {
   if (!S.fl || !S.flags.metFamily) return;
   S.fl.busted = true;
   flSus(20);
+}
+
+// ---- Fair warning ----
+// Jenn does not leave out of nowhere. As suspicion climbs she says so, one step at a time, and each
+// step is said once per climb: a casual text, real frustration, then a serious one. She only leaves
+// after the serious one has been said on an earlier day. S.fl.warn is the last step said (0 to 3);
+// it drops again as things improve, so the same lines can come back if you slide a second time.
+const FL_WARN = [
+  [0.45, '"You coming home tonight?"', ''],
+  [0.65, '"Nathan was asking for you again."', 'bad'],
+  [0.85, '"I can\'t keep doing this by myself."', 'bad'],
+];
+// Says the next line that is due. Returns true only when every warning was already given before
+// today, which is what lets the leaving go ahead.
+function flWarn(leaving) {
+  const F = S.fl;
+  if (!S.flags.metFamily || flAway()) return false;
+  const r = F.sus / FL_SUS_LEAVE;
+  let w = F.warn || 0;
+  // things got better: forget the steps that no longer apply
+  while (w > 0 && r < FL_WARN[w - 1][0] - 0.15) w--;
+  // one step a day at most
+  if (w < FL_WARN.length && r >= FL_WARN[w][0] && F.warnDay !== S.day) {
+    const [, line, cls] = FL_WARN[w];
+    w++;
+    F.warn = w;
+    F.warnDay = S.day;
+    sms('Jenn', line, cls);
+    return false;
+  }
+  F.warn = w;
+  return !!leaving && w >= FL_WARN.length && F.warnDay !== S.day;
 }

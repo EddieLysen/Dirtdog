@@ -46,7 +46,7 @@ async def main():
         await pg.keyboard.press('1'); await pg.wait_for_timeout(250); await pg.screenshot(path='opening_dee.png')
         await pg.locator('#foot button', has_text='Front him').click(); await pg.wait_for_timeout(250); await pg.keyboard.press('1'); await pg.wait_for_timeout(300)
         assert await ev("countItem('bag_kush')")==bags-2 and await ev(f"{S}.flags.opFront")==1 and await ev(f"{S}.pin.id")=='bag'
-        d0=await ev(f"{S}.dirty"); await ev(f"{S}.day=2;openingDay()"); assert await ev(f"{S}.dirty")==d0+120 and await ev(f"{S}.flags.opFront")==0
+        d0=await ev(f"{S}.dirty"); await ev(f"{S}.day=2;openingDay()"); assert await ev(f"{S}.dirty")==d0+140 and await ev(f"{S}.flags.opFront")==0
         # the first dinner queues its cutscene once
         assert await ev("CUTS.dinner1().length")==3
         await ev("openingDinner()"); assert await ev("csQ.includes('dinner1')") or await ev("!!CS")

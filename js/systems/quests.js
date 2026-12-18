@@ -26,17 +26,25 @@ function genBoard() {
       have = ok.filter((k) => canHaveToday(k) >= 1);
     if (!have.length) return null;
     const st = pick(have),
-      n = Math.min(2 + Math.floor(rnd() * 3) + rk, canHaveToday(st)),
+      // the very first delivery is a flat introductory premium; after that they pay a little over street price
+      first = !S.flags.firstDelivery && st === 'kush' && canHaveToday('kush') >= BAL.firstDelivery.n,
+      n = first ? BAL.firstDelivery.n : Math.min(2 + Math.floor(rnd() * 3) + rk, canHaveToday(st)),
       dl = 20 + Math.floor(rnd() * 4);
-    const rw = Math.round((n * STRAINS[st].base * priceMult() * 1.6 * (cstPerk('mo') ? 1.15 : 1)) / 5) * 5;
+    const rw = first
+      ? BAL.firstDelivery.pay
+      : Math.round((n * STRAINS[st].base * priceMult() * BAL.deliveryMult * (cstPerk('mo') ? 1.15 : 1)) / 5) *
+        5;
     return {
       type: 'deliver',
       who: ck,
       st,
       n,
       dl: dl * 60,
+      first,
       title: `Delivery for ${c.name}`,
-      short: `Bring ${n} ${STRAINS[st].name} to ${c.name} ${c.spot} by ${clockStr(dl * 60)}.`,
+      short:
+        `Bring ${n} ${STRAINS[st].name} to ${c.name} ${c.spot} by ${clockStr(dl * 60)}.` +
+        (first ? ' First-job bonus: this one pays well over street price. Later deliveries pay less.' : ''),
       rw: { dirty: rw },
       xp: ['hustle', 15 + n * 5],
     };
@@ -104,7 +112,7 @@ function genBoard() {
       n: 1,
       title: 'Lay low',
       short: 'Keep heat under 25 until you sleep tonight.',
-      rw: { dirty: chm(60), rep: 8 },
+      rw: { dirty: chm(BAL.layLow.cash), rep: BAL.layLow.rep },
       xp: ['hustle', 20],
     }),
     () => ({
@@ -212,6 +220,7 @@ function rewardStr(r) {
 }
 function completeQuest(q) {
   const r = q.rw;
+  if (q.type === 'deliver') S.flags.firstDelivery = true;
   if (r.dirty) S.dirty += r.dirty;
   if (r.clean) S.clean += r.clean;
   led('jobs', (r.dirty || 0) + (r.clean || 0));

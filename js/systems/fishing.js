@@ -41,7 +41,9 @@ function pickFish(poolName, bt, sp) {
     day = !night,
     lv = lvl('fish');
   const rod = RODS[S.gear.rod || 0];
-  if (rnd() < Math.max(0.02, 0.12 - lv * 0.01 - (S.gear.rod || 0) * 0.015))
+  // your very first catch is always something your rod can land
+  const first = stt('fished') < 1;
+  if (!first && rnd() < Math.max(0.02, 0.12 - lv * 0.01 - (S.gear.rod || 0) * 0.015))
     return { trash: pick(['trash_can', 'trash_boot', 'driftwood']) };
   const all = FISH.filter(
     (f) =>
@@ -53,7 +55,8 @@ function pickFish(poolName, bt, sp) {
   );
   const pool = all.filter((f) => f.diff <= rod.tier);
   const big = all.filter((f) => f.diff > rod.tier);
-  if (big.length && rnd() < (0.07 * big.length) / (1 + big.length * 0.5)) return { snap: pick(big) };
+  if (!first && pool.length && big.length && rnd() < (0.07 * big.length) / (1 + big.length * 0.5))
+    return { snap: pick(big) };
   const rare =
     (lv >= 3 ? 1.8 : 1) * (hasT('t_foot') ? 2 : 1) * (hasT('t_hat') ? 1.4 : 1) * rod.luck * (sp ? 2 : 1);
   const W = pool.map(
