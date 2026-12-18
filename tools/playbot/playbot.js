@@ -70,6 +70,17 @@ A.tend=()=>{
     else if(p.days>=growDays(p.strain)){interact();A.did.harvest++;}
     else if(!p.w&&!lazy){if(hold('can'))interact();}
   });
+  // grow rooms you own: step inside and work the pots the same way
+  const px=S.px,py=S.py;
+  for(const k of ['apt','trap','wh','mansion']){ if(!S.props[k]||!INTERIORS[k]||!INTERIORS[k].pots.length||!S.plants[k])continue; S.scene=k;
+    INTERIORS[k].pots.forEach(([tx,ty],i)=>{const p=S.plants[k][i]; S.px=tx*T+8;S.py=ty*T+20;
+      const hold=id=>{const j=slot(id);if(j>=0)S.hot=j;return j>=0};
+      if(!p){const c=A.nextCrop();if(c){if(countItem('seed_'+c)<1){const cost=Math.round(STRAINS[c].seed*seedMult());if(S.dirty+S.clean>=cost+20)A.buy('seed_'+c,cost);}if(hold('seed_'+c)){interact();A.did.plant++;}}}
+      else if(p.pest){if(hold('spray'))interact();}
+      else if(p.days>=growDays(p.strain)){interact();A.did.harvest++;}
+      else if(!p.w&&!lazy){if(hold('can'))interact();}
+    });}
+  S.scene='town';S.px=px;S.py=py;
 };
 A.sell=(max=6,want)=>{let n=0;if(A.step()==='Lay low'&&S.heat>=8)return 0;if(S.heat>=Math.max(A.cfg.heatStop,(typeof caseFloor==='function'?caseFloor():0)+12,(S.heatFloor&&S.day<=S.heatFloor.until?S.heatFloor.min+10:0)))return 0;if(Math.random()<A.cfg.skipSell)return 0;for(const b of npcs.filter(x=>x.type==='buyer')){
   const w=b.want==='any'?null:b.want; if(w&&countItem(itemOf(w))<1)continue; if(want==='here'){const sp=A.spot();if(sp&&districtAt(b.x,b.y).id!==districtAt(sp[0],sp[1]).id)continue;}else if(want&&w!==want&&b.want!=='any')continue;
@@ -102,6 +113,7 @@ A.morning=()=>{
   A.dined=false;A.pitDay=0;
   if(S.potsOwned<S.potsMax&&wealth()>=(A.cfg.buyFast?120:250)&&st!=='Tools of the trade'){pay(50);S.potsOwned++;L('pot');A.did.buy.push('pot');}
   if(countItem('groceries')<2&&wealth()>=60)A.buy('groceries',4);
+  try{A.expand();}catch(e){L('expand error '+e.message);}
   // child support: pay Jess in person, through the game's own menu, if this persona does
   if(S.family.owed>0&&wealth()>=S.family.owed+250&&Math.random()<A.cfg.support){const n=npcs.find(n=>n.type==='contact'&&n.id==='jess');if(n)A.tp(n.x-8,n.y+4);jessMenu();const b=A.btn(/Pay \$/);if(b){b.click();L('paid support');A.did.buy.push('support');}closeModal();}
   if(stt('laundered')>=300&&S.dirty>=600){const amt=Math.min(cageLimit(),Math.floor((S.dirty-200)/100)*100);if(amt>=300){buyChips(amt);wager(Math.ceil(amt*0.35));cashOut();closeModal();L('laundered '+amt+' at the cage (shortcut)');}}
@@ -190,6 +202,7 @@ A.day=(resume)=>{
       A.hooks();
       if(A.wantFight){const w=A.wantFight===true?'fight':A.wantFight;A.wantFight=false;return pause(w);}
       if(h>=8.3&&h<17&&A.outingKind())return pause(A.outingKind());
+      if(A.runDay!==S.day&&S.flags.rookMet){A.runDay=S.day;if(A.wantRun())return pause('hold');}
     }
     if(steps%12===0)A.tend();
     try{storyCheck();}catch(e){}
@@ -296,4 +309,35 @@ A.outing=()=>{if(flAway()||!S.flags.metFamily||hr()<8.2||hr()>=19.5)return null;
 A.catchSpot=()=>{const c=famMissionCur();if(!c||!c.def.at)return false;A.tp(c.def.at[0]*T+8,c.def.at[1]*T+8);A.tick(2);return !!document.getElementById('lk');};
 // real fights, not the quick roll the game uses for automated browsers
 try{AU.set.quickFight=false;}catch(e){}
+})();
+
+(()=>{const A=window.__ap;const vis=()=>{const m=document.getElementById('modal');return m&&getComputedStyle(m).display!=='none'};
+// Growing the operation the way a player does: buy grow rooms with clean money, hire a lookout and runners,
+// keep the runners' chest stocked, and fly Rook's run once it is on offer.
+A.expand=()=>{
+  const st=A.step(),L=A.L;
+  const target={'Clean books':5000,'Balance the books':25000,'Kingpin':90000,'Paper trail':100000}[st]||0;
+  const open={apt:true,trap:!!S.visited.flats,wh:!!S.visited.harbor};
+  for(const id of ['apt','trap','wh']){ if(S.props[id]||!open[id])continue; const c=PROPS[id].cost;
+    // do not spend the money a story step is waiting on once it is in reach
+    if(target&&S.clean>=target*0.55)break;
+    if(S.clean>=c+1200){const px=S.px,py=S.py;if(vis())closeModal();propMenu(id);const b=A.btn(/Buy it/);if(b){b.click();try{if(typeof CS!=='undefined'&&CS)csEnd();}catch(e){}A.did.buy.push(PROPS[id].name);L('bought '+PROPS[id].name);}
+      if(vis())closeModal();S.scene='town';S.px=px;S.py=py;}
+    break;}
+  // crew: a lookout first, then runners, while a week of wages is covered
+  S.crew=S.crew||[];
+  const hire=(role)=>{if(S.crew.length>=crewMax()||!crossOK(CREW_ROLES[role].req))return false;if(S.dirty+S.clean<crewWage(CREW_ROLES[role])*7+600)return false;
+    if(vis())closeModal();crewMenu();const it=[...document.querySelectorAll('#body .item')].find(e=>e.innerText.trim().startsWith(CREW_ROLES[role].name)&&e.querySelector('button'));const b=it&&[...it.querySelectorAll('button')].find(x=>/Hire/.test(x.innerText)&&!x.disabled);
+    if(b){b.click();A.did.buy.push('hired '+role);L('hired a '+role);}closeModal();return !!b;};
+  if(!S.crew.some(c=>c.role==='lookout'))hire('lookout');
+  else if(S.crew.filter(c=>c.role==='runner').length<2&&A.stock()>=12)hire('runner');
+  // stock the runners' chest with what the story does not need today (they sell bags, six each a day)
+  const runners=S.crew.filter(c=>c.role==='runner');
+  if(runners.length){const ch=S.chests[runners[0].where]||S.chests.alley;let have=ch.reduce((a,q)=>a+(q&&q.id.startsWith('bag_')?q.n:0),0);const want=runners.length*8;
+    for(const q of S.inv.slice(0,invSize())){if(have>=want)break;if(!q||!q.id.startsWith('bag_'))continue;const keep=A.keep?A.keep(q.id):3;const n=Math.min(q.n-keep,want-have);if(n<=0)continue;
+      const left=addItem(q.id,n,ch,36);const moved=n-left;if(moved>0){removeItem(q.id,moved);have+=moved;}}}
+};
+A.stock=()=>S.inv.slice(0,invSize()).reduce((a,q)=>a+(q&&q.id.startsWith('bag_')?q.n:0),0);
+// Rook's daily run, once she is flying for you (playbot.py plays the hold game)
+A.wantRun=()=>{if(!S.flags.rookMet||S.flags.rookDay===S.day||hr()<9||hr()>=18||S.heat>60)return false;if(vis())closeModal();rookMenu();const heavy=A.cfg.heatStop>=70&&A.btn(/Heavy run \(pays/);const b=heavy||A.btn(/Small run/);if(!b){closeModal();return false;}b.click();return !!document.getElementById('hgz');};
 })();
