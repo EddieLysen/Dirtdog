@@ -420,7 +420,7 @@ function petFollowTick(dt) {
     if (c && !c.chase) {
       petCool.cop = 45;
       PFOL.bark = 1.2;
-      sfx('bark');
+      sfxAt('bark', PFOL.x || S.px, PFOL.y || S.py);
       toast(`${p.name} growls low. Cop close by.`, 'bad');
     }
   }

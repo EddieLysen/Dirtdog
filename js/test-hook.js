@@ -264,6 +264,28 @@ window.__g = {
   DISTRICTS,
   AU,
   soundMenu,
+  sfxAt,
+  auSpatial,
+  auRoom,
+  musicNowName,
+  get SC() {
+    return SC;
+  },
+  get AS() {
+    return AS;
+  },
+  scapeEnv,
+  bedTargets,
+  evPick,
+  evPlay,
+  stepSurface,
+  stepSfx,
+  stemsCover,
+  asCount,
+  asReady,
+  songList,
+  nightAmt,
+  stormy,
   volSet,
   volToggleMute,
   musicWant,

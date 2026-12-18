@@ -6,7 +6,7 @@ The game is `index.html` (markup only) plus the styles in `css/` and the scripts
 
 - `css/`: one file per part of the screen (base, hud, modal, phone, tables, cutscene, title...).
 - `js/`: plain scripts, not ES modules, loaded in the order listed in `index.html`. They share one global scope, so a name defined in one file can be used in any other. There is no build step, and the game still runs straight from disk.
-  - `core/` cloud saves (`cloud.js`, loads first), canvas setup, helpers, time, actions (every player command, shared by keyboard and touch), input, audio · `data/` map, items, wardrobe and other tables · `state/` save state, migrations, inventory, skills, perks
+  - `core/` cloud saves (`cloud.js`, loads first), canvas setup, helpers, time, actions (every player command, shared by keyboard and touch), input, audio (`audio.js` mixer and effects, `audio-scape.js` ambience, footsteps and recorded music; files in `audio/`) · `data/` map, items, wardrobe and other tables · `state/` save state, migrations, inventory, skills, perks
   - `art/` all art, drawn in code (there are no image files); `fighter.js` draws the smooth cartoon boxers for fights · `world/` entities, interactions, buildings, update, render
   - `systems/` quests, fishing, crime, stocks, side stories and other gameplay · `life/` phone-era systems: seasons, cooking, crew, cars, court, the rival boss, pets
   - `casino/` the casino, its full-screen tables and classic slots · `ui/` menus, journal, tutorial, guide, phone UI, cutscenes, character creator, touch controls (`touch.js`, styles in `css/touch.css`; add `?touch=1` to the address to try them on a desktop)
@@ -63,6 +63,7 @@ Staging runs on the same origin as the live game, so the workflow renames the de
 - `tests/README.md`: running tests and what each one covers.
 - `docs/deploy-setup.md`: one-time GitHub settings for the live and staging deploys.
 - `docs/releasing.md`: versions, changesets, patch notes and tagging releases.
+- `docs/audio.md`: the recorded sounds and music, the manifest, and how to add a sound.
 - `docs/firebase-setup.md`: cloud saves, Firestore layout, the admin whitelist, emulator testing.
 - `firestore.rules`: who can read and write what. Deploy with `firebase deploy --only firestore --project gutter-glory-9fab9`, only with the go-ahead of a person; that one project serves dev and live.
 - `.claude/skills/dirtdog-deploy`: branch, PR, staging check, release, rollback.

@@ -53,8 +53,8 @@ jobs:
           ref: dev
           path: staging
 
-      # Publish only what players need: the game (index.html, plus css/
-      # and js/ when the branch has them), the wiki at /wiki/ and the
+      # Publish only what players need: the game (index.html, plus css/,
+      # js/ and the recorded sounds in audio/ when the branch has them), the wiki at /wiki/ and the
       # patch notes at /patch-notes/. tools/,
       # tests/ and the .md files stay out of the site.
       #
@@ -65,7 +65,7 @@ jobs:
           stage() {  # stage <checkout> <dest>
             mkdir -p "$2"
             cp "$1/index.html" "$2/"
-            for d in css js icons; do [ -d "$1/$d" ] && cp -r "$1/$d" "$2/"; done
+            for d in css js icons audio; do [ -d "$1/$d" ] && cp -r "$1/$d" "$2/"; done
             for f in manifest.webmanifest sw.js; do [ -f "$1/$f" ] && cp "$1/$f" "$2/"; done
             cp -r "$1/wiki" "$2/wiki"
             [ -d "$1/patch-notes" ] && cp -r "$1/patch-notes" "$2/patch-notes"
