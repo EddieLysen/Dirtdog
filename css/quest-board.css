@@ -247,3 +247,45 @@
 .item.advice {
   border-left: 4px solid var(--amber);
 }
+
+/* job states on the board: active, done, failed */
+.qmine .qtag {
+  font-style: normal;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.qmine.act {
+  border: 2px solid #c8841e;
+  background: #fff3d0;
+}
+.qmine.act .qtag {
+  color: #9a5a00;
+}
+.qmine.done {
+  border: 2px solid #2a8a4a;
+  background: #e2f6e2;
+}
+.qmine.done .qtag {
+  color: #1c6a34;
+}
+.qmine.fail {
+  border: 2px solid #b8302a;
+  background: #fbe2e0;
+}
+.qmine.fail .qtag {
+  color: #9a1c18;
+}
+.qmine.fail b {
+  text-decoration: line-through;
+}
+.qmine.done,
+.qmine.fail,
+.qmine.act {
+  color: #2a1a10;
+}
+body #modal .qmine b,
+body #modal .qmine span {
+  color: #2a1a10 !important;
+}

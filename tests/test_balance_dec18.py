@@ -62,6 +62,20 @@ async def main():
         assert await ev("OLD_STEPS[3].includes('Clean books')&&OLD_STEPS[6].includes('Be there')")
         # sleep prompt says 2am
         await ev("sleepMenu()"); await pg.wait_for_timeout(200); assert 'Be in bed by 2am' in await pg.inner_text('#modal')
+        await ev(f"{g}.closeModal()")
+        # staggered start: Earl's young plant is ready on day 3 if watered, and its pot goes with it
+        n=await ev("(()=>{const s=newState();return [s.potsOwned,s.plants.alley[2].left2,s.plants.alley[2].days,s.plants.alley[3].left,growDays('kush')]})()")
+        assert n[0]==4 and n[1] and n[3] and n[2]+2==n[4], n
+        # week one: every board has a job that needs nothing (water or lay low)
+        for d in range(2,8):
+            for _ in range(15):
+                await ev(f"{S}.day={d};genBoard()"); assert await ev(f"{S}.board.some(q=>['water','lowheat'].includes(q.type))"), d
+        # the board tells active, done and failed apart in words
+        await ev(f"{S}.day=3;{S}.heat=0;genBoard();{S}.active=[];{S}.jobLog=[]")
+        await ev(f"(()=>{{const S=window.__g.S;const q=S.board[0];baseline(q);S.active.push(q);S.board=S.board.slice(1);jobLog({{title:'Old delivery'}},'done');jobLog({{title:'Lay low'}},'failed','too much heat')}})()")
+        await ev("boardMenu()"); await pg.wait_for_timeout(300); t=(await pg.inner_text('#modal')).lower()
+        assert '● active' in t and '✓ done' in t and '✕ failed' in t and 'too much heat' in t, t
+        await pg.screenshot(path='board_states.png'); await ev(f"{g}.closeModal()")
         assert errs==[],errs
         print('ok'); await b.close()
 asyncio.run(main())

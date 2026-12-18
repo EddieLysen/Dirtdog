@@ -17,13 +17,13 @@ async def main():
         g='window.__g'; S=g+'.S'; ev=pg.evaluate
         await ev(f"{g}.csEnd&&{g}.csEnd();{g}.closeModal();document.getElementById('toasts').style.display='none'")
         # a third, cracked pot with a plant ready to pick
-        assert await ev(f"{S}.potsOwned")==3 and await ev(f"{S}.plants.alley[2].left") and await ev("CUTS.intro().some(s=>s.actors&&s.actors.some(a=>a.pet))")
+        assert await ev(f"{S}.potsOwned")==4 and await ev(f"{S}.plants.alley[3].left") and await ev(f"{S}.plants.alley[2].left2") and await ev("CUTS.intro().some(s=>s.actors&&s.actors.some(a=>a.pet))")
         # harvesting it gives bags, finishes nothing early, and the pot is gone
-        await ev(f"(()=>{{const p=HOME.pots[2];{S}.scene='town';{S}.px=p[0]*16+8;{S}.py=p[1]*16+20}})()"); await pg.wait_for_timeout(300)
+        await ev(f"(()=>{{const p=HOME.pots[3];{S}.scene='town';{S}.px=p[0]*16+8;{S}.py=p[1]*16+20}})()"); await pg.wait_for_timeout(300)
         await pg.keyboard.press('e'); await pg.wait_for_timeout(300)
         # (story step 1 pays one more bag: something to sell on the next step)
         await ev("storyCheck()"); bags=await ev("countItem('bag_kush')"); assert bags>=4 and await ev(f"{S}.dirty")==40, bags
-        assert await ev(f"{S}.potsOwned")==2 and await ev(f"{S}.plants.alley[2]") is None and await ev(f"{S}.flags.opPlant")
+        assert await ev(f"{S}.potsOwned")==3 and await ev(f"{S}.plants.alley[3]") is None and await ev(f"{S}.plants.alley[2].left2") and await ev(f"{S}.flags.opPlant")
         # day one keeps two buyers out; the first sale goal is 3 bags
         assert await ev("STORY[0].steps[1].chk.toString().includes('>= 3')")
         # the story opens on the plant, the tutorial is the first day, and day one can't be failed
