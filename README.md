@@ -63,6 +63,7 @@ js/                   game code as plain scripts, loaded in order by index.html
 audio/                recorded music, ambience and sound effects, listed in audio/manifest.json
 wiki/index.html       the player wiki
 tools/wiki/           wiki generator (export_data.py, gen.py, tpl.html)
+tools/playbot/        playtest bot that plays the game fast (README.md)
 tests/                browser tests (see tests/README.md)
 ```
 
