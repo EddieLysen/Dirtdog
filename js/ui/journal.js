@@ -30,7 +30,8 @@ function unlocksTab() {
   L.forEach((e) => (e.seen = true));
   return `<p class="k">Your last ${CEL_LOG_MAX} level-ups, medals and chapter payouts, newest first. Full perk lists are in Skills.</p>${html}`;
 }
-const collReady = () => (collTab().match(/data-claim=/g) || []).length;
+// Sets that are complete and not claimed yet (not every unclaimed set).
+const collReady = () => COLL.filter((c) => !S.collect[c.id] && c.ids().every(seenId)).length;
 // Little counts beside each tab: things to do or collect there.
 function jrBadges() {
   const cr = cratesOpenable();
