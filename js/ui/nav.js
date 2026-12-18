@@ -119,15 +119,18 @@ function navFrame() {
     mk = $('navMark'),
     rw = $('navRw');
   const hide = modalOpen || UI.all || UI.nonav || CS || (typeof RUN !== 'undefined' && RUN) || fishing;
+  // during the tutorial its own arrow leads, and rewards and the goal bar wait (js/ui/tutorial.js)
+  const tq = tutQuiet(),
+    navOff = hide || tutNavOff();
   NAV.t -= 1;
   if (NAV.t <= 0) {
     NAV.t = 20;
     NAV.tgt = navTarget();
   }
   const g = NAV.tgt;
-  bar.style.display = hide || !g ? 'none' : 'flex';
-  goalFrame(hide);
-  const n = navRewards();
+  bar.style.display = navOff || !g ? 'none' : 'flex';
+  goalFrame(hide || tq);
+  const n = tq ? 0 : navRewards();
   rw.style.display = hide || !n || TOUCH ? 'none' : 'flex';
   if (TOUCH && $('tMenu')) $('tMenu').classList.toggle('rw', !!n);
   setText(
@@ -136,7 +139,7 @@ function navFrame() {
       ? `${NAV.rwC} crate${NAV.rwC > 1 ? 's' : ''} to open`
       : `${n} reward${n > 1 ? 's' : ''} to collect`,
   );
-  if (hide || !g) {
+  if (navOff || !g) {
     mk.style.display = 'none';
     return;
   }

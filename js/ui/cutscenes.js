@@ -42,8 +42,11 @@ const CUTS = {
       pan: [-2, 0],
       actors: [{ L: 'player', x: 3.2, y: 8.6, dir: 'down' }],
       lines: [
-        ['', 'You have slept in worse places. Not many.'],
-        ['', 'Forty dollars. Two seeds. A phone with a cracked screen and one photo on it.'],
+        ['', 'In February the cannery let you go. By April the rent had bounced twice.'],
+        [
+          '',
+          'Jenn said come back when you can carry your half. She\u2063 was not mean about it. That was worse.',
+        ],
       ],
     },
     {
@@ -68,8 +71,11 @@ const CUTS = {
       glow: true,
       actors: [{ L: 'jenn', x: 56, y: 38.6, dir: 'down' }],
       lines: [
-        ['', 'Six blocks south, a porch light is on. It has been on every night this month.'],
-        ['Jenn', '"Not tonight, baby. Go brush your teeth."'],
+        [
+          '',
+          'Six blocks south, the porch light is on. Dinner is at six and you are still welcome at it. Nathan made sure.',
+        ],
+        ['Jenn', '"Not tonight, baby. Tomorrow, maybe. Teeth."'],
         ['', 'She\u2063 sets a third plate anyway, then puts it back in the cupboard.'],
       ],
     },
@@ -89,10 +95,7 @@ const CUTS = {
       pan: [1, 0],
       actors: [{ L: 'player', x: 3.2, y: 8.6, to: [8.5, 8.8], dir: 'side', t1: 3 }],
       lines: [
-        [
-          '',
-          'Morning. Whoever slept here last left a plant in a cracked pot. It is ready, and he is not coming back for it.',
-        ],
+        ['', 'Morning. Forty dollars, two seeds, and a plant somebody left in a cracked pot. It is a start.'],
       ],
     },
     { card: ['DIRTDOGS', ''], dur: 2.6 },
@@ -109,11 +112,14 @@ const CUTS = {
         { L: 'player', x: 53.6, y: 38.7, dir: 'side' },
       ],
       lines: [
-        ['', 'Spaghetti. The good bowls. Somebody dusted the third chair.'],
+        ['', 'Spaghetti. The good bowls. A third chair that has been waiting a while.'],
         ['Nathan', '"I made you something. Do not look yet. Okay, look."'],
         ['', 'It is a drawing. Three stick people and a dog in front of a house with about forty windows.'],
-        ['Nathan', '"That is the house on the hill. You said. I gave it a pool, in case."'],
-        ['Jenn', '"He went through two yellow crayons on the windows." She\u2063 passes you the bread.'],
+        ['Nathan', '"That is our house. The big one on the hill. You said. Remember? You said."'],
+        [
+          'Jenn',
+          '"He has been working on the windows all week." She\u2063 does not say anything else. She\u2063 does not have to.',
+        ],
         ['', 'You fold it once and put it in your jacket, on the side nothing else goes.'],
       ],
     },
@@ -131,7 +137,7 @@ const CUTS = {
       ],
       lines: [
         ['', STORY[1].intro],
-        ['Lil Dee', '"Alley guy. My cousins say your bags weigh right. Nobody\'s do."'],
+        ['Lil Dee', '"You\'re that alley kid. Heard your stuff is clean. Heard you\'re hungry."'],
       ],
     },
   ],
@@ -164,7 +170,10 @@ const CUTS = {
       ],
       lines: [
         ['', STORY[3].intro],
-        ['Captain Ines', '"Forty ships a week come under my cranes. Not every box gets written down."'],
+        [
+          'Captain Ines',
+          '"Everything that comes into this county comes through my cranes. Some of it can be yours."',
+        ],
       ],
     },
   ],
@@ -181,7 +190,7 @@ const CUTS = {
       ],
       lines: [
         ['', STORY[4].intro],
-        ['', 'One ranger for the whole canyon. His truck needs a jump.'],
+        ['', 'Out here the only law is a tired park ranger and the river.'],
       ],
     },
   ],
@@ -215,8 +224,8 @@ const CUTS = {
       ],
       lines: [
         ['', STORY[6].intro],
-        ['Nathan', '"Dad\u2061! I lost a tooth! Look! Look!"'],
-        ['Jenn', '"Shoes off, I mopped. Your plate is in the oven. It is still warm."'],
+        ['Nathan', '"Dad\u2061! You came! You actually came!"'],
+        ['Jenn', '"Whatever you\'ve been doing out there... it was for this, right? Then stay."'],
       ],
     },
   ],
@@ -233,13 +242,13 @@ const CUTS = {
         ...(S.pets && S.pets.some((p) => p.kind === 'dog') ? [{ pet: true, x: 34.6, y: 46.9 }] : []),
       ],
       lines: [
-        ['', 'In ten years the Tidewater and Nicky Snorlax will be stories you tell wrong.'],
-        ['', 'The pier you get right. Nathan yelling that he caught one.'],
+        ['', 'The money, the houses, the Tidewater, Nicky Snorlax. None of it is what you remember.'],
+        ['', 'You remember the pier, and Nathan yelling that he caught one.'],
         ...(S.pets && S.pets.some((p) => p.kind === 'dog')
           ? [
               [
                 '',
-                `And ${S.pets.find((p) => p.kind === 'dog').name}, one ear still down, asleep on your shoes.`,
+                `And ${S.pets.find((p) => p.kind === 'dog').name}, who found you in an alley with half a sandwich and never once left.`,
               ],
             ]
           : []),
@@ -261,7 +270,7 @@ const CUTS = {
         ],
         lines: [
           ['Officer', '"Hands where I can see \'em! On the ground!"'],
-          ['', 'The cuffs are cold. The back seat is hard plastic, hosed down this morning.'],
+          ['', 'The cuffs are cold. The back seat smells like old coffee and bad decisions.'],
           ['', 'A court date is coming. Better call somebody.'],
         ],
       },
@@ -297,8 +306,8 @@ const CUTS = {
         actors: [{ L: 'player', x: x - 1.5, y, dir: 'side' }],
         cars: [{ c, x: x + 12, y: y + 1.4, to: [x + 1.5, y + 1.4], t1: 2.6, dir: 'side', face: -1 }],
         lines: [
-          ['', 'It backs off the trailer. The block goes quiet.'],
-          ['', `The ${c.name}. You check your pocket for the keys twice.`],
+          ['', 'It rolls off the trailer like it owns the street.'],
+          ['', `The ${c.name}. A kid who slept in an alley is holding the keys.`],
         ],
       },
     ];
@@ -346,7 +355,7 @@ const CUTS = {
           { L: LK.duke, x: 122.4, y: 25.2, dir: 'side', face: -1 },
         ],
         lines: [
-          ['Nicky Snorlax', '"Thirty years I ran this town. You had a pot and two seeds."'],
+          ['Nicky Snorlax', '"Thirty years I built this town. You think you can just take it?"'],
           [
             '',
             p === 'leak' || p === 'peace' || p === 'expose'

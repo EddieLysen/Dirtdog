@@ -499,7 +499,9 @@ function hookTick() {
     S.bs.done = true;
     S.bsBest = Math.max(S.bsBest || 0, S.bs.streak);
     sfx('level');
-    giveCrate(b.crate, `Big score done${b.streak > 1 ? `, ${b.streak} days in a row` : ''}.`);
+    // earned during the tutorial: the crate is handed over when the tutorial is done (tutRelease)
+    if (tutQuiet()) S.flags.tutCrate = b.crate;
+    else giveCrate(b.crate, `Big score done${b.streak > 1 ? `, ${b.streak} days in a row` : ''}.`);
     if (b.streak >= 2) giveKey(1, 'Big-score streak.');
   }
   achCheck();

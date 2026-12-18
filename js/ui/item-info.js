@@ -254,7 +254,8 @@ let newQ = [],
 function newItemCard(id) {
   if (!ITEMS[id] || (S.tut && S.tut.on && S.tut.i < 3)) return;
   newQ.push(id);
-  if (!newShowing) nextNewCard();
+  // cards queue up while the tutorial runs; tutRelease() shows them afterwards
+  if (!newShowing && !tutQuiet()) nextNewCard();
 }
 function nextNewCard() {
   const id = newQ.shift();
