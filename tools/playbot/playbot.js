@@ -82,7 +82,7 @@ A.tend=()=>{
     });}
   S.scene='town';S.px=px;S.py=py;
 };
-A.sell=(max=6,want)=>{let n=0;if(A.step()==='Lay low'&&S.heat>=8)return 0;if(S.heat>=Math.max(A.cfg.heatStop,(typeof caseFloor==='function'?caseFloor():0)+12,(S.heatFloor&&S.day<=S.heatFloor.until?S.heatFloor.min+10:0)))return 0;if(Math.random()<A.cfg.skipSell)return 0;for(const b of npcs.filter(x=>x.type==='buyer')){
+A.sell=(max=6,want)=>{let n=0;if(A.step()==='Lay low'&&S.heat>=8)return 0;if(S.heat>=Math.max(A.cfg.heatStop+(A.step()==='Rough trade'?20:0),(typeof caseFloor==='function'?caseFloor():0)+12,(S.heatFloor&&S.day<=S.heatFloor.until?S.heatFloor.min+10:0)))return 0;if(Math.random()<A.cfg.skipSell)return 0;for(const b of npcs.filter(x=>x.type==='buyer')){
   const w=b.want==='any'?null:b.want; if(w&&countItem(itemOf(w))<1)continue; if(want==='here'){const sp=A.spot();if(sp&&districtAt(b.x,b.y).id!==districtAt(sp[0],sp[1]).id)continue;}else if(want&&w!==want&&b.want!=='any')continue;
   if(npcs.some(c=>c.type==='cop'&&Math.hypot(c.x-b.x,c.y-b.y)<T*7))continue;
   A.tp(b.x-8,b.y+2);buyerMenu(b);const s=btn(/Sell 3/)||btn(/Sell 1/);if(s){s.click();n++;}else closeModal();if(n>=max)break;}return n;};
@@ -219,7 +219,10 @@ A.day=(resume)=>{
       // the day's ledger is cleared at bedtime, so read it first
       const led=(S.dlog&&S.dlog.led)||{};rec.rev=0;rec.exp=0;for(const k in led){if(led[k]>0)rec.rev+=led[k];else rec.exp-=led[k];}
       rec.jobsOpen=S.board.length;
-      endDay(bed());break;}
+      const led0=Object.assign({},led);endDay(bed());
+      // wages, court debt and rent are charged inside endDay, before the new day's ledger replaces this one
+      const led1=(S.dlog&&S.dlog.led)||{};rec.night=0;for(const k in led1){const d=(led1[k]||0)-(led0[k]||0);if(d<0)rec.night-=d;}rec.exp+=rec.night;
+      break;}
   }
   rec.step1=A.step();rec.dirty=Math.round(S.dirty);rec.clean=Math.round(S.clean);rec.sold=sold;rec.heat=Math.round(S.heat);rec.rep=S.rep;rec.e=Math.round(S.energy);
   rec.net=netWorth();rec.love=Math.round(S.home.love);rec.sus=Math.round((S.fl&&S.fl.sus)||0);rec.away=flAway();rec.ch=S.story.ch+1;rec.quests=stt('quests')-rec.q0;rec.harv=A.did.harvest;rec.buys=A.did.buy;rec.dined=A.dined;
@@ -330,8 +333,10 @@ A.expand=()=>{
     if(vis())closeModal();crewMenu();const it=[...document.querySelectorAll('#body .item')].find(e=>e.innerText.trim().startsWith(CREW_ROLES[role].name)&&e.querySelector('button'));const b=it&&[...it.querySelectorAll('button')].find(x=>/Hire/.test(x.innerText)&&!x.disabled);
     if(b){b.click();A.did.buy.push('hired '+role);L('hired a '+role);}closeModal();return !!b;};
   if(!S.crew.some(c=>c.role==='lookout'))hire('lookout');
-  else if(S.crew.filter(c=>c.role==='runner').length<2&&A.stock()>=12)hire('runner');
+  else if(S.crew.filter(c=>c.role==='runner').length<2&&A.stock()>=12&&!(A.firedDay&&S.day-A.firedDay<10))hire('runner');
   // stock the runners' chest with what the story does not need today (they sell bags, six each a day)
+  for(const c of S.crew.filter(c=>c.role==='runner')){c._idle=c.last==='nothing to sell'?(c._idle||0)+(c._seen===S.day?0:1):0;c._seen=S.day;
+    if(c._idle>=2){if(vis())closeModal();crewMenu();const it=[...document.querySelectorAll('#body .item')].find(e=>e.innerText.trim().startsWith(c.name+' · '+CREW_ROLES.runner.name));const b=it&&[...it.querySelectorAll('button')].find(x=>/Fire/.test(x.innerText));if(b){b.click();A.dialog&&A.dialog();A.firedDay=S.day;A.did.buy.push('fired '+c.name);L('fired idle runner '+c.name);}if(vis())closeModal();}}
   const runners=S.crew.filter(c=>c.role==='runner');
   if(runners.length){const ch=S.chests[runners[0].where]||S.chests.alley;let have=ch.reduce((a,q)=>a+(q&&q.id.startsWith('bag_')?q.n:0),0);const want=runners.length*8;
     for(const q of S.inv.slice(0,invSize())){if(have>=want)break;if(!q||!q.id.startsWith('bag_'))continue;const keep=A.keep?A.keep(q.id):3;const n=Math.min(q.n-keep,want-have);if(n<=0)continue;

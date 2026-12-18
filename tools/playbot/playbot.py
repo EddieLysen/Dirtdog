@@ -11,6 +11,7 @@ loop with the screen idle, so a day takes seconds instead of minutes. Steps it h
 reported as STUCK (add a handler in playbot.js). Known shortcuts are listed in README.md.
 """
 import os, sys, json, argparse, asyncio
+CWD = os.getcwd()  # tests/fonts.py changes the folder on import, so output paths are resolved against this
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tests'))
 from fonts import setup, GAME
 from playwright.async_api import async_playwright
@@ -269,6 +270,8 @@ def main():
     ap.add_argument('--save', help='write the final game state to this file')
     ap.add_argument('--persona', choices=['conservative', 'aggressive', 'casual'], default='aggressive', help='how the bot plays')
     a = ap.parse_args()
+    for k in ('json', 'save', 'load'):
+        if getattr(a, k): setattr(a, k, os.path.join(CWD, getattr(a, k)))
     rows, errs, log = asyncio.run(play(a.days, a.seed, a.until, a.stuck_days, (844, 390) if a.phone else (1280, 760), a.ui, a.phone, a.persona, a.load, a.save, a.json, a.scenario))
     print('day  step reached                    dirty  clean    net   rev   exp  heat  rep  love sold')
     prev = None

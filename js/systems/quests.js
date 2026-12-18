@@ -107,6 +107,20 @@ function genBoard() {
       rw: { chips: 100 },
       xp: ['player', 20],
     }),
+    // a lab order: only when you could cook at least one batch with what you are carrying
+    () => {
+      const can = labCanCook();
+      if (can < 1) return null;
+      const n = Math.min(can, 1 + Math.floor(rnd() * 2));
+      return {
+        type: 'cook',
+        n,
+        title: 'Back-room order',
+        short: `Cook ${n} batch${n > 1 ? 'es' : ''} at a lab bench today. Somebody wants it fresh.`,
+        rw: { dirty: chm(n * BAL.labJob.cash) },
+        xp: ['chem', BAL.labJob.xp],
+      };
+    },
     () => ({
       type: 'lowheat',
       n: 1,
@@ -185,6 +199,7 @@ function baseline(q) {
     jack: st.jackpots,
     gain: st.stockGain,
     fish: st.fished,
+    cook: st.batches || 0,
   };
   q.failed = false;
 }
@@ -217,6 +232,8 @@ function qProg(q) {
       return [Math.floor(st.stockGain - b.gain), q.n];
     case 'fish':
       return [st.fished - b.fish, q.n];
+    case 'cook':
+      return [(st.batches || 0) - (b.cook || 0), q.n];
   }
   return [0, 1];
 }

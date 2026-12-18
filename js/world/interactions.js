@@ -461,7 +461,7 @@ function sleepMenu() {
 function tvMenu() {
   const lines = [
     ...S.news.slice(0, 3),
-    `Weather: ${rnd() < 0.3 ? 'showers likely tonight' : 'clear skies'}. Fishing report: ${pick(['halibut biting in the mornings', 'squid running after dark', 'snapper love the rain', 'mackerel everywhere'])}.`,
+    `Weather: ${rnd('weather') < 0.3 ? 'showers likely tonight' : 'clear skies'}. Fishing report: ${pick(['halibut biting in the mornings', 'squid running after dark', 'snapper love the rain', 'mackerel everywhere'])}.`,
   ];
   openModal('Channel 6 News', lines.map((l) => `<p>· ${l}</p>`).join(''), [
     { l: 'Turn it off', f: closeModal },
@@ -899,7 +899,7 @@ function endDay(where) {
     100,
   );
   if (S.heatFloor && S.day <= S.heatFloor.until) S.heat = Math.max(S.heat, S.heatFloor.min);
-  S.rain = rnd() < seasonRain();
+  S.rain = rnd('weather') < seasonRain();
   if (S.rain)
     for (const loc of ['alley', 'lot', 'clear', 'farm']) for (const p of S.plants[loc]) if (p) p.w = true;
   if (S.gear.can >= 3) for (const loc of LOCS) for (const p of S.plants[loc]) if (p) p.w = true;

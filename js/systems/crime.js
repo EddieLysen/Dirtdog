@@ -12,7 +12,7 @@ function lockGame(o, done) {
     speed = o.speed || 0.9;
   let pos = 0,
     dir = 1,
-    zc = 0.25 + rnd() * 0.5,
+    zc = 0.25 + rnd('crime') * 0.5,
     hits = 0,
     miss = 0,
     over = false,
@@ -61,8 +61,8 @@ function lockGame(o, done) {
       hits++;
       if (!o.steady) speed *= 1.12;
       zc = o.near
-        ? clamp(zc + (rnd() < 0.5 ? -1 : 1) * (0.15 + rnd() * 0.2), 0.12, 0.88)
-        : 0.15 + rnd() * 0.7;
+        ? clamp(zc + (rnd('crime') < 0.5 ? -1 : 1) * (0.15 + rnd('crime') * 0.2), 0.12, 0.88)
+        : 0.15 + rnd('crime') * 0.7;
       setZone();
       if (lb) {
         lb.classList.remove('bad');
@@ -179,7 +179,7 @@ function fight(en, cb) {
         if (quick) {
           sfx('whiff');
           setTimeout(() => sfx('punch'), 120);
-          if (rnd() < c) won();
+          if (rnd('crime') < c) won();
           else lost();
           return;
         }
@@ -210,7 +210,7 @@ function fight(en, cb) {
       l: `Run (${Math.round(rc * 100)}%)`,
       f: () => {
         closeModal();
-        if (rnd() < rc) {
+        if (rnd('crime') < rc) {
           toast('You got away.', 'good');
           cb('ran');
         } else {
@@ -250,14 +250,14 @@ function maybeMugger() {
   if (d.id === 'flats' && vipersActive()) p *= 2;
   p *= 1 - petFx('mug');
   if (hasT('t_pager')) p *= 0.7;
-  if (rnd() < p) {
+  if (rnd('crime') < p) {
     const sp = randomSpot([0, 1, 2, 4, 5, 6, 8, 9, 13, 14], S.px, S.py, 6);
     if (!sp) return;
     const L = randLook(false);
     L.hat = 'hood';
     L.ts = 'hoodie';
     L.top = pick(['#2a2a32', '#3a3a44', '#4a3a3a']);
-    L.id = 'mug' + Math.floor(rnd() * 3);
+    L.id = 'mug' + Math.floor(rnd('crime') * 3);
     npcs.push({
       type: 'mugger',
       x: sp[0],
@@ -284,7 +284,7 @@ function mugEvent(n) {
     },
     (r) => {
       if (r === 'win') {
-        const g = 20 + Math.floor(rnd() * 80);
+        const g = 20 + Math.floor(rnd('crime') * 80);
         S.dirty += g;
         toast(`He runs off and drops ${fmt(g)}.`, 'good');
       }
@@ -341,7 +341,7 @@ function spawnCiv() {
   const p = randomSpot([1, 5, 6, 9, 13, 14], S.px, S.py, 14);
   if (!p) return;
   const d = curDist().id;
-  const r = rnd(),
+  const r = rnd('crime'),
     mk =
       d === 'hill'
         ? r < 0.5
@@ -357,7 +357,7 @@ function spawnCiv() {
               ? 'tourist'
               : 'suit';
   const L = randLook(false);
-  L.id = 'civ' + Math.floor(rnd() * 1e6);
+  L.id = 'civ' + Math.floor(rnd('crime') * 1e6);
   if (mk === 'tourist') {
     L.top = pick(['#ff7a5a', '#5ad0c8', '#ffd24a', '#7ac05a']);
     L.ts = 'tee';
@@ -383,7 +383,7 @@ function spawnCiv() {
     look: L,
     face: 1,
     dir: 'down',
-    life: 180 + rnd() * 140,
+    life: 180 + rnd('crime') * 140,
   });
 }
 const civOpen = (n) => !n.moving || (n.tx - n.x) * (S.px - n.x) + (n.ty - n.y) * (S.py - n.y) < 0;
@@ -420,7 +420,7 @@ const thiefHeat = (h) => Math.round(h * (lvl('thief') >= 8 ? 0.5 : 1));
 function lootDrop(pool, cnt = 1) {
   const got = [];
   for (let i = 0; i < cnt; i++) {
-    const id = pick(pool);
+    const id = pick(pool, 'loot');
     giveItem(id, 1);
     got.push(ITEMS[id].name);
   }
@@ -459,21 +459,21 @@ function pickpocket(n) {
       }
       S.stats.pickTries = (S.stats.pickTries || 0) + 1;
       if (ok) {
-        const cash = thiefCash(M.cash[0] + Math.floor(rnd() * (M.cash[1] - M.cash[0])));
+        const cash = thiefCash(M.cash[0] + Math.floor(rnd('crime') * (M.cash[1] - M.cash[0])));
         S.dirty += cash;
         S.heat = clamp(S.heat + 2, 0, 100);
         S.stats.picks = (S.stats.picks || 0) + 1;
         gainXP('thief', M.xp);
         let msg = `Lifted ${fmt(cash)} from the ${M.name}`;
-        if (rnd() < M.loot) {
+        if (rnd('crime') < M.loot) {
           const id = pick(M.pool);
           giveItem(id, 1);
           msg += ` and a ${ITEMS[id].name}`;
         }
         toast(msg + '.', 'good');
       } else {
-        n.tx = n.x + (rnd() - 0.5) * 200;
-        n.ty = n.y + (rnd() - 0.5) * 200;
+        n.tx = n.x + (rnd('crime') - 0.5) * 200;
+        n.ty = n.y + (rnd('crime') - 0.5) * 200;
         n.spd = 55;
         raiseAlarm(
           thiefHeat(n.mark === 'suit' ? 16 : 10),
@@ -520,9 +520,9 @@ function carJob(c) {
       if (ok) {
         S.stats.cars = (S.stats.cars || 0) + 1;
         gainXP('thief', 12);
-        if (rnd() < 0.4) toast(`Found a ${lootDrop(LOOT_CAR)[0]} under the seat.`, 'good');
+        if (rnd('crime') < 0.4) toast(`Found a ${lootDrop(LOOT_CAR)[0]} under the seat.`, 'good');
         else {
-          const g = thiefCash(5 + Math.floor(rnd() * 35));
+          const g = thiefCash(5 + Math.floor(rnd('crime') * 35));
           S.dirty += g;
           toast(`Just loose cash in the cup holder. +${fmt(g)}.`);
         }
@@ -559,9 +559,9 @@ function houseJob(hs) {
       if (ok) {
         S.stats.burgs = (S.stats.burgs || 0) + 1;
         gainXP('thief', 30);
-        const g = thiefCash(80 + Math.floor(rnd() * 220));
+        const g = thiefCash(80 + Math.floor(rnd('crime') * 220));
         S.dirty += g;
-        const got = lootDrop(LOOT_HOUSE, rnd() < 0.35 ? 2 : 1);
+        const got = lootDrop(LOOT_HOUSE, rnd('crime') < 0.35 ? 2 : 1);
         S.heat = clamp(S.heat + 10, 0, 100);
         openModal(
           'In and out',

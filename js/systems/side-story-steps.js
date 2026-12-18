@@ -20,6 +20,7 @@ Object.assign(SIDE, {
     steps: [
       {
         t: 'The Margie',
+        need: { talk: 'pete' },
         d: 'Sterling on the pier looks troubled.',
         talk: 'pete',
         lines: [
@@ -31,15 +32,17 @@ Object.assign(SIDE, {
       },
       {
         t: 'Engine parts',
+        need: { carry: ['parts', 1] },
         d: "Buy outboard parts at Logan's Pawn ($600).",
         chk: () => countItem('parts') > 0,
       },
       {
         t: 'Fix the Margie',
+        need: { carry: ['parts', 1], talk: 'pete' },
         d: 'Bring the parts to Sterling.',
         talk: 'pete',
-        need: { id: 'parts', n: 1 },
-        needLine: '"Logan\'s. Outboard parts. I\'ll be right here."',
+        bring: { id: 'parts', n: 1 },
+        bringLine: '"Logan\'s. Outboard parts. I\'ll be right here."',
         lines: [
           '"Well I\'ll be. Hand me that wrench."',
           '"There. Hear that? She remembers how."',
@@ -48,11 +51,13 @@ Object.assign(SIDE, {
       },
       {
         t: 'Fill the cooler',
+        need: 'manual',
         d: 'Catch 6 different species of fish (any water).',
         chk: () => Object.keys(S.stats.species || {}).length >= 6,
       },
       {
         t: 'One last trip',
+        need: { talk: 'pete' },
         d: 'Meet Sterling on the pier at dawn (before 10am).',
         talk: 'pete',
         when: () => hr() < 10,
@@ -81,6 +86,7 @@ Object.assign(SIDE, {
     steps: [
       {
         t: 'The county fair',
+        need: { talk: 'rosa' },
         d: 'Rosa has a proposition.',
         talk: 'rosa',
         lines: [
@@ -94,15 +100,17 @@ Object.assign(SIDE, {
       },
       {
         t: 'A clean garden',
+        need: { harvest: ['any', 6] },
         d: 'Harvest 6 plants that never caught bugs.',
         chk: (q) => (S.stats.cleanHarv || 0) - (q.b || 0) >= 6,
       },
       {
         t: 'Show me',
+        need: { carry: ['bag_glue', 10], talk: 'rosa' },
         d: 'Bring Rosa 10 bags of Gutter Glue so she can judge your trimming.',
         talk: 'rosa',
-        need: { id: 'bag_glue', n: 10 },
-        needLine: '"Ten bags of Glue, kid. I want to see your trim."',
+        bring: { id: 'bag_glue', n: 10 },
+        bringLine: '"Ten bags of Glue, kid. I want to see your trim."',
         lines: [
           '"Mm. Tight. Clean. You might have hands after all."',
           '"Fair\'s on any Saturday. Meet me here in the morning and we\'ll trim the tomatoes together."',
@@ -110,6 +118,7 @@ Object.assign(SIDE, {
       },
       {
         t: 'Judging day',
+        need: { talk: 'rosa', win: ['trim', 1] },
         d: 'Meet Rosa on a Saturday morning (before noon) and trim the show plant.',
         talk: 'rosa',
         when: () => (S.day - 1) % 7 === 5 && hr() < 12,
@@ -167,6 +176,7 @@ Object.assign(SIDE, {
     steps: [
       {
         t: 'A big idea',
+        need: { talk: 'nathan' },
         d: "Nathan wants to tell you something. He's at home.",
         talk: 'nathan',
         lines: [
@@ -180,16 +190,23 @@ Object.assign(SIDE, {
       },
       {
         t: 'Specimens',
+        need: { harvest: ['fish', 4] },
         d: "Catch 4 fish for Nathan's project.",
         chk: (q) => (S.stats.fished || 0) - (q.b || 0) >= 4,
       },
-      { t: 'Supplies', d: "Buy a poster kit at Boone's ($20).", chk: () => countItem('poster') > 0 },
+      {
+        t: 'Supplies',
+        need: { carry: ['poster', 1] },
+        d: "Buy a poster kit at Boone's ($20).",
+        chk: () => countItem('poster') > 0,
+      },
       {
         t: 'Build night',
+        need: { carry: ['poster', 1], talk: 'nathan' },
         d: 'Help Nathan build the poster at home, in the evening (6pm to 10pm).',
         talk: 'nathan',
-        need: { id: 'poster', n: 1 },
-        needLine: '"We need the poster kit from Boone\'s first."',
+        bring: { id: 'poster', n: 1 },
+        bringLine: '"We need the poster kit from Boone\'s first."',
         when: () => hr() >= 18 && hr() < 22,
         notNow: '"After dinner! That\'s when science happens."',
         fn: (done) => {
@@ -221,6 +238,7 @@ Object.assign(SIDE, {
       },
       {
         t: 'Fair day',
+        need: { talk: 'nathan' },
         d: 'Be home with Nathan on Saturday before noon.',
         talk: 'nathan',
         when: () => (S.day - 1) % 7 === 5 && hr() < 12,
@@ -272,8 +290,8 @@ function genTalk(id) {
         ? CONTACTS[id].name
         : (typeof NPC2 !== 'undefined' && NPC2[id]) || (id === 'nathan' ? 'Nathan' : 'Jenn'),
       st = Math.max(0, sq(k).st);
-    if (s.need && countItem(s.need.id) < s.need.n) {
-      dialog(nm, [s.needLine], 0, () => {});
+    if (s.bring && countItem(s.bring.id) < s.bring.n) {
+      dialog(nm, [s.bringLine], 0, () => {});
       return true;
     }
     if (s.when && !s.when()) {
@@ -281,7 +299,7 @@ function genTalk(id) {
       return true;
     }
     const fin = () => {
-      if (s.need && !s.fn) removeItem(s.need.id, s.need.n);
+      if (s.bring && !s.fn) removeItem(s.bring.id, s.bring.n);
       if (s.rw) s.rw();
       if (s.onDone) s.onDone(sq(k));
       sideAdvance(k, st + 1);

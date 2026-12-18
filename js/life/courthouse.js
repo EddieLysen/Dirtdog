@@ -82,7 +82,28 @@ function courtSkip() {
 // every half second: closing time on court day
 function courtTick() {
   const C = S.case;
-  if (!C || C.heard || S.day < C.day) return;
+  if (!C || C.heard) return;
+  // reminders: a text the day before, then noon and 3pm on the day
+  if (S.day === C.day - 1 && !C.remDay && hr() >= 9) {
+    C.remDay = true;
+    sms(
+      'Court clerk',
+      'Reminder: your hearing is TOMORROW. Department 12, the courthouse on Fifth Street, 9am to 4pm. Miss it and a warrant goes out: a week of heat that will not drop.',
+      'bad',
+    );
+  }
+  if (S.day < C.day) return;
+  if (S.day === C.day && S.scene !== 'court') {
+    if (hr() >= 12 && !C.remNoon) {
+      C.remNoon = true;
+      toast('Court today. The courthouse on Fifth Street closes at 4pm.', 'bad');
+    }
+    if (hr() >= 15 && !C.rem3) {
+      C.rem3 = true;
+      toast('One hour left to get to court. Miss it and a warrant goes out.', 'bad');
+      sms('Court clerk', 'Department 12 closes at 4pm. You are not checked in.', 'bad');
+    }
+  }
   // a case from an older save that never got its summons: hold the hearing today instead
   if (S.day > C.day && !C.summoned) {
     C.day = S.day;

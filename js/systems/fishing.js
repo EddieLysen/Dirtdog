@@ -24,7 +24,7 @@ function startFishing(w) {
     bait: bt,
     spot: sp,
     t:
-      (1.5 + rnd() * 4) *
+      (1.5 + rnd('fishing') * 4) *
       (bait ? 0.5 : 1) *
       (sp ? 0.5 : 1) *
       (S.gear.rod ? 0.8 : 1) *
@@ -43,7 +43,7 @@ function pickFish(poolName, bt, sp) {
   const rod = RODS[S.gear.rod || 0];
   // your very first catch is always something your rod can land
   const first = stt('fished') < 1;
-  if (!first && rnd() < Math.max(0.02, 0.12 - lv * 0.01 - (S.gear.rod || 0) * 0.015))
+  if (!first && rnd('fishing') < Math.max(0.02, 0.12 - lv * 0.01 - (S.gear.rod || 0) * 0.015))
     return { trash: pick(['trash_can', 'trash_boot', 'driftwood']) };
   const all = FISH.filter(
     (f) =>
@@ -55,7 +55,7 @@ function pickFish(poolName, bt, sp) {
   );
   const pool = all.filter((f) => f.diff <= rod.tier);
   const big = all.filter((f) => f.diff > rod.tier);
-  if (!first && pool.length && big.length && rnd() < (0.07 * big.length) / (1 + big.length * 0.5))
+  if (!first && pool.length && big.length && rnd('fishing') < (0.07 * big.length) / (1 + big.length * 0.5))
     return { snap: pick(big) };
   const rare =
     (lv >= 3 ? 1.8 : 1) * (hasT('t_foot') ? 2 : 1) * (hasT('t_hat') ? 1.4 : 1) * rod.luck * (sp ? 2 : 1);
@@ -66,7 +66,7 @@ function pickFish(poolName, bt, sp) {
       (f.diff >= 3 ? rare : f.diff <= 1 ? Math.max(0.4, 1 - (S.gear.rod || 0) * 0.15) : 1) *
       baitMult(bt, f),
   );
-  let r = rnd() * W.reduce((a, b) => a + b, 0);
+  let r = rnd('fishing') * W.reduce((a, b) => a + b, 0);
   for (let i = 0; i < pool.length; i++) {
     r -= W[i];
     if (r < 0) return pool[i];
@@ -96,7 +96,7 @@ function fishPress() {
     const rod = RODS[S.gear.rod || 0],
       H = 100,
       barH = Math.max(14, 24 + lvl('fish') * 1.1 + rod.bar + (hasT('t_hook') ? 3 : 0) - (f.diff - 1) * 1.2);
-    const tr = rnd() < 0.16 * (hasT('t_foot') ? 1.5 : 1) * (hasT('t_hat') ? 1.3 : 1);
+    const tr = rnd('fishing') < 0.16 * (hasT('t_foot') ? 1.5 : 1) * (hasT('t_hat') ? 1.3 : 1);
     setTimeout(() => {
       if (fishing && fishing.phase === 'game') toast(`Something on the line ${BEH_TXT[fishBeh(f)]}...`);
     }, 10);
@@ -118,7 +118,9 @@ function fishPress() {
       perfect: true,
       ten: 0,
       line: rod.line,
-      tr: tr ? { at: 1 + rnd() * 2.5, y: 15 + rnd() * (H - 30), p: 0, got: false, on: false } : null,
+      tr: tr
+        ? { at: 1 + rnd('fishing') * 2.5, y: 15 + rnd('fishing') * (H - 30), p: 0, got: false, on: false }
+        : null,
     };
   }
 }
@@ -168,10 +170,14 @@ function updateFishing(dt) {
     if (F.fnext <= 0) {
       const B = F.beh;
       let span = F.H * (0.3 + dm * 0.1) * (B === 'darter' ? 1.25 : B === 'smooth' ? 0.8 : 1);
-      F.ft = clamp(F.fy + (rnd() - 0.5) * 2 * span, 4, F.H - 4);
-      if (B === 'sinker') F.ft = rnd() < 0.2 ? F.H * (0.5 + rnd() * 0.4) : F.H * (0.05 + rnd() * 0.4);
-      if (B === 'floater') F.ft = rnd() < 0.2 ? F.H * (0.05 + rnd() * 0.25) : F.H * (0.55 + rnd() * 0.4);
-      F.fnext = (1.3 - dm * 0.13) * (0.6 + rnd() * 0.8) * (B === 'darter' ? 0.65 : 1);
+      F.ft = clamp(F.fy + (rnd('fishing') - 0.5) * 2 * span, 4, F.H - 4);
+      if (B === 'sinker')
+        F.ft =
+          rnd('fishing') < 0.2 ? F.H * (0.5 + rnd('fishing') * 0.4) : F.H * (0.05 + rnd('fishing') * 0.4);
+      if (B === 'floater')
+        F.ft =
+          rnd('fishing') < 0.2 ? F.H * (0.05 + rnd('fishing') * 0.25) : F.H * (0.55 + rnd('fishing') * 0.4);
+      F.fnext = (1.3 - dm * 0.13) * (0.6 + rnd('fishing') * 0.8) * (B === 'darter' ? 0.65 : 1);
     }
     const k = 6 + dm * 2;
     F.fv += (F.ft - F.fy) * k * dt - F.fv * 3 * dt;
@@ -212,19 +218,19 @@ function updateFishing(dt) {
         leg = LEGENDS.includes(f.id),
         pl = F.pool || 'ocean';
       giveItem(id, 1);
-      if (!leg && lvl('fish') >= 4 && rnd() < 0.1) {
+      if (!leg && lvl('fish') >= 4 && rnd('fishing') < 0.1) {
         giveItem(id, 1);
         S.stats.fished++;
         setTimeout(() => toast('Double catch! A second one came up with it.', 'good'), 400);
       }
       S.stats.fished++;
-      if (rnd() < 0.04) giveStreetCrate('It came up on your line.');
+      if (rnd('fishing') < 0.04) giveStreetCrate('It came up on your line.');
       famFishHook();
       S.stats.fishIn[pl] = (S.stats.fishIn[pl] || 0) + 1;
       const nw = !S.stats.species[f.id];
       S.stats.species[f.id] = (S.stats.species[f.id] || 0) + 1;
       // size + records
-      const r = rnd(),
+      const r = rnd('fishing'),
         tier = F.perfect
           ? Math.min(3, r < 0.55 ? 1 : r < 0.88 ? 2 : 3)
           : r < 0.35
@@ -235,7 +241,12 @@ function updateFishing(dt) {
                 ? 2
                 : 3;
       const SZ = ['Small', 'Average', 'Big', 'Trophy'];
-      const wt = +((f.len || 10) * 0.09 * (0.55 + tier * 0.32 + rnd() * 0.25) * (leg ? 6 : 1)).toFixed(1);
+      const wt = +(
+        (f.len || 10) *
+        0.09 *
+        (0.55 + tier * 0.32 + rnd('fishing') * 0.25) *
+        (leg ? 6 : 1)
+      ).toFixed(1);
       S.fishRec = S.fishRec || {};
       const rec = !S.fishRec[f.id] || wt > S.fishRec[f.id];
       if (rec) S.fishRec[f.id] = wt;
@@ -267,14 +278,14 @@ function updateFishing(dt) {
   }
 }
 function fishTreasure() {
-  const r = rnd();
+  const r = rnd('fishing');
   if (r < 0.3) {
-    const n = 5 + Math.floor(rnd() * 6);
+    const n = 5 + Math.floor(rnd('fishing') * 6);
     giveItem('bait', n);
     return `${n} bait`;
   }
   if (r < 0.55) {
-    const c = 40 + Math.floor(rnd() * 160);
+    const c = 40 + Math.floor(rnd('fishing') * 160);
     S.dirty += c;
     return `a soggy wallet with ${fmt(c)}`;
   }
@@ -287,7 +298,7 @@ function fishTreasure() {
     giveItem(id, 1);
     return `a ${ITEMS[id].name}`;
   }
-  const c = 300 + Math.floor(rnd() * 500);
+  const c = 300 + Math.floor(rnd('fishing') * 500);
   S.clean += c;
   S.stats.chests = (S.stats.chests || 0) + 1;
   return `an old lockbox with ${fmt(c)} in clean bills`;

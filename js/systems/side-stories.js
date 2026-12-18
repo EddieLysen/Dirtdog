@@ -6,13 +6,22 @@ const SIDE = {
     need: 'Reach Chapter 2.',
     avail: () => S.story.ch >= 1,
     steps: [
-      { t: 'Meet Candy', d: 'Someone works the corner outside the Seaview Motel at night, 8pm to 2am.' },
+      {
+        t: 'Meet Candy',
+        need: { talk: 'candy' },
+        d: 'Someone works the corner outside the Seaview Motel at night, 8pm to 2am.',
+      },
       {
         t: 'Deal with Rex',
+        need: { talk: 'rex', choose: 'rex' },
         d: 'Rex hangs around the harbor at night. Pay off Candy\'s "debt", fight him, or tip off the police.',
       },
-      { t: 'Wait on the tip', d: 'The police are looking into Rex. Check back with Candy tomorrow night.' },
-      { t: 'Tell Candy', d: "Let Candy know she's free. Seaview Motel, at night." },
+      {
+        t: 'Wait on the tip',
+        need: 'manual',
+        d: 'The police are looking into Rex. Check back with Candy tomorrow night.',
+      },
+      { t: 'Tell Candy', need: { talk: 'candy' }, d: "Let Candy know she's free. Seaview Motel, at night." },
     ],
     rw: "Candy's Pager, 3 Cred",
   },
@@ -21,10 +30,18 @@ const SIDE = {
     need: 'Reach Chapter 3.',
     avail: () => S.story.ch >= 2,
     steps: [
-      { t: 'Talk to Dre', d: 'Dre on the Flats corner has a problem.' },
-      { t: 'Push back the Vipers', d: 'Beat the three Viper crews in the Flats (red caps).' },
-      { t: 'Find Kane', d: "The Vipers' boss hides in the harbor container yard, 10pm to 2am." },
-      { t: 'Tell Dre', d: 'Let Dre know the Flats are clear.' },
+      { t: 'Talk to Dre', need: { talk: 'dre' }, d: 'Dre on the Flats corner has a problem.' },
+      {
+        t: 'Push back the Vipers',
+        need: { win: ['vipers', 3], in: 'flats' },
+        d: 'Beat the three Viper crews in the Flats (red caps).',
+      },
+      {
+        t: 'Find Kane',
+        need: { talk: 'kane', win: ['fight', 1] },
+        d: "The Vipers' boss hides in the harbor container yard, 10pm to 2am.",
+      },
+      { t: 'Tell Dre', need: { talk: 'dre' }, d: 'Let Dre know the Flats are clear.' },
     ],
     rw: 'Viper Fang, +10% Flats prices, 3 Cred',
   },
@@ -33,12 +50,30 @@ const SIDE = {
     need: 'Reach Chapter 4.',
     avail: () => S.story.ch >= 3,
     steps: [
-      { t: 'Hear Sal out', d: 'Sal, outside the Tidewater, has a proposition.' },
-      { t: 'Gear up', d: 'Get a lockpick set (Sly, 2 Cred) and a staff uniform (Sal, $500).' },
-      { t: 'Case the casino', d: 'Walk into the Tidewater between 8pm and midnight on 3 different nights.' },
-      { t: 'Hire a driver', d: 'Coop, outside the motel, drives for $1,000.' },
+      { t: 'Hear Sal out', need: { talk: 'sal' }, d: 'Sal, outside the Tidewater, has a proposition.' },
+      {
+        t: 'Gear up',
+        need: {
+          carry: [
+            ['lockpick', 1],
+            ['uniform', 1],
+          ],
+        },
+        d: 'Get a lockpick set (Sly, 2 Cred) and a staff uniform (Sal, $500).',
+      },
+      {
+        t: 'Case the casino',
+        need: 'manual',
+        d: 'Walk into the Tidewater between 8pm and midnight on 3 different nights.',
+      },
+      {
+        t: 'Hire a driver',
+        need: { talk: 'coop', cash: 1000 },
+        d: 'Coop, outside the motel, drives for $1,000.',
+      },
       {
         t: 'The job',
+        need: 'manual',
         d: 'Enter the Tidewater between midnight and 2am. Three locks stand between you and the count room.',
       },
     ],
