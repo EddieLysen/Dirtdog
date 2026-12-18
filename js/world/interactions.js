@@ -372,7 +372,7 @@ function potAct(loc, i, pos, arr) {
     if (!useEnergy(3)) return;
     const n = baseYield(p.strain) + (p.f ? 2 : 0) + yieldBonus() + (rnd() < petFx('yield') ? 1 : 0);
     arr[i] = null;
-    if (p.left) leftoverHarvested(arr, i);
+    if (p.left || p.left2) leftoverHarvested(arr, i);
     S.stats.harvested++;
     S.stats.harvIn[loc] = (S.stats.harvIn[loc] || 0) + 1;
     S.stats.harvBy = S.stats.harvBy || {};
@@ -801,6 +801,7 @@ function bust0() {
   npcs = npcs.filter((n) => !n.chase);
   if (fishing) fishing = null;
   S.home.love = Math.max(0, S.home.love - 8);
+  for (const q of S.active) if (q.type === 'lowheat') jobLog(q, 'failed', 'you got busted');
   S.active = S.active.filter((q) => q.type !== 'lowheat');
   if (S.driving) {
     S.driving = false;
@@ -836,6 +837,7 @@ function endDay(where) {
   for (const q of [...S.active]) if (q.type === 'lowheat' && !q.failed && where !== 'jail') completeQuest(q);
   if (S.active.length)
     toast(`${S.active.length} unfinished quest${S.active.length > 1 ? 's' : ''} expired.`, 'bad');
+  for (const q of S.active) jobLog(q, 'failed', 'not finished before bed');
   S.active = [];
   if (fishing) fishing = null;
   let bedE = { ...BED_E, shelter: S.gear.tent ? 90 : 70, jail: 60, passout: 50 }[where] || 70;

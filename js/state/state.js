@@ -18,15 +18,16 @@ function newState() {
     rep: 0,
     inv,
     hot: 0,
-    potsOwned: 3,
+    potsOwned: 4,
     potsMax: 4,
     plants: {
       // the last tenant's plant, ready to pick, in a cracked third pot (js/systems/opening.js)
       alley: [
         null,
         null,
+        // ...and a young one beside it that is ready on day 3 if you water it, so harvests are staggered
+        { strain: 'kush', days: 1, w: false, f: false, left2: true },
         { strain: 'kush', days: 9, w: true, f: false, left: true },
-        null,
         null,
         null,
         null,
@@ -123,6 +124,7 @@ function newState() {
     bulkLast: 0,
     laborDay: 0,
     repCap: null,
+    jobLog: [],
     popSeen: 0,
     sex: 'm',
     mate: { sex: 'f', look: 0 },

@@ -92,6 +92,7 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | `biz` | object | Late-chapter businesses: `{wash, scanner, stall, stock: {item: n}, fam (name or ''), exp: {item, n, pay, due} or null, expLast}`. |
 | `laborDay` | number | The day you last worked day labor (Errands, once a day). `dlog.led` holds the day's ledger by source for the payday screen, and crew members carry `iou` (unpaid days in a row). |
 | `repCap` | object or null | Rep earned today from off-street sources (`{ day, fish, jobs, home, biz, cook }`), so each has a daily cap. |
+| `jobLog` | array | Board jobs finished or failed today and yesterday (`{ t, st: 'done' or 'failed', why, day }`), shown on the quest board. |
 | `rest` | object or null | How you slept (`{ day, k: 'good' or 'bad' }`), set each morning from the family bond. Crew members also carry `fed` (the day they last got a meal). |
 | `sex` | string | `'m'` or `'f'`: whether you play a man or a woman. |
 | `mate` | object | Who is at home: `{ sex: 'f' wife or 'm' husband, look: husband design 0-2 }`. Story text is written for a man with a wife; gendered words are tagged in the source with invisible characters (`\u2061` player, `\u2063` partner, `\u2062` partner "her" as an object) and swapped by `gx()` in `js/ui/creator.js`. |

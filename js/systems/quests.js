@@ -162,6 +162,17 @@ function genBoard() {
     q.id = Math.floor(rnd() * 1e9);
     out.push(q);
   }
+  // in the first week there is always one job you can do with empty pockets
+  const FREE = ['water', 'lowheat'];
+  if (S.day <= 7 && out.length && !out.some((q) => FREE.includes(q.type))) {
+    for (let k = 0; k < 80; k++) {
+      const q = pick(pool)();
+      if (!q || !FREE.includes(q.type) || !jobFits(q)) continue;
+      q.id = Math.floor(rnd() * 1e9);
+      out[out.length - 1] = q;
+      break;
+    }
+  }
   S.board = out;
   S.boardDay = S.day;
 }
@@ -220,6 +231,7 @@ function rewardStr(r) {
 }
 function completeQuest(q) {
   const r = q.rw;
+  jobLog(q, 'done');
   if (q.type === 'deliver') S.flags.firstDelivery = true;
   if (r.dirty) S.dirty += r.dirty;
   if (r.clean) S.clean += r.clean;
@@ -243,12 +255,14 @@ function checkQuests() {
       if (S.heat >= 25 && !q.failed) {
         q.failed = true;
         S.active = S.active.filter((a) => a !== q);
+        jobLog(q, 'failed', 'too much heat');
         toast('Quest failed: Lay low. Too much heat.', 'bad');
       }
       continue;
     }
     if (q.dl && pastDue(q.dl)) {
       S.active = S.active.filter((a) => a !== q);
+      jobLog(q, 'failed', 'missed the deadline');
       toast(`Quest failed: ${q.title}. Missed the deadline.`, 'bad');
       continue;
     }
@@ -295,13 +309,26 @@ function boardMenu() {
       return `<button class="qnote" data-a="${acts.length - 1}" ${full ? 'disabled' : ''} style="--rot:${rot}deg;--pap:${PAP[i % PAP.length]};--pin:${PIN[i % PIN.length]}"><b>${q.title}</b><span>${q.short}</span><em style="background:${SC[sk] || '#7a5a3a'}">${SKILLS[sk].name} +${q.xp[1]}</em><i class="stamp">${rewardStr(q.rw)}</i></button>`;
     })
     .join('');
-  const mine = S.active
-    .map((q) => `<div class="qmine"><b>${q.title}</b><span>${q.short}</span></div>`)
-    .join('');
+  // three states that never look alike: a word and a mark as well as a colour
+  const mine =
+    S.active
+      .map(
+        (q) =>
+          `<div class="qmine act"><i class="qtag">● Active</i><b>${q.title}</b><span>${q.short}</span></div>`,
+      )
+      .join('') +
+    (S.jobLog || [])
+      .filter((j) => j.day >= S.day - 1)
+      .map((j) =>
+        j.st === 'done'
+          ? `<div class="qmine done"><i class="qtag">✓ Done</i><b>${j.t}</b><span>Paid${j.day < S.day ? ' yesterday' : ''}.</span></div>`
+          : `<div class="qmine fail"><i class="qtag">✕ Failed</i><b>${j.t}</b><span>${j.why}${j.day < S.day ? ', yesterday' : ''}.</span></div>`,
+      )
+      .join('');
   openModal(
     'Quest board',
     `<div class="cork">${notes || '<div class="qempty">Nothing pinned up. New notes go up every morning.</div>'}</div>
-    <div class="qfoot"><span>${full ? 'Your pockets are full: finish a job first.' : 'Click a note to tear it off.'}</span><span>Taken ${S.active.length}/3</span></div>${mine ? `<div class="lbl" style="margin-top:10px">In your pocket</div><div class="qmines">${mine}</div>` : ''}`,
+    <div class="qfoot"><span>${full ? 'Your pockets are full: finish a job first.' : 'Click a note to tear it off.'}</span><span>Taken ${S.active.length}/3</span></div>${mine ? `<div class="lbl" style="margin-top:10px">Your jobs</div><div class="qmines">${mine}</div>` : ''}`,
     [closeBtn],
     acts,
   );
@@ -664,4 +691,10 @@ function checkChallenges() {
       );
     }
   }
+}
+
+// A short record of jobs finished or failed, so the board can show them (today and yesterday).
+function jobLog(q, st, why) {
+  S.jobLog = (S.jobLog || []).filter((j) => j.day >= S.day - 1).slice(-8);
+  S.jobLog.push({ t: q.title, st, why: why ? why[0].toUpperCase() + why.slice(1) : '', day: S.day });
 }
