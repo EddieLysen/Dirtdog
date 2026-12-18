@@ -58,7 +58,7 @@ const masteryPrice = () => Math.min(0.3, masteryTotal() * 0.01);
 function giveCrate(r, why) {
   crState();
   S.crates[r]++;
-  toast(`${RAR[r].n} crate! ${why || ''} Open it in Journal → Achievements.`, 'lvl');
+  toast(`${RAR[r].n} crate! ${why || ''} Open it in Journal → Trophy case.`, 'lvl');
 }
 const CRATE_ODDS = {
   common: [60, 28, 10, 2],
@@ -459,6 +459,8 @@ function bsNewDay() {
   });
   const T = pick(opts.length ? opts : BS_TYPES);
   S.bs = { day: S.day, k: T.k, target: T.n(), base: T.v(), done: false, streak };
+  // day one can't be failed by a goal nobody could reach: it's your first sale
+  if (S.day === 1) S.bs = { day: 1, k: 'sell', target: 1, base: stt('sold'), done: false, streak: 1 };
 }
 function hookTick() {
   if (S) {

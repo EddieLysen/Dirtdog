@@ -623,27 +623,27 @@ const STORY = [
     prod: 'Alley Kush',
     steps: [
       {
-        t: 'Seed money',
-        d: 'Pick your seeds in the hotbar (2), walk to an empty pot in the alley and press E. Plant both.',
-        chk: () => stt('planted') >= 2,
+        t: "Somebody's plant",
+        d: "The last guy who slept in this alley left a plant in the cracked pot, and it's ready. Walk up and press E to harvest it.",
+        chk: () => stt('harvested') >= 1 || !S.plants.alley.some((p) => p && p.left),
         rw: () => {
           S.dirty += 20;
-          return 'An old timer slips you $20.';
-        },
-      },
-      {
-        t: 'Patience',
-        d: "Somebody left a plant in the cracked pot and it's ready: walk up and press E to harvest. Water your own (1) every day.",
-        chk: () => stt('harvested') >= 1,
-        rw: () => {
-          S.rep += 5;
-          return '+5 rep.';
+          return 'There was $20 folded under the roots.';
         },
       },
       {
         t: 'First hustle',
         d: 'Sell 3 bags. Look for a $ bubble near the park and sidewalks. More buyers come out in the evening.',
         chk: () => stt('sold') >= 3,
+        rw: () => {
+          S.rep += 5;
+          return '+5 rep.';
+        },
+      },
+      {
+        t: 'Seed money',
+        d: 'Now grow your own. Pick your seeds in the hotbar (2), walk to an empty pot in the alley and press E. Plant both, and water them (1) every day.',
+        chk: () => stt('planted') >= 2,
       },
       {
         t: 'Word gets around',

@@ -41,10 +41,7 @@ const CUTS = {
       fx: ['rain'],
       pan: [-2, 0],
       actors: [{ L: 'player', x: 3.2, y: 8.6, dir: 'down' }],
-      lines: [
-        ['', 'Twenty-four years old. Two seeds in your pocket, forty dollars, and a cardboard roof.'],
-        ['', 'Every city has a gutter. This one has an ocean view.'],
-      ],
+      lines: [['', 'Twenty-four years old. Two seeds, forty dollars, and a cardboard roof.']],
     },
     {
       bg: [5, 8.8],
@@ -59,7 +56,6 @@ const CUTS = {
           '',
           'Something is watching you from behind the dumpster. Ribs like a washboard. One ear that does not stand up.',
         ],
-        ['', 'You have half a sandwich. You were saving it. The dog knows you have half a sandwich.'],
         ['', 'It lies down just out of reach, facing the street, like it has decided to keep watch.'],
       ],
     },
@@ -70,7 +66,6 @@ const CUTS = {
       actors: [{ L: 'jenn', x: 56, y: 38.6, dir: 'down' }],
       lines: [
         ['', 'At the south end of Fifth Street, a porch light is still on.'],
-        ['', 'There was no room on the lease for you. There was barely room for the two of them.'],
         ['Jenn', '"Come home when you\'re ready. Just come home."'],
       ],
     },
@@ -79,11 +74,8 @@ const CUTS = {
       night: 0.75,
       cars: [{ x: 18, y: 22.2, to: [40, 22.2], c: '#1a1a22', t1: 5 }],
       lines: [
-        [
-          '',
-          'A black car rolls down Fifth Street with its lights off. It slows at every corner, like it is counting them.',
-        ],
-        ['', 'Everybody on this street pays somebody. The somebody is a man named Nicky Snorlax.'],
+        ['', 'A black car rolls down Fifth Street with its lights off, slowing at every corner.'],
+        ['', 'Everybody on this street pays a man named Nicky Snorlax.'],
         ['', 'He does not know your name yet.'],
       ],
     },
@@ -94,7 +86,6 @@ const CUTS = {
       actors: [{ L: 'player', x: 3.2, y: 8.6, to: [8.5, 8.8], dir: 'side', t1: 3 }],
       lines: [
         ['', 'Morning. The last guy who slept here left a plant in a cracked pot. It looks about ready.'],
-        ['', 'Time to grow something.'],
       ],
     },
     { card: ['DIRTDOGS', ''], dur: 2.6 },

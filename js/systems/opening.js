@@ -138,6 +138,16 @@ function openingDay() {
 function openingDinner() {
   if (S.flags.opDinner) return;
   S.flags.opDinner = S.day;
+  // something to come back for
+  setTimeout(
+    () =>
+      sms(
+        'Unknown number',
+        "Saw you picked Earl's plant. Earl grew on that corner two years and never paid Nicky a dime. Ask Rosa what happened to Earl.",
+        'bad',
+      ),
+    navigator.webdriver ? 0 : 9000,
+  );
   if (typeof navigator !== 'undefined' && navigator.webdriver && !window.__beatsOn) return;
   csWant('dinner1');
 }

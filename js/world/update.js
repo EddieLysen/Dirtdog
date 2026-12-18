@@ -152,7 +152,12 @@ function update(dt) {
       n.chase ||
       Math.hypot(n.x - S.px, n.y - S.py) < 40 * T,
   );
-  if (npcs.filter((n) => n.type === 'cop' && !n.chase).length < wantCops && rnd() < dt * 0.2) spawnCop();
+  const copCap = S.day === 1 ? (stt('sold') < 1 ? 0 : 1) : 99;
+  if (
+    npcs.filter((n) => n.type === 'cop' && !n.chase).length < Math.min(wantCops, copCap) &&
+    rnd() < dt * 0.2
+  )
+    spawnCop();
   const inTown = S.scene === 'town';
   famTick(dt);
   petFollowTick(dt);

@@ -56,7 +56,8 @@ function begin() {
   seedSeen();
   npcs = [];
   spawnContacts();
-  for (let i = 0; i < 3; i++) spawnCop();
+  // a brand-new game starts with a quiet block: patrols show up after your first sale
+  if (!(S.day === 1 && stt('sold') < 1)) for (let i = 0; i < 3; i++) spawnCop();
   if (S.boardDay !== S.day) genBoard();
   hotSig = '';
   last = performance.now();
@@ -80,7 +81,7 @@ function startNew2() {
   setTimeout(
     () =>
       toast(
-        'Jenn texts: "Dinner is at 7. Nathan made you a card." Home is at the south end of Fifth Street (press M).',
+        'Jenn texts: "Dinner is at 6. Nathan made you something." Home is at the south end of Fifth Street.',
         'lvl',
       ),
     25000,
@@ -398,7 +399,7 @@ $('btnLoad').onclick = () => {
     setTimeout(
       () =>
         toast(
-          'Jenn texts: "Dinner is at 7. Nathan wants to show you something." Home is at the south end of Fifth Street (press M).',
+          'Jenn texts: "Dinner is at 6. Nathan wants to show you something." Home is at the south end of Fifth Street (press M).',
           'lvl',
         ),
       1800,

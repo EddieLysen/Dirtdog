@@ -24,7 +24,11 @@ async def main():
         bags=await ev("countItem('bag_kush')"); assert bags>=3, bags
         assert await ev(f"{S}.potsOwned")==2 and await ev(f"{S}.plants.alley[2]") is None and await ev(f"{S}.flags.opPlant")
         # day one keeps two buyers out; the first sale goal is 3 bags
-        assert await ev("STORY[0].steps[2].chk.toString().includes('>= 3')")
+        assert await ev("STORY[0].steps[1].chk.toString().includes('>= 3')")
+        # the story opens on the plant, the tutorial is the first day, and day one can't be failed
+        assert await ev("STORY[0].steps[0].t")=="Somebody's plant" and await ev("TUT.length")==10 and await ev("TUT[2].t")=='Somebody left you a plant'
+        assert await ev(f"{S}.bs.target")==1 and await ev(f"{S}.board.every(q=>['deliver','water','lowheat'].includes(q.type))")
+        assert await ev("hudSkills().length")<=1
         # the stray is there on day one and takes the sandwich
         await ev(f"{S}.min=9*60"); assert await ev("strayHere()")
         await ev("strayMenu()"); await pg.wait_for_timeout(200); assert 'half sandwich' in await pg.inner_text('#foot'); await ev(f"{g}.closeModal()")
