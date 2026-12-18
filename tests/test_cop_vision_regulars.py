@@ -21,8 +21,8 @@ async def main():
         assert await ev(f"{g}.copSees(window.__cop,Math.hypot(window.__cop.x-{S}.px,window.__cop.y-{S}.py))")
         # behind a cop while holding: suspicion never fills
         await ev(f"{S}.px=30*16;{g}.addItem('bag_kush',3);{S}.heat=100;window.__cop.face=-1;window.__cop.tx=window.__cop.x;window.__cop.ty=window.__cop.y;npcs.push(window.__cop)")
-        # keep him facing away (idle cops glance around on their own)
-        await ev("window.__pin=setInterval(()=>{window.__cop.face=-1;window.__cop.dir='side'},16)")
+        # keep him facing away (idle cops glance around on their own) and keep other patrols out of it
+        await ev("window.__pin=setInterval(()=>{window.__cop.face=-1;window.__cop.dir='side';for(let i=npcs.length-1;i>=0;i--)if(npcs[i].type==='cop'&&npcs[i]!==window.__cop)npcs.splice(i,1)},16)")
         await pg.wait_for_timeout(1800)
         await ev("clearInterval(window.__pin)")
         assert await ev("!(window.__cop.sus>0.5)") and await ev(f"!window.__cop.chase") and await ev("document.getElementById('modal').style.display")!='flex'

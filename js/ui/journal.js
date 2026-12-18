@@ -78,6 +78,7 @@ function journal(tab) {
   if (tab === 'story')
     html =
       karmaLine() +
+      caseLine() +
       STORY.map((c, ci) => {
         const done = ci < S.story.ch,
           cur = ci === S.story.ch,
@@ -146,7 +147,7 @@ function journal(tab) {
       `<div class="item"><div><b>Seaview Motel room</b> ${S.room ? '<span class="up">RENTING</span>' : '<span class="k">$400 clean</span>'}<br><span class="k">Bed and a chest. ${fmt(motelRent())} rent each Monday (goes up with your rank).</span></div></div>`;
   if (tab === 'prog') html = progTab();
   if (tab === 'guide') html = guideHTML();
-  if (tab === 'side') html = sideTab();
+  if (tab === 'side') html = sideTab() + cstTab();
   if (tab === 'coll') html = collTab();
   if (tab === 'ach') html = achTab();
   if (tab === 'case') html = caseTab();

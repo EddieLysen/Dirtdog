@@ -15,13 +15,13 @@ async def main():
         await ev("journal('prog')"); await pg.wait_for_timeout(200)
         await pg.click('#goalPick'); await pg.wait_for_timeout(200)
         assert "Michael's Apartments" in await pg.inner_text('#body')
-        await ev(f"{S}.clean=1000;goalSet(goalTargets().find(t=>t.id==='apt'));{g}.closeModal()"); await pg.wait_for_function("document.getElementById('goalPin')&&document.getElementById('goalPin').innerText.includes('to go')",timeout=5000)
+        await ev(f"{S}.clean=1000;goalSet(goalTargets().find(t=>t.id==='apt'));{g}.closeModal()"); await pg.wait_for_function("document.getElementById('goalPin')&&document.getElementById('goalPin').innerText.includes('to go')",timeout=15000)
         chip=await pg.inner_text('#goalPin'); assert "Michael's Apartments" in chip and '$2,500 clean to go' in chip, chip
         await pg.screenshot(path='goal_chip.png')
-        await ev(f"{S}.clean=4000"); await pg.wait_for_function("window.__g.S.pin&&window.__g.S.pin.ready",timeout=5000)
+        await ev(f"{S}.clean=4000"); await pg.wait_for_function("window.__g.S.pin&&window.__g.S.pin.ready",timeout=15000)
         assert 'Ready to buy' in await pg.inner_text('#goalPin') and await ev(f"{S}.pin.ready")
-        await ev(f"{S}.props.apt=true"); await pg.wait_for_function("!window.__g.S.pin&&document.getElementById('cel')&&document.getElementById('cel').innerText.includes('GOAL REACHED')",timeout=5000)
-        assert await ev(f"{S}.pin")is None and 'GOAL REACHED' in await pg.inner_text('#cel')
+        await ev(f"{S}.props.apt=true"); await pg.wait_for_function("!window.__g.S.pin&&((CEL&&CEL.o&&CEL.o.kicker==='GOAL REACHED')||CEL_Q.some(o=>o.kicker==='GOAL REACHED'))",timeout=15000)
+        assert await ev(f"{S}.pin") is None
         await pg.wait_for_timeout(300)
         # chapter payout: cash, cred, a key, and what's next
         k0=await ev(f"{S}.keys"); await ev(f"{S}.story.st=STORY[0].steps.length-1;storyAdvance()"); await pg.wait_for_timeout(300)

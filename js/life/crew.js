@@ -127,7 +127,7 @@ function crewMenu() {
   );
 }
 // Wages grow with your rank: a Kingpin's crew expects Kingpin money.
-const wageMult = () => 1 + 0.5 * rankIdx();
+const wageMult = () => (1 + 0.5 * rankIdx()) * (cstPerk('dre') ? 0.85 : 1);
 const crewWage = (c) => Math.round((c.wage * wageMult()) / 5) * 5;
 function crewDay() {
   if (!S.crew || !S.crew.length) return;

@@ -83,6 +83,7 @@ function spawnBuyer() {
       priceMult() *
       d.buy *
       (d.id === 'flats' && S.flags.vipersGone ? 1.1 : 1) *
+      (d.id === 'hill' && cstPerk('vic') ? 1.08 : 1) *
       demand(d.id, want === 'any' ? 'kush' : want),
   );
   npcs.push({

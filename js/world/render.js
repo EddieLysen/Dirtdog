@@ -549,7 +549,7 @@ function renderTown(dark) {
         vx.fillRect(Math.round(x) + 4, Math.round(y) + 24, 2, 3);
       }
     } else if (n.type === 'side') bubble(x, y, '!', n.red ? '#c03a3a' : '#e0a020');
-    else if (n.type === 'contact' && sideWants(n.id)) bubble(x, y, '!', '#5ac8d8');
+    else if (n.type === 'contact' && (sideWants(n.id) || cstWants(n.id))) bubble(x, y, '!', '#5ac8d8');
     else if (
       n.type === 'contact' &&
       S.active.some(

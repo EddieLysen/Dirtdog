@@ -71,9 +71,11 @@ def recolor(val, prop):
     return out, changed
 
 def notphone(s):
-    # the phone keeps its own light look: nothing here applies inside it
+    # the phone keeps its own light look, and conversation scenes (css/scene.css) have their own
+    # dark design: nothing here applies inside either
+    x = ':not(#phone *):not(.scn, .scn *)'
     m = re.search(r'(::?(before|after|placeholder|selection)\b.*)$', s)
-    return s[:m.start()] + ':not(#phone *)' + m.group(1) if m else s + ':not(#phone *)'
+    return s[:m.start()] + x + m.group(1) if m else s + x
 
 def scope(sel):
     s = sel.strip()

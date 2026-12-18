@@ -84,7 +84,7 @@ const priceRaw = () =>
 const addRep = (n) => {
   S.rep += n * (hasT('t_ring') ? 1.25 : 1) * (lvl('hustle') >= 10 ? 1.5 : 1);
 };
-const seedMult = () => (lvl('grow') >= 7 ? 0.8 : 1);
+const seedMult = () => (lvl('grow') >= 7 ? 0.8 : 1) * (cstPerk('rosa') ? 0.9 : 1);
 const strainOK = (k) => k === 'kush' || unl(k);
 function rankIdx() {
   let i = 0;
