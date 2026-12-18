@@ -54,6 +54,7 @@ A.wantLab=()=>{const st=A.step(),chem=lvl('chem'),has=(id,n)=>A.total(id)>=n&&A.
   if(st==='Black Tar')return chem>=2&&has('raw_pod',4)?'tar':has('raw_leaf',5)?'white':null;
   if(st==='Blue Glass')return chem>=3&&has('labkit',1)?'blue':has('raw_pod',4)&&chem>=2?'tar':has('raw_leaf',5)?'white':null;
   if(st==='Pink Lace')return chem>=4&&has('raw_pod',2)&&has('labkit',1)?'pink':chem>=3&&has('labkit',1)?'blue':null;
+  if(st==='The whole menu'){if(!sIn('soldBy','hd_blue')&&A.total('hd_blue')<1&&has('labkit',1))return 'blue';if(!sIn('soldBy','hd_pink')&&A.total('hd_pink')<1&&has('raw_pod',2)&&has('labkit',1))return 'pink';if(!sIn('soldBy','hd_tar')&&A.total('hd_tar')<1&&has('raw_pod',4))return 'tar';}
   // otherwise turn what is on hand into product to sell
   return has('raw_leaf',5)?'white':chem>=2&&has('raw_pod',4)?'tar':null;};
 A.labIndex=(k)=>hardOpen().indexOf(k);
@@ -70,19 +71,27 @@ A.tend=()=>{
     else if(!p.w&&!lazy){if(hold('can'))interact();}
   });
 };
-A.sell=(max=6,want)=>{let n=0;if(S.heat>=A.cfg.heatStop)return 0;if(Math.random()<A.cfg.skipSell)return 0;for(const b of npcs.filter(x=>x.type==='buyer')){
+A.sell=(max=6,want)=>{let n=0;if(A.step()==='Lay low'&&S.heat>=8)return 0;if(S.heat>=Math.max(A.cfg.heatStop,(typeof caseFloor==='function'?caseFloor():0)+12,(S.heatFloor&&S.day<=S.heatFloor.until?S.heatFloor.min+10:0)))return 0;if(Math.random()<A.cfg.skipSell)return 0;for(const b of npcs.filter(x=>x.type==='buyer')){
   const w=b.want==='any'?null:b.want; if(w&&countItem(itemOf(w))<1)continue; if(want==='here'){const sp=A.spot();if(sp&&districtAt(b.x,b.y).id!==districtAt(sp[0],sp[1]).id)continue;}else if(want&&w!==want&&b.want!=='any')continue;
   if(npcs.some(c=>c.type==='cop'&&Math.hypot(c.x-b.x,c.y-b.y)<T*7))continue;
   A.tp(b.x-8,b.y+2);buyerMenu(b);const s=btn(/Sell 3/)||btn(/Sell 1/);if(s){s.click();n++;}else closeModal();if(n>=max)break;}return n;};
 A.spot=()=>{const st=A.step();const at=id=>{const n=npcs.find(n=>n.type==='contact'&&n.id===id);return n?[n.x-24,n.y+20]:null};
   if(st==='Corner of the Flats'||st==='Rough trade'||st==='Vacant lot')return at('dre');
   if(st==='High society')return gateOpen('hill')?at('vic'):null;
+  if(st==='Rumor mill'&&S.frenzy&&S.frenzy.until>nowAbs())return A.dspot(S.frenzy.d);
+  if(st==='Boardwalk business')return A.dspot('board');
+  if(st==='Island clientele'&&S.unlock.bay)return A.dspot('bay');
   return null;};
+// somewhere to stand in a district: next to its contact, or outside a building's door
+A.dspot=(id)=>{const who={core:'mo',flats:'dre',harbor:'ines',pine:'cole',hill:'vic',board:'teal',rail:'dutch',mesa:'rook'}[id];const n=who&&npcs.find(n=>n.type==='contact'&&n.id===who);
+  if(n&&districtAt(n.x,n.y).id===id)return [n.x-24,n.y+20];
+  const bl=buildings.find(b=>b.door&&districtAt(b.door.x*T,(b.door.y+1)*T).id===id);return bl?[bl.door.x*T+8,(bl.door.y+1)*T+8]:null;};
 A.board=(type)=>{A.tp(BOARD.x*T+8,(BOARD.y+1)*T+4);interact();let idx=S.board.findIndex(q=>!type||q.type===type);if(!type&&A.cfg.jobs){for(const t of A.cfg.jobs){const i=S.board.findIndex(q=>q.type===t);if(i>=0){idx=i;break;}}}const el=document.querySelectorAll('.qnote')[idx];if(el&&!el.disabled){el.click();return S.board[idx]?S.board[idx].title:'?';}closeModal();return 'none';};
 A.buy=(id,c)=>{ if(!A.room())return false; if(S.dirty+S.clean<c)return false; if(addItem(id,1)>0)return false; pay(c); return true;};
 })();
 (()=>{
 const A=window.__ap;
+const vis=()=>{const m=document.getElementById('modal');return m&&getComputedStyle(m).display!=='none'};
 const L=A.L=(m)=>A.log.push('d'+S.day+' '+Math.floor(S.min/60)+':'+String(Math.floor(S.min%60)).padStart(2,'0')+' '+m);
 const wealth=()=>S.dirty+S.clean;
 const slot=id=>S.inv.findIndex(s=>s&&s.id===id);
@@ -90,12 +99,15 @@ A.morning=()=>{
   const st=A.step();
   A.did={plant:0,harvest:0,buy:[]};
   A.lazyDay=Math.random()<A.cfg.skipWater?S.day:0;
-  A.dined=false;
+  A.dined=false;A.pitDay=0;
   if(S.potsOwned<S.potsMax&&wealth()>=(A.cfg.buyFast?120:250)&&st!=='Tools of the trade'){pay(50);S.potsOwned++;L('pot');A.did.buy.push('pot');}
   if(countItem('groceries')<2&&wealth()>=60)A.buy('groceries',4);
   // child support: pay Jess in person, through the game's own menu, if this persona does
   if(S.family.owed>0&&wealth()>=S.family.owed+250&&Math.random()<A.cfg.support){const n=npcs.find(n=>n.type==='contact'&&n.id==='jess');if(n)A.tp(n.x-8,n.y+4);jessMenu();const b=A.btn(/Pay \$/);if(b){b.click();L('paid support');A.did.buy.push('support');}closeModal();}
-  if(stt('laundered')>=300&&S.day%2===0&&S.dirty>=600&&A.cfg.support>0){const amt=Math.min(1000,Math.floor(S.dirty/200)*100);buyChips(amt);wager(Math.ceil(amt*0.35));cashOut();closeModal();L('laundered '+amt+' (shortcut)');}
+  if(stt('laundered')>=300&&S.dirty>=600){const amt=Math.min(cageLimit(),Math.floor((S.dirty-200)/100)*100);if(amt>=300){buyChips(amt);wager(Math.ceil(amt*0.35));cashOut();closeModal();L('laundered '+amt+' at the cage (shortcut)');}}
+  if(!S.props.laundry&&S.story.ch>=2&&S.clean>=PROPS.laundry.cost+1500){S.clean-=PROPS.laundry.cost;S.props.laundry=true;A.did.buy.push("Jeret's Laundry");L('bought the laundry');}
+  if(S.props.laundry){const nu=LAUNDRY_UP[S.laundry.up||0];if(nu&&S.dirty>=nu[1]+2000){S.dirty-=nu[1];S.laundry.up=(S.laundry.up||0)+1;A.did.buy.push('laundry upgrade');}
+    const a=Math.min(S.dirty-100,laundryCap()-S.laundry.dep);if(a>0){S.dirty-=a;S.laundry.dep+=a;}}
   for(const id of ['hd_pink','hd_blue','hd_tar','hd_white','bag_violet','bag_glue','bag_kush'])if(A.total(id)>countItem(id))A.fetch(id);
   A.tend();
   // a slow day: nothing to pick or sell, so take the day labor shift if it is offered (not the aggressive persona)
@@ -116,7 +128,7 @@ A.hooks=()=>{
   else if(st==='Night shipment'){
     if(S.flags.crateReady&&!S.flags.crate&&!S.flags.crateDone){A.room();A.tp(101*T+8,42*T+12);interact();A.dialog();r='picked up the crate: '+(countItem('crate')>0);}
     else if(S.flags.crate&&countItem('crate')>0)r=A.talk('sly');}
-  else if((st==='Blue Glass'||st==='Pink Lace')&&countItem('labkit')<1&&wealth()>=260){r=A.buy('labkit',200)?'bought a lab kit':'no room for a lab kit';}
+  else if((st==='Blue Glass'||st==='Pink Lace'||(st==='The whole menu'&&(!sIn('soldBy','hd_blue')&&A.total('hd_blue')<1||!sIn('soldBy','hd_pink')&&A.total('hd_pink')<1)))&&countItem('labkit')<1&&wealth()>=260){r=A.buy('labkit',200)?'bought a lab kit':'no room for a lab kit';}
   else if(st==='The ranger'||st==='An invitation')r=A.talk('cole');
   else if(st==='Dress the part'){
     // buy the best-looking piece you can afford for each slot until the gate lets you in (6 drip)
@@ -135,17 +147,39 @@ A.hooks=()=>{
   else if(st==='Tools of the trade'&&wealth()>=180){pay(180);S.gear.shoes=1;r='bought shoes';A.did.buy.push('running shoes');}
   else if(st==='Off the street'&&S.clean>=400&&!S.room){S.clean-=400;S.room=true;r='motel';A.did.buy.push('motel room');}
   else if(st==='Wash it'&&S.dirty>=300){const d0=S.dirty;buyChips(300);wager(100);S.chips+=0;cashOut();closeModal();r='laundered 300 (shortcut), clean now '+S.clean;}
+  else if(st==='Rumor mill'&&!(S.frenzy&&S.frenzy.until>nowAbs())&&hr()>=11&&hr()<19&&!(S.tav&&S.tav.day===S.day&&S.tav.rumor)){if(vis())closeModal();tealMenu();const b=A.btn(/Any rumors/);if(b){b.click();A.dialog();r='rumor: '+(S.frenzy&&S.frenzy.d);}closeModal();}
+  else if(st==='Low profile, high thread count'&&S.unlock.bay&&S.clean>=365&&S.flags.spaDay!==S.day){S.clean-=15;resortMenu();const b=A.btn(/Spa day/);if(b){b.click();r='spa day';}A.dialog();}
+  else if(st==='The rat'){if(vis())closeModal();storyTalk(curStep().talk);A.adv(/bus ticket|fake shipment|example/);
+    const want=A.cfg.heatStop>=70?[/example/]:A.cfg.support>=1?[/bus ticket/,/fake shipment/]:[/fake shipment/,/bus ticket/];let b=null;for(const w of want){const x=A.btn(w);if(x&&!x.disabled){b=x;break;}}
+    if(b){r='Benny: '+b.innerText.slice(0,30);const fi=/example/.test(b.innerText);b.click();if(fi)A.wantFight=true;else A.dialog();}}
+  else if(st==='Members only'){
+    if(drip()<10){for(const slot of ['top','pants','shoes','hat','acc']){if(drip()>=10)break;const cur=S.wear[slot]&&WEAR[S.wear[slot]]?WEAR[S.wear[slot]].style:0;
+      const opt=Object.keys(WEAR).filter(k=>WEAR[k].slot===slot&&!WEAR[k].crate&&WEAR[k].style>cur&&WEAR[k].p>0&&WEAR[k].p<=wealth()-500).sort((a,b)=>WEAR[b].style-WEAR[a].style)[0];
+      if(opt&&pay(WEAR[opt].p)){S.wear[slot]=opt;A.did.buy.push(WEAR[opt].name);r='bought '+WEAR[opt].name+', drip '+drip();}}}
+    else if(S.unlock.bay){pay(15);yachtMenu();closeModal();r='seated: '+!!S.flags.yachtIn;}}
+  else if(st==='Sunset'&&S.unlock.bay&&hr()>=17.1&&hr()<20.5&&S.clean>=615){S.clean-=15;yachtMenu();const b=A.btn(/Sunset cruise/);if(b&&!b.disabled){b.click();r='sunset cruise';}A.dialog();}
+  else if(st==='The sit-down'&&S.unlock.bay&&(hr()>=20||hr()<1)){if(vis())closeModal();resortMenu();A.adv(/Walk away|Take the crown|go legit/);
+    const want=A.cfg.heatStop>=70?[/Take the crown/]:[/Walk away with/,/go legit/,/Take the crown/];let b=null;for(const w of want){const x=A.btn(w);if(x&&!x.disabled){b=x;break;}}
+    if(b){r='ending: '+b.innerText.slice(0,28);A.endPick=b.innerText;const fi=/crown/.test(b.innerText);b.click();if(fi)A.wantFight=true;}}
+  else if((st==='Make time for home'||(st==='Be there'&&S.home.love<80))&&A.outDay!==S.day){r=A.outing();}
+  if(!r){const stp=curStep();if(stp&&stp.talk&&!stp.fn&&!(stp.when&&!stp.when())){if(npcs.some(n=>n.type==='contact'&&n.id===stp.talk))r=A.talk(stp.talk);else{if(vis())closeModal();storyTalk(stp.talk);let n=0;while(vis()&&n++<14){const b=A.btn(/Got it|Next|Continue|OK|Close|Leave|Done|Back/i)||[...document.querySelectorAll('#foot button')].find(b=>!b.disabled);if(!b)break;b.click();}r='story talk with '+stp.talk;}}}
   if(r)L('hook '+st+': '+r);
   return r;
 };
-A.day=()=>{
-  const d0=S.day;let steps=0,sold=0,e0=0;
-  const rec={d:d0,step0:A.step(),q0:stt('quests')};
-  const goHome=Math.random()<A.cfg.dinner;
-  A.morning();
+// day(resume): playbot.py takes over for the real minigames (a fight, catch with Nathan, a fishing lesson) and
+// then calls day(1) to carry on with the same day.
+A.day=(resume)=>{
+  const P=resume&&A.paused;A.paused=null;
+  const d0=S.day;let steps=0,sold=P?P.sold:0,e0=0;
+  const rec=P?P.rec:{d:d0,step0:A.step(),q0:stt('quests')};delete rec.pause;
+  const goHome=P?P.goHome:Math.random()<A.cfg.dinner;
+  const pause=(why)=>{rec.pause=why;A.paused={rec,sold,goHome};return rec;};
+  const bed=()=>{const hs=homeScene();return INTERIORS[hs]&&INTERIORS[hs].bed&&!flAway()?hs:S.room?'motel':'shelter';};
+  if(!P)A.morning();
   while(S.day===d0&&steps<2000){
     steps++;A.tick(1.4);
     if(typeof CS!=='undefined'&&CS){try{csEnd();}catch(e){}}
+    A.court();
     const m=document.getElementById('modal');if(m&&getComputedStyle(m).display!=='none')A.dialog();
     const h=S.min/60;
     if(steps%4===0&&h>=7&&h<21){
@@ -153,6 +187,8 @@ A.day=()=>{
       {const sp=A.spot();if(sp&&districtAt(S.px,S.py).id!==districtAt(sp[0],sp[1]).id)A.tp(sp[0],sp[1]);}
       sold+=A.sell(A.cfg.sellPass,A.spot()?'here':undefined);
       A.hooks();
+      if(A.wantFight){A.wantFight=false;return pause('fight');}
+      if(h>=8.3&&h<17&&A.outingKind())return pause(A.outingKind());
     }
     if(steps%12===0)A.tend();
     try{storyCheck();}catch(e){}
@@ -161,15 +197,19 @@ A.day=()=>{
       A.dined=true;const px=S.px,py=S.py;S.scene='home';try{familyMenu('jenn');const b=A.btn(/Family dinner/);if(b)b.click();}catch(e){}
       A.dialog();if(typeof CS!=='undefined'&&CS){try{csEnd();}catch(e){}}A.dialog();S.scene='town';S.px=px;S.py=py;
     }
-    if(h>=A.cfg.bed||h<4){
+    const late=(()=>{const stp=curStep();return stp&&stp.when&&!stp.when()&&h<23.5;})();
+    if(steps%4===0&&h>=21){A.hooks();if(A.wantFight){A.wantFight=false;return pause('fight');}}
+    // the Pit only opens at 9pm: stay up, hand over to playbot.py for the fights, and sleep afterwards
+    if(['Make a name','Junior','Moose'].includes(A.step())&&h>=21.2&&h<23.8&&!A.pitDay){A.pitDay=S.day;return pause('pit');}
+    if((h>=A.cfg.bed&&!late&&!(['Make a name','Junior','Moose'].includes(A.step())&&h<21.2))||h<4){
       // the day's ledger is cleared at bedtime, so read it first
       const led=(S.dlog&&S.dlog.led)||{};rec.rev=0;rec.exp=0;for(const k in led){if(led[k]>0)rec.rev+=led[k];else rec.exp-=led[k];}
       rec.jobsOpen=S.board.length;
-      endDay(S.room?'motel':'shelter');break;}
+      endDay(bed());break;}
   }
   rec.step1=A.step();rec.dirty=Math.round(S.dirty);rec.clean=Math.round(S.clean);rec.sold=sold;rec.heat=Math.round(S.heat);rec.rep=S.rep;rec.e=Math.round(S.energy);
   rec.net=netWorth();rec.love=Math.round(S.home.love);rec.sus=Math.round((S.fl&&S.fl.sus)||0);rec.away=flAway();rec.ch=S.story.ch+1;rec.quests=stt('quests')-rec.q0;rec.harv=A.did.harvest;rec.buys=A.did.buy;rec.dined=A.dined;
-  rec.labor=!!A.did.labor;rec.idle=!sold&&!A.did.harvest&&!rec.quests&&!A.did.labor&&rec.step1===rec.step0;
+  rec.labor=!!A.did.labor;if(A.did.court)rec.court=A.did.court;rec.idle=!sold&&!A.did.harvest&&!rec.quests&&!A.did.labor&&rec.step1===rec.step0;
   return rec;
 };
 })();
@@ -214,4 +254,44 @@ A.day=()=>{
     }
     return [...new Set(bad)].slice(0, 15);
   };
+})();
+
+(()=>{const A=window.__ap;
+A.fightAgent=()=>new Promise((res)=>{let n=0,answered=-1;(function f(){
+  if(typeof PO==='undefined'||!PO||n++>20000)return res(PO?'timeout':'done');
+  const e=PO.e,p=PO.p;
+  if(PO.res){if(PO.over>1.3){const r=PO.res;poEnd();return res(r);}return requestAnimationFrame(f);}
+  if(!PO.res&&e&&p&&!p.act&&p.stun<=0){
+    if(e.state==='tell'&&e.move){const cue=e.move.hits[e.hi][0],key=e.hi+':'+e.move.name;
+      // start the slip or duck so its safe window covers the moment the punch lands
+      if(e.t<=0.26&&answered!==key){const ok=PO_AVOID[cue]||{};poAct(ok.duck?'duck':ok.left?'left':'right');answered=key;}
+    }else if(e.state==='open'||e.state==='taunt'){answered=-1;
+      if(p.gas<=0){if(p.stars>0)poAct('star');else if(p.st>30)poAct('hook');else if(p.st>12)poAct('jab');}
+    }else answered=-1;
+  }
+  requestAnimationFrame(f);})();});
+})();
+
+(()=>{const A=window.__ap;const vis=()=>{const m=document.getElementById('modal');return m&&getComputedStyle(m).display!=='none'};
+// Family outings. The walk-somewhere and buy-something plans are done here; playing catch and the fishing
+// lesson are real minigames, so playbot.py does those (outingKind tells it which).
+// click through a conversation until a choice shows up, without closing the choice
+A.adv=(re)=>{let n=0;while(vis()&&!A.btn(re)&&n++<20){const b=A.btn(/Got it|Next|Continue|OK/i);if(!b)break;b.click();}return !!A.btn(re);};
+// A court date: go (the summons' own "Head to court now"), hear the judge and plead. Skipping it means a
+// bench warrant and a week of heat that cannot drop, so every persona turns up.
+A.court=()=>{const C=S.case;if(!C||C.heard||S.day<C.day||A.courtDay===S.day||hr()>=15.5)return;A.courtDay=S.day;
+  lockModal=false;if(vis())closeModal();if(hr()<9)S.min=Math.floor(S.min/1440)*1440+9*60;goInside('court');courtHearing();A.adv(/Plead guilty|Go to trial/);
+  const b=(A.cfg.heatStop>=70&&A.btn(/Go to trial/))||A.btn(/^\s*\d*\.?\s*Plead guilty/)||A.btn(/Plead guilty/);const pick=b?b.innerText.replace(/^\s*\d+\s*/,'').split('\n')[0].slice(0,24):'none';if(b)b.click();A.dialog();A.dialog();
+  if(S.scene!=='town'){try{leaveInside();}catch(e){S.scene='town';}}A.log.push('d'+S.day+' court: '+pick+', record '+(S.record||0));A.did.court=pick;};
+A.outingKind=()=>{const st=A.step();if(!(st==='Make time for home'||(st==='Be there'&&S.home.love<80))||A.outDay===S.day||flAway()||!S.flags.metFamily)return null;
+  const t=famToday();return t.game==='catch'?'catch':t.fish?'lesson':null;};
+A.outingStart=()=>{if(vis())closeModal();const px=S.px,py=S.py;S.scene=homeScene();familyMenu('jenn');let b=A.btn(/Today's plan/);if(!b){closeModal();S.scene='town';return false;}b.click();b=A.btn(/Let's go/);if(!b){closeModal();S.scene='town';return false;}b.click();if(vis())closeModal();S.scene='town';return !!famMissionCur();};
+A.outingEnd=()=>{A.dialog();if(famOut()){S.scene=homeScene();familyMenu('jenn');const b=A.btn(/Head back inside/);if(b)b.click();closeModal();S.scene='town';}A.outDay=S.day;return stt('famOutings');};
+A.outing=()=>{if(flAway()||!S.flags.metFamily||hr()<8.2||hr()>=19.5)return null;const t=famToday();if(t.game==='catch'||t.fish)return null;
+  if(t.ok&&!t.ok())return null;const n0=stt('famOutings');if(!A.outingStart()){A.outDay=S.day;return 'no family plan today';}
+  if(t.at){A.tp(t.at[0]*T+8,t.at[1]*T+8);A.tick(3);}else if(t.kind){famEnterHook(t.kind);}
+  A.dialog();A.tick(1);A.dialog();A.outingEnd();return 'outing '+t.t+': '+(stt('famOutings')>n0);};
+A.catchSpot=()=>{const c=famMissionCur();if(!c||!c.def.at)return false;A.tp(c.def.at[0]*T+8,c.def.at[1]*T+8);A.tick(2);return !!document.getElementById('lk');};
+// real fights, not the quick roll the game uses for automated browsers
+try{AU.set.quickFight=false;}catch(e){}
 })();

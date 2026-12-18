@@ -69,6 +69,52 @@ async def lab(pg, ev, key):
     return True
 
 
+async def lock_agent(pg):
+    """Play the game's timing bar: click each time the marker is inside the zone (checked every frame in the page)."""
+
+
+async def bout(pg, ev):
+    """Fight the bout that is being offered: press the game's own Fight button, then let the in-page fighter
+    read the other man's tells and answer with the game's move function."""
+    for _ in range(8):   # the other man's line first, then the Fight button
+        if await ev("typeof PO!=='undefined'&&!!PO"): break
+        await pg.evaluate("(()=>{const all=[...document.querySelectorAll('#foot button')].filter(b=>!b.disabled);const b=all.find(b=>/Fight \\(/.test(b.innerText))||all.find(b=>/Next|Continue/.test(b.innerText));if(b)b.click()})()")
+        await pg.wait_for_timeout(350)
+    if not await ev("typeof PO!=='undefined'&&!!PO"): return False
+    r = await ev('window.__ap.fightAgent()')
+    if r == 'timeout': await ev('PO=null')
+    await pg.wait_for_timeout(1500)
+    for _ in range(5):
+        await ev('window.__ap.dialog()'); await pg.wait_for_timeout(200)
+    return True
+
+
+async def outing(pg, ev, kind):
+    """The two family outings that are minigames: catch with Nathan (the timing bar) and the fishing lesson
+    (two real catches while he watches)."""
+    n0 = await ev("stt('famOutings')")
+    if not await ev('window.__ap.outingStart()'):
+        await ev('window.__ap.outDay=S.day'); return False
+    if kind == 'catch':
+        if await ev('window.__ap.catchSpot()'): await lock_agent(pg)
+        await pg.wait_for_timeout(400)
+    else:
+        for _ in range(3):
+            if await ev("stt('famOutings')") > n0: break
+            await fish(pg, ev)
+    return await ev('window.__ap.outingEnd()') > n0
+
+
+async def pick_pocket(pg, ev):
+    """Pick one pocket for real: start the game's own pickpocket on a nearby passer-by, then click the lock
+    bar each time the marker is inside the zone (checked every frame in the page)."""
+    ok = await ev("(()=>{closeModal();const n=npcs.find(n=>n.type==='civ'&&!n.done&&MARKS[n.mark||'local'].lv<=lvl('thief'));if(!n)return false;S.scene='town';S.px=n.x-8;S.py=n.y+2;pickpocket(n);return !!document.getElementById('lk')})()")
+    if not ok: return False
+    await lock_agent(pg)
+    await pg.wait_for_timeout(300); await ev('closeModal()')
+    return True
+
+
 async def pick_pocket(pg, ev):
     """Pick one pocket for real: start the game's own pickpocket on a nearby passer-by, then click the lock
     bar each time the marker is inside the zone (checked every frame in the page)."""
@@ -82,6 +128,23 @@ async def pick_pocket(pg, ev):
         requestAnimationFrame(f); })(); })""")
     await pg.wait_for_timeout(300); await ev('closeModal()')
     return True
+
+
+async def pit(pg, ev):
+    """Fight at The Pit for real: sign up through the game's own menus, then let the in-page fighter read the
+    other man's tells and answer with the game's move function. Up to three fights a night."""
+    wins0 = await ev("stt('pitWins')")
+    for _ in range(3):
+        await ev("(()=>{closeModal();if(typeof CS!=='undefined'&&CS)csEnd();pitMenu();})()"); await pg.wait_for_timeout(250)
+        for _ in range(6):   # story talk first, then the ladder
+            if await pg.evaluate("!!document.querySelector('#foot button') && /Fight /.test(document.getElementById('foot').innerText)"): break
+            await ev('window.__ap.dialog()'); await ev("pitMenu()"); await pg.wait_for_timeout(200)
+        ok = await pg.evaluate("(()=>{const b=[...document.querySelectorAll('#foot button')].find(b=>/Fight [A-Z]/.test(b.innerText)&&!b.disabled);if(b){b.click();return true}return false})()")
+        if not ok: break
+        await pg.wait_for_timeout(300)
+        await pg.wait_for_timeout(100)
+        if not await bout(pg, ev): await ev('window.__ap.dialog()')
+    return await ev("stt('pitWins')") - wins0
 
 
 SCREENS = [('hud', None), ('backpack', 'i'), ('journal', 'j'), ('wardrobe', 'c'), ('map', 'm'), ('phone', 'p')]
@@ -104,7 +167,7 @@ async def ui_pass(pg, ev, tag, shots):
     return found
 
 
-async def play(days=30, seed=None, until=None, stuck_days=10, viewport=(1280, 760), ui=False, touch=False, persona='aggressive', load=None, save=None):
+async def play(days=30, seed=None, until=None, stuck_days=10, viewport=(1280, 760), ui=False, touch=False, persona='aggressive', load=None, save=None, progress=None, scenario=None):
     rows, errs = [], []
     shots = os.path.join(HERE, '..', '..', 'tests', 'shots'); os.makedirs(shots, exist_ok=True)
     async with async_playwright() as p:
@@ -118,6 +181,9 @@ async def play(days=30, seed=None, until=None, stuck_days=10, viewport=(1280, 76
         await pg.evaluate("[...document.querySelectorAll('#foot button')].find(b=>/know what/i.test(b.innerText))?.click()")
         await pg.wait_for_timeout(300)
         await ev(open(os.path.join(HERE, 'playbot.js'), encoding='utf-8').read())
+        if scenario:
+            # development aid: start from one of the dev panel's scenarios to work on a late handler (not a natural run)
+            await pg.evaluate('(n)=>window.__dev.load(n)', scenario); await pg.wait_for_timeout(400)
         if load:
             # development aid: continue from a state an earlier run saved (not a natural playthrough)
             await pg.evaluate('(j)=>window.__dev.importState(j)', open(load, encoding='utf-8').read()); await pg.wait_for_timeout(400)
@@ -126,8 +192,18 @@ async def play(days=30, seed=None, until=None, stuck_days=10, viewport=(1280, 76
         same, last = 0, None
         for _ in range(days):
             r = await ev('window.__ap.day()')
+            for _ in range(6):   # the page hands over for the real minigames, then carries on with the same day
+                why = r.get('pause')
+                if not why: break
+                if why == 'pit': done = {'pitWins': await pit(pg, ev)}
+                elif why == 'fight': done = {'fight': await bout(pg, ev)}
+                else: done = {'outing': [why, await outing(pg, ev, why)]}
+                r = await ev('window.__ap.day(1)'); r.update(done)
             r['errors'] = len(errs)
             rows.append(r)
+            if progress:   # keep the table and the state on disk as the run goes, so a long run can be watched or cut short
+                json.dump({'rows': rows, 'errors': errs}, open(progress, 'w'))
+                if save and len(rows) % 10 == 0: open(save, 'w', encoding='utf-8').write(await pg.evaluate('window.__dev.exportState()'))
             if ui and (r['step1'] != r['step0'] or len(rows) == 1):
                 r['ui'] = await ui_pass(pg, ev, f"d{r['d']}", shots)
             if r['step1'] == 'Gone fishing' and not await ev("stt('fished')"): await fish(pg, ev)
@@ -168,10 +244,11 @@ def main():
     ap.add_argument('--phone', action='store_true', help='with --ui: 844x390 touch layout')
     ap.add_argument('--json', help='write the rows to this file')
     ap.add_argument('--load', help='start from a state file written by --save (for developing handlers; not a natural run)')
+    ap.add_argument('--scenario', help='start from a dev scenario such as boardwalk (for developing handlers; not a natural run)')
     ap.add_argument('--save', help='write the final game state to this file')
     ap.add_argument('--persona', choices=['conservative', 'aggressive', 'casual'], default='aggressive', help='how the bot plays')
     a = ap.parse_args()
-    rows, errs, log = asyncio.run(play(a.days, a.seed, a.until, a.stuck_days, (844, 390) if a.phone else (1280, 760), a.ui, a.phone, a.persona, a.load, a.save))
+    rows, errs, log = asyncio.run(play(a.days, a.seed, a.until, a.stuck_days, (844, 390) if a.phone else (1280, 760), a.ui, a.phone, a.persona, a.load, a.save, a.json, a.scenario))
     print('day  step reached                    dirty  clean    net   rev   exp  heat  rep  love sold')
     prev = None
     for r in rows:
