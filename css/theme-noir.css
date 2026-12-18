@@ -112,6 +112,14 @@ body.noir .stars i.on:not(#phone *) {
 body.noir .stars.hot i.on:not(#phone *) {
   color: #a396c4;
 }
+body.noir .ch-card:not(#phone *) {
+  background: #171026;
+  border: 2px solid #34284f;
+}
+body.noir .amtin:not(#phone *) {
+  background: #171026;
+  border: 2px solid #34284f;
+}
 /* from css/modal.css */
 body.noir #box h2:not(#phone *) {
   background: linear-gradient(#241a3a, #33264f);
@@ -470,4 +478,11 @@ body.noir .mst:not(#phone *) {
 body.noir .mst.on:not(#phone *) {
   color: #efe8ff;
   border-color: #6a5420;
+}
+/* Stash menu cash totals keep their money colors */
+body.noir #body .ch-sum .dirty {
+  color: var(--red);
+}
+body.noir #body .ch-sum .hid {
+  color: var(--green);
 }

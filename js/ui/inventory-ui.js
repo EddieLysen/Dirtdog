@@ -65,7 +65,8 @@ function invMenu() {
 }
 // How much one click on a stash or backpack slot moves: 0 = the whole stack,
 // 'half' = half of it (rounded up), or a number of items.
-let chestAmt = 0;
+let chestAmt = 0,
+  cashAmt = 0; // same idea for dirty cash behind the alley brick, in dollars
 const CHEST_AMTS = [
   [0, 'All'],
   ['half', 'Half'],
@@ -74,29 +75,84 @@ const CHEST_AMTS = [
   [10, '10'],
   [20, '20'],
 ];
-function chestMoveN(have) {
-  if (!chestAmt) return have;
-  if (chestAmt === 'half') return Math.ceil(have / 2);
-  return Math.min(have, chestAmt);
+const CASH_AMTS = [
+  [0, 'All'],
+  ['half', 'Half'],
+  [100, '$100'],
+  [500, '$500'],
+  [1000, '$1k'],
+];
+function amtOf(amt, have) {
+  if (!amt) return have;
+  if (amt === 'half') return Math.ceil(have / 2);
+  return Math.min(have, amt);
+}
+const chestMoveN = (have) => amtOf(chestAmt, have);
+// A row of preset amount buttons plus a box for any number.
+function amtRowHTML(label, presets, cur, attr, inputId, prefix = '') {
+  const custom = typeof cur === 'number' && cur && !presets.some(([v]) => v === cur);
+  return `<div class="amtrow"><span class="lbl">${label}</span>${presets
+    .map(([v, l]) => `<button class="mini${cur === v ? ' on' : ''}" ${attr}="${v}">${l}</button>`)
+    .join(
+      '',
+    )}<label class="amtin${custom ? ' on' : ''}">${prefix}<input id="${inputId}" type="number" min="1" placeholder="any" value="${custom ? cur : ''}" aria-label="Custom amount"></label></div>`;
+}
+function wireAmtRow(attr, inputId, set, redraw) {
+  $('body')
+    .querySelectorAll(`[${attr}]`)
+    .forEach(
+      (el) =>
+        (el.onclick = () => {
+          const v = el.getAttribute(attr);
+          set(v === 'half' ? 'half' : +v);
+          redraw();
+        }),
+    );
+  const box = $(inputId);
+  box.onchange = () => {
+    const v = Math.floor(+box.value);
+    set(v > 0 ? v : 0);
+    redraw();
+  };
+  box.onkeydown = (e) => {
+    if (e.key === 'Enter') box.blur();
+  };
+}
+const slotsUsed = (arr, n) => arr.slice(0, n).filter(Boolean).length;
+function chestGridHTML(arr, n, attr) {
+  let h = '<div class="grid">';
+  for (let i = 0; i < 36; i++) {
+    const s = arr[i];
+    if (i >= n) h += '<div class="slot" style="opacity:.25;cursor:default"></div>';
+    else if (attr === 'data-s') h += slotHTML(s, '', i);
+    else
+      h += `<div class="slot" ${attr}="${i}" ${s ? `data-id="${s.id}" data-n="${s.n}"` : ''}>${s ? `<img class="ic" src="${icon(s.id)}" alt="${ITEMS[s.id].name}">${s.n > 1 ? `<span class="n">${s.n}</span>` : ''}` : ''}</div>`;
+  }
+  return h + '</div>';
 }
 function chestMenu(loc, title) {
   const ch = S.chests[loc],
     n = invSize();
-  const custom = typeof chestAmt === 'number' && chestAmt && !CHEST_AMTS.some(([v]) => v === chestAmt);
-  let html = `<p class="k">Click an item to move it across. Pick how many each click moves.</p>
-    <div class="amtrow"><span class="lbl">Move</span>${CHEST_AMTS.map(
-      ([v, l]) => `<button class="mini${chestAmt === v ? ' on' : ''}" data-amt="${v}">${l}</button>`,
-    ).join(
-      '',
-    )}<input id="chestAmt" class="amtin${custom ? ' on' : ''}" type="number" min="1" max="999" placeholder="#" value="${custom ? chestAmt : ''}" aria-label="Custom amount"></div>
-    <p>Backpack</p><div class="grid">`;
-  for (let i = 0; i < 36; i++)
-    html += i < n ? slotHTML(S.inv[i], '', i) : '<div class="slot" style="opacity:.25"></div>';
-  html += `</div><p>${title}</p><div class="grid">`;
-  for (let i = 0; i < 36; i++)
-    html += `<div class="slot" data-c="${i}" ${ch[i] ? `data-id="${ch[i].id}" data-n="${ch[i].n}"` : ''}>${ch[i] ? `<img class="ic" src="${icon(ch[i].id)}" alt="${ITEMS[ch[i].id].name}">${ch[i].n > 1 ? `<span class="n">${ch[i].n}</span>` : ''}` : ''}</div>`;
-  html += '</div>';
-  if (loc === 'alley') html += `<p class="k">Cash hidden behind the brick: ${fmt(S.stashCash)}</p>`;
+  const redraw = () => chestMenu(loc, title);
+  let html = '';
+  if (loc === 'alley') {
+    const hide = amtOf(cashAmt, Math.floor(S.dirty)),
+      take = amtOf(cashAmt, Math.floor(S.stashCash));
+    html += `<div class="ch-card ch-cash">
+      <div class="ch-hd"><span class="ch-t">Dirty cash</span><span class="ch-sum">On you <b class="dirty">${fmt(S.dirty)}</b><span class="sep">·</span>Behind the brick <b class="hid">${fmt(S.stashCash)}</b></span></div>
+      <p class="k">Cash behind the brick is safe from cop stops, muggings and passing out, but you can't spend it until you take it back.</p>
+      ${amtRowHTML('Amount', CASH_AMTS, cashAmt, 'data-camt', 'cashAmt', '$')}
+      <div class="ch-acts"><button id="cashHide" ${hide ? '' : 'disabled'}>Hide ${fmt(hide)}</button><button id="cashTake" ${take ? '' : 'disabled'}>Take ${fmt(take)}</button></div>
+    </div>`;
+  }
+  html += `<div class="ch-card">
+    <div class="ch-hd"><span class="ch-t">Items</span><span class="k">Click a stack to move it across.</span></div>
+    ${amtRowHTML('Move', CHEST_AMTS, chestAmt, 'data-amt', 'chestAmt')}
+    <div class="ch-sub"><span>Backpack</span><span class="k">${slotsUsed(S.inv, n)}/${n} slots</span></div>
+    ${chestGridHTML(S.inv, n, 'data-s')}
+    <div class="ch-sub"><span>${title}</span><span class="k">${slotsUsed(ch, 36)}/36 slots</span></div>
+    ${chestGridHTML(ch, 36, 'data-c')}
+  </div>`;
   const btns = [
     {
       l: 'Stash all product',
@@ -108,32 +164,14 @@ function chestMenu(loc, title) {
             removeItem(id, c - left);
           }
         }
-        chestMenu(loc, title);
+        redraw();
       },
     },
+    { l: 'Pack for a run', f: packMenu },
+    { l: 'Close', f: closeModal },
   ];
-  if (loc === 'alley')
-    btns.push(
-      {
-        l: 'Hide dirty cash',
-        f: () => {
-          S.stashCash += S.dirty;
-          S.dirty = 0;
-          chestMenu(loc, title);
-        },
-      },
-      {
-        l: 'Take cash',
-        f: () => {
-          S.dirty += S.stashCash;
-          S.stashCash = 0;
-          chestMenu(loc, title);
-        },
-      },
-    );
-  btns.push({ l: 'Pack for a run', f: packMenu });
-  btns.push({ l: 'Close', f: closeModal });
   openModal(title, html, btns);
+  $('modal').classList.add('chest');
   $('body')
     .querySelectorAll('.slot[data-s]')
     .forEach(
@@ -144,10 +182,10 @@ function chestMenu(loc, title) {
           if (!s) return;
           const want = chestMoveN(s.n),
             left = addItem(s.id, want, ch, 36);
-          if (left === want) return toast('Chest is full.', 'bad');
+          if (left === want) return toast(`${title} is full.`, 'bad');
           s.n -= want - left;
           if (s.n <= 0) S.inv[i] = null;
-          chestMenu(loc, title);
+          redraw();
         }),
     );
   $('body')
@@ -163,26 +201,25 @@ function chestMenu(loc, title) {
           if (left === want) return toast('Backpack is full.', 'bad');
           s.n -= want - left;
           if (s.n <= 0) ch[i] = null;
-          chestMenu(loc, title);
+          redraw();
         }),
     );
-  $('body')
-    .querySelectorAll('[data-amt]')
-    .forEach(
-      (el) =>
-        (el.onclick = () => {
-          const v = el.dataset.amt;
-          chestAmt = v === 'half' ? 'half' : +v;
-          chestMenu(loc, title);
-        }),
-    );
-  const amtIn = $('chestAmt');
-  amtIn.onchange = () => {
-    const v = Math.floor(+amtIn.value);
-    chestAmt = v > 0 ? Math.min(999, v) : 0;
-    chestMenu(loc, title);
-  };
-  amtIn.onkeydown = (e) => {
-    if (e.key === 'Enter') amtIn.blur();
-  };
+  wireAmtRow('data-amt', 'chestAmt', (v) => (chestAmt = v), redraw);
+  if (loc === 'alley') {
+    wireAmtRow('data-camt', 'cashAmt', (v) => (cashAmt = v), redraw);
+    $('cashHide').onclick = () => {
+      const a = amtOf(cashAmt, Math.floor(S.dirty));
+      S.dirty -= a;
+      S.stashCash += a;
+      sfx('coin');
+      redraw();
+    };
+    $('cashTake').onclick = () => {
+      const a = amtOf(cashAmt, Math.floor(S.stashCash));
+      S.stashCash -= a;
+      S.dirty += a;
+      sfx('coin');
+      redraw();
+    };
+  }
 }

@@ -6,7 +6,7 @@ let modalOpen = false,
 function openModal(title, html, btns = [], acts = [], sc = null) {
   if (phoneOn) return phoneApp(title, html, btns, acts);
   sceneReset();
-  $('modal').classList.remove('jr', 'pm');
+  $('modal').classList.remove('jr', 'pm', 'chest');
   const wasOpen = modalOpen;
   modalOpen = true;
   panelOpen = false;
@@ -51,7 +51,7 @@ function closeModal() {
   modalOpen = false;
   panelOpen = false;
   $('modal').style.display = 'none';
-  $('modal').classList.remove('jr', 'pm', 'shopm');
+  $('modal').classList.remove('jr', 'pm', 'shopm', 'chest');
   sceneReset();
   hotSig = '';
 }

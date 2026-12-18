@@ -265,3 +265,10 @@ body.noir .mst.on:not(#phone *) {
   color: #efe8ff;
   border-color: #6a5420;
 }
+/* Stash menu cash totals keep their money colors */
+body.noir #body .ch-sum .dirty {
+  color: var(--red);
+}
+body.noir #body .ch-sum .hid {
+  color: var(--green);
+}
