@@ -14,7 +14,7 @@ function genBoard() {
       st = pick(ok),
       n = 2 + Math.floor(rnd() * 3) + rk,
       dl = 20 + Math.floor(rnd() * 4);
-    const rw = Math.round((n * STRAINS[st].base * priceMult() * 1.6) / 5) * 5;
+    const rw = Math.round((n * STRAINS[st].base * priceMult() * 1.6 * (cstPerk('mo') ? 1.15 : 1)) / 5) * 5;
     return {
       type: 'deliver',
       who: ck,
@@ -319,6 +319,7 @@ function contactMenu(n) {
     return;
   }
   if (sideTalk(n.id)) return;
+  if (cstTalk(n.id)) return;
   if (n.id === 'sly' && S.flags.crate && countItem('crate') > 0) {
     removeItem('crate', 1);
     S.flags.crate = false;
@@ -464,7 +465,14 @@ function slyMenu() {
       { id: 'labkit', name: 'Lab kit', d: 'For Blue Glass and Pink Lace.', c: 200, u: 'blue' },
     ]
       .filter((x) => unl(x.u))
-      .map((x) => ({ ...x, c: x.id.startsWith('seed_') ? Math.round(x.c * seedMult()) : x.c }));
+      .map((x) => ({
+        ...x,
+        c: x.id.startsWith('seed_')
+          ? Math.round(x.c * seedMult())
+          : x.id === 'labkit' && cstPerk('sly')
+            ? Math.round(x.c * 0.75)
+            : x.c,
+      }));
     cards.push(
       { h: 'The heavy stuff (cash)' },
       ...cash.map((it) => ({

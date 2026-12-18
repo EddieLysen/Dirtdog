@@ -272,3 +272,9 @@ body.noir #body .ch-sum .dirty {
 body.noir #body .ch-sum .hid {
   color: var(--green);
 }
+
+/* conversation scenes keep their own look (css/scene.css): undo the hand-written modal rules above */
+body.noir #modal.scn #box h2 {
+  background: none;
+  border: 0;
+}
