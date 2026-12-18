@@ -172,6 +172,10 @@ body.noir #help:not(#phone *) {
   background: rgba(11, 8, 18, 0.7);
 }
 /* from css/overlays.css */
+body.noir .pkb button:not(#phone *) {
+  border: 2px solid #34284f;
+  background: #0b0812;
+}
 /* from css/touch.css */
 body.noir #tStick:not(#phone *) {
   border: 3px solid #34284f88;

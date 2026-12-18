@@ -43,3 +43,23 @@
   image-rendering: pixelated;
   display: block;
 }
+
+/* touch button row for fights (.pob in js/systems/punchout.js) */
+.pkb {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 8px;
+}
+.pkb button {
+  min-width: 44px;
+  min-height: 40px;
+  border-radius: 8px;
+  border: 2px solid #6b4a2a;
+  background: #2a1c14;
+  color: #ffd58a;
+  font:
+    800 15px Nunito,
+    sans-serif;
+  cursor: pointer;
+}
