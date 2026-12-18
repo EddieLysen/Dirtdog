@@ -24,7 +24,7 @@ A.tick=tick;A.btn=btn;
 A.step=()=>{ const s=curStep(); return s?s.t:null; };
 A.dialog=()=>{let n=0;while(vis()&&n++<12){const b=btn(/Got it|Next|Continue|OK|Close|Leave|Done|Back/i);if(!b){break;}b.click();}if(vis())closeModal();};
 A.tp=(x,y)=>{S.scene='town';S.px=x;S.py=y;};
-A.talk=(id)=>{const n=npcs.find(n=>n.type==='contact'&&n.id===id);if(!n)return 'no npc';A.tp(n.x-8,n.y+4);if(vis())closeModal();interact();const t=document.getElementById('modal').innerText.slice(0,60);A.dialog();return t;};
+A.talk=(id)=>{const n=npcs.find(n=>n.type==='contact'&&n.id===id);if(!n)return null;A.tp(n.x-8,n.y+4);if(vis())closeModal();interact();const t=document.getElementById('modal').innerText.slice(0,60);A.dialog();return t;};
 // How many plants of each special crop the current step needs growing (the rest of the pots earn money).
 A.needs=()=>{const st=A.step(),n={};const chem=lvl('chem');
   if(st==='Snow Leaf')n.coca=1;
@@ -162,7 +162,8 @@ A.hooks=()=>{
     const want=A.cfg.heatStop>=70?[/Take the crown/]:[/Walk away with/,/go legit/,/Take the crown/];let b=null;for(const w of want){const x=A.btn(w);if(x&&!x.disabled){b=x;break;}}
     if(b){r='ending: '+b.innerText.slice(0,28);A.endPick=b.innerText;const fi=/crown/.test(b.innerText);b.click();if(fi)A.wantFight=true;}}
   else if((st==='Make time for home'||(st==='Be there'&&S.home.love<80))&&A.outDay!==S.day){r=A.outing();}
-  if(!r){const stp=curStep();if(stp&&stp.talk&&!stp.fn&&!(stp.when&&!stp.when())){if(npcs.some(n=>n.type==='contact'&&n.id===stp.talk))r=A.talk(stp.talk);else{if(vis())closeModal();storyTalk(stp.talk);let n=0;while(vis()&&n++<14){const b=A.btn(/Got it|Next|Continue|OK|Close|Leave|Done|Back/i)||[...document.querySelectorAll('#foot button')].find(b=>!b.disabled);if(!b)break;b.click();}r='story talk with '+stp.talk;}}}
+  if(!r){const stp=curStep();if(stp&&stp.talk&&!['The rat','Junior','The sit-down'].includes(stp.t)&&!(stp.talk==='teal'&&hr()<11)&&!(stp.when&&!stp.when())){if(npcs.some(n=>n.type==='contact'&&n.id===stp.talk))r=A.talk(stp.talk);else{if(vis())closeModal();storyTalk(stp.talk);let n=0;while(vis()&&!document.getElementById('hgz')&&n++<14){const b=A.btn(/Got it|Next|Continue|OK|Close|Leave|Done|Back/i)||[...document.querySelectorAll('#foot button')].find(b=>!b.disabled);if(!b)break;b.click();}r='story talk with '+stp.talk;}}}
+  if(document.getElementById('hgz'))A.wantFight='hold';
   if(r)L('hook '+st+': '+r);
   return r;
 };
@@ -187,7 +188,7 @@ A.day=(resume)=>{
       {const sp=A.spot();if(sp&&districtAt(S.px,S.py).id!==districtAt(sp[0],sp[1]).id)A.tp(sp[0],sp[1]);}
       sold+=A.sell(A.cfg.sellPass,A.spot()?'here':undefined);
       A.hooks();
-      if(A.wantFight){A.wantFight=false;return pause('fight');}
+      if(A.wantFight){const w=A.wantFight===true?'fight':A.wantFight;A.wantFight=false;return pause(w);}
       if(h>=8.3&&h<17&&A.outingKind())return pause(A.outingKind());
     }
     if(steps%12===0)A.tend();
@@ -198,7 +199,7 @@ A.day=(resume)=>{
       A.dialog();if(typeof CS!=='undefined'&&CS){try{csEnd();}catch(e){}}A.dialog();S.scene='town';S.px=px;S.py=py;
     }
     const late=(()=>{const stp=curStep();return stp&&stp.when&&!stp.when()&&h<23.5;})();
-    if(steps%4===0&&h>=21){A.hooks();if(A.wantFight){A.wantFight=false;return pause('fight');}}
+    if(steps%4===0&&h>=21){A.hooks();if(A.wantFight){const w=A.wantFight===true?'fight':A.wantFight;A.wantFight=false;return pause(w);}}
     // the Pit only opens at 9pm: stay up, hand over to playbot.py for the fights, and sleep afterwards
     if(['Make a name','Junior','Moose'].includes(A.step())&&h>=21.2&&h<23.8&&!A.pitDay){A.pitDay=S.day;return pause('pit');}
     if((h>=A.cfg.bed&&!late&&!(['Make a name','Junior','Moose'].includes(A.step())&&h<21.2))||h<4){
@@ -209,7 +210,7 @@ A.day=(resume)=>{
   }
   rec.step1=A.step();rec.dirty=Math.round(S.dirty);rec.clean=Math.round(S.clean);rec.sold=sold;rec.heat=Math.round(S.heat);rec.rep=S.rep;rec.e=Math.round(S.energy);
   rec.net=netWorth();rec.love=Math.round(S.home.love);rec.sus=Math.round((S.fl&&S.fl.sus)||0);rec.away=flAway();rec.ch=S.story.ch+1;rec.quests=stt('quests')-rec.q0;rec.harv=A.did.harvest;rec.buys=A.did.buy;rec.dined=A.dined;
-  rec.labor=!!A.did.labor;if(A.did.court)rec.court=A.did.court;rec.idle=!sold&&!A.did.harvest&&!rec.quests&&!A.did.labor&&rec.step1===rec.step0;
+  if(S.flags.ending)rec.ending=S.flags.ending;rec.labor=!!A.did.labor;if(A.did.court)rec.court=A.did.court;rec.idle=!sold&&!A.did.harvest&&!rec.quests&&!A.did.labor&&rec.step1===rec.step0;
   return rec;
 };
 })();
@@ -283,6 +284,7 @@ A.court=()=>{const C=S.case;if(!C||C.heard||S.day<C.day||A.courtDay===S.day||hr(
   lockModal=false;if(vis())closeModal();if(hr()<9)S.min=Math.floor(S.min/1440)*1440+9*60;goInside('court');courtHearing();A.adv(/Plead guilty|Go to trial/);
   const b=(A.cfg.heatStop>=70&&A.btn(/Go to trial/))||A.btn(/^\s*\d*\.?\s*Plead guilty/)||A.btn(/Plead guilty/);const pick=b?b.innerText.replace(/^\s*\d+\s*/,'').split('\n')[0].slice(0,24):'none';if(b)b.click();A.dialog();A.dialog();
   if(S.scene!=='town'){try{leaveInside();}catch(e){S.scene='town';}}A.log.push('d'+S.day+' court: '+pick+', record '+(S.record||0));A.did.court=pick;};
+A.juniorPick=()=>{const b=A.cfg.heatStop>=70?A.btn(/never comes back/):A.btn(/Send him home/);if(!b)return 'lost to Junior';const t=b.innerText.replace(/^\s*\d+\s*/,'').slice(0,30);b.click();A.dialog();return t;};
 A.outingKind=()=>{const st=A.step();if(!(st==='Make time for home'||(st==='Be there'&&S.home.love<80))||A.outDay===S.day||flAway()||!S.flags.metFamily)return null;
   const t=famToday();return t.game==='catch'?'catch':t.fish?'lesson':null;};
 A.outingStart=()=>{if(vis())closeModal();const px=S.px,py=S.py;S.scene=homeScene();familyMenu('jenn');let b=A.btn(/Today's plan/);if(!b){closeModal();S.scene='town';return false;}b.click();b=A.btn(/Let's go/);if(!b){closeModal();S.scene='town';return false;}b.click();if(vis())closeModal();S.scene='town';return !!famMissionCur();};

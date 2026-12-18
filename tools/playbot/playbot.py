@@ -46,15 +46,9 @@ async def fish(pg, ev, x=10, y=41, done="stt('fished')"):
     return False
 
 
-async def lab(pg, ev, key):
-    """Cook one batch at Sly's back-room bench by really playing the hold game: hold Space while the marker
-    is left of the green zone's middle, let go when it is right of it."""
-    await ev("(()=>{closeModal();const n=npcs.find(n=>n.type==='contact'&&n.id==='sly');if(n){S.scene='town';S.px=n.x-8;S.py=n.y+4;}labMenu(true);})()")
-    await pg.wait_for_timeout(250)
-    idx = await ev(f"window.__ap.labIndex({json.dumps(key)})")
-    ok = await pg.evaluate("(i)=>{const b=document.querySelector('#body button[data-a=\"'+i+'\"]');if(b&&!b.disabled){b.click();return true}return false}", idx)
-    if not ok:
-        await ev('closeModal()'); return False
+async def hold_game(pg):
+    """Play the hold game (the lab bench, Rook's flying run): hold Space while the marker is left of the
+    middle of the green zone, let go when it is right of it."""
     held = False
     # the game runs on real frames, so on a busy machine 7 game seconds can take far longer: wait it out
     for _ in range(4000):
@@ -65,6 +59,18 @@ async def lab(pg, ev, key):
         elif not want and held: await pg.keyboard.up('Space'); held = False
         await pg.wait_for_timeout(25)
     if held: await pg.keyboard.up('Space')
+
+
+async def lab(pg, ev, key):
+    """Cook one batch at Sly's back-room bench by really playing the hold game: hold Space while the marker
+    is left of the green zone's middle, let go when it is right of it."""
+    await ev("(()=>{closeModal();const n=npcs.find(n=>n.type==='contact'&&n.id==='sly');if(n){S.scene='town';S.px=n.x-8;S.py=n.y+4;}labMenu(true);})()")
+    await pg.wait_for_timeout(250)
+    idx = await ev(f"window.__ap.labIndex({json.dumps(key)})")
+    ok = await pg.evaluate("(i)=>{const b=document.querySelector('#body button[data-a=\"'+i+'\"]');if(b&&!b.disabled){b.click();return true}return false}", idx)
+    if not ok:
+        await ev('closeModal()'); return False
+    await hold_game(pg)
     await pg.wait_for_timeout(300); await ev('closeModal()')
     return True
 
@@ -73,7 +79,7 @@ async def lock_agent(pg):
     """Play the game's timing bar: click each time the marker is inside the zone (checked every frame in the page)."""
 
 
-async def bout(pg, ev):
+async def bout_only(pg, ev):
     """Fight the bout that is being offered: press the game's own Fight button, then let the in-page fighter
     read the other man's tells and answer with the game's move function."""
     for _ in range(8):   # the other man's line first, then the Fight button
@@ -83,10 +89,16 @@ async def bout(pg, ev):
     if not await ev("typeof PO!=='undefined'&&!!PO"): return False
     r = await ev('window.__ap.fightAgent()')
     if r == 'timeout': await ev('PO=null')
-    await pg.wait_for_timeout(1500)
+    await pg.wait_for_timeout(700)
+    return r
+
+
+async def bout(pg, ev):
+    """A bout, then click through whatever is said afterwards."""
+    r = await bout_only(pg, ev)
     for _ in range(5):
         await ev('window.__ap.dialog()'); await pg.wait_for_timeout(200)
-    return True
+    return r
 
 
 async def outing(pg, ev, kind):
@@ -134,6 +146,12 @@ async def pit(pg, ev):
     """Fight at The Pit for real: sign up through the game's own menus, then let the in-page fighter read the
     other man's tells and answer with the game's move function. Up to three fights a night."""
     wins0 = await ev("stt('pitWins')")
+    if await ev("window.__ap.step()") == 'Junior':
+        # the story fight: Moose's talk leads straight into it, and the winner decides what happens to Junior
+        await ev("(()=>{closeModal();pitMenu();window.__ap.adv(/Fight \\(/);})()"); await pg.wait_for_timeout(200)
+        await bout_only(pg, ev)
+        await pg.wait_for_timeout(600)
+        return await ev("window.__ap.juniorPick()")
     for _ in range(3):
         await ev("(()=>{closeModal();if(typeof CS!=='undefined'&&CS)csEnd();pitMenu();})()"); await pg.wait_for_timeout(250)
         for _ in range(6):   # story talk first, then the ladder
@@ -197,6 +215,8 @@ async def play(days=30, seed=None, until=None, stuck_days=10, viewport=(1280, 76
                 if not why: break
                 if why == 'pit': done = {'pitWins': await pit(pg, ev)}
                 elif why == 'fight': done = {'fight': await bout(pg, ev)}
+                elif why == 'hold':
+                    await hold_game(pg); await pg.wait_for_timeout(400); await ev('window.__ap.dialog()'); done = {'flew': True}
                 else: done = {'outing': [why, await outing(pg, ev, why)]}
                 r = await ev('window.__ap.day(1)'); r.update(done)
             r['errors'] = len(errs)
@@ -227,6 +247,7 @@ async def play(days=30, seed=None, until=None, stuck_days=10, viewport=(1280, 76
             same = same + 1 if r['step1'] == last else 0
             last = r['step1']
             if same >= stuck_days: r['stuck'] = True; break
+            if r.get('ending'): break
             if r['step1'] is None or (until and until == r['step1']): break
         log = await ev('window.__ap.log.slice(-40)')
         if save: open(save, 'w', encoding='utf-8').write(await pg.evaluate('window.__dev.exportState()'))
