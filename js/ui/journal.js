@@ -62,6 +62,13 @@ function jrSidebar(tab) {
     const x = bd[T[0]];
     if (x) b.insertAdjacentHTML('beforeend', `<span class="jr-b ${x.k}">${x.t}</span>`);
   });
+  // Keep the open tab in view when the tab list scrolls (phones show it as a short column)
+  const on = f.querySelector('button.on');
+  if (on) {
+    const t = on.offsetTop - f.offsetTop,
+      h = f.clientHeight;
+    if (t < f.scrollTop || t + on.offsetHeight > f.scrollTop + h) f.scrollTop = t - (h - on.offsetHeight) / 2;
+  }
 }
 function journal(tab) {
   if (S.tut) S.tut.j = true;

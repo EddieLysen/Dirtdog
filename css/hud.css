@@ -275,6 +275,7 @@
   font-size: 14px;
 }
 .perks div {
+  display: flex;
   color: #a08a6a;
 }
 .perks div.on {
@@ -282,7 +283,7 @@
   font-weight: 700;
 }
 .perks span {
-  display: inline-block;
+  flex: none;
   min-width: 38px;
   font-weight: 900;
   color: var(--dim);

@@ -528,3 +528,177 @@ body.phone .ch-acts button {
   padding: 5px 10px 6px;
   font-size: 14px;
 }
+
+/* Backpack and other slot grids: shrink the 12 columns to fit a 568px-wide screen */
+body.phone .grid {
+  grid-template-columns: repeat(12, minmax(0, 46px));
+}
+body.phone .grid .slot {
+  width: auto;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+/* Stash menu: the amount picker and Hide/Take buttons share one row,
+   so the Items grids start on the first screen */
+body.phone .ch-cash {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+}
+body.phone .ch-cash .ch-hd,
+body.phone .ch-cash p {
+  flex: 1 1 100%;
+}
+body.phone .ch-cash .amtrow {
+  flex: 0 1 auto;
+  margin: 2px 0 8px;
+}
+body.phone .ch-cash .amtrow .lbl {
+  display: none;
+}
+body.phone .amtrow button.mini {
+  min-height: 32px;
+  padding: 3px 7px;
+}
+body.phone .amtin input {
+  width: 44px;
+}
+body.phone .ch-cash .ch-acts {
+  flex: 1 1 160px;
+  margin: 2px 0 8px;
+}
+body.phone .ch-t {
+  font-size: 17px;
+}
+body.phone .ch-sum {
+  font-size: 13px;
+}
+body.phone .ch-sum b {
+  font-size: 15px;
+}
+
+/* Journal: a slim tab column on the left (a phone held sideways has width to spare,
+   not height), so every tab is in reach and the page gets the full height */
+body.phone #modal.jr #box {
+  width: 100%;
+  height: calc(100vh - 12px);
+  height: calc(100dvh - 12px);
+  grid-template-columns: 132px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  padding: 0;
+}
+body.phone #modal.jr #box h2 {
+  margin: 0;
+}
+body.phone #modal.jr #foot {
+  grid-column: 1;
+  grid-row: 2;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px 6px 8px;
+  gap: 1px;
+  border-bottom: 0;
+  border-right: 1px solid rgba(128, 110, 170, 0.25);
+}
+body.phone #modal.jr #foot button {
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 8px;
+  font-size: 13px;
+}
+body.phone #modal.jr #foot .jr-close {
+  display: none;
+}
+body.phone .jr-g {
+  display: block;
+  margin: 8px 8px 2px;
+  font-size: 10px;
+}
+body.phone .jr-g:first-child {
+  margin-top: 2px;
+}
+body.phone .jr-b {
+  min-width: 18px;
+  height: 18px;
+  font-size: 10px;
+  padding: 0 5px;
+}
+body.phone #modal.jr #body {
+  grid-column: 2;
+  grid-row: 2;
+  padding: 10px 14px 16px;
+}
+
+/* Level-up, achievement and chapter banners: sized for a 320px-tall screen.
+   The burst stays clear of the top bar, and the card it docks into sits
+   under the status strip without covering the stick or hotbar */
+body.phone .cel-in {
+  top: 52%;
+}
+/* a dark pool behind the burst so the HUD panels under it don't bleed through the words */
+body.phone #cel:not(.dock) .cel-in {
+  padding: 10px 0 14px;
+  background: radial-gradient(closest-side, #0b0812f0 70%, #0b081200);
+}
+body.phone .cel-k {
+  font-size: 14px;
+  letter-spacing: 4px;
+}
+body.phone .cel-t {
+  font-size: clamp(34px, 7vw, 56px);
+}
+body.phone .cel-s {
+  font-size: 14px;
+  margin-top: 6px;
+}
+body.phone .cel-u {
+  margin-top: 8px;
+  padding: 8px 14px;
+}
+body.phone .cel-u b {
+  font-size: 14px;
+}
+body.phone .cel-u em {
+  font-size: 13px;
+  margin-top: 4px;
+}
+body.phone .cel-j {
+  margin-top: 4px;
+}
+body.phone #cel.dock .cel-in {
+  top: 40px;
+  min-width: 0;
+  max-width: min(440px, calc(100vw - 280px));
+  padding: 8px 14px;
+}
+body.phone #cel.dock .cel-k {
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+body.phone #cel.dock .cel-t {
+  font-size: 26px;
+}
+body.phone #cel.dock .cel-s {
+  font-size: 12px;
+  margin-top: 2px;
+}
+body.phone #cel.dock .cel-u {
+  margin-top: 4px;
+  flex-flow: row wrap;
+  justify-content: center;
+  gap: 0 10px;
+}
+body.phone #cel.dock .cel-u small {
+  flex-basis: 100%;
+  text-align: center;
+}
+body.phone #cel.dock .cel-u em,
+body.phone #cel.dock .cel-j,
+body.phone #cel.dock .cel-tm {
+  flex-basis: 100%;
+  text-align: center;
+}

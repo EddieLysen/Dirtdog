@@ -12,6 +12,9 @@
   const css = `
 #devBadge{position:fixed;left:8px;bottom:8px;z-index:9998;font:700 12px/1 monospace;padding:6px 8px;border-radius:6px;background:#1a1418;color:#5ff2ff;border:1px solid #5ff2ff;cursor:pointer;opacity:.85}
 #devBadge.touched{color:#ff5a5a;border-color:#ff5a5a}
+body.t-modal #devBadge{left:auto;right:8px;right:max(8px,env(safe-area-inset-right))}
+body.touch #devPanel{width:min(400px,calc(100vw - 16px))}
+body.touch #devPanel nav button{padding:6px 9px;font-size:13px}
 #devPanel{position:fixed;top:8px;right:8px;bottom:8px;width:400px;z-index:9999;display:none;flex-direction:column;background:#16121a;color:#e8e0d0;border:1px solid #5ff2ff;border-radius:10px;font:13px/1.35 system-ui,sans-serif;box-shadow:0 8px 30px #000a}
 #devPanel.open{display:flex}
 #devPanel header{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #333}
