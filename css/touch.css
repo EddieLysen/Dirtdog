@@ -881,3 +881,23 @@ body.phone #modal table.stk th:nth-child(5),
 body.phone #modal table.stk td:nth-child(5) {
   display: none;
 }
+/* The "New item" card is about 300px tall. On a short phone screen it moves to the empty left side, under the
+   goal chip and above the stick, and drops the Helps, Where and value lines (they stay in the backpack tooltip). */
+@media (max-height: 460px) {
+  body.touch #newcard {
+    left: 12px;
+    right: auto;
+    top: 104px;
+    bottom: auto;
+    width: 290px;
+    max-height: calc(100vh - 104px - 140px);
+    max-height: calc(100dvh - 104px - 140px);
+    font-size: 12.5px;
+    padding-bottom: 8px;
+    overflow-y: auto;
+  }
+  body.touch #newcard p:has(> b:first-child),
+  body.touch #newcard .tipv {
+    display: none;
+  }
+}
