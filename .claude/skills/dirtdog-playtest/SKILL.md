@@ -9,6 +9,16 @@ description: Use to playtest Dirtdogs with the bot in tools/playbot - find stuck
 
 ## Run it
 
+Prefer the headless harness: it plays the same bot about 50 times faster, repeats exactly for a seed, and runs many seeds at once (`tools/sim/README.md`):
+
+```bash
+npm ci --prefix tools/sim                                   # once
+node tools/sim/run.js --days 60 --seed 3                    # same table as playbot.py
+node tools/sim/run.js --seeds 1-8 --persona all -j 6 --days 200 --out runs/now   # many runs + summary.json
+```
+
+Use the browser version below for `--ui` screen scans, or to rule out a jsdom difference before calling something a game bug.
+
 ```bash
 pip install -r tests/requirements.txt && playwright install chromium   # once
 python tools/playbot/playbot.py --days 30                 # table, one row per day, * = new step
