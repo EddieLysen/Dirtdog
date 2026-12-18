@@ -63,6 +63,8 @@ async def desktop(p):
     assert await ev(f"!{DL}.fsReady && {DL}.fs===5")
     for _ in range(150):   # free games can retrigger, and the checks machine is slow
         if await ev(f"{DL}.fs===0 && !{DL}.spin && !{DL}.hs"): break
+        # a Hold & Spin landed during the free games waits for a tap, like any other
+        if await ev("dlReady()"): await pg.keyboard.press(' ')
         await pg.wait_for_timeout(500)
     assert await ev(f"{DL}.fs===0")
     await pg.wait_for_timeout(3000)
