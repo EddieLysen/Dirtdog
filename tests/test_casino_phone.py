@@ -2,7 +2,7 @@
 Each table's control column fits without scrolling and talks about taps, not keys or
 right-clicks. Roulette: a tap places a chip, holding takes one back, and sliding a finger
 names the bet under it in big letters and places it where the finger lifts. Craps: a tap
-on the pass line bets. Blackjack and slots play a round by tapping."""
+on the pass line bets, and Pull all returns every bet but the contract bets. Blackjack and slots play a round by tapping."""
 import asyncio,sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from fonts import setup, GAME
@@ -57,6 +57,14 @@ async def check(p,dev):
     c=await canvas(); await pg.touchscreen.tap(c[0]+700*c[2],c[1]+275*c[2]); await pg.wait_for_timeout(200)
     assert await ev("window.__t.CR.pass")>0, 'tap on the pass line should bet' 
     await pg.tap('#tblbar button.main'); await pg.wait_for_timeout(2500); await bar_ok('craps after roll')
+    # pull all bets down: everything returns except contract bets (pass after a point, travelled come bets)
+    before=await ev(f"{g}.S.chips")
+    await ev("(()=>{const C=window.__t.CR;C.point=6;C.pass=25;C.comeP={8:10};C.odds=50;C.come=5;C.field=5;C.place={5:10,9:10};C.props={any7:5};C.hard={h6:5};C.fire=5;C.shooter.rolls=3})()")
+    await ev("window.__t.crPullAll()")
+    left=await ev("(()=>{const C=window.__t.CR;return [C.pass,C.comeP[8],C.odds,C.come,C.field,Object.keys(C.place).length,Object.keys(C.props).length,Object.keys(C.hard).length,C.fire]})()")
+    assert left==[25,10,0,0,0,0,0,0,5], ('pull all left the wrong bets up',left)
+    assert await ev(f"{g}.S.chips")==before+90, 'pulled bets should come back as chips'
+    await bar_ok('craps after pull all')
     await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
 
     # blackjack: bet a spot, deal, stand

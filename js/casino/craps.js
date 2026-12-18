@@ -209,6 +209,34 @@ function crAcross() {
   CR.msg = `Across: ${fmt(cost)} on every number.`;
   tblBar();
 }
+// Pull every bet that can come down back to the rack. Contract bets stay up:
+// the pass line once a point is set, come bets that already moved to a number,
+// and the fire bet once the shooter has rolled.
+const crPullable = () =>
+  CR.odds +
+  CR.come +
+  CR.field +
+  (CR.point ? 0 : CR.pass) +
+  (CR.shooter.rolls === 0 ? CR.fire : 0) +
+  Object.values(CR.place).reduce((a, b) => a + b, 0) +
+  Object.values(CR.props).reduce((a, b) => a + b, 0) +
+  Object.values(CR.hard).reduce((a, b) => a + b, 0);
+function crPullAll() {
+  if (CR.roll) return;
+  const back = crPullable();
+  if (!back) return;
+  CR.odds = CR.come = CR.field = 0;
+  if (!CR.point) CR.pass = 0;
+  if (CR.shooter.rolls === 0) CR.fire = 0;
+  CR.place = {};
+  CR.props = {};
+  CR.hard = {};
+  S.chips += back;
+  S.today.wagered -= back;
+  const left = crOnTable();
+  CR.msg = `Pulled ${fmt(back)} down.${left ? ` ${fmt(left)} in contract bets stays up.` : ''}`;
+  tblBar();
+}
 function crRollStart() {
   if (CR.roll) return;
   if (!crOnTable()) return toast('Put a bet down first.', 'bad');
@@ -381,6 +409,7 @@ function crKey(k) {
   if (k === 'o') crMaxOdds();
   if (k === 'p') crPress();
   if (k === 'a') crAcross();
+  if (k === 'd') crPullAll();
 }
 function crBarHTML() {
   const acts = [];
@@ -407,6 +436,7 @@ function crBarHTML() {
     btn('Max odds', crMaxOdds, r || !CR.point || !CR.pass || CR.odds >= CR.pass * 5, false, 'O') +
     btn('Across', crAcross, r, false, 'A') +
     btn('Press', crPress, r || !Object.values(CR.place).some(Boolean), false, 'P') +
+    btn('Pull all', crPullAll, r || !crPullable(), false, 'D') +
     btn(`Roll`, crRollStart, r || !crOnTable(), true, 'Space');
   const st =
     CR.streak > 0
@@ -1410,4 +1440,5 @@ window.__t = {
     return TB;
   },
   rlBetAt: (X, Y) => rlBetAt(X, Y),
+  crPullAll: () => crPullAll(),
 };
