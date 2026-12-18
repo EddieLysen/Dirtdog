@@ -25,6 +25,12 @@ const BAL = {
     [0, 'Low Profile', 'Nobody is looking at you.'],
   ],
 };
+// How a property's price splits: as much dirty as the seller takes (PROPS[id].dirtyShare), the rest clean.
+const propSplit = (id) => {
+  const p = PROPS[id],
+    dirty = Math.min(S.dirty, Math.floor(p.cost * (p.dirtyShare || 0)));
+  return { dirty, clean: p.cost - dirty, ok: S.clean >= p.cost - dirty };
+};
 const laundryFee = () => BAL.laundryFee[lvl('player') >= 5 ? 1 : 0];
 const heatBand = (h = S.heat) => BAL.heatBands.find((b) => h >= b[0]);
 // base bags from one plant, before fertilizer, perks and pets

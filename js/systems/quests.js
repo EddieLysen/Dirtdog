@@ -374,6 +374,15 @@ function dialog(name, lines, i, done) {
     ],
   });
 }
+// Who Earl was to Rosa. Asked about once, after the unknown number's text.
+const EARL_LINES = [
+  'Rosa pulls off one glove and looks down the alley at Earl\'s old pot for a while. "Somebody told you to ask me. Fine."',
+  '"Earl lived two doors down from me for eleven years. Grew tomatoes first. Then not tomatoes."',
+  '"I taught him to trim. He fixed my drip line every spring and never let me pay him. That was about the size of it, and it was enough."',
+  '"He worked that corner two years and never paid Nicky a dime. Said nobody owns a sidewalk. He said it to the wrong people."',
+  '"In March his truck was gone and his door was open. I watered his plant for three weeks. Then you showed up."',
+  '"So no, I don\'t know what happened to Earl. Keep your heat down and I won\'t have to wonder about you too."',
+];
 function contactMenu(n) {
   const c = CONTACTS[n.id];
   const stp = curStep();
@@ -383,6 +392,12 @@ function contactMenu(n) {
   }
   if (sideTalk(n.id)) return;
   if (cstTalk(n.id)) return;
+  // The text after the first dinner says to ask Rosa about Earl. She tells you once.
+  if (n.id === 'rosa' && S.flags.opDinner && !S.flags.earlTold) {
+    S.flags.earlTold = S.day;
+    dialog(c.name, EARL_LINES, 0, () => toast('Rosa told you about Earl.', 'good'));
+    return;
+  }
   if (n.id === 'sly' && S.flags.crate && countItem('crate') > 0) {
     removeItem('crate', 1);
     S.flags.crate = false;
