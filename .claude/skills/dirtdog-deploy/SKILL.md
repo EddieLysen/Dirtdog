@@ -8,7 +8,7 @@ description: Use when shipping a Dirtdogs change - branching, opening a PR into 
 ```
 feature branch ──PR──▶ dev ──auto──▶ staging  https://eddielysen.github.io/Dirtdog/dev/
                         │
-                        └──merge release PR (version + patch notes) ──tests pass──▶ auto: dev → main ──▶ live  https://eddielysen.github.io/Dirtdog/
+                        └──merge release PR (version + patch notes, its tests green) ──▶ auto: dev → main ──▶ live  https://eddielysen.github.io/Dirtdog/
 ```
 
 `dev` is the integration branch and is treated as deployed: anything merged there is public at
@@ -90,24 +90,27 @@ Fishing at night now catches eels at the pier, and the Kingfisher rod lands them
 3. **Merging the release PR is the go-live step**, so check staging first: everything in it is
    already on https://eddielysen.github.io/Dirtdog/dev/. A person (Rusty or Eddie) merges it.
    Claude merges it only when a person asks in so many words, because it ships to players.
-   Tests and the Changeset check don't run on bot-made PRs (GitHub doesn't trigger workflows
-   from them); the PR only touches the version, `CHANGELOG.md`, `.changeset/` and the
+   GitHub doesn't start workflows for bot-made PRs (their `pull_request` runs sit at "approval
+   required"), so `release-pr.yml` starts **Tests** on `changeset-release/dev` itself; that
+   check shows on the PR. The PR only touches the version, `CHANGELOG.md`, `.changeset/` and the
    generated notes.
 4. After the merge it's automatic. Nobody opens a `dev` → `main` PR:
-   - **Tests** run on the `dev` push.
-   - When they pass, **Ship release** (`.github/workflows/ship.yml`) sees that `dev`'s version
-     isn't live yet. It merges the tested commit into `main` ("Release vX.Y.Z") and runs
+   - **Ship release** (`.github/workflows/ship.yml`, on the `dev` push that changes
+     `package.json`) sees that `dev`'s version isn't live yet and that the release PR's Tests run
+     passed. It doesn't wait for a second test run on `dev`. It merges `dev` into `main`
+     ("Release vX.Y.Z") and runs
      **Deploy to GitHub Pages** (`gh workflow run`, because a push made with the workflow token
      doesn't start other workflows).
    - The deploy publishes live, tags `vX.Y.Z` and creates the GitHub release.
-5. About 5 minutes later, check https://eddielysen.github.io/Dirtdog/: the game loads, an existing
+5. A couple of minutes later, check https://eddielysen.github.io/Dirtdog/: the game loads, an existing
    save continues, the new version shows on the title screen, and /wiki/ and /patch-notes/
    open. Also check that the release exists under GitHub → Releases.
 
 If something goes wrong:
-- **Tests fail after the merge:** nothing ships. Fix it with a normal PR into `dev`; the next
-  green test run on `dev` ships the release (Ship release checks "is dev's version live?",
-  not "was this the release merge?").
+- **The release PR's tests fail (or are still running) at the merge:** nothing ships yet. If
+  they were still running, it ships when they pass. If they failed, fix it with a normal PR
+  into `dev`; the refreshed release PR's green run, or any green Tests run on `dev`, ships it
+  (Ship release checks "is dev's version live?", not "was this the release merge?").
 - **Ship release says dev doesn't merge cleanly into main:** someone changed `main` directly.
   Open a `dev` → `main` PR, fix the conflict, and have a person merge it. The deploy still tags
   and releases.
