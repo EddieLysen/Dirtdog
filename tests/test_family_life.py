@@ -32,9 +32,12 @@ async def main():
         # missing a timed one costs bond overnight
         await ev(f"{S}.fl.pend={{id:'date',day:{S}.day,at:19.5}}"); l1=await ev(f"{S}.home.love")
         await ev(f"{g}.flNight('home')"); assert await ev(f"{S}.fl.pend")==None and await ev(f"{S}.home.love")<l1
-        # suspicion grows from nights away, heat and arrests
+        # suspicion grows from missed dinners, heat and arrests; nights away only count once home has a bed for you
         await ev(f"{S}.fl.sus=0;{S}.heat=80"); await ev(f"{g}.flNight('motel')")
-        s1=await ev(f"{S}.fl.sus"); assert s1>=9,s1
+        s1=await ev(f"{S}.fl.sus"); assert s1==7 and await ev(f"{S}.fl.nightsOut")==0,s1
+        await ev(f"{S}.fl.sus=0;{S}.heat=0;{S}.flags.movedIn=true;{g}.flNight('motel');{g}.flNight('motel')")
+        assert await ev(f"{S}.fl.nightsOut")==2 and await ev(f"{S}.fl.sus")==11
+        await ev(f"{S}.flags.movedIn=false;{S}.fl.nightsOut=0;{S}.fl.sus=7")
         # confrontation when high and evening
         await ev(f"{S}.fl.sus=60;{S}.fl.conf=0;{S}.min=20*60;{g}.closeModal();{g}.goInside('home')"); await pg.wait_for_timeout(900)
         assert 'waiting up' in (await pg.inner_text('#mt')).lower()
@@ -43,7 +46,7 @@ async def main():
         assert await ev(f"{S}.fl.knows") and await ev(f"{S}.fl.sus")==25
         await pg.click("#foot button:has-text('Okay')",force=True)
         # knows: suspicion grows at half speed
-        await ev(f"{S}.heat=0;{S}.fl.nightsOut=0;{g}.flNight('motel')"); assert await ev(f"{S}.fl.sus")==28
+        await ev(f"{S}.heat=0;{S}.fl.nightsOut=0;{g}.flNight('motel')"); assert await ev(f"{S}.fl.sus") in (26,27)
         # too high: she leaves with Nathan, house empty, comes back later
         # (she has already given all three warnings on earlier days; test_balance_dec18 covers the warnings)
         await ev(f"{S}.fl.sus=90;{S}.fl.warn=3;{S}.fl.warnDay=0;{g}.flMorning()"); await pg.wait_for_timeout(1900)

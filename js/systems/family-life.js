@@ -866,10 +866,16 @@ function flNight(where) {
   if (flAway()) {
     // nothing grows while they're gone
   } else {
+    // Nights away only count once there is a bed for you at home (the house on the hill). Before that
+    // you are expected to sleep elsewhere, and what Jenn notices is whether you came to dinner.
+    const bedAtHome = !!(INTERIORS[homeScene()] && INTERIORS[homeScene()].bed);
     if (home) F.nightsOut = 0;
-    else if (where !== 'jail') {
+    else if (where !== 'jail' && bedAtHome) {
       F.nightsOut = (F.nightsOut || 0) + 1;
       flSus(4 + F.nightsOut);
+    } else if (!bedAtHome) {
+      F.nightsOut = 0;
+      if (!H_dinner()) flSus(3);
     }
     if (S.heat > 40) flSus(Math.round((S.heat - 40) / 10));
     const st = flHomeStash();

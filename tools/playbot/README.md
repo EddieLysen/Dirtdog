@@ -8,6 +8,7 @@ python tools/playbot/playbot.py                     # 30 days from a new game
 python tools/playbot/playbot.py --days 60 --seed 3  # more days, fixed randomness
 python tools/playbot/playbot.py --until "Meet Dre"  # stop at a story step
 python tools/playbot/playbot.py --json out.json     # also save the day-by-day table
+python tools/playbot/playbot.py --persona conservative   # or aggressive (default) or casual
 python tools/playbot/playbot.py --ui                # also scan every main screen at each new story step
 python tools/playbot/playbot.py --ui --phone        # same at 844x390 with the touch layout
 ```
@@ -17,6 +18,16 @@ It prints one row per day. A `*` marks the day a new story step became current. 
 ## UI pass
 
 `--ui` opens the HUD, backpack, journal, wardrobe, map and phone at the first day and each new story step. It flags anything that sits off the screen (outside a scrolling panel) or has clipped text, prints `UI day N screen: ...` lines and saves a screenshot of each flagged screen to `tests/shots/playbot_dN_<screen>.png`. Look at those shots: the scan finds candidates, a person decides if it is a real problem. Known false alarm: none yet. It does not judge looks, colours or wording.
+
+## Personas
+
+`--persona` changes how the bot plays (`A.PERSONAS` in `playbot.js`):
+
+- `conservative`: sells a little, stops selling once heat is Noticeable (25), goes home for dinner every night, pays child support, prefers safe board jobs.
+- `aggressive` (default): sells all it can until heat is 70, never goes home, never pays support, buys pots as soon as it can.
+- `casual`: skips about a third of its sales and a quarter of its watering days, goes home about half the nights, pays support most of the time, stays up late.
+
+Each row also records net worth, the day's revenue and expenses (from the game's own ledger), family bond, Jenn's suspicion, whether the family is away, dinners, purchases and whether the day was idle (no sale, harvest, job or story progress).
 
 ## How it works
 
@@ -29,7 +40,7 @@ It prints one row per day. A `*` marks the day a new story step became current. 
 - It teleports next to targets instead of walking, so it misses random cop encounters on the way.
 - Laundering ("Wash it") calls the cage functions directly instead of playing a table.
 - Fishing is played for real, in `playbot.py`.
-- Only about a dozen story steps have handlers (chapters 1 and 2 up to "Vacant lot"). A step without one is reported as STUCK. To add one, put an `else if (st === 'Step name') ...` branch in `A.hooks` in `playbot.js`.
+- Story steps have handlers through chapter 3's "The back room" (processing on a lab bench is a minigame the bot cannot play yet). A step without one is reported as STUCK. To add one, put an `else if (st === 'Step name') ...` branch in `A.hooks` in `playbot.js`.
 - The UI pass finds overflow and clipping only. Animation, input feel and general look are not checked. The scripted checks in `tests/` and a person's eyes still cover those.
 - One run is one sample. Run a few seeds before drawing a conclusion.
 

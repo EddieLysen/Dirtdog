@@ -11,13 +11,20 @@ function familyDay() {
     setTimeout(
       () =>
         toast(
-          `Jess texts: "Mia's support is due. ${fmt(F.owed)} by Day ${F.due}. Don't make me call anybody."`,
+          `Jess texts: "Mia's support is due. ${fmt(F.owed)} by Day ${F.due}. Don't make me call anybody." Pay her in person: she is ${CONTACTS.jess.spot || 'on Fifth Street'}. Miss it and the county gets involved: heat +25.`,
           'bad',
         ),
       1200,
     );
   } else if (F.owed > 0 && S.day === F.due)
-    setTimeout(() => toast(`Jess texts: "Today. ${fmt(F.owed)}. I mean it."`, 'bad'), 1200);
+    setTimeout(
+      () =>
+        toast(
+          `Jess texts: "Today. ${fmt(F.owed)}. I mean it." Last day to pay her before the county opens a case (heat +25).`,
+          'bad',
+        ),
+      1200,
+    );
   if (F.owed > 0 && S.day > F.due) {
     F.strikes++;
     F.rel = Math.max(0, F.rel - 20);
