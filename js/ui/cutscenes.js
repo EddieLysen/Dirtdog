@@ -238,10 +238,19 @@ const CUTS = {
         { L: 'player', x: 31, y: 46.5, dir: 'down' },
         { L: 'jenn', x: 32.2, y: 46.5, dir: 'down' },
         { L: 'nathan', x: 33.4, y: 46.7, dir: 'down', hop: true },
+        ...(S.pets && S.pets.some((p) => p.kind === 'dog') ? [{ pet: true, x: 34.6, y: 46.9 }] : []),
       ],
       lines: [
         ['', 'The money, the houses, the Tidewater, Nicky Snorlax. None of it is what you remember.'],
         ['', 'You remember the pier, and Nathan yelling that he caught one.'],
+        ...(S.pets && S.pets.some((p) => p.kind === 'dog')
+          ? [
+              [
+                '',
+                `And ${S.pets.find((p) => p.kind === 'dog').name}, who found you in an alley with half a sandwich and never once left.`,
+              ],
+            ]
+          : []),
       ],
     },
     { card: ['FROM THE GUTTER', 'TO GLORY'], dur: 3.6 },

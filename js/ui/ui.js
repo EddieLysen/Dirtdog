@@ -284,6 +284,14 @@ function drawHUD() {
           : 'Head right. Stay out of the flashlights. Running is loud.',
       ) + q;
   {
+    const fr = festRow();
+    if (fr) q += row('Festival today', '#ffd56a', fr.t, fr.d);
+  }
+  {
+    const pr = promRow();
+    if (pr) q += row(pr.t, pr.done ? '#5fd05f' : '#ff6fd8', pr.done ? 'Promise kept' : 'A promise', pr.d);
+  }
+  {
     const sv = serviceRow();
     if (sv) q += row(sv.t, '#c03a3a', `${S.cserv.done}/${S.cserv.need} bags`, sv.d);
   }

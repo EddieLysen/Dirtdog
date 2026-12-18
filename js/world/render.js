@@ -523,6 +523,7 @@ function renderTown(dark) {
   drawCopCones(ox, oy);
   ents.sort((a, b) => a.y - b.y).forEach((e) => e.f());
   vx.drawImage(canopy, ox, oy, VW, VH, 0, 0, VW, VH);
+  drawFestival(ox, oy);
   drawSeasonFX();
   drawCopSuspicion(ox, oy);
   for (const n of npcs) {

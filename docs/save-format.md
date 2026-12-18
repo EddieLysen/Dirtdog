@@ -88,6 +88,7 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | `celLog` | array | Journal → Unlocks: the last 60 level-ups and medals, newest first: `{d, k ('lvl'/'ach'), kicker, title, sub, list, next, col, seen}`. |
 | `pin`, `bulk`, `bulkLast` | object or null, object or null, number | Pinned goal `{k ('prop'/'gear'/'car'), id, lv, ready}`; the open big order from a regular `{reg, item, n, pay, due}`; and the day the last one ended. `laundry.up` counts laundry upgrades bought (0–3). |
 | `beats`, `caseFile`, `cst` | object, number, object | Story threads: which one-off scenes have played (`id: day`), the watcher's case file 0–100, and contact stories `{active, st: {key: step}, day}`. |
+| `prom` | object | Promises: `{cur: {id, day, st ('ask'/'seen'/'yes')} or null, last, lastId, kept, broken, mem: {who: {kept, day, used}}}`. |
 | `biz` | object | Late-chapter businesses: `{wash, scanner, stall, stock: {item: n}, fam (name or ''), exp: {item, n, pay, due} or null, expLast}`. |
 | `laborDay` | number | The day you last worked day labor (Errands, once a day). `dlog.led` holds the day's ledger by source for the payday screen, and crew members carry `iou` (unpaid days in a row). |
 | opening flags | in `flags` | `opPlant` (leftover plant picked), `op1`/`op2` (Rosa's and Dee's scenes, the day they played), `opFront` (day you fronted Dee, 0 once settled, -1 if refused), `opDinner`. New games start with `potsOwned: 3` and a plant with `left: true` in the third alley pot; harvesting it drops back to 2. |

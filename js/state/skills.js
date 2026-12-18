@@ -40,6 +40,7 @@ function gainXP(k, n) {
   if (S.flags && S.flags.ending === 'vanish') n = Math.round(n * 1.25);
   n = Math.round(n * (1 + trFx('xp_' + k) + trFx('xp')));
   if (hasT('drawing')) n = Math.round(n * 1.1);
+  if (typeof petFx === 'function') n = Math.round(n * (1 + petFx('xp_' + k)));
   if (typeof buffMult === 'function') n = Math.round(n * buffMult(k));
   if (S.restedFor && S.restedFor === S.day) n = Math.round(n * 1.1);
   const rb = rawLvl(k);
@@ -73,6 +74,7 @@ const priceSoft = (m) => (m > PRICE_SOFT ? PRICE_SOFT + (m - PRICE_SOFT) / 2 : m
 const priceMult = () => priceSoft(priceRaw());
 const priceRaw = () =>
   frenzyMult() *
+  (1 + petFx('price')) *
   (1 + trFx('price') + masteryPrice()) *
   (typeof festToday === 'function' && festToday() && festToday().n === 'Boardwalk Festival' ? 1.2 : 1) *
   (hasT('t_signet') ? 1.1 : 1) *

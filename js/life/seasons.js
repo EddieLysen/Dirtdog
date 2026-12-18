@@ -9,7 +9,7 @@ const FEST = [
     s: 0,
     d: 7,
     n: 'Opening Day',
-    t: "Nathan's Little League opener. Sleep at home tonight for a big family bond boost.",
+    t: "Nathan's Little League opener at the park. Be there between 10am and 1pm, and sleep at home tonight for a big family bond boost.",
   },
   { s: 1, d: 14, n: 'Boardwalk Festival', t: 'Crowds everywhere: product sells for 20% more today.' },
   { s: 2, d: 14, n: 'Harvest Fair', t: 'Sterling pays +25% for every fish you sell today.' },

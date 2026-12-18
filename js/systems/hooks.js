@@ -467,6 +467,8 @@ function hookTick() {
     flTick();
     beatTick();
     openingTick();
+    promTick();
+    festTick();
   }
   if (!S) return;
   if (!S.bs || S.bs.day !== S.day) {

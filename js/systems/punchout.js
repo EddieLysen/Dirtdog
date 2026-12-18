@@ -220,7 +220,7 @@ function brawl(en, c, w, done) {
     ST,
     hints: stt('brawls') < 3,
     speed: 1 - Math.min(0.45, en.diff * 0.5),
-    pdm: 0.75 + c * 0.8 + (w.p - 0.5) * 0.1,
+    pdm: (0.75 + c * 0.8 + (w.p - 0.5) * 0.1) * (1 + petFx('fight')),
     edm: 0.75 + en.diff * 0.9,
     p: {
       hp: pMax,
