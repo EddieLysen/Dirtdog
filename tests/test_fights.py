@@ -16,6 +16,11 @@ async def main():
         assert await ev(f"{g}.poStyleFor({{name:'Mugger',diff:.15}})")=='swinger'
         assert await ev(f"{g}.poStyleFor({{name:'Nicky Snorlax',diff:.7}})")=='nicky'
         assert await ev(f"{g}.poStyleFor({{name:'Viper crew',diff:.3}})")=='slasher'
+        # the Pit: ten named fighters, five headliners with their own style and a signature move
+        assert await ev("PIT_CARD.length")==10 and await ev("PIT.join()===PIT_CARD.map(c=>c.name).join()")
+        assert await ev("PIT_CARD.filter(c=>c.head).length")==5
+        assert await ev("PIT_CARD.every(c=>PO_STYLES[c.style]&&c.look&&c.nick&&c.line)")
+        assert await ev("PIT_CARD.filter(c=>c.head).every(c=>PO_STYLES[c.style].moves.some(m=>m.sig&&m.name===c.sig)&&FT_BUILD[PO_STYLES[c.style].build])")
         start=lambda name,diff,extra='': f"window.__res=null;{g}.fight({{name:'{name}',diff:{diff},line:'x'{extra}}},r=>window.__res=r)"
         await ev(start('Mugger',0.15,',rob:true')); await pg.wait_for_timeout(200)
         await pg.click('#foot button >> nth=0'); await pg.wait_for_timeout(1400)
