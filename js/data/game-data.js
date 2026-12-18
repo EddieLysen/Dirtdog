@@ -618,6 +618,14 @@ const CH_REW = [
 ];
 const stt = (k) => S.stats[k] || 0,
   sIn = (k, d) => (S.stats[k] && S.stats[k][d]) || 0;
+// Every story step (here, SIDE and CST) has a `need`: what a playtest bot should aim for.
+// The game ignores it; `chk`/`talk` decide when a step is done. All keys in one need apply together.
+//   talk: npc · harvest: [crop|'fish'|'any', n] · make: [product, n] · carry: [item, n] or a list of those
+//   sell: [product|'any', n] or a list · cash / clean: amount · drip: n · own: prop|'gear'|'room'
+//   visit: place · win: ['pit'|'fight'|'vipers'|'darts'|'trim', n] · level: [skill|'any', n]
+//   choose: which choice (the bot's persona picks) · in: where it has to happen
+// Use need: 'manual' when none of these fit (the bot then needs a hand-written handler).
+// tests/test_step_needs.py fails if a step has none.
 const STORY = [
   {
     t: 'The Gutter',
@@ -626,6 +634,7 @@ const STORY = [
     steps: [
       {
         t: 'Pick the plant',
+        need: { harvest: ['kush', 1] },
         d: 'Walk up to the bushy plant in the cracked pot in your alley and press E to pick it.',
         chk: () => stt('harvested') >= 1 || !S.plants.alley.some((p) => p && p.left),
         // each Chapter 1 reward is something to use on the next step, and says so
@@ -636,6 +645,7 @@ const STORY = [
       },
       {
         t: 'Sell 3 bags',
+        need: { sell: ['any', 3] },
         d: 'Walk up to people with a green $ bubble on Fifth Street and press E to sell them 3 bags.',
         chk: () => stt('sold') >= 3,
         rw: () => {
@@ -646,6 +656,7 @@ const STORY = [
       },
       {
         t: 'Plant your seeds',
+        need: 'manual',
         d: 'Press 2 to hold your seeds and press E at both empty pots in your alley, then water them with the can (1).',
         chk: () => stt('planted') >= 2,
         rw: () => {
@@ -655,6 +666,7 @@ const STORY = [
       },
       {
         t: 'Do a board job',
+        need: 'manual',
         d: 'Press E at the quest board by the park fountain, take a job and finish it.',
         chk: () => stt('quests') >= 1,
         rw: () => {
@@ -664,6 +676,7 @@ const STORY = [
       },
       {
         t: 'Big Mo',
+        need: { talk: 'mo' },
         d: "Big Mo wants a word. He's outside Adel's Exchange.",
         talk: 'mo',
         lines: [
@@ -681,6 +694,7 @@ const STORY = [
     steps: [
       {
         t: "Rosa's lesson",
+        need: { talk: 'rosa' },
         d: 'Talk to Rosa at the end of your alley.',
         talk: 'rosa',
         lines: [
@@ -693,11 +707,13 @@ const STORY = [
       },
       {
         t: 'Sticky fingers',
+        need: { harvest: ['glue', 1] },
         d: 'Grow and harvest a Gutter Glue plant.',
         chk: () => sIn('harvBy', 'glue') >= 1,
       },
       {
         t: 'Tools of the trade',
+        need: { own: 'gear' },
         d: "Buy any upgrade at Logan's Pawn.",
         chk: () => Object.values(S.gear).some((v) => v > 0),
         rw: () => {
@@ -707,11 +723,13 @@ const STORY = [
       },
       {
         t: 'Glue moves',
+        need: { sell: ['glue', 8] },
         d: 'Sell 8 bags of Gutter Glue. Try haggling with a buyer.',
         chk: () => sIn('soldBy', 'glue') >= 8,
       },
       {
         t: 'Gone fishing',
+        need: { harvest: ['fish', 1] },
         d: 'Get a rod from Sterling at the end of the pier and catch a fish.',
         chk: () => stt('fished') >= 1,
         rw: () => {
@@ -721,6 +739,7 @@ const STORY = [
       },
       {
         t: 'Wash it',
+        need: { clean: 300 },
         d: 'Launder $300 through the Tidewater cage: buy chips with dirty cash, play, cash out clean.',
         chk: () => stt('laundered') >= 300,
         rw: () => {
@@ -730,6 +749,7 @@ const STORY = [
       },
       {
         t: 'Off the street',
+        need: { own: 'room' },
         d: 'Rent a room at the Seaview Motel or buy a property (clean cash).',
         chk: () => S.room || Object.values(S.props).some(Boolean),
         rw: () => {
@@ -739,6 +759,7 @@ const STORY = [
       },
       {
         t: "Mo's connect",
+        need: { talk: 'mo' },
         d: "Go see Big Mo outside Adel's Exchange.",
         talk: 'mo',
         lines: [
@@ -756,6 +777,7 @@ const STORY = [
     steps: [
       {
         t: 'Meet Dre',
+        need: { talk: 'dre' },
         d: 'Head east to the Flats and find Dre on the corner.',
         talk: 'dre',
         lines: [
@@ -766,11 +788,13 @@ const STORY = [
       },
       {
         t: 'Vacant lot',
+        need: 'manual',
         d: 'Plant something in the vacant lot garden in the Flats.',
         chk: () => sIn('plantedIn', 'lot') >= 1,
       },
       {
         t: 'Meet the Fence',
+        need: { talk: 'sly' },
         d: 'Talk to Sly outside his shop in the Flats.',
         talk: 'sly',
         lines: [
@@ -783,27 +807,32 @@ const STORY = [
       },
       {
         t: 'Snow Leaf',
+        need: { harvest: ['coca', 1] },
         d: 'Buy Snow Leaf seeds from Sly, grow them, and harvest.',
         chk: () => sIn('harvBy', 'coca') >= 1,
       },
       {
         t: 'The back room',
+        need: { make: ['white', 1] },
         d: 'Process the leaves into White Line on a bench. Keep the heat steady.',
         chk: () => sIn('madeBy', 'white') >= 1,
       },
       {
         t: 'Be ready',
+        need: { carry: ['narcan', 1] },
         d: "Buy Narcan at Boone's and keep it on you. Test strips help too.",
         chk: () => countItem('narcan') >= 1,
         rw: () => "You're carrying Narcan. If a buyer goes down, you can bring them back.",
       },
       {
         t: 'Corner of the Flats',
+        need: { sell: ['any', 12], in: 'flats' },
         d: 'Sell 12 bags or hits in the Flats.',
         chk: () => sIn('soldIn', 'flats') >= 12,
       },
       {
         t: 'Dock pass',
+        need: { talk: 'dre' },
         d: 'Go back to Dre.',
         talk: 'dre',
         lines: [
@@ -825,6 +854,7 @@ const STORY = [
     steps: [
       {
         t: 'Port authority',
+        need: { talk: 'ines' },
         d: 'Find Captain Ines at the Port Office in the Harbor.',
         talk: 'ines',
         lines: [
@@ -833,9 +863,15 @@ const STORY = [
           '"First, show me you can handle the water. Catch something off my docks."',
         ],
       },
-      { t: 'Deep water', d: 'Catch a fish anywhere in the Harbor.', chk: () => sIn('fishIn', 'harbor') >= 1 },
+      {
+        t: 'Deep water',
+        need: { harvest: ['fish', 1], in: 'harbor' },
+        d: 'Catch a fish anywhere in the Harbor.',
+        chk: () => sIn('fishIn', 'harbor') >= 1,
+      },
       {
         t: 'Night shipment',
+        need: 'manual',
         d: "Pick up Ines's crate in the container yard (east of the warehouses), then take it to Sly in the Flats.",
         chk: () => S.flags.crateDone,
         onStart: () => {
@@ -845,22 +881,31 @@ const STORY = [
       },
       {
         t: 'Red Poppy',
+        need: { harvest: ['poppy', 2] },
         d: "Grow and harvest 2 Red Poppy plants (seeds at Sly's).",
         chk: () => sIn('harvBy', 'poppy') >= 2,
       },
       {
         t: 'Black Tar',
+        need: { make: ['tar', 1] },
         d: 'Process poppy pods into Black Tar on a bench. Needs Chemist Lv 2: cook White Line to practice.',
         chk: () => sIn('madeBy', 'tar') >= 1,
       },
       {
         t: 'Rough trade',
+        need: { sell: ['hd_tar', 5] },
         d: "Sell 5 Black Tar. It's the riskiest thing you've sold so far.",
         chk: () => sIn('soldBy', 'hd_tar') >= 5,
       },
-      { t: 'Clean books', d: 'Have $5,000 in clean cash on hand.', chk: () => S.clean >= 5000 },
+      {
+        t: 'Clean books',
+        need: { clean: 5000 },
+        d: 'Have $5,000 in clean cash on hand.',
+        chk: () => S.clean >= 5000,
+      },
       {
         t: 'The trail',
+        need: { talk: 'ines' },
         d: 'Report back to Captain Ines.',
         talk: 'ines',
         lines: [
@@ -883,6 +928,7 @@ const STORY = [
     steps: [
       {
         t: 'The ranger',
+        need: { talk: 'cole' },
         d: 'Meet Ranger Cole at the Ranger Station in Pinewood Canyon (east past the Harbor).',
         talk: 'cole',
         lines: [
@@ -891,14 +937,21 @@ const STORY = [
           '"River fish are the best eating in the county, too."',
         ],
       },
-      { t: 'River run', d: 'Catch 3 fish from the canyon river.', chk: () => sIn('fishIn', 'river') >= 3 },
+      {
+        t: 'River run',
+        need: { harvest: ['fish', 3], in: 'river' },
+        d: 'Catch 3 fish from the canyon river.',
+        chk: () => sIn('fishIn', 'river') >= 3,
+      },
       {
         t: 'Hidden clearing',
+        need: { harvest: ['any', 1], in: 'clear' },
         d: 'Harvest a plant from the hidden clearing across the north bridge.',
         chk: () => sIn('harvIn', 'clear') >= 1,
       },
       {
         t: 'Word from Sly',
+        need: { talk: 'sly' },
         d: 'Sly sent word he has something new. Go see him in the Flats.',
         talk: 'sly',
         lines: [
@@ -910,11 +963,13 @@ const STORY = [
       },
       {
         t: 'Blue Glass',
+        need: { make: ['blue', 1] },
         d: 'Cook a batch of Blue Glass on a bench. Needs Chemist Lv 3.',
         chk: () => sIn('madeBy', 'blue') >= 1,
       },
       {
         t: 'Sharpen up',
+        need: { level: ['any', 5] },
         // level 5 needs every other skill at 1 or more, so the step names the ones still at 0
         get d() {
           const base = 'Reach level 5 in any skill.';
@@ -930,6 +985,7 @@ const STORY = [
       },
       {
         t: 'An invitation',
+        need: { talk: 'cole' },
         d: 'Talk to Ranger Cole again.',
         talk: 'cole',
         lines: [
@@ -951,11 +1007,13 @@ const STORY = [
     steps: [
       {
         t: 'Dress the part',
+        need: { drip: 6, visit: 'hill' },
         d: 'Get through the Hillcrest gate (6+ drip, check your wardrobe with C).',
         chk: () => !!(S.visited && S.visited.hill),
       },
       {
         t: 'Victoria',
+        need: { talk: 'vic' },
         d: 'Meet Victoria outside the Boutique in Hillcrest.',
         talk: 'vic',
         lines: [
@@ -967,16 +1025,19 @@ const STORY = [
       },
       {
         t: 'Velvet Violet',
+        need: { harvest: ['violet', 2] },
         d: 'Grow and harvest 2 Velvet Violet plants.',
         chk: () => sIn('harvBy', 'violet') >= 2,
       },
       {
         t: 'High society',
+        need: { sell: ['violet', 10], in: 'hill' },
         d: 'Sell 10 bags of Velvet Violet in Hillcrest.',
         chk: () => sIn('violetIn', 'hill') >= 10,
       },
       {
         t: 'Something stronger',
+        need: { talk: 'vic' },
         d: 'Victoria wants to talk again.',
         talk: 'vic',
         lines: [
@@ -989,11 +1050,23 @@ const STORY = [
       },
       {
         t: 'Pink Lace',
+        need: { make: ['pink', 1] },
         d: 'Make a batch of Pink Lace (needs Chemist Lv 4). It is the most dangerous thing in the game.',
         chk: () => sIn('madeBy', 'pink') >= 1,
       },
       {
         t: 'The whole menu',
+        need: {
+          sell: [
+            ['kush', 1],
+            ['glue', 1],
+            ['violet', 1],
+            ['hd_white', 1],
+            ['hd_tar', 1],
+            ['hd_blue', 1],
+            ['hd_pink', 1],
+          ],
+        },
         d: 'Sell at least one of every product: Kush, Glue, Violet, White Line, Black Tar, Blue Glass and Pink Lace.',
         chk: () =>
           ['kush', 'glue', 'violet', 'hd_white', 'hd_tar', 'hd_blue', 'hd_pink'].every(
@@ -1002,6 +1075,7 @@ const STORY = [
       },
       {
         t: 'Kingpin',
+        need: { own: 'mansion' },
         d: 'Reach the Kingpin rank and buy the Hillcrest Mansion.',
         chk: () => S.props.mansion && rankIdx() >= 5,
         rw: () => {
@@ -1018,6 +1092,7 @@ const STORY = [
     steps: [
       {
         t: 'Tell Jenn',
+        need: { talk: 'jenn' },
         d: 'Go home (south end of Fifth Street) and tell Jenn about the house in Hillcrest.',
         talk: 'jenn',
         lines: [
@@ -1028,11 +1103,13 @@ const STORY = [
       },
       {
         t: 'Be there',
+        need: 'manual',
         d: 'Raise your family bond to 80: dinners, catch, fishing trips, little league and beach days.',
         chk: () => S.home.love >= 80,
       },
       {
         t: 'Moving day',
+        need: { talk: 'nathan' },
         d: 'Go home and talk to Nathan.',
         talk: 'nathan',
         lines: [
@@ -1055,6 +1132,7 @@ const STORY = [
     steps: [
       {
         t: 'Meet Teal',
+        need: { talk: 'teal' },
         d: "Everybody on the Boardwalk says Teal knows everything. Find him behind the bar at Teal's Tavern (east along the coast highway, 11am to 3am).",
         talk: 'teal',
         lines: [
@@ -1064,14 +1142,21 @@ const STORY = [
           '"Get your books clean and I\'ll tell you who\'s asking about you."',
         ],
       },
-      { t: 'Balance the books', d: 'Have $25,000 in clean cash on hand.', chk: () => S.clean >= 25000 },
+      {
+        t: 'Balance the books',
+        need: { clean: 25000 },
+        d: 'Have $25,000 in clean cash on hand.',
+        chk: () => S.clean >= 25000,
+      },
       {
         t: 'A front',
+        need: { own: 'laundry' },
         d: "Own Jeret's Laundry on Fifth Street. Nothing explains money like quarters.",
         chk: () => !!S.props.laundry,
       },
       {
         t: 'Rumor mill',
+        need: { talk: 'teal', sell: ['any', 10], in: 'rumor' },
         d: 'Ask Teal for a rumor, then sell 10 product in that district while the tip is hot.',
         chk: () => stt('frenzySold') - (S.flags.a2frenzy0 || 0) >= 10,
         onStart: () => {
@@ -1080,6 +1165,7 @@ const STORY = [
       },
       {
         t: "Somebody's asking",
+        need: { talk: 'teal' },
         d: 'Teal has news. Go see him.',
         talk: 'teal',
         lines: [
@@ -1098,6 +1184,7 @@ const STORY = [
     steps: [
       {
         t: 'Lay low',
+        need: 'manual',
         d: 'End 3 days with heat under 20.',
         chk: () => stt('coolDays') - (S.flags.a2cool0 || 0) >= 3,
         onStart: () => {
@@ -1106,11 +1193,13 @@ const STORY = [
       },
       {
         t: 'Low profile, high thread count',
+        need: 'manual',
         d: 'Take a spa day at the Paloma Resort on Bayside Island (ferry from the Harbor pier).',
         chk: () => stt('spaDays') >= 1,
       },
       {
         t: 'Find the leak',
+        need: { talk: 'dutch' },
         d: 'Dutch at the Chop Shop in the Rail Yards hears everything that rolls through. Ask him.',
         talk: 'dutch',
         lines: [
@@ -1121,12 +1210,14 @@ const STORY = [
       },
       {
         t: 'The rat',
+        need: { talk: 'dutch', choose: 'benny' },
         d: "Deal with Benny. He's waiting behind the Chop Shop.",
         talk: 'dutch',
         fn: (done) => ratChoice(done),
       },
       {
         t: 'Word on the boardwalk',
+        need: { talk: 'teal' },
         d: "Tell Teal it's handled.",
         talk: 'teal',
         lines: [
@@ -1144,6 +1235,7 @@ const STORY = [
     steps: [
       {
         t: 'Moose',
+        need: { talk: 'moose' },
         d: 'Find Moose at The Pit in the Rail Yards after 9pm.',
         talk: 'moose',
         when: () => hr() >= 21 || hr() < 3,
@@ -1156,6 +1248,7 @@ const STORY = [
       },
       {
         t: 'Make a name',
+        need: { win: ['pit', 3] },
         d: 'Win 3 fights at The Pit (after 9pm).',
         chk: () => stt('pitWins') - (S.flags.a2pit0 || 0) >= 3,
         onStart: () => {
@@ -1164,6 +1257,7 @@ const STORY = [
       },
       {
         t: 'Boardwalk business',
+        need: { sell: ['any', 20], in: 'board' },
         d: 'Sell 20 product on the Boardwalk.',
         chk: () => sIn('soldIn', 'board') - (S.flags.a2board0 || 0) >= 20,
         onStart: () => {
@@ -1172,6 +1266,7 @@ const STORY = [
       },
       {
         t: 'Junior',
+        need: { talk: 'moose', win: ['fight', 1] },
         d: 'Junior is waiting for you at The Pit after 9pm. Moose set it up.',
         talk: 'moose',
         when: () => hr() >= 21 || hr() < 3,
@@ -1187,6 +1282,7 @@ const STORY = [
     steps: [
       {
         t: 'Follow the money',
+        need: { talk: 'teal' },
         d: 'Teal has a lead.',
         talk: 'teal',
         lines: [
@@ -1197,17 +1293,29 @@ const STORY = [
       },
       {
         t: 'Members only',
+        need: { drip: 10, visit: 'yacht' },
         d: 'Get seated at the Yacht Club on Bayside Island. They want 10+ drip.',
         chk: () => !!S.flags.yachtIn,
       },
-      { t: 'Island clientele', d: 'Sell 8 product on Bayside Island.', chk: () => sIn('soldIn', 'bay') >= 8 },
+      {
+        t: 'Island clientele',
+        need: { sell: ['any', 8], in: 'bay' },
+        d: 'Sell 8 product on Bayside Island.',
+        chk: () => sIn('soldIn', 'bay') >= 8,
+      },
       {
         t: 'Wings',
+        need: { talk: 'rook' },
         d: 'Rook at Hangar 3 on the Mesa Airfield wants to talk.',
         talk: 'rook',
         fn: (done) => rookFirst(done),
       },
-      { t: 'Paper trail', d: 'Have $100,000 in clean cash on hand.', chk: () => S.clean >= 100000 },
+      {
+        t: 'Paper trail',
+        need: { clean: 100000 },
+        d: 'Have $100,000 in clean cash on hand.',
+        chk: () => S.clean >= 100000,
+      },
     ],
   },
   {
@@ -1217,6 +1325,7 @@ const STORY = [
     steps: [
       {
         t: 'The talk',
+        need: { talk: 'jenn' },
         d: "Jenn wants to talk. She\u2063's at home.",
         talk: 'jenn',
         lines: [
@@ -1228,6 +1337,7 @@ const STORY = [
       },
       {
         t: 'Make time for home',
+        need: 'manual',
         d: "Do 3 family outings (talk to Jenn for today's plan).",
         chk: () => stt('famOutings') - (S.flags.a2fam0 || 0) >= 3,
         onStart: () => {
@@ -1236,6 +1346,7 @@ const STORY = [
       },
       {
         t: 'The championship',
+        need: { talk: 'nathan' },
         d: "Nathan's championship game is Saturday, 9am to 2pm. Be home and talk to him.",
         talk: 'nathan',
         when: () => (S.day - 1) % 7 === 5 && hr() >= 9 && hr() < 14,
@@ -1253,6 +1364,7 @@ const STORY = [
       },
       {
         t: 'Sunset',
+        need: 'manual',
         d: 'Take Jenn on a sunset cruise from the Yacht Club (5pm to 9pm).',
         chk: () => stt('cruises') >= 1,
       },
@@ -1265,6 +1377,7 @@ const STORY = [
     steps: [
       {
         t: 'The invitation',
+        need: { talk: 'teal' },
         d: 'Teal has a message for you.',
         talk: 'teal',
         lines: [
@@ -1275,6 +1388,7 @@ const STORY = [
       },
       {
         t: 'The sit-down',
+        need: { talk: 'snorlax', choose: 'ending' },
         d: 'Meet Nicky Snorlax at the Paloma Resort on Bayside Island, 8pm to 1am. Decide how this ends.',
         talk: 'snorlax',
         when: () => hr() >= 20 || hr() < 1,

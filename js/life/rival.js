@@ -38,6 +38,7 @@ Object.assign(SIDE, {
     steps: [
       {
         t: 'A warning',
+        need: { talk: 'sly' },
         d: 'Someone is sending you threats. Ask Sly who it is.',
         talk: 'sly',
         lines: [
@@ -52,11 +53,13 @@ Object.assign(SIDE, {
       },
       {
         t: 'Find his stash spots',
+        need: 'manual',
         d: "Search three of Snorlax's spots at night: the Harbor, the Flats and Hillcrest (look for a ! marker).",
         chk: (q) => (q.found || []).length >= 3,
       },
       {
         t: 'Make your move',
+        need: { talk: 'sly', choose: 'duke' },
         d: 'Tell Sly what you found and decide how to deal with Nicky Snorlax.',
         talk: 'sly',
         fn: (done) => {
@@ -117,6 +120,7 @@ Object.assign(SIDE, {
       },
       {
         t: 'The gala',
+        need: { talk: 'vic' },
         d: 'Nicky Snorlax will be at the Hillcrest charity gala. Find Victoria outside the Boutique in the evening (6pm to midnight). Requires Chapter 6.',
         talk: 'vic',
         when: () => (hr() >= 18 || hr() < 0.1) && S.story.ch >= 5,
