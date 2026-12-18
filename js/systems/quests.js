@@ -196,6 +196,7 @@ function completeQuest(q) {
   const r = q.rw;
   if (r.dirty) S.dirty += r.dirty;
   if (r.clean) S.clean += r.clean;
+  led('jobs', (r.dirty || 0) + (r.clean || 0));
   if (r.chips) S.chips += r.chips;
   if (r.fert) giveItem('fert', r.fert);
   if (r.rep) S.rep += r.rep;

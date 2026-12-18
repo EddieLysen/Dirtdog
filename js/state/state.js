@@ -108,6 +108,7 @@ function newState() {
     caseFile: 0,
     cst: { active: null, st: {} },
     bulkLast: 0,
+    laborDay: 0,
     runs: { smug: 0, heists: 0, best: 0, last: {} },
     drops: [],
     regText: {},

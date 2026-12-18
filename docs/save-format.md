@@ -89,6 +89,7 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | `pin`, `bulk`, `bulkLast` | object or null, object or null, number | Pinned goal `{k ('prop'/'gear'/'car'), id, lv, ready}`; the open big order from a regular `{reg, item, n, pay, due}`; and the day the last one ended. `laundry.up` counts laundry upgrades bought (0–3). |
 | `beats`, `caseFile`, `cst` | object, number, object | Story threads: which one-off scenes have played (`id: day`), the watcher's case file 0–100, and contact stories `{active, st: {key: step}, day}`. |
 | `biz` | object | Late-chapter businesses: `{wash, scanner, stall, stock: {item: n}, fam (name or ''), exp: {item, n, pay, due} or null, expLast}`. |
+| `laborDay` | number | The day you last worked day labor (Errands, once a day). `dlog.led` holds the day's ledger by source for the payday screen, and crew members carry `iou` (unpaid days in a row). |
 | `cserv` | object or null | Community service sentence: `{need, done, due, spots}` (trash piles in the Fifth Street park, by tile). |
 
 ### Markets and records

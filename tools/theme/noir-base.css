@@ -278,3 +278,15 @@ body.noir #modal.scn #box h2 {
   background: none;
   border: 0;
 }
+
+/* payday tiles */
+body.noir .payday div:not(#phone *) {
+  background: #171026;
+  border: 1px solid #34284f;
+}
+body.noir .payday span:not(#phone *) {
+  color: #a396c4;
+}
+body.noir .ledger td:not(#phone *) {
+  border-bottom-color: #2a2042;
+}

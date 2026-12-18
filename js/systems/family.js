@@ -62,6 +62,7 @@ function jessMenu() {
       dis: S.dirty + S.clean < amt,
       f: () => {
         if (!pay(amt)) return;
+        led('family', -amt);
         F.owed = 0;
         F.paid = (F.paid || 0) + 1;
         F.rel = Math.min(100, F.rel + (late ? 6 : 12));

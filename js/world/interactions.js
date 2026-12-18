@@ -623,6 +623,7 @@ function sell(n, want, price, q) {
     return;
   }
   S.dirty += price * q;
+  led('sales', price * q);
   S.stats.sold += q;
   S.stats.soldBy = S.stats.soldBy || {};
   S.stats.soldBy[want] = (S.stats.soldBy[want] || 0) + q;
@@ -913,6 +914,7 @@ function endDay(where) {
     const rent = motelRent();
     if (S.clean >= rent) {
       S.clean -= rent;
+      led('rent', -rent);
       toast(`Paid ${fmt(rent)} motel rent (clean).`);
     } else {
       S.room = false;

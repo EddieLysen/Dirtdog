@@ -118,11 +118,15 @@ function payFine(f) {
     setTimeout(() => toast(`You couldn't cover ${fmt(left)}. It's now court debt (Lawyer app).`, 'bad'), 600);
   }
 }
+const COURT_FLOOR = 150;
 function debtDay() {
   if (!(S.courtDebt > 0)) return;
-  S.courtDebt *= 1.02;
-  const take = Math.min(S.courtDebt, Math.max(0, Math.floor((S.clean + S.dirty) * 0.25)));
+  // the court never takes your last $150, and the debt doesn't grow on a day it can't collect
+  const cash = S.clean + S.dirty,
+    take = Math.min(S.courtDebt, Math.max(0, Math.floor(Math.min(cash * 0.25, cash - COURT_FLOOR))));
+  if (take > 0) S.courtDebt *= 1.02;
   if (take > 0) {
+    led('court', -take);
     const a = Math.min(S.clean, take);
     S.clean -= a;
     S.dirty -= take - a;
@@ -133,7 +137,13 @@ function debtDay() {
     setTimeout(() => toast('Court debt paid off.', 'good'), 2600);
   } else
     setTimeout(
-      () => toast(`The court took ${fmt(take)}. Still owed: ${fmt(Math.round(S.courtDebt))}.`, 'bad'),
+      () =>
+        toast(
+          take > 0
+            ? `The court took ${fmt(take)}. Still owed: ${fmt(Math.round(S.courtDebt))}.`
+            : `The court found nothing to take today. Still owed: ${fmt(Math.round(S.courtDebt))}. Day labor in Errands pays clean.`,
+          'bad',
+        ),
       2600,
     );
 }
