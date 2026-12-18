@@ -970,7 +970,17 @@ const STORY = [
       {
         t: 'Sharpen up',
         need: { level: ['any', 5] },
-        d: 'Reach level 5 in any skill.',
+        // level 5 needs every other skill at 1 or more, so the step names the ones still at 0
+        get d() {
+          const base = 'Reach level 5 in any skill.';
+          try {
+            const miss = Object.keys(SKILLS).filter((j) => rawLvl(j) < 1 && !(j === 'chem' && !unl('white')));
+            if (!miss.length) return base;
+            return `${base} A skill stops at 4 until every other skill is at least level 1. Still at 0: ${miss.map((j) => SKILLS[j].name).join(', ')}.`;
+          } catch (e) {
+            return base;
+          }
+        },
         chk: () => Object.keys(SKILLS).some((k) => lvl(k) >= 5),
       },
       {

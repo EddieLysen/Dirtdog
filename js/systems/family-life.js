@@ -875,7 +875,7 @@ function flNight(where) {
       flSus(4 + F.nightsOut);
     } else if (!bedAtHome) {
       F.nightsOut = 0;
-      if (!H_dinner()) flSus(3);
+      if (!H_dinner()) flSus(BAL.missedDinner);
     }
     if (S.heat > 40) flSus(Math.round((S.heat - 40) / 10));
     const st = flHomeStash();

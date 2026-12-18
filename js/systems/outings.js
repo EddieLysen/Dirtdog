@@ -94,7 +94,8 @@ const FAM_M = [
 ];
 function famToday() {
   const opts = FAM_M.filter((m) => !m.req || m.req());
-  let i = (S.day * 7 + 3) % opts.length;
+  // one step a day through the list (the old day*7 always landed on the same plan once there were 7)
+  let i = (S.day + 3) % opts.length;
   if (S.fam.lastM === opts[i].id) i = (i + 1) % opts.length;
   return opts[i];
 }

@@ -93,6 +93,13 @@ function holdGame(o, done) {
     requestAnimationFrame(tick);
   })(lastT);
 }
+// how many batches you could cook right now with what you are carrying (0 before the lab opens)
+const LAB_CHEM = { white: 0, tar: 2, blue: 3, pink: 4 };
+function labCanCook() {
+  return hardOpen()
+    .filter((k) => lvl('chem') >= (LAB_CHEM[k] || 0))
+    .reduce((a, k) => a + Math.min(...HARD[k].recipe.map(([it, nn]) => Math.floor(countItem(it) / nn))), 0);
+}
 // lab bench (own bench or Sly's back room)
 function labMenu(remote) {
   if (famBlock()) return;
@@ -145,6 +152,7 @@ function labMenu(remote) {
             S.min += 60 + 15 * (bx - 1);
             gainXP('chem', Math.round((25 + (q === 'Perfect' ? 10 : 0)) * (1 + 0.6 * (bx - 1))));
             if (bx > 1) S.stats.bigBatches = (S.stats.bigBatches || 0) + 1;
+            S.stats.batches = (S.stats.batches || 0) + bx;
             S.stats.made = (S.stats.made || 0) + n;
             S.stats.madeBy = S.stats.madeBy || {};
             S.stats.madeBy[k] = (S.stats.madeBy[k] || 0) + bx;
