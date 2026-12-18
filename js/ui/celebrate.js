@@ -14,7 +14,7 @@ function celebrate(o) {
 const CEL_DUR = { lvl: 8000, ach: 7000 };
 const CEL_LOG_MAX = 60;
 function celLog(o) {
-  if (!S || !Array.isArray(S.celLog)) return;
+  if (!S || !Array.isArray(S.celLog) || o.kind === 'goal') return;
   S.celLog.unshift({
     d: S.day,
     k: o.kind || 'lvl',
@@ -31,6 +31,11 @@ function celLog(o) {
 const celUnseen = () => (S && Array.isArray(S.celLog) ? S.celLog.filter((e) => !e.seen).length : 0);
 function celHtml(o) {
   return `<div class="cel-k" style="color:${o.col}">${o.kicker}</div><div class="cel-t">${o.title}</div>${o.sub ? `<div class="cel-s">${o.sub}</div>` : ''}<div class="cel-u"><small>${o.listHead || 'YOU GOT'}</small>${o.list && o.list.length ? o.list.map((t) => `<b>${t}</b>`).join('') : o.kind === 'lvl' ? '<b class="cel-none">No new perk at this level</b>' : ''}${o.next ? `<em>${o.next}</em>` : ''}<span class="cel-j">Saved in Journal → Unlocks (J)</span><span class="cel-tm"><i></i></span></div>`;
+}
+// Drop anything queued or showing (dev tools skipping the story use this).
+function celClear() {
+  CEL_Q.length = 0;
+  if (CEL) CEL.done = true;
 }
 function celNext() {
   if (modalOpen && CEL_Q.length) {

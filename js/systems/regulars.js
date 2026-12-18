@@ -131,3 +131,90 @@ function regOverdose(n, died) {
   else r.burned = 'od';
 }
 const regCount = () => Object.values(S.regs || {}).filter((r) => r.deals && !r.gone).length;
+// ---------- big orders ----------
+// A regular who trusts you (2 stars or more) sometimes texts a big order with a deadline.
+// It pays above street price for the whole lot and doesn't flood the block. Miss it and they trust you less.
+const bulkItems = () =>
+  SKEYS.filter((k) => STRAINS[k].base && strainOK(k))
+    .map((k) => 'bag_' + k)
+    .concat(hardOpen().map((k) => 'hd_' + k));
+const bulkBase = (id) => (id.startsWith('hd_') ? HARD[id.slice(3)].base : STRAINS[id.slice(4)].base);
+function bulkDay() {
+  const B = S.bulk;
+  if (B && S.day > B.due) {
+    const r = S.regs[B.reg];
+    if (r) {
+      r.deals = Math.max(1, r.deals - 3);
+      sms(r.name, `Waited all day. Found somebody else. Don't text me for a while.`, 'bad');
+    }
+    S.bulk = null;
+    S.bulkLast = S.day;
+    return;
+  }
+  if (B || rankIdx() < 1 || S.day - (S.bulkLast || 0) < 2 || rnd() > 0.45) return;
+  const ids = Object.keys(S.regs || {}).filter((id) => {
+    const r = S.regs[id];
+    return !r.gone && !r.burned && regTrust(r) >= 2;
+  });
+  const items = bulkItems();
+  if (!ids.length || !items.length) return;
+  const reg = pick(ids),
+    r = S.regs[reg],
+    item = pick(items.slice(-3)),
+    n = 6 + 3 * regTrust(r) + 3 * rankIdx() + Math.floor(rnd() * 4),
+    pay = Math.round((n * bulkBase(item) * priceMult() * DIST[r.dist].buy * 1.15) / 5) * 5;
+  S.bulk = { reg, item, n, pay, due: S.day + 1 };
+  sms(
+    r.name,
+    `Big one. I need ${n} ${ITEMS[item].name} by tomorrow night, ${DIST[r.dist].name}. ${fmt(pay)} for the lot. Text me when you're here (Errands → Big order).`,
+    'good',
+  );
+}
+function bulkMenu() {
+  const B = S.bulk;
+  if (!B)
+    return openModal(
+      'Big order',
+      `<p>No big order right now.</p><p class="k">Regulars at 2 stars or more text one every few days once you're a Corner Kid. They pay above street price for the whole lot, and it doesn't flood the block.</p>`,
+      [erBack],
+    );
+  const r = S.regs[B.reg],
+    d = DIST[r.dist],
+    have = countItem(B.item),
+    here = S.scene === 'town' && districtAt(S.px, S.py).id === r.dist;
+  openModal(
+    'Big order',
+    `<p><b>${r.name}</b> wants <b>${B.n} ${ITEMS[B.item].name}</b> in <b>${d.name}</b> by the end of ${B.due === S.day ? 'today' : 'tomorrow'}.</p><p>Pays <b style="color:var(--green)">${fmt(B.pay)}</b> dirty for the lot.</p><p class="k">You're carrying ${have} of ${B.n}. ${here ? "You're in the right part of town." : `Get to ${d.name} first.`} Miss the deadline and ${r.name} trusts you less.</p>`,
+    [
+      {
+        l: `Hand over ${B.n}`,
+        dis: have < B.n || !here,
+        f: () => {
+          removeItem(B.item, B.n);
+          S.dirty += B.pay;
+          S.stats.sold = (S.stats.sold || 0) + B.n;
+          S.stats.bulk = (S.stats.bulk || 0) + 1;
+          S.heat = clamp(S.heat + 6, 0, 100);
+          r.deals += 2;
+          addRep(4);
+          gainXP('hustle', B.n * 4);
+          S.bulk = null;
+          S.bulkLast = S.day;
+          closeModal();
+          celebrate({
+            kind: 'goal',
+            kicker: 'BIG ORDER',
+            title: `+${fmt(B.pay)}`,
+            sub: `${r.name} is happy. Trust up.`,
+            col: '#7cf0a0',
+            listHead: 'DELIVERED',
+            list: [`${B.n} ${ITEMS[B.item].name}`],
+            dur: 4500,
+            sound: 'rare',
+          });
+        },
+      },
+      erBack,
+    ],
+  );
+}

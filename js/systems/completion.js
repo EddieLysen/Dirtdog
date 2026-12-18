@@ -46,7 +46,9 @@ function completion() {
 }
 function progTab() {
   const pc = completion();
+  setTimeout(() => $('goalPick') && ($('goalPick').onclick = goalMenu), 0);
   return (
+    goalHtml() +
     `<div style="text-align:center;margin:4px 0 14px"><div class="lbl">Overall completion</div><div style="font-size:44px;font-weight:900;color:var(--wood2);line-height:1.1">${pc.toFixed(1)}%</div>
    <div class="bar big">${`<i style="width:${pc}%;background:linear-gradient(90deg,#e8a040,#ff6fd8,#5ac8d8)"></i>`}</div></div>` +
     progressParts()

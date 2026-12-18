@@ -28,7 +28,7 @@ function unlocksTab() {
       ).join('')
     : '<p>Nothing yet. Level up a skill or earn a medal and it shows up here.</p>';
   L.forEach((e) => (e.seen = true));
-  return `<p class="k">Your last ${CEL_LOG_MAX} level-ups and medals, newest first. Full perk lists are in Skills.</p>${html}`;
+  return `<p class="k">Your last ${CEL_LOG_MAX} level-ups, medals and chapter payouts, newest first. Full perk lists are in Skills.</p>${html}`;
 }
 const collReady = () => (collTab().match(/data-claim=/g) || []).length;
 // Little counts beside each tab: things to do or collect there.

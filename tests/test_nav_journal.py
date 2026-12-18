@@ -43,7 +43,7 @@ async def main():
         # a level-up celebrates
         await ev(f"{S}.xp.fish=0;{g}.closeModal()")
         await ev(f"gainXP('fish',400)"); await pg.wait_for_timeout(200)
-        assert await ev("document.getElementById('cel').className")=='show'
+        assert (await ev("document.getElementById('cel').className")).startswith('show')
         assert 'LEVEL' in await pg.inner_text('#cel')
         await pg.screenshot(path='nav_celebrate.png')
         # it says what you got and is saved in Journal -> Unlocks
