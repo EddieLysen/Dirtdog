@@ -491,6 +491,7 @@ function hookTick() {
       xp: Object.values(S.xp).reduce((a, b) => a + (b || 0), 0),
       ach: Object.values(S.ach || {}).reduce((a, b) => a + b, 0),
       led: {},
+      rep: {},
     };
   }
   const b = bigScore();
@@ -532,6 +533,7 @@ function paydayQueue(where) {
     ach: Object.values(S.ach || {}).reduce((a, c) => a + c, 0) - L.ach,
     bs: b,
     led: { ...(L.led || {}) },
+    rep: { ...(L.rep || {}) },
   };
   let tries = 0;
   const iv = setInterval(() => {
@@ -552,6 +554,10 @@ function paydayModal(x) {
     .join('');
   const g = S.pin && typeof goalCur === 'function' ? goalCur() : null;
   const ahead = [];
+  const adv = loopAdvice();
+  ahead.push(`<b style="color:var(--amber)">${adv.t}.</b> ${adv.d}`);
+  if (restLine()) ahead.push(restLine());
+  if (repLine(x.rep)) ahead.push(repLine(x.rep));
   if (g)
     ahead.push(
       `<b>${g.name}:</b> ${goalMoney(g) >= g.cost ? '<b style="color:var(--green)">you can afford it</b>' : `${fmt(g.cost - goalMoney(g))}${g.clean ? ' clean' : ''} to go`}`,

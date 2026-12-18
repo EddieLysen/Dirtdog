@@ -107,7 +107,7 @@ function update(dt) {
       S.wd = (S.wd || 0) + mv * (MV.run ? 0.8 : 1);
       S.moving = mv > 0.01;
       if (MV.run && S.moving) {
-        S.energy = Math.max(0, S.energy - dt * 0.5 * (1 - petFx('run')));
+        S.energy = Math.max(0, S.energy - restCost(dt * 0.5) * (1 - petFx('run')));
         MV.dust -= dt;
         if (MV.dust <= 0) {
           MV.dust = 0.09;

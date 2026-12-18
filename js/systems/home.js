@@ -113,10 +113,12 @@ function familyMenu(who) {
         S.min = Math.max(S.min, 19 * 60);
         S.heat = clamp(S.heat - 6, 0, 100);
         loveUp((S.heat > 60 ? 3 : 7) * (H.feast === S.day ? 2 : 1));
+        earnRep('home', 1, 4);
+        const brought = dinnerMeal();
         closeModal();
         openModal(
           'Dinner',
-          `<p style="font-size:18px">${pick(['Spaghetti night. Nathan tells a twenty-minute story about a lizard at recess. Jenn laughs so hard she snorts.', 'Tacos. Nathan builds his into a tower. Jenn pretends not to notice. You pretend not to notice her pretending.', 'Jenn\'s chili. Nathan says it\'s "spicy but in a good way" and drinks three glasses of milk.', 'Breakfast for dinner. Pancakes shaped like fish, by request.'])}</p><p class="k">Energy fully restored. Heat -6. Family bond up.</p>`,
+          `<p style="font-size:18px">${pick(['Spaghetti night. Nathan tells a twenty-minute story about a lizard at recess. Jenn laughs so hard she snorts.', 'Tacos. Nathan builds his into a tower. Jenn pretends not to notice. You pretend not to notice her pretending.', 'Jenn\'s chili. Nathan says it\'s "spicy but in a good way" and drinks three glasses of milk.', 'Breakfast for dinner. Pancakes shaped like fish, by request.'])}</p><p class="k">Energy fully restored. Heat -6. Family bond up.</p>${brought ? `<p>${brought.trim()}</p>` : ''}`,
           [{ l: 'Good night', f: closeModal }],
         );
       },

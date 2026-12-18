@@ -24,7 +24,11 @@ const biz = () =>
 const bizOpen = (ch) => S.story.ch >= ch;
 const scannerOn = () => !!(S && S.biz && S.biz.scanner);
 const bizUnit = (id) => (id.startsWith('hd_') ? HARD[id.slice(3)].base : STRAINS[id.slice(4)].base);
-const bizSellable = () => bulkItems().filter((id) => countItem(id) > 0);
+// product, and anything you've cooked: the stall has a second shelf and a first one
+const bizSellable = () =>
+  bulkItems()
+    .concat(Object.keys(MEALS))
+    .filter((id) => countItem(id) > 0);
 const stallCount = () => Object.values(biz().stock).reduce((a, n) => a + n, 0);
 const districtsOpen = () => DISTRICTS.filter((d) => S.visited && S.visited[d.id]).length || 1;
 function expNew() {
@@ -55,12 +59,32 @@ function bizDay() {
     led('biz', net - a);
     S.stats.laundered = (S.stats.laundered || 0) + a;
     out.push(`car wash cleaned ${fmt(a)} (+${fmt(net)} clean)`);
+    earnRep('biz', 1, 4);
   }
   if (B.stall && stallCount()) {
     let left = BIZ_STALL.perDay,
       cash = 0,
       sold = 0;
-    const ids = Object.keys(B.stock).sort((a, b) => bizUnit(b) - bizUnit(a));
+    // cooked food sells over the counter for clean money, up to 4 plates a night
+    let plates = 0,
+      food = 0;
+    for (const id of Object.keys(B.stock).filter((k) => MEALS[k])) {
+      const q = Math.min(4 - plates, B.stock[id]);
+      if (q <= 0) continue;
+      B.stock[id] -= q;
+      if (!B.stock[id]) delete B.stock[id];
+      plates += q;
+      food += q * mealPrice(id);
+    }
+    if (plates) {
+      S.clean += food;
+      led('biz', food);
+      earnRep('cook', 1, 3);
+      out.push(`the stall served ${plates} plate${plates > 1 ? 's' : ''} for ${fmt(food)} clean`);
+    }
+    const ids = Object.keys(B.stock)
+      .filter((k) => !MEALS[k])
+      .sort((a, b) => bizUnit(b) - bizUnit(a));
     for (const id of ids) {
       const q = Math.min(left, B.stock[id]);
       if (!q) continue;
@@ -73,13 +97,15 @@ function bizDay() {
     S.dirty += cash;
     led('biz', cash);
     S.stats.sold = (S.stats.sold || 0) + sold;
-    out.push(`the stall sold ${sold} for ${fmt(cash)}${stallCount() ? '' : ' and is empty'}`);
+    if (sold) out.push(`the stall sold ${sold} for ${fmt(cash)}${stallCount() ? '' : ' and is empty'}`);
+    if (sold) earnRep('biz', 1, 4);
   }
   if (B.fam) {
     S.clean += BIZ_FAM.pay;
     led('biz', BIZ_FAM.pay);
     if (!flAway()) loveUp(1);
     out.push(`${B.fam} made ${fmt(BIZ_FAM.pay)} clean`);
+    earnRep('biz', 2, 4);
   }
   if (bizOpen(12)) {
     const t = BIZ_TAKE * districtsOpen();
@@ -148,7 +174,7 @@ function bizMenu() {
       9,
       'Boardwalk stall',
       B.stall
-        ? `Stocked with ${stallCount()}. Sells up to ${BIZ_STALL.perDay} a night at ${BIZ_STALL.cut * 100}% of Boardwalk prices. No heat, no flooding.`
+        ? `Stocked with ${stallCount()}. Sells up to ${BIZ_STALL.perDay} a night at ${BIZ_STALL.cut * 100}% of Boardwalk prices, plus up to 4 plates of anything you cooked for clean money. No heat, no flooding.`
         : `A souvenir stand with a second shelf. Stock it with product and it sells up to ${BIZ_STALL.perDay} a night at ${BIZ_STALL.cut * 100}% of Boardwalk prices, with no heat.`,
       B.stall ? (bizSellable().length ? 'Stock everything you carry' : '') : `Buy · ${fmt(BIZ_STALL.cost)}`,
       B.stall ? false : S.clean + S.dirty < BIZ_STALL.cost,

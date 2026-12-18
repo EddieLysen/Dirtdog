@@ -218,6 +218,7 @@ function completeQuest(q) {
   if (r.dirty) S.dirty += r.dirty;
   if (r.clean) S.clean += r.clean;
   led('jobs', (r.dirty || 0) + (r.clean || 0));
+  earnRep('jobs', 2, 4);
   if (r.chips) S.chips += r.chips;
   if (r.fert) giveItem('fert', r.fert);
   if (r.rep) S.rep += r.rep;
@@ -618,6 +619,8 @@ function sellFish(who) {
   if (!total) return toast('No fish to sell.');
   for (const i of idx) S.inv[i] = null;
   S.clean += total;
+  // the fish market talks: a good haul builds your name too
+  earnRep('fish', Math.max(1, Math.round(total / 80)), 6);
   gainXP('fish', Math.ceil(total / 40));
   toast(`${who} paid ${fmt(total)} clean.`, 'good');
 }

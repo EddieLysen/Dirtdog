@@ -73,6 +73,11 @@ function crewMenu() {
           crewMenu();
         });
         const b2 = acts.length - 1;
+        acts.push(() => {
+          feedCrew(c);
+          crewMenu();
+        });
+        const b3 = acts.length - 1;
         const opts =
           c.role === 'grower'
             ? growLocs()
@@ -93,7 +98,7 @@ function crewMenu() {
           });
           sel = `<button class="mini" data-a="${acts.length - 1}">At: ${(opts.find((o) => o[0] === c.where) || [0, 'pick'])[1]}</button>`;
         }
-        return `<div class="item"><div><b>${c.name}</b> · ${CREW_ROLES[c.role].name} <span class="k">· ${fmt(crewWage(c))}/day · loyalty ${Math.round(c.loyal)}${c.last ? ` · ${c.last}` : ''}</span>${bar(c.loyal, c.loyal < 35 ? 'linear-gradient(#ff7a5a,#d0301e)' : 'linear-gradient(#9ae86a,#4fa832)')}</div><div style="display:flex;gap:4px;flex-wrap:wrap">${sel}<button class="mini" data-a="${b1}">Bonus $200</button><button class="mini" data-a="${b2}">Fire</button></div></div>`;
+        return `<div class="item"><div><b>${c.name}</b> · ${CREW_ROLES[c.role].name} <span class="k">· ${fmt(crewWage(c))}/day · loyalty ${Math.round(c.loyal)}${c.last ? ` · ${c.last}` : ''}</span>${bar(c.loyal, c.loyal < 35 ? 'linear-gradient(#ff7a5a,#d0301e)' : 'linear-gradient(#9ae86a,#4fa832)')}</div><div style="display:flex;gap:4px;flex-wrap:wrap">${sel}<button class="mini" data-a="${b1}">Bonus $200</button>${bestMeal() && c.fed !== S.day ? `<button class="mini" data-a="${b3}">Bring a meal</button>` : ''}<button class="mini" data-a="${b2}">Fire</button></div></div>`;
       })
       .join('') || '<p class="k">No crew yet.</p>';
   const hire = Object.keys(CREW_ROLES)
@@ -201,10 +206,11 @@ function crewDay() {
       let sold = 0,
         cash = 0;
       for (const s of ch) {
-        if (!s || sold >= 6) continue;
+        const cap = 6 + (c.fed === S.day - 1 || c.fed === S.day ? 2 : 0);
+        if (!s || sold >= cap) continue;
         const isHard = s.id.startsWith('hd_');
         if (!(s.id.startsWith('bag_') || (isHard && lvl('hustle') >= 6))) continue;
-        const n = Math.min(s.n, 6 - sold);
+        const n = Math.min(s.n, cap - sold);
         const k = s.id.replace('bag_', '').replace('hd_', '');
         const base = isHard ? HARD[k].price || 200 : STRAINS[k].base;
         cash += Math.round(base * 0.75 * n * priceMult());

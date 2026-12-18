@@ -302,6 +302,7 @@ function eatHeld() {
 }
 const motelRent = () => 200 + 100 * rankIdx();
 function useEnergy(n) {
+  n = restCost(n);
   if (S.energy < n) {
     toast('Too tired. Get some sleep or eat something.', 'bad');
     return false;
@@ -930,6 +931,7 @@ function endDay(where) {
   caseDay();
   openingDay();
   promDay(S.day);
+  homeRest();
   festNight(hadOpener, wasAtOpener);
   bizDay();
   familyDay();

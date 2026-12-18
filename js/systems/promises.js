@@ -55,6 +55,7 @@ function promDay(today) {
     if (ok) {
       P.kept++;
       loveUp(was && was.kept === false ? 8 : 5);
+      earnRep('home', 3, 4);
       if (D.who === 'mia') S.family.rel = Math.min(100, S.family.rel + 6);
       sms(
         D.from,
