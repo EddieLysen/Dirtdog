@@ -50,6 +50,8 @@ function closeModal() {
   lockModal = false;
   modalOpen = false;
   panelOpen = false;
+  // Reset now: a hidden box ignores scrollTop, so the next menu would open scrolled
+  $('box').scrollTop = 0;
   $('modal').style.display = 'none';
   $('modal').classList.remove('jr', 'pm', 'shopm', 'chest');
   sceneReset();

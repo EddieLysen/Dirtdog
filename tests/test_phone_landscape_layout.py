@@ -1,7 +1,10 @@
 """Phone held sideways at the smallest size (568x320) and a common one (750x342):
 the title screen buttons show without scrolling, menus keep their title bar and
 × in view, the full HUD gives goals a usable width, and casino table buttons
-don't show keyboard hints turned into words."""
+don't show keyboard hints turned into words. Also: the backpack grid fits the width,
+the journal's tabs sit in a side column with the open tab in view, the stash menu's
+cash controls leave room for the items, and closing a scrolled menu doesn't leave
+the next one scrolled."""
 import asyncio,sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from fonts import setup, GAME
@@ -30,6 +33,29 @@ async def check(p,dev):
     assert x[1]>=h[1]-2 and x[3]<=h[3]+2 and x[2]<=bx[2], (dev,'× outside the title bar',x,h,bx)
     assert bx[3]<=vh, (dev,'menu taller than the screen',bx,vh)
     await ev(f'{g}.closeModal()'); await pg.wait_for_timeout(300)
+    # closing a scrolled menu and opening another right away starts it at the top
+    await ev("window.chestMenu('alley','Alley stash')"); await pg.wait_for_timeout(200)
+    await ev("document.getElementById('box').scrollTop=999"); await pg.wait_for_timeout(100)
+    await ev(f"{g}.closeModal();worldMap()"); await pg.wait_for_timeout(200)
+    assert await ev("document.getElementById('box').scrollTop")==0, (dev,'next menu opened scrolled')
+    await ev(f"{g}.closeModal()")
+    # backpack: all 12 columns fit inside the menu
+    await ev("invMenu()"); await pg.wait_for_timeout(200)
+    gr=await rect('#body .grid'); bx=await rect('#box')
+    assert gr[2]<=bx[2]+1, (dev,'backpack grid cut off',gr,bx)
+    # stash menu: Hide/Take share the amount row, so Items starts on the first screen
+    await ev(f"{g}.S.dirty=1250;{g}.S.stashCash=250;{g}.closeModal();window.chestMenu('alley','Alley stash')"); await pg.wait_for_timeout(200)
+    a=await rect('.ch-cash .amtrow'); h=await rect('#cashHide')
+    assert abs(a[1]-h[1])<12, (dev,'cash buttons wrapped under the amounts',a,h)
+    it=await ev("document.querySelectorAll('.ch-card')[1].getBoundingClientRect().top")
+    assert it<vh-70, (dev,'items card pushed off the first screen',it)
+    await ev(f"{g}.closeModal()")
+    # journal: tabs in a column beside the page, the open tab scrolled into view
+    await ev(f"{g}.journal('props')"); await pg.wait_for_timeout(300)
+    ft=await rect('#foot'); bd=await rect('#body'); on=await rect('#foot button.on')
+    assert ft[2]<=bd[0]+1 and bd[3]-bd[1]>=200, (dev,'journal tabs not beside the page',ft,bd)
+    assert on[1]>=ft[1]-1 and on[3]<=ft[3]+1, (dev,'open tab scrolled out of view',on,ft)
+    await ev(f"{g}.closeModal()"); await pg.wait_for_timeout(200)
     # full HUD: goals panel is wide enough to read
     await pg.tap('#tStrip'); await pg.wait_for_timeout(300)
     q=await rect('#quests'); assert q[2]-q[0]>=250, (dev,'goals squeezed',q)
