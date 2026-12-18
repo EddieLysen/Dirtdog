@@ -94,7 +94,7 @@ const cageLimit = () =>
   (hasT('t_fakeid') ? 1500 : 0) +
   (hasT('t_chip') ? 1000 : 0) +
   (lvl('player') >= 8 ? 2000 : 0);
-const washReq = () => (lvl('player') >= 4 ? 0.2 : 0.3);
+const washReq = () => (lvl('player') >= 2 ? 0.2 : 0.3);
 // The cage: chips you can buy laid out as real casino chips, the same meters as the floor card, and cash out.
 function cageMenu() {
   const need = Math.ceil(S.today.dirtyChips * washReq());

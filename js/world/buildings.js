@@ -157,16 +157,25 @@ function busMenu() {
   );
 }
 function propMenu(id) {
-  const p = PROPS[id];
+  const p = PROPS[id],
+    sp = propSplit(id),
+    share = p.dirtyShare || 0;
   openModal(
     p.name + ' · FOR SALE',
-    `<p>${p.d}</p><p>Asking <b style="color:var(--amber)">${fmt(p.cost)}</b> in clean money. The realtor needs a paper trail.</p><p class="k">You have ${fmt(S.clean)} clean.</p>`,
+    `<p>${p.d}</p><p>Asking <b style="color:var(--amber)">${fmt(p.cost)}</b>${
+      share
+        ? `. The seller takes up to <b>${fmt(Math.floor(p.cost * share))}</b> of it in dirty cash, the rest clean.`
+        : ' in clean money. The realtor needs a paper trail.'
+    }</p><p class="k">You have ${fmt(S.clean)} clean${share ? ` and ${fmt(S.dirty)} dirty. You'd pay ${fmt(sp.dirty)} dirty and ${fmt(sp.clean)} clean` : ''}.</p>`,
     [
       {
         l: 'Buy it',
-        dis: S.clean < p.cost,
+        dis: !sp.ok,
         f: () => {
-          S.clean -= p.cost;
+          const s2 = propSplit(id);
+          if (!s2.ok) return;
+          S.dirty -= s2.dirty;
+          S.clean -= s2.clean;
           S.props[id] = true;
           S.rep += 15;
           closeModal();

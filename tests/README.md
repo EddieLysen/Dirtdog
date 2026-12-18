@@ -22,6 +22,7 @@ Run them after every change. GitHub Actions also runs them on every pull request
 | Household and alerts | `test_household_alerts` (man/woman and husband/wife word swaps in scenes, popups, alerts and texts; every cutscene plays without an error; HUD returns after the pause menu; early banners wait for Got it; Journal Crates tab) |
 | Bot findings | `test_bot_findings` (family plans rotate with 6 or 7 outings, court reminders and unchanged penalty, "Sharpen up" names the skills at 0, slow-day labor capped at 3 a week) |
 | Balance pass | `test_balance_dec18` (Kush price and yield, first-delivery premium, Lay Low pay, casino fee on dirty money only, heat band names, first fish, Jenn's staged warnings, renamed objectives, 2am on the sleep prompt) |
+| Dirty money and Earl | `test_dirty_money_earl` (laundry bought half with dirty cash and the pinned goal counting it, casino 20% wager rule from Player 2, Gutter Glue at $75 above Kush, Rosa telling you about Earl once) |
 | Story threads | `test_story_threads` (the watcher and her case file, one family scene per chapter, contact stories and their perks) |
 | Businesses | `test_businesses` (car wash, scanner, Boardwalk stall, export contracts, family business, the city's cut) |
 | Summary and safety nets | `test_summary_safety` (payday ledger by source, court floor, crew IOUs, day labor) |
