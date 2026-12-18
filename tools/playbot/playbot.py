@@ -65,7 +65,7 @@ async def ui_pass(pg, ev, tag, shots):
     return found
 
 
-async def play(days=30, seed=None, until=None, stuck_days=10, viewport=(1280, 760), ui=False, touch=False):
+async def play(days=30, seed=None, until=None, stuck_days=10, viewport=(1280, 760), ui=False, touch=False, persona='aggressive'):
     rows, errs = [], []
     shots = os.path.join(HERE, '..', '..', 'tests', 'shots'); os.makedirs(shots, exist_ok=True)
     async with async_playwright() as p:
@@ -79,6 +79,7 @@ async def play(days=30, seed=None, until=None, stuck_days=10, viewport=(1280, 76
         await pg.evaluate("[...document.querySelectorAll('#foot button')].find(b=>/know what/i.test(b.innerText))?.click()")
         await pg.wait_for_timeout(300)
         await ev(open(os.path.join(HERE, 'playbot.js'), encoding='utf-8').read())
+        await ev(f"window.__ap.cfg=window.__ap.PERSONAS[{json.dumps(persona)}]")
         if seed is not None: await pg.evaluate(f"window.__devBridge('__dev.seed&&__dev.seed({int(seed)})')")
         same, last = 0, None
         for _ in range(days):
@@ -106,13 +107,14 @@ def main():
     ap.add_argument('--ui', action='store_true', help='scan and screenshot every main screen at each new story step')
     ap.add_argument('--phone', action='store_true', help='with --ui: 844x390 touch layout')
     ap.add_argument('--json', help='write the rows to this file')
+    ap.add_argument('--persona', choices=['conservative', 'aggressive', 'casual'], default='aggressive', help='how the bot plays')
     a = ap.parse_args()
-    rows, errs, log = asyncio.run(play(a.days, a.seed, a.until, a.stuck_days, (844, 390) if a.phone else (1280, 760), a.ui, a.phone))
-    print('day  step reached                    dirty  clean  heat  rep  sold')
+    rows, errs, log = asyncio.run(play(a.days, a.seed, a.until, a.stuck_days, (844, 390) if a.phone else (1280, 760), a.ui, a.phone, a.persona))
+    print('day  step reached                    dirty  clean    net   rev   exp  heat  rep  love sold')
     prev = None
     for r in rows:
         mark = '*' if r['step1'] != prev else ' '
-        print(f"{r['d']:>3} {mark} {str(r['step1'])[:30]:<30} {r['dirty']:>6} {r['clean']:>6} {r['heat']:>5} {r['rep']:>4} {r['sold']:>4}")
+        print(f"{r['d']:>3} {mark} {str(r['step1'])[:30]:<30} {r['dirty']:>6} {r['clean']:>6} {r.get('net',0):>6} {r.get('rev',0):>5} {r.get('exp',0):>5} {r['heat']:>5} {r['rep']:>4} {r.get('love',0):>5} {r['sold']:>4}" + (' idle' if r.get('idle') else '') + (' AWAY' if r.get('away') else '') + (' ' + ','.join(r['buys']) if r.get('buys') else ''))
         prev = r['step1']
     for r in rows:
         for scr, bad in (r.get('ui') or {}).items():
