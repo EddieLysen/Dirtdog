@@ -134,12 +134,18 @@ function crewDay() {
   const rep = [];
   for (const c of [...S.crew]) {
     const w = crewWage(c);
+    if (S.dirty + S.clean >= w) {
+      led('crew', -w);
+      c.iou = 0;
+    }
     if (S.dirty >= w) S.dirty -= w;
     else if (S.dirty + S.clean >= w) {
       S.clean -= w - S.dirty;
       S.dirty = 0;
     } else {
-      c.loyal -= 15;
+      // a crew that likes you covers for a couple of bad days before it starts to cost you
+      c.iou = (c.iou || 0) + 1;
+      c.loyal -= c.iou <= 2 ? 5 : 15;
       rep.push(`${c.name} wasn't paid`);
       continue;
     }
@@ -215,6 +221,7 @@ function crewDay() {
         }
         const kept = skim ? Math.round(cash * 0.25) : 0;
         S.dirty += cash - kept;
+        led('crew', cash - kept);
         S.stats.sold += sold;
         S.heat = clamp(S.heat + 2, 0, 100);
         c.last = `sold ${sold} for ${fmt(cash - kept)}${kept ? ' (short)' : ''}`;

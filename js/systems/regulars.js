@@ -192,6 +192,7 @@ function bulkMenu() {
         f: () => {
           removeItem(B.item, B.n);
           S.dirty += B.pay;
+          led('jobs', B.pay);
           S.stats.sold = (S.stats.sold || 0) + B.n;
           S.stats.bulk = (S.stats.bulk || 0) + 1;
           S.heat = clamp(S.heat + 6, 0, 100);

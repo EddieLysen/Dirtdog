@@ -224,3 +224,23 @@
   opacity: 1;
   text-shadow: 0 0 6px #f5b52a88;
 }
+.ledger {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 10px;
+}
+.ledger td {
+  padding: 4px 2px;
+  border-bottom: 1px dotted #c9a07066;
+}
+.ledger td:last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+.ledger tr.tot td {
+  border-top: 2px solid currentColor;
+  border-bottom: 0;
+  font-weight: 800;
+  font-size: 17px;
+  padding-top: 7px;
+}

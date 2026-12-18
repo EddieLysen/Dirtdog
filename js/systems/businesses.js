@@ -52,6 +52,7 @@ function bizDay() {
       net = Math.round(a * (1 - BIZ_WASH.fee));
     S.dirty -= a;
     S.clean += net;
+    led('biz', net - a);
     S.stats.laundered = (S.stats.laundered || 0) + a;
     out.push(`car wash cleaned ${fmt(a)} (+${fmt(net)} clean)`);
   }
@@ -70,17 +71,20 @@ function bizDay() {
       cash += Math.round(q * bizUnit(id) * priceMult() * DIST.board.buy * BIZ_STALL.cut);
     }
     S.dirty += cash;
+    led('biz', cash);
     S.stats.sold = (S.stats.sold || 0) + sold;
     out.push(`the stall sold ${sold} for ${fmt(cash)}${stallCount() ? '' : ' and is empty'}`);
   }
   if (B.fam) {
     S.clean += BIZ_FAM.pay;
+    led('biz', BIZ_FAM.pay);
     if (!flAway()) loveUp(1);
     out.push(`${B.fam} made ${fmt(BIZ_FAM.pay)} clean`);
   }
   if (bizOpen(12)) {
     const t = BIZ_TAKE * districtsOpen();
     S.dirty += t;
+    led('biz', t);
     out.push(`the city's cut came to ${fmt(t)}`);
   }
   if (bizOpen(10)) {
@@ -176,6 +180,7 @@ function bizMenu() {
       () => {
         removeItem(ex.item, ex.n);
         S.clean += ex.pay;
+        led('jobs', ex.pay);
         S.stats.sold = (S.stats.sold || 0) + ex.n;
         S.stats.exports = (S.stats.exports || 0) + 1;
         gainXP('hustle', ex.n * 4);

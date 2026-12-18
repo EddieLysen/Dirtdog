@@ -478,6 +478,7 @@ function hookTick() {
       fished: stt('fished'),
       xp: Object.values(S.xp).reduce((a, b) => a + (b || 0), 0),
       ach: Object.values(S.ach || {}).reduce((a, b) => a + b, 0),
+      led: {},
     };
   }
   const b = bigScore();
@@ -490,6 +491,20 @@ function hookTick() {
   }
   achCheck();
 }
+// The day's ledger: where money came from and went. Anything not logged shows as "everything else".
+const LED = [
+  ['sales', 'Street sales'],
+  ['jobs', 'Jobs and orders'],
+  ['biz', 'Businesses'],
+  ['crew', 'Crew'],
+  ['family', 'Family'],
+  ['rent', 'Rent'],
+  ['court', 'Court'],
+];
+function led(k, n) {
+  if (S && S.dlog && S.dlog.led && n) S.dlog.led[k] = (S.dlog.led[k] || 0) + Math.round(n);
+}
+const netWorth = () => Math.round(S.dirty + S.clean + ((S.bank && S.bank.bal) || 0));
 // payday summary after you sleep
 function paydayQueue(where) {
   if (where === 'jail' || !S.dlog) return;
@@ -504,6 +519,7 @@ function paydayQueue(where) {
     xp: Object.values(S.xp).reduce((a, c) => a + (c || 0), 0) - L.xp,
     ach: Object.values(S.ach || {}).reduce((a, c) => a + c, 0) - L.ach,
     bs: b,
+    led: { ...(L.led || {}) },
   };
   let tries = 0;
   const iv = setInterval(() => {
@@ -516,12 +532,36 @@ function paydayQueue(where) {
 function paydayModal(x) {
   const sg = (v) =>
     `<b style="color:${v >= 0 ? 'var(--green)' : 'var(--red)'}">${v >= 0 ? '+' : ''}${fmt(Math.abs(v)).replace('$', v < 0 ? '-$' : '$')}</b>`;
+  const L = x.led || {},
+    net = x.dirty + x.clean,
+    other = net - LED.reduce((a, [k]) => a + (L[k] || 0), 0);
+  const rows = LED.filter(([k]) => L[k])
+    .map(([k, n]) => `<tr><td>${n}</td><td>${sg(L[k])}</td></tr>`)
+    .join('');
+  const g = S.pin && typeof goalCur === 'function' ? goalCur() : null;
+  const ahead = [];
+  if (g)
+    ahead.push(
+      `<b>${g.name}:</b> ${goalMoney(g) >= g.cost ? '<b style="color:var(--green)">you can afford it</b>' : `${fmt(g.cost - goalMoney(g))}${g.clean ? ' clean' : ''} to go`}`,
+    );
+  if (S.case)
+    ahead.push(
+      `<b style="color:var(--red)">Court on Day ${S.case.day}</b>${S.case.day === S.day ? ' (today, 9am to 4pm)' : ''}`,
+    );
+  if (S.courtDebt > 0) ahead.push(`Court debt: ${fmt(Math.round(S.courtDebt))}`);
+  if (S.family && S.family.owed > 0) ahead.push(`Support due Day ${S.family.due}: ${fmt(S.family.owed)}`);
+  if (S.bulk) ahead.push(`Big order due ${S.bulk.due === S.day ? 'today' : 'tomorrow'}`);
+  const f = typeof festToday === 'function' && festToday();
+  if (f) ahead.push(`<b style="color:var(--amber)">Today: ${f.n}</b>`);
   openModal(
     `Payday · Day ${x.day}`,
-    `<div class="payday">
-   <div><span>Dirty cash</span>${sg(x.dirty)}</div><div><span>Clean cash</span>${sg(x.clean)}</div>
+    `<table class="ledger">${rows}<tr><td>Everything else <span class="k">(shopping, washing fees, casino, thefts)</span></td><td>${sg(other)}</td></tr>
+   <tr class="tot"><td>Net for the day</td><td>${sg(net)}</td></tr></table>
+   <div class="payday">
+   <div><span>Net worth</span><b>${fmt(netWorth())}</b></div><div><span>Dirty / clean</span><b>${sg(x.dirty)} / ${sg(x.clean)}</b></div>
    <div><span>Product sold</span><b>${x.sold}</b></div><div><span>Fish caught</span><b>${x.fished}</b></div>
    <div><span>XP earned</span><b>${x.xp}</b></div><div><span>Medals</span><b>${x.ach}</b></div></div>
+   ${ahead.length ? `<div class="lbl" style="margin-top:12px">Coming up</div><p style="margin:4px 0">${ahead.join('<br>')}</p>` : ''}
    <p class="k" style="margin-top:10px">${x.bs ? (x.bs.done ? `<b style="color:var(--green)">Big score done.</b> Streak: ${x.bs.streak} day${x.bs.streak > 1 ? 's' : ''}. Keep it going for better crates.` : `<b style="color:var(--red)">Big score missed.</b> Your streak resets.`) : ''} A new big score is waiting today.</p>`,
     [{ l: 'Rise and grind', f: closeModal }],
   );

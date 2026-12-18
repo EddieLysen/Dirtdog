@@ -193,6 +193,7 @@ const UI = (() => {
   }
 })(); // cloud settings arrive after sign-in
 function uiSave() {
+  if (GUEST) return;
   if (CLOUD) return Cloud.saveUI({ ...UI });
   try {
     localStorage.setItem('g2g_ui', JSON.stringify(UI));

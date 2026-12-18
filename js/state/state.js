@@ -108,6 +108,7 @@ function newState() {
     caseFile: 0,
     cst: { active: null, st: {} },
     bulkLast: 0,
+    laborDay: 0,
     runs: { smug: 0, heists: 0, best: 0, last: {} },
     drops: [],
     regText: {},
@@ -298,7 +299,13 @@ function fromSave(saved) {
 const CLOUD = !!(window.Cloud && Cloud.enabled);
 let cloudSave = null; // the last save text read from or written to the cloud
 let lastSaved = null; // the save text this page last loaded or wrote (see saveOnLeave in main.js)
+// True while someone plays on the hosted game without signing in: nothing is written anywhere (js/ui/guest.js).
+let GUEST = false;
 function save() {
+  if (GUEST) {
+    guestNag();
+    return Promise.resolve(false);
+  }
   const t = JSON.stringify(S);
   lastSaved = t;
   if (CLOUD) {
@@ -311,7 +318,7 @@ function save() {
   return Promise.resolve(true);
 }
 function storeBackup(t) {
-  if (!t) return Promise.resolve();
+  if (!t || GUEST) return Promise.resolve();
   if (CLOUD) {
     let d = 0;
     try {
