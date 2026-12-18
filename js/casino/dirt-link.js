@@ -181,7 +181,9 @@ const DLX = 205,
   DCW = 110,
   DCH = 88;
 const dlBet = () => DL_BETS[DL.bi],
-  dlBusy = () => !!(DL.spin || DL.hs || DL.fs > 0 || DL.wait);
+  dlBusy = () => !!(DL.spin || DL.hs || DL.fs > 0 || DL.fsReady || DL.wait),
+  // a bonus that has landed and waits for the player's tap to begin
+  dlReady = () => !!((DL.hs && !DL.hs.go) || (DL.fsReady && !DL.hs));
 function dlInit() {
   if (!S.ddl || !S.ddl.major) S.ddl = { major: DL_BASE.major, grand: DL_BASE.grand };
   if (!DL)
@@ -207,7 +209,8 @@ function dlInit() {
       fsTot: 0,
       fsWin: 0,
       fsBet: 0,
-      auto: 0,
+      auto: false,
+      fsReady: false,
       sess: 0,
       wins: [],
       last: null,
@@ -220,13 +223,25 @@ function dlInit() {
   if (DL.hs) dlHsEnd();
 }
 function dlStart() {
-  if (dlBusy() && !(DL.fs > 0 && !DL.spin && !DL.hs && !DL.wait)) return;
+  // A landed bonus waits for this tap, so the player sees it before it plays
+  if (DL.hs) {
+    if (!DL.hs.go) {
+      DL.hs.go = true;
+      dlHsSpin();
+    }
+    return;
+  }
+  if (DL.fsReady) {
+    DL.fsReady = false;
+    DL.msg = 'Free games!';
+  }
+  if (DL.spin || DL.wait) return;
   if (DL.celebrate && performance.now() - DL.celebrate.t0 < 1500) return;
   const free = DL.fs > 0;
   const bet = free ? DL.fsBet : dlBet();
   if (!free) {
     if (S.chips < bet) {
-      DL.auto = 0;
+      DL.auto = false;
       tblBar();
       return toast('Not enough chips. Buy more at the cage.', 'bad');
     }
@@ -265,20 +280,18 @@ function dlResolve() {
       DL.fsWin = 0;
       DL.fsBet = bet;
     }
-    DL.auto = 0;
+    DL.auto = false;
+    if (!free) DL.fsReady = true;
+    DL.msg += free ? ' Three bowls: +6 free games!' : ' Three bowls: 6 FREE GAMES! Space to start them.';
     toast(free ? '+6 more free games!' : 'Three bowls! 6 FREE GAMES', 'lvl');
   }
   if (e.coins >= 6) {
-    DL.hs = { cells: dlCells(g, vals), left: 3, bet, spin: null, free };
-    DL.auto = 0;
-    DL.msg = `${e.coins} paw coins! HOLD & SPIN: 3 respins, each new coin resets them.`;
+    DL.hs = { cells: dlCells(g, vals), left: 3, bet, spin: null, free, go: false };
+    DL.auto = false;
+    DL.msg = `${e.coins} paw coins! HOLD & SPIN: 3 respins, each new coin resets them. Space to start.`;
     toast('HOLD & SPIN!', 'lvl');
+    sfx('coin');
     tblBar();
-    DL.wait = true;
-    setTimeout(() => {
-      if (DL) DL.wait = false;
-      dlHsSpin();
-    }, 1400);
     return;
   }
   dlCelebrate(e.win, bet);
@@ -297,24 +310,28 @@ function dlCelebrate(win, bet, kind) {
   if (!kind) return;
   DL.celebrate = { kind, amt: win, t0: performance.now() };
   if (kind !== 'NICE WIN') {
-    DL.auto = 0;
+    DL.auto = false;
     S.stats.slotBig = (S.stats.slotBig || 0) + 1;
   }
 }
-// After a spin or a feature: finish free games, or run the next free game / auto spin
+// After a spin or a feature: finish free games, or run the next free game / auto spin.
+// Free games that just landed wait for the player's tap.
 function dlNext(win) {
+  if (DL.fsReady) {
+    if (!/Space to start/.test(DL.msg)) DL.msg += ' Space to start your free games.';
+    return tblBar();
+  }
   if (DL.fs === 0 && DL.fsTot) {
     DL.msg += ` Free games paid ${fmt(DL.fsWin)}.`;
     toast(`Free games paid ${fmt(DL.fsWin)}`, 'good');
     DL.fsTot = 0;
   }
   tblBar();
-  const go = DL.fs > 0 || DL.auto > 0;
-  if (DL.auto > 0 && DL.fs === 0) DL.auto--;
-  if (go)
+  if (DL.fs > 0 || DL.auto)
     setTimeout(
       () => {
-        if (TB && TB.kind === 'dl' && DL && !DL.spin && !DL.hs) dlStart();
+        if (TB && TB.kind === 'dl' && DL && !DL.spin && !DL.hs && !DL.fsReady && (DL.fs > 0 || DL.auto))
+          dlStart();
       },
       DL.celebrate ? 2600 : win ? 1100 : 600,
     );
@@ -390,23 +407,34 @@ function dlHsEnd() {
 function dlKey(k) {
   if (k === 'escape') {
     if (!dlBusy()) {
-      DL.auto = 0;
+      DL.auto = false;
       tblClose();
     }
     return;
   }
   if (k === ' ' || k === 'enter') {
     if (DL.auto) {
-      DL.auto = 0;
+      DL.auto = false;
       return tblBar();
     }
     return dlStart();
   }
+  if (k === 'a') return dlAuto();
   if (dlBusy()) return;
   if (k === 'arrowup' || k === '=' || k === '+') DL.bi = Math.min(DL_BETS.length - 1, DL.bi + 1);
   else if (k === 'arrowdown' || k === '-') DL.bi = Math.max(0, DL.bi - 1);
   else if (k === 'm') DL.bi = DL_BETS.length - 1;
   else return;
+  tblBar();
+}
+// Auto spin is a switch: on, it keeps spinning until you turn it off, a bonus lands, a big win
+// stops it or the chips run out.
+function dlAuto() {
+  if (DL.auto) DL.auto = false;
+  else if (!dlBusy() && S.chips >= dlBet()) {
+    DL.auto = true;
+    dlStart();
+  }
   tblBar();
 }
 function dlClick(X, Y) {
@@ -434,27 +462,20 @@ function dlBarHTML() {
       '↑',
     ) +
     btn('Max bet', setB(DL_BETS.length - 1), busy || DL.bi === DL_BETS.length - 1, false, 'M');
-  mid += DL.auto
-    ? btn(
-        `Stop auto (${DL.auto})`,
-        () => {
-          DL.auto = 0;
-          tblBar();
-        },
-        false,
-        false,
-        'Space',
-      )
-    : btn(
-        'Auto ×10',
-        () => {
-          DL.auto = 9;
-          dlStart();
-        },
-        busy || S.chips < dlBet(),
-      );
-  const lbl = DL.hs ? `Respins ${DL.hs.left}` : DL.fs ? `Free game (${DL.fs})` : `Spin ${fmt(dlBet())}`;
-  mid += btn(lbl, dlStart, busy || S.chips < dlBet(), true, 'Space');
+  mid += btn(`Auto: ${DL.auto ? 'On' : 'Off'}`, dlAuto, !DL.auto && (busy || S.chips < dlBet()), false, 'A');
+  const H = DL.hs;
+  const ready = dlReady();
+  const lbl =
+    H && !H.go
+      ? 'Start Hold & Spin'
+      : H
+        ? `Respins ${H.left}`
+        : DL.fsReady
+          ? 'Start free games'
+          : DL.fs
+            ? `Free game (${DL.fs})`
+            : `Spin ${fmt(dlBet())}`;
+  mid += btn(lbl, dlStart, !ready && (busy || S.chips < dlBet()), true, 'Space');
   const html = `<div class="tl"><div class="tt">Dirt Dog Link</div><div class="ts">${DL.msg}</div></div><div class="tm">${mid}</div>
    <div class="tr"><div class="tt">Chips ${fmt(S.chips)}</div><div class="ts">session ${DL.sess >= 0 ? '+' : ''}${fmt(DL.sess)}</div></div>
    ${
@@ -462,7 +483,7 @@ function dlBarHTML() {
        ? ''
        : `<button data-t="${
            acts.push(() => {
-             DL.auto = 0;
+             DL.auto = false;
              tblClose();
            }) - 1
          }" class="tx" title="Leave machine">✕</button>`
