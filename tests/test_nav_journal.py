@@ -55,6 +55,10 @@ async def main():
         assert await ev(f"{S}.celLog[0].seen")
         assert not await ev("document.getElementById('cel').classList.contains('show')") or await ev("document.getElementById('cel').style.visibility")=='hidden'
         await ev(f"{g}.closeModal()")
+        # the Collection badge only counts sets that are complete and unclaimed
+        assert await ev("collReady()")==0
+        c0=await ev("COLL[0].ids()"); await ev(f"COLL[0].ids().forEach(id=>{S}.seen[id]=1)")
+        assert await ev("collReady()")==1, await ev("collReady()")
         # mastery: one star per skill with a number, not a row of stars
         await ev(f"{S}.xp.grow=3000+1500*10"); await ev("journal('ach')"); await pg.wait_for_timeout(150)
         mt=await pg.inner_text('.msts'); assert 'Grower' in mt and '10' in mt, mt
