@@ -6,19 +6,20 @@ const RAR = {
   epic: { n: 'Epic', c: '#b06aff' },
   legendary: { n: 'Legendary', c: '#ffb020' },
 };
+// Loot trinkets, on a ladder: Rare is a small edge, Epic is +15% XP in one skill, Legendary changes your whole game.
 const NEWT = {
-  t_shears: { name: 'Golden Shears', rar: 'epic', d: '+10% Grower XP.', fx: { xp_grow: 0.1 } },
+  t_shears: { name: 'Golden Shears', rar: 'epic', d: '+15% Grower XP.', fx: { xp_grow: 0.15 } },
   t_clip: {
     name: 'Diamond Money Clip',
     rar: 'legendary',
-    d: 'All product sells for 5% more.',
-    fx: { price: 0.05 },
+    d: 'All product sells for 10% more.',
+    fx: { price: 0.1 },
   },
   t_brass: { name: 'Lucky Brass', rar: 'rare', d: '+5% odds in every fight.', fx: { fight: 0.05 } },
-  t_mlure: { name: "Mermaid's Lure", rar: 'epic', d: '+10% Angler XP.', fx: { xp_fish: 0.1 } },
-  t_dice: { name: 'Loaded Dice', rar: 'epic', d: '+10% Player XP.', fx: { xp_player: 0.1 } },
-  t_skel: { name: 'Skeleton Key', rar: 'epic', d: '+10% Thief XP.', fx: { xp_thief: 0.1 } },
-  t_beaker: { name: 'Cracked Beaker', rar: 'epic', d: '+10% Chemist XP.', fx: { xp_chem: 0.1 } },
+  t_mlure: { name: "Mermaid's Lure", rar: 'epic', d: '+15% Angler XP.', fx: { xp_fish: 0.15 } },
+  t_dice: { name: 'Loaded Dice', rar: 'epic', d: '+15% Player XP.', fx: { xp_player: 0.15 } },
+  t_skel: { name: 'Skeleton Key', rar: 'epic', d: '+15% Thief XP.', fx: { xp_thief: 0.15 } },
+  t_beaker: { name: 'Cracked Beaker', rar: 'epic', d: '+15% Chemist XP.', fx: { xp_chem: 0.15 } },
   t_paw: {
     name: 'Paw Print Charm',
     rar: 'rare',
@@ -28,11 +29,11 @@ const NEWT = {
   t_wings: {
     name: "Rook's Wings",
     rar: 'legendary',
-    d: '+8% fight odds and +5% sale prices.',
-    fx: { fight: 0.08, price: 0.05 },
+    d: '+12% fight odds and +8% sale prices.',
+    fx: { fight: 0.12, price: 0.08 },
   },
   t_halo: { name: 'Halo Pin', rar: 'legendary', d: 'Heat cools 50% faster.', fx: { heat: 0.5 } },
-  t_crown: { name: 'Paper Crown', rar: 'legendary', d: '+8% XP in every skill.', fx: { xp: 0.08 } },
+  t_crown: { name: 'Paper Crown', rar: 'legendary', d: '+12% XP in every skill.', fx: { xp: 0.12 } },
 };
 for (const k in NEWT) {
   TRINKETS[k] = { name: NEWT[k].name, d: NEWT[k].d, src: `${RAR[NEWT[k].rar].n} loot`, rar: NEWT[k].rar };

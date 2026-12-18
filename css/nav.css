@@ -864,6 +864,58 @@ button.pm-danger {
   width: 36px;
   height: 36px;
 }
+.crt-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+.crt-li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 26px 6px 8px;
+  border-radius: 8px;
+  background: #1e1630;
+  border-left: 4px solid var(--c);
+  color: #efe8ff;
+  position: relative;
+}
+.crt-li img.ic {
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+.crt-li b {
+  color: var(--c);
+  font: 800 13px/1.2 var(--ui);
+}
+.crt-li small {
+  display: block;
+  font: 600 11.5px/1.3 var(--ui);
+  color: #cfc6e6;
+}
+.crt-li.own::after {
+  content: '✓';
+  position: absolute;
+  right: 8px;
+  top: 6px;
+  color: #7cf0a0;
+  font-weight: 900;
+}
+.crt-perk {
+  color: #7cf0a0;
+  font-weight: 800;
+}
+.crt-li small .crt-perk {
+  font: inherit;
+  font-weight: 800;
+  color: #7cf0a0;
+}
+.rar {
+  font-size: 0.85em;
+  letter-spacing: 0.5px;
+}
 .crt-t small {
   font-size: 10px;
   font-weight: 900;

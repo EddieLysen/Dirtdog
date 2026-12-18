@@ -28,6 +28,12 @@ const CR_POOL = (() => {
   return P;
 })();
 const CR_ITEM_CHANCE = { common: 0.45, rare: 0.5, epic: 0.6, legendary: 0.7 };
+// What an item does, in a line: slot, drip and any worn perk for clothes, the effect for a trinket.
+const crFxTxt = (id, hl) => {
+  if (!WEAR[id]) return NEWT[id].d;
+  const p = wearPerkTxt(id);
+  return `${SLOT_NAMES[WEAR[id].slot]} · +${WEAR[id].style} drip${p ? ` · ${hl ? `<b class="crt-perk">${p}</b>` : p}` : ''}`;
+};
 const crRar = (id) => (WEAR[id] ? WEAR[id].crate : NEWT[id] && NEWT[id].rar);
 const crFound = (id) => !!(S.cfound && S.cfound[id]);
 const crQ = (id) => (S.cfound && S.cfound[id] ? S.cfound[id] - 1 : -1);
@@ -131,7 +137,7 @@ function crGrant(id, q) {
     r,
     id,
     name: ITEMS[id].name,
-    sub: wear ? `${SLOT_NAMES[WEAR[id].slot]} · +${WEAR[id].style} drip` : NEWT[id].d,
+    sub: crFxTxt(id, true),
   };
   if (wear) {
     res.q = q;
@@ -447,13 +453,13 @@ function crateInfo(c) {
       : `<p class="k">Bad-luck protection: an Epic or better within <b>${Math.max(1, PITY_E - S.pity.e)}</b> more crate${PITY_E - S.pity.e === 1 ? '' : 's'}, a Legendary within <b>${Math.max(1, PITY_L - S.pity.l)}</b>.</p>`;
   const lists = CR_KS.map((r, i) =>
     o[i]
-      ? `<div class="lbl" style="color:${RAR[r].c};margin-top:10px">${RAR[r].n} · ${o[i]}% <span class="k">· ${Math.round(CR_ITEM_CHANCE[r] * 100)}% of these are an item, the rest cash</span></div><div class="crt-case sm">${CR_POOL[r].map((id) => `<div class="crt-t${crFound(id) ? ' own' : ''}" style="--c:${RAR[r].c}"><img class="ic" src="${icon(id)}" alt=""><span>${ITEMS[id].name}</span></div>`).join('')}</div>`
+      ? `<div class="lbl" style="color:${RAR[r].c};margin-top:10px">${RAR[r].n} · ${o[i]}% <span class="k">· ${Math.round(CR_ITEM_CHANCE[r] * 100)}% of these are an item, the rest cash</span></div><div class="crt-list" style="--c:${RAR[r].c}">${CR_POOL[r].map((id) => `<div class="crt-li${crFound(id) ? ' own' : ''}"><img class="ic" src="${icon(id)}" alt=""><div><b>${ITEMS[id].name}</b><small>${crFxTxt(id, true)}</small></div></div>`).join('')}</div>`
       : '',
   ).join('');
   const all = cratesOpenable();
   openModal(
     `${RAR[c].n} crate`,
-    `<p>You have <b>${n}</b>.</p>${need}${pity}${lists}<p class="k">A tick marks what you already have. Duplicates turn into Scrap.</p>`,
+    `<p>You have <b>${n}</b>.</p>${need}${pity}<p class="k">The rarer the tier, the more it does: Epic clothes lift your sale prices while worn, and every Legendary piece has a perk of its own.</p>${lists}<p class="k">A tick marks what you already have. Duplicates turn into Scrap.</p>`,
     [
       { l: 'Open', dis: !crCanOpen(c), f: () => openCrate(c) },
       { l: `Open all (${all})`, dis: all < 2, f: openAllCrates },
@@ -565,7 +571,7 @@ function scrapMenu() {
     .map(([r, id]) =>
       row(
         `<span style="color:${RAR[r].c}">${ITEMS[id].name}</span>`,
-        `${RAR[r].n}${WEAR[id] ? ' · Clean condition' : ''}`,
+        `${RAR[r].n}${WEAR[id] ? ' · Clean condition' : ''} · ${crFxTxt(id)}`,
         SCRAP_BUY[r],
         () => {
           crGrant(id, 1);

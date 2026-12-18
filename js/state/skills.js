@@ -75,7 +75,7 @@ const priceMult = () => priceSoft(priceRaw());
 const priceRaw = () =>
   frenzyMult() *
   (1 + petFx('price')) *
-  (1 + trFx('price') + masteryPrice()) *
+  (1 + trFx('price') + masteryPrice() + wearFx('price')) *
   (typeof festToday === 'function' && festToday() && festToday().n === 'Boardwalk Festival' ? 1.2 : 1) *
   (hasT('t_signet') ? 1.1 : 1) *
   (1 + rankIdx() * 0.08) *
