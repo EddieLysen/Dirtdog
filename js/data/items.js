@@ -634,6 +634,13 @@ for (const k in TRINKETS)
     desc: TRINKETS[k].d + ' Equip it in your wardrobe (C).',
     p: 0,
   };
+// Nathan's drawing from the first dinner. Nothing buys it and nothing takes it; it gets framed at Hillcrest.
+ITEMS.drawing = {
+  name: "Nathan's drawing",
+  type: 'keepsake',
+  desc: 'The three of you and a dog outside the house on the hill. He added a pool. Not for sale. When you own that house, hang it over the fireplace.',
+  p: 0,
+};
 ITEMS.crate = {
   name: "Ines's crate",
   type: 'quest',

@@ -12,6 +12,7 @@ const CAT = {
   tool: ['Tool', '#7a5a3a'],
   food: ['Food', '#e0903a'],
   trinket: ['Trinket', '#a8307a'],
+  keepsake: ['Keepsake', '#c9a54a'],
   wear: ['Clothing', '#ff6fd8'],
   furn: ['Furniture', '#5a8a7a'],
   safety: ['Safety', '#2a8a7a'],

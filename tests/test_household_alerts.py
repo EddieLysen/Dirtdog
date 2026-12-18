@@ -76,6 +76,17 @@ async def main():
         await ev(f"{g}.closeModal()")
         for h,w in [(22,'10pm'),(0,'Midnight'),(1,'lose $100')]:
             await ev(f"NOTES.length=0;bedtimeWarn({h})"); assert w in await ev("NOTES.map(n=>n.msg).join('|')"), w
+        # Nathan's drawing: given at the first dinner, kept, then framed at the house on the hill
+        await ev(f"{g}.closeModal();{S}.flags.opDinner=0;{S}.flags.drawing='';openingDinner()")
+        assert await ev(f"{S}.flags.drawing")=='kept' and await ev("countItem('drawing')")==1 and await ev("ITEMS.drawing.p")==0
+        assert not await ev("drawingCanHang()")
+        await ev(f"{S}.scene='mansion'"); assert await ev("drawingCanHang()")
+        l0=await ev(f"{S}.home.love"); await ev("drawingHang()"); await pg.wait_for_timeout(300)
+        assert await ev(f"{S}.flags.drawing")=='framed' and await ev("countItem('drawing')")==0 and 'Over the fireplace' in await pg.inner_text('#modal')
+        assert await ev(f"{S}.home.love")>=min(100,l0+10)
+        await ev(f"{g}.closeModal();{S}.scene='town'")
+        # an old save that already had the first dinner is owed the drawing
+        assert await ev("fromSave({day:9,xp:{},flags:{opDinner:1}}).flags.drawing")=='owed'
         assert errs==[],errs
         print('ok'); await b.close()
 asyncio.run(main())

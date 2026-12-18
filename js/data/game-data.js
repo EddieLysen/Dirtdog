@@ -665,9 +665,9 @@ const STORY = [
         d: "Big Mo wants a word. He's outside Adel's Exchange.",
         talk: 'mo',
         lines: [
-          '"You\'re the kid from the alley. Sold out by noon, I hear."',
-          '"Small time. I started out of a shoebox myself."',
-          '"Rosa, at the end of your alley, she grew for my brother back in the day. Go learn something from her."',
+          '"You selling out of that alley on Fifth?"',
+          '"Heard you moved everything by noon. Not bad."',
+          '"Go talk to Rosa. She used to grow for my brother. Knows more than half the people in this town."',
         ],
       },
     ],
@@ -1001,7 +1001,7 @@ const STORY = [
   },
   {
     t: 'Home',
-    intro: 'The deed is in your jacket, next to a drawing with forty windows.',
+    intro: "The deed is in your jacket, next to Nathan's drawing.",
     prod: '',
     steps: [
       {
