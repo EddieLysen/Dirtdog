@@ -564,18 +564,26 @@ function petMenu(i) {
 const STRAY = { x: 7 * T + 4, y: 11 * T + 8 };
 const STRAY_P = { kind: 'dog', coat: 'Mutt', c1: '#b07a44', c2: '#e8d0a8', seed: 3 };
 const strayHere = () =>
-  !S.flags.strayDone && S.day >= 2 && hr() >= 7 && hr() < 20 && !(S.pets || []).some((p) => p.kind === 'dog');
+  !S.flags.strayDone && S.day >= 1 && hr() >= 7 && hr() < 20 && !(S.pets || []).some((p) => p.kind === 'dog');
 function strayMenu() {
-  const food = ['petfood', 'groceries'].find((id) => countItem(id) > 0) || fishIds()[0];
+  // your first days: half a gas-station sandwich in your pocket is enough
+  const scrap = S.day <= 2;
+  const food =
+    ['petfood', 'groceries'].find((id) => countItem(id) > 0) || fishIds()[0] || (scrap ? 'scrap' : null);
   openModal(
     'A stray',
     `<div class="dlg"><img class="por" alt="" src="${petPortrait(STRAY_P)}" style="image-rendering:pixelated;width:90px;height:70px;object-fit:contain"><div><p style="font-size:18px;margin:0">A scruffy dog has been hanging around your alley. Ribs showing, one ear up, tail going like crazy every time you look at it.</p><p class="k">${food ? 'You could share some food.' : "You have nothing to give it. Boone's sells pet food, or groceries and fish would do."}</p></div></div>`,
     [
       {
-        l: food ? `Share your ${ITEMS[food].name.toLowerCase()}` : 'Nothing to share',
+        l:
+          food === 'scrap'
+            ? 'Share the half sandwich in your pocket'
+            : food
+              ? `Share your ${ITEMS[food].name.toLowerCase()}`
+              : 'Nothing to share',
         dis: !food,
         f: () => {
-          removeItem(food, 1);
+          if (food !== 'scrap') removeItem(food, 1);
           S.flags.strayDone = true;
           S.pets = S.pets || [];
           const p = newPet('dog', 0);

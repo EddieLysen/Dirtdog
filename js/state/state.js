@@ -18,10 +18,20 @@ function newState() {
     rep: 0,
     inv,
     hot: 0,
-    potsOwned: 2,
+    potsOwned: 3,
     potsMax: 4,
     plants: {
-      alley: emptyInv(8),
+      // the last tenant's plant, ready to pick, in a cracked third pot (js/systems/opening.js)
+      alley: [
+        null,
+        null,
+        { strain: 'kush', days: 9, w: true, f: false, left: true },
+        null,
+        null,
+        null,
+        null,
+        null,
+      ],
       apt: emptyInv(8),
       wh: emptyInv(16),
       trap: emptyInv(6),
@@ -212,6 +222,8 @@ function fromSave(saved) {
     saved.capsV = 1;
   }
   mergeDefaults(s, saved);
+  // only brand-new games get the leftover plant and its cracked third pot
+  if (saved && saved.potsOwned == null) s.potsOwned = 2;
   if (!saved.inv) {
     // migrate v2 save
     s.inv = emptyInv(36);

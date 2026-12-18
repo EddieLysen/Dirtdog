@@ -466,6 +466,7 @@ function hookTick() {
     serviceTick();
     flTick();
     beatTick();
+    openingTick();
   }
   if (!S) return;
   if (!S.bs || S.bs.day !== S.day) {

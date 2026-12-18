@@ -368,6 +368,7 @@ function potAct(loc, i, pos, arr) {
     if (!useEnergy(3)) return;
     const n = 3 + (p.f ? 2 : 0) + yieldBonus() + (rnd() < 0.5 ? 1 : 0);
     arr[i] = null;
+    if (p.left) leftoverHarvested(arr, i);
     S.stats.harvested++;
     S.stats.harvIn[loc] = (S.stats.harvIn[loc] || 0) + 1;
     S.stats.harvBy = S.stats.harvBy || {};
@@ -925,6 +926,7 @@ function endDay(where) {
   genBoard();
   bulkDay();
   caseDay();
+  openingDay();
   bizDay();
   familyDay();
   homeDay();

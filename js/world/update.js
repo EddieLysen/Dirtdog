@@ -135,7 +135,11 @@ function update(dt) {
   // town npcs
   const h = S.min / 60,
     evening = h >= 16 || h < 3;
-  const wantBuyers = (evening ? 4 : 1) + Math.min(4, rankIdx());
+  // day one always has a couple of buyers out, so the first sale isn't a long wait
+  const wantBuyers = Math.max(
+    (evening ? 4 : 1) + Math.min(4, rankIdx()),
+    S.day === 1 && stt('sold') < 3 ? 2 : 0,
+  );
   if (npcs.filter((n) => n.type === 'buyer').length < wantBuyers && rnd() < dt * 0.5) spawnBuyer();
   const cd = curDist();
   const wantCops = Math.round(

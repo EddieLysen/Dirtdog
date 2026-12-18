@@ -417,3 +417,4 @@ document.addEventListener('visibilitychange', () => {
 });
 addEventListener('pagehide', saveOnLeave);
 requestAnimationFrame(frame);
+titleScene();
