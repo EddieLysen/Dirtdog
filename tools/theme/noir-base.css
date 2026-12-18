@@ -119,8 +119,7 @@ body.noir #help {
 body.noir [style*='color:var(--wood2)']:not(#phone *),
 body.noir [style*='color: var(--wood2)']:not(#phone *),
 body.noir .guide summary,
-body.noir #tut .tt,
-body.noir #tblbar .tt {
+body.noir #tut .tt {
   color: #fff !important;
 }
 body.noir [style*='color:var(--wood)']:not(#phone *),

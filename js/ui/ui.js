@@ -19,7 +19,7 @@ function openModal(title, html, btns = [], acts = [], sc = null) {
   // Shops and the casino get a wider box for their card grid; footer numbers continue after the cards
   const cards = $('body').querySelectorAll('.sc, .ct').length;
   $('modal').classList.toggle('shopm', !!$('body').querySelector('.sc'));
-  $('modal').classList.toggle('casm', !!$('body').querySelector('.ct'));
+  $('modal').classList.toggle('casm', !!$('body').querySelector('.ct, .cas-floor'));
   const f = $('foot');
   f.innerHTML = '';
   btns.forEach((b, i) => {

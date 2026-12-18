@@ -207,11 +207,6 @@ body.noir #tPhone.dot:not(#phone *):not(.scn, .scn *)::after {
   background: #241a3a;
   border: 2px solid #34284f;
 }
-/* from css/tables.css */
-body.noir #tblbar button.main:not(#phone *):not(.scn, .scn *) {
-  background: linear-gradient(#171026, #241a3a);
-  border-color: #34284f;
-}
 /* Hand-written neon noir rules (matte). Loaded after the generated recolor, so these win. */
 body.noir {
   --ink: #efe8ff;
@@ -333,8 +328,7 @@ body.noir #help {
 body.noir [style*='color:var(--wood2)']:not(#phone *),
 body.noir [style*='color: var(--wood2)']:not(#phone *),
 body.noir .guide summary,
-body.noir #tut .tt,
-body.noir #tblbar .tt {
+body.noir #tut .tt {
   color: #fff !important;
 }
 body.noir [style*='color:var(--wood)']:not(#phone *),
