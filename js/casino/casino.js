@@ -6,45 +6,79 @@ function wager(n) {
   S.today.wagered += n;
   gainXP('player', Math.max(1, Math.round(n / 25)));
 }
+// The casino menu is the floor seen from above: a gold-trimmed carpet with one card per table (picture,
+// short line, stakes), the cashier cage across the top with today's washing progress. Number keys 1-7
+// pick the cards in order (pressFoot counts .ct cards before the footer buttons), 8 leaves.
+function casTile(o, acts, n) {
+  acts.push(o.f || (() => {}));
+  const num = n < 9 && !TOUCH ? `<kbd class="ct-k">${n + 1}</kbd>` : '';
+  return `<button class="ct ct-${o.id}${o.wide ? ' wide' : ''}" data-a="${acts.length - 1}" ${o.dis ? 'disabled' : ''}><span class="ct-pic"><img class="ic" src="${casinoIcon(o.id)}" alt=""></span><span class="ct-t"><b>${o.name}</b><small>${o.desc}</small>${o.extra || ''}<span class="ct-f"><i class="ct-stake">${o.stake}</i>${num}</span></span></button>`;
+}
+// A thin progress bar for the cage card: what you've done today against the line you shouldn't cross
+const casMeter = (label, have, of, warn) =>
+  `<span class="ct-m${warn ? ' warn' : ''}"><span>${label}</span><span class="ct-bar"><i style="width:${of ? Math.min(100, (have / of) * 100) : 100}%"></i></span><b>${fmt(have)} / ${fmt(of)}</b></span>`;
 function casinoMenu() {
+  const play = (k) => () => {
+    closeModal();
+    tblOpen(k);
+  };
+  const need = Math.ceil(S.today.dirtyChips * washReq());
+  const games = [
+    {
+      id: 'cage',
+      wide: true,
+      name: 'Cashier cage',
+      desc: 'Buy chips with dirty cash, actually play, then cash out clean.',
+      stake: S.chips > 0 ? `${fmt(S.chips)} in chips` : 'Chips & cash out',
+      extra: `<span class="ct-ms">${casMeter('Bought in today', S.today.cageDirty, cageLimit(), S.today.cageDirty > cageLimit())}${need ? casMeter('Wagered to cash out clean', Math.min(S.today.wagered, need), need, false) : ''}</span>`,
+      f: cageMenu,
+    },
+    {
+      id: 'bj',
+      name: 'Blackjack',
+      desc: 'Two decks, up to three spots.',
+      stake: `${fmt(BJ2.min)}–${fmt(BJ2.max)}`,
+      f: play('bj'),
+    },
+    {
+      id: 'rl',
+      name: 'Roulette',
+      desc: 'American wheel in the high-limit room.',
+      stake: `Up to ${fmt(RL_MAX)}`,
+      f: play('rl'),
+    },
+    {
+      id: 'cr',
+      name: 'Crapless craps',
+      desc: 'Every number is a point. Back it with odds.',
+      stake: 'Up to $10,000',
+      f: play('cr'),
+    },
+    {
+      id: 'sl',
+      name: 'Tidewater Riches',
+      desc: '5 reels, 20 lines, free spins.',
+      stake: `Jackpot ${fmt(Math.floor(S.jp || 25000))}`,
+      f: play('sl'),
+    },
+    {
+      id: 'cs',
+      name: 'Classic slots',
+      desc: 'Three reels. Max bet triples the diamond bonus.',
+      stake: '$5 a coin',
+      f: slView,
+    },
+    { id: 'pg', name: 'Pai Gow', desc: "The table's still under a cover.", stake: 'Opening soon', dis: true },
+  ];
+  const acts = [];
+  const tiles = games.map((o, i) => casTile(o, acts, i)).join('');
   openModal(
-    'Tidewater Casino',
-    `<p>Gold carpet, no clocks, no windows. Machines chime somewhere in the dark. Nobody looks at anybody.</p>
-  <p class="k">Chips ${fmt(S.chips)} · Dirty ${fmt(S.dirty)} · Clean ${fmt(S.clean)}<br>Washing money: buy chips with dirty cash at the cage, actually play, then cash out clean.</p>`,
-    [
-      { l: 'Cashier cage', f: cageMenu },
-      {
-        l: 'Blackjack (2 decks)',
-        f: () => {
-          closeModal();
-          tblOpen('bj');
-        },
-      },
-      {
-        l: 'Roulette (high limit)',
-        f: () => {
-          closeModal();
-          tblOpen('rl');
-        },
-      },
-      {
-        l: 'Crapless craps',
-        f: () => {
-          closeModal();
-          tblOpen('cr');
-        },
-      },
-      {
-        l: 'Tidewater Riches slots',
-        f: () => {
-          closeModal();
-          tblOpen('sl');
-        },
-      },
-      { l: 'Classic slots', f: slView },
-      { l: 'Pai Gow (soon)', dis: true, f: () => {} },
-      closeBtn,
-    ],
+    CASINO,
+    `<p class="cas-say">Gold carpet, no clocks, no windows. Machines chime somewhere in the dark. Nobody looks at anybody.</p>
+  <div class="cas-wallet"><span class="chips">Chips <b>${fmt(S.chips)}</b></span><span>Dirty <b class="d">${fmt(S.dirty)}</b></span><span>Clean <b class="c">${fmt(S.clean)}</b></span></div>
+  <div class="cas-floor">${tiles}</div>`,
+    [closeBtn],
+    acts,
   );
 }
 const cageLimit = () =>
@@ -54,28 +88,38 @@ const cageLimit = () =>
   (hasT('t_chip') ? 1000 : 0) +
   (lvl('player') >= 8 ? 2000 : 0);
 const washReq = () => (lvl('player') >= 4 ? 0.2 : 0.3);
+// The cage: chips you can buy laid out as real casino chips, the same meters as the floor card, and cash out.
 function cageMenu() {
   const need = Math.ceil(S.today.dirtyChips * washReq());
+  const acts = [];
+  let n = 0;
+  const chip = (amt, money, col, dis, f) => {
+    acts.push(f);
+    const num = n < 9 && !TOUCH ? `<kbd class="ct-k">${n + 1}</kbd>` : '';
+    n++;
+    return `<button class="ct chipb" data-a="${acts.length - 1}" ${dis ? 'disabled' : ''} style="--chip:${col}"><span class="chip"><b>${amt >= 1000 ? amt / 1000 + 'K' : amt}</b></span><span class="ct-t"><b>Buy ${fmt(amt)}</b><small>${money}</small></span>${num}</button>`;
+  };
+  const chips =
+    chip(50, 'Dirty cash', '#d8303a', S.dirty < 50, () => buyChips(50)) +
+    chip(200, 'Dirty cash', '#2a7ae0', S.dirty < 200, () => buyChips(200)) +
+    chip(1000, 'Dirty cash', '#1a1626', S.dirty < 1000, () => buyChips(1000)) +
+    chip(100, 'Clean cash', '#2a8a4a', S.clean < 100, () => {
+      S.clean -= 100;
+      S.chips += 100;
+      cageMenu();
+    });
+  acts.push(cashOut);
+  const out = `<button class="ct cashout" data-a="${acts.length - 1}" ${S.chips <= 0 ? 'disabled' : ''}><span class="ct-pic"><img class="ic" src="${casinoIcon('cage')}" alt=""></span><span class="ct-t"><b>Cash out all chips</b><small>${S.chips > 0 ? `${fmt(S.chips)} comes back clean.` : 'No chips to cash out.'}</small></span>${n < 9 && !TOUCH ? `<kbd class="ct-k">${n + 1}</kbd>` : ''}</button>`;
   openModal(
     'Cashier cage',
-    `<p>Chips <b style="color:var(--amber)">${fmt(S.chips)}</b> · Dirty ${fmt(S.dirty)} · Clean ${fmt(S.clean)}</p>
-  <p class="k">Dirty cash bought in today: ${fmt(S.today.cageDirty)} of ${fmt(cageLimit())} before the cashier gets curious.<br>Wagered today: ${fmt(S.today.wagered)}. Cash out without suspicion after wagering ${fmt(need)}.</p>`,
-    [
-      { l: 'Buy $50 (dirty)', dis: S.dirty < 50, f: () => buyChips(50) },
-      { l: 'Buy $200 (dirty)', dis: S.dirty < 200, f: () => buyChips(200) },
-      { l: 'Buy $1000 (dirty)', dis: S.dirty < 1000, f: () => buyChips(1000) },
-      {
-        l: 'Buy $100 (clean)',
-        dis: S.clean < 100,
-        f: () => {
-          S.clean -= 100;
-          S.chips += 100;
-          cageMenu();
-        },
-      },
-      { l: 'Cash out all chips', dis: S.chips <= 0, f: cashOut },
-      { l: 'Back', f: casinoMenu },
-    ],
+    `<div class="cas-wallet"><span class="chips">Chips <b>${fmt(S.chips)}</b></span><span>Dirty <b class="d">${fmt(S.dirty)}</b></span><span>Clean <b class="c">${fmt(S.clean)}</b></span></div>
+  <div class="cas-floor cage">
+    <div class="cage-ms">${casMeter('Dirty cash bought in today', S.today.cageDirty, cageLimit(), S.today.cageDirty > cageLimit())}${casMeter('Wagered, to cash out clean', Math.min(S.today.wagered, need), need, false)}</div>
+    <p class="cage-note">Buy in past the limit and the cashier gets curious. Cash out before you've wagered enough and they'll remember you.</p>
+    <div class="chips-row">${chips}</div>${out}
+  </div>`,
+    [{ l: 'Back', f: casinoMenu }],
+    acts,
   );
 }
 function buyChips(n) {
