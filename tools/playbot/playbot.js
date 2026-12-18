@@ -333,10 +333,10 @@ A.expand=()=>{
     if(vis())closeModal();crewMenu();const it=[...document.querySelectorAll('#body .item')].find(e=>e.innerText.trim().startsWith(CREW_ROLES[role].name)&&e.querySelector('button'));const b=it&&[...it.querySelectorAll('button')].find(x=>/Hire/.test(x.innerText)&&!x.disabled);
     if(b){b.click();A.did.buy.push('hired '+role);L('hired a '+role);}closeModal();return !!b;};
   if(!S.crew.some(c=>c.role==='lookout'))hire('lookout');
-  else if(S.crew.filter(c=>c.role==='runner').length<2&&A.stock()>=12)hire('runner');
+  else if(S.crew.filter(c=>c.role==='runner').length<2&&A.stock()>=12&&!(A.firedDay&&S.day-A.firedDay<10))hire('runner');
   // stock the runners' chest with what the story does not need today (they sell bags, six each a day)
   for(const c of S.crew.filter(c=>c.role==='runner')){c._idle=c.last==='nothing to sell'?(c._idle||0)+(c._seen===S.day?0:1):0;c._seen=S.day;
-    if(c._idle>=2){if(vis())closeModal();crewMenu();const it=[...document.querySelectorAll('#body .item')].find(e=>e.innerText.trim().startsWith(c.name));const b=it&&[...it.querySelectorAll('button')].find(x=>/Fire/.test(x.innerText));if(b){b.click();A.dialog&&A.dialog();A.did.buy.push('fired '+c.name);L('fired idle runner '+c.name);}if(vis())closeModal();}}
+    if(c._idle>=2){if(vis())closeModal();crewMenu();const it=[...document.querySelectorAll('#body .item')].find(e=>e.innerText.trim().startsWith(c.name+' · '+CREW_ROLES.runner.name));const b=it&&[...it.querySelectorAll('button')].find(x=>/Fire/.test(x.innerText));if(b){b.click();A.dialog&&A.dialog();A.firedDay=S.day;A.did.buy.push('fired '+c.name);L('fired idle runner '+c.name);}if(vis())closeModal();}}
   const runners=S.crew.filter(c=>c.role==='runner');
   if(runners.length){const ch=S.chests[runners[0].where]||S.chests.alley;let have=ch.reduce((a,q)=>a+(q&&q.id.startsWith('bag_')?q.n:0),0);const want=runners.length*8;
     for(const q of S.inv.slice(0,invSize())){if(have>=want)break;if(!q||!q.id.startsWith('bag_'))continue;const keep=A.keep?A.keep(q.id):3;const n=Math.min(q.n-keep,want-have);if(n<=0)continue;
