@@ -22,6 +22,7 @@ node tools/sim/run.js --seeds 1-16 --persona all --days 200 -j 8 --out runs/toda
   - `key('keydown', ' ')` sends a key; `click(/regex/)` presses a menu button; `newGame()` starts a game from the title screen.
 - `play.js`: the day loop and minigame players, ported from `playbot.py` (fishing, the lab hold bar, pickpocketing, fights at The Pit, family outings). `play({days, seed, persona, minigames})`; pass `minigames` to swap in other players.
 - `run.js`: the command line, and many-run fan-out.
+- `agents/`: minigame agents with weak, median and strong skill bands (lock bar, hold bar, fishing, fights, crates). `play({minigames: minigames({skill: 'weak'})})` plays a run with them. See `agents/README.md`.
 
 ## What is faked
 
