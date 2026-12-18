@@ -162,16 +162,16 @@ function openingDinner() {
 function drawingGive() {
   if (S.flags.drawing) return;
   S.flags.drawing = 'kept';
-  giveItem('drawing', 1);
+  giveItem('nathan_drawing', 1);
   setTimeout(() => toast("Nathan's drawing is in your backpack. It is yours to keep.", 'lvl'), 2500);
 }
 const drawingCanHang = () => S.scene === 'mansion' && S.flags.drawing === 'kept';
 function drawingHang() {
   S.flags.drawing = 'framed';
   // wherever it ended up, it comes out of storage and goes on the wall
-  if (countItem('drawing')) removeItem('drawing', countItem('drawing'));
+  if (countItem('nathan_drawing')) removeItem('nathan_drawing', countItem('nathan_drawing'));
   for (const k in S.chests)
-    (S.chests[k] || []).forEach((s, i) => s && s.id === 'drawing' && (S.chests[k][i] = null));
+    (S.chests[k] || []).forEach((s, i) => s && s.id === 'nathan_drawing' && (S.chests[k][i] = null));
   loveUp(10);
   talk({
     style: 'scene',
