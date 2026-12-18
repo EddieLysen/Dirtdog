@@ -18,9 +18,10 @@ from playwright.async_api import async_playwright
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
-async def fish(pg, ev):
+async def fish(pg, ev, x=10, y=41, done="stt('fished')"):
     """Catch one fish with real casts: hold the rod at the pier, wait for a bite, keep the fish in the bar."""
-    await ev("(()=>{if(!countItem('rod')&&!S.gear.rod){pay(25);addItem('rod',1);}addItem('bait',3);S.hot=S.inv.findIndex(s=>s&&s.id==='rod');S.scene='town';S.px=10*16+8;S.py=41*16+8;})()")
+    await ev("(()=>{if(!countItem('rod')&&!S.gear.rod){pay(25);addItem('rod',1);}addItem('bait',3);S.hot=S.inv.findIndex(s=>s&&s.id==='rod');S.scene='town';S.px=%d*16+8;S.py=%d*16+8;})()" % (x, y))
+    n0 = await ev(done)
     await pg.wait_for_timeout(300)
     for _ in range(8):
         for _ in range(8):
@@ -41,8 +42,29 @@ async def fish(pg, ev):
             else: await pg.keyboard.up('Space')
             await pg.wait_for_timeout(30)
         await pg.keyboard.up('Space'); await pg.wait_for_timeout(300)
-        if await ev("stt('fished')"): return True
+        if await ev(done) != n0: return True
     return False
+
+
+async def lab(pg, ev):
+    """Cook one batch at Sly's back-room bench by really playing the hold game: hold Space while the marker
+    is left of the green zone's middle, let go when it is right of it."""
+    await ev("(()=>{closeModal();const n=npcs.find(n=>n.type==='contact'&&n.id==='sly');if(n){S.scene='town';S.px=n.x-8;S.py=n.y+4;}labMenu(true);})()")
+    await pg.wait_for_timeout(250)
+    ok = await pg.evaluate("(()=>{const b=[...document.querySelectorAll('#body button')].find(b=>!b.disabled&&b.dataset.a!==undefined);if(b){b.click();return true}return false})()")
+    if not ok:
+        await ev('closeModal()'); return False
+    held = False
+    for _ in range(400):
+        st = await pg.evaluate("(()=>{const z=document.getElementById('hgz'),m=document.getElementById('hgm');if(!z||!m)return null;return [parseFloat(z.style.left)||0,parseFloat(z.style.width)||0,parseFloat(m.style.left)||0]})()")
+        if not st: break
+        want = st[2] < st[0] + st[1] / 2
+        if want and not held: await pg.keyboard.down('Space'); held = True
+        elif not want and held: await pg.keyboard.up('Space'); held = False
+        await pg.wait_for_timeout(25)
+    if held: await pg.keyboard.up('Space')
+    await pg.wait_for_timeout(300); await ev('closeModal()')
+    return True
 
 
 SCREENS = [('hud', None), ('backpack', 'i'), ('journal', 'j'), ('wardrobe', 'c'), ('map', 'm'), ('phone', 'p')]
@@ -89,6 +111,8 @@ async def play(days=30, seed=None, until=None, stuck_days=10, viewport=(1280, 76
             if ui and (r['step1'] != r['step0'] or len(rows) == 1):
                 r['ui'] = await ui_pass(pg, ev, f"d{r['d']}", shots)
             if r['step1'] == 'Gone fishing' and not await ev("stt('fished')"): await fish(pg, ev)
+            if r['step1'] in ('The back room', 'Black Tar') and await ev("((curStep().t==='Black Tar'&&lvl('chem')>=2&&countItem('raw_pod')>=4)||countItem('raw_leaf')>=5)&&S.energy>=10"): r['lab'] = await lab(pg, ev)
+            if r['step1'] == 'Deep water': r['fish'] = await fish(pg, ev, 66, 51, "sIn('fishIn','harbor')")
             same = same + 1 if r['step1'] == last else 0
             last = r['step1']
             if same >= stuck_days: r['stuck'] = True; break
