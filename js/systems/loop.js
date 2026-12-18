@@ -83,6 +83,24 @@ function dinnerMeal() {
   return ` You brought ${MEALS[id].name.toLowerCase()} you cooked yourself. Nathan had seconds.`;
 }
 
+// ---- a slow day ----
+// Nothing ready to pick and nothing in your pockets to sell: say what else pays today.
+const slowDay = () => !!S && S.day >= 2 && productTotal() < 1 && readyPlants() < 1;
+function slowDayWays() {
+  const w = ['a job from the board by the park'];
+  if (laborOpen()) w.push(`day labor on your phone (P, then Errands): ${fmt(laborPay())} clean for 4 hours`);
+  if (hasRod()) w.push('fishing off the pier: Sterling buys the catch for clean cash');
+  else if (S.story.ch >= 1)
+    w.push('a $25 rod from Sterling at the end of the pier, then fish for clean cash');
+  return w;
+}
+// One note each slow morning (called when a day starts).
+function slowDayNote() {
+  if (!slowDay() || S.flags.slowNote === S.day) return;
+  S.flags.slowNote = S.day;
+  setTimeout(() => toast(`Nothing to pick today. Ways to earn: ${slowDayWays().join(' · ')}.`, 'good'), 4200);
+}
+
 // ---- 1. the advisor ----
 // Rough number of units you can move by hand in a day at your rank.
 const sellCapacity = () => 6 + 4 * rankIdx() + (lvl('hustle') >= 5 ? 6 : 0);
@@ -136,6 +154,11 @@ function loopAdvice() {
     return {
       t: 'Empty pots earn nothing',
       d: `${emptyPots()} of your alley pots are empty. Seeds are at Boone's.`,
+    };
+  if (slowDay())
+    return {
+      t: 'A slow day',
+      d: `Nothing to pick or sell today. Ways to earn: ${slowDayWays().join(' · ')}.`,
     };
   if (!stockEverywhere() && !readyPlants() && S.day > 3 && stt('sold') > 10)
     return {

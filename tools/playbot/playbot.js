@@ -71,6 +71,8 @@ A.morning=()=>{
   if(S.family.owed>0&&wealth()>=S.family.owed+40&&Math.random()<A.cfg.support){const n=npcs.find(n=>n.type==='contact'&&n.id==='jess');if(n)A.tp(n.x-8,n.y+4);jessMenu();const b=A.btn(/Pay \$/);if(b){b.click();L('paid support');A.did.buy.push('support');}closeModal();}
   if(stt('laundered')>=300&&S.day%2===0&&S.dirty>=600&&A.cfg.support>0){const amt=Math.min(1000,Math.floor(S.dirty/200)*100);buyChips(amt);wager(Math.ceil(amt*0.35));cashOut();closeModal();L('laundered '+amt+' (shortcut)');}
   A.tend();
+  // a slow day: nothing to pick or sell, so take the day labor shift if it is offered (not the aggressive persona)
+  if(typeof slowDay==='function'&&slowDay()&&laborOpen()&&A.cfg.support>0&&S.laborDay!==S.day&&S.energy>=30){laborMenu();const b=A.btn(/Work the shift/);if(b){b.click();A.did.labor=1;L('day labor');}closeModal();}
   // board
   if(S.active.length<2&&S.board.length){const r=A.board(S.active.some(q=>q.type==='water')?'lowheat':undefined);L('board '+r);}
 };
@@ -127,7 +129,7 @@ A.day=()=>{
   }
   rec.step1=A.step();rec.dirty=Math.round(S.dirty);rec.clean=Math.round(S.clean);rec.sold=sold;rec.heat=Math.round(S.heat);rec.rep=S.rep;rec.e=Math.round(S.energy);
   rec.net=netWorth();rec.love=Math.round(S.home.love);rec.sus=Math.round((S.fl&&S.fl.sus)||0);rec.away=flAway();rec.ch=S.story.ch+1;rec.quests=stt('quests')-rec.q0;rec.harv=A.did.harvest;rec.buys=A.did.buy;rec.dined=A.dined;
-  rec.idle=!sold&&!A.did.harvest&&!rec.quests&&rec.step1===rec.step0;
+  rec.labor=!!A.did.labor;rec.idle=!sold&&!A.did.harvest&&!rec.quests&&!A.did.labor&&rec.step1===rec.step0;
   return rec;
 };
 })();

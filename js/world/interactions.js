@@ -939,6 +939,7 @@ function endDay(where) {
   openingDay();
   promDay(S.day);
   homeRest();
+  slowDayNote();
   festNight(hadOpener, wasAtOpener);
   bizDay();
   familyDay();
