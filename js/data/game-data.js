@@ -619,7 +619,7 @@ const stt = (k) => S.stats[k] || 0,
 const STORY = [
   {
     t: 'The Gutter',
-    intro: "You're 24 and your address is a dumpster on Fifth Street.",
+    intro: "You're 25 and your address is a dumpster on Fifth Street.",
     prod: 'Alley Kush',
     steps: [
       {

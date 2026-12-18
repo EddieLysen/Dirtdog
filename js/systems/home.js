@@ -82,7 +82,7 @@ function homeLines(who) {
       ]);
     return pick([
       '"He asks at bedtime. I say working. He says, still?"',
-      '"Dinner\'s at six. It has been at six for nine years."',
+      '"Dinner\'s at six. It has been at six for six years."',
     ]);
   }
   return pick([
