@@ -59,6 +59,12 @@ async def main():
         assert await ev("collReady()")==0
         c0=await ev("COLL[0].ids()"); await ev(f"COLL[0].ids().forEach(id=>{S}.seen[id]=1)")
         assert await ev("collReady()")==1, await ev("collReady()")
+        # colour roles on the dark theme: dirty cash is gold, red is a true red, lit wanted stars are gold
+        await ev(f"AU.set.theme='noir';applyTheme();{S}.heat=40"); await pg.wait_for_timeout(700)
+        assert await ev("getComputedStyle(document.querySelector('#hud .money')).color")=='rgb(255, 199, 107)'
+        assert (await ev("getComputedStyle(document.body).getPropertyValue('--red')")).strip()=='#f15b64'
+        assert await ev("document.querySelectorAll('#hud .cdot').length")==2
+        assert await ev("(()=>{const i=document.querySelector('#hud .stars i.on');return i&&getComputedStyle(i).color})()")=='rgb(255, 199, 107)'
         # mastery: one star per skill with a number, not a row of stars
         await ev(f"{S}.xp.grow=3000+1500*10"); await ev("journal('ach')"); await pg.wait_for_timeout(150)
         mt=await pg.inner_text('.msts'); assert 'Grower' in mt and '10' in mt, mt

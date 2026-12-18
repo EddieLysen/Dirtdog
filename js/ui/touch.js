@@ -245,7 +245,7 @@ function touchTick() {
   B.toggle('t-hud', running && hudOpen);
   B.toggle('t-table', !!TB);
   if (!running) return;
-  const s = `<b style="color:var(--red)">${fmt(S.dirty)}</b><b style="color:var(--green)">${fmt(S.clean)}</b><span>${clockStr()}</span><span>Energy ${Math.round(S.energy)}</span><span>Heat ${Math.round(S.heat)}</span><span class="more">▾</span>`;
+  const s = `<b style="color:var(--dirty)">${fmt(S.dirty)}</b><b style="color:var(--green)">${fmt(S.clean)}</b><span>${clockStr()}</span><span>Energy ${Math.round(S.energy)}</span><span>Heat ${Math.round(S.heat)}</span><span class="more">▾</span>`;
   const strip = $('tStrip');
   if (strip.dataset.t !== s) {
     strip.dataset.t = s;
