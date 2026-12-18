@@ -44,21 +44,7 @@
   display: block;
 }
 
-#pk {
-  position: fixed;
-  inset: 0;
-  background: rgba(5, 3, 10, 0.92);
-  display: none;
-  align-items: center;
-  justify-content: center;
-  z-index: 80;
-}
-#pkc {
-  height: min(80vh, 600px);
-  image-rendering: pixelated;
-  display: block;
-  background: #05040c;
-}
+/* touch button row for fights (.pob in js/systems/punchout.js) */
 .pkb {
   display: flex;
   gap: 6px;

@@ -81,7 +81,7 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | `case`, `record`, `courtDebt` | object, number | Open court case, criminal record, unpaid court costs. |
 | `regs` | object | Regular buyers by id (`<district>_<n>`): `{name, dist, look, deals, burned, gone, met, last}`. |
 | `fl` | object | Family life: Jenn's suspicion `sus` (0-100), `knows`, `away` (day they return from her mom's), `left`, the queued moment `pend`, `seen` counts per moment, choice `flags`, `lies`, `nightsOut`. |
-| `pack` | object or null | Today's stash packing: `{day, cap, lines}`. `cap` bags are hidden from a cop search until the day ends. |
+| `pack` | object or null | Unused. Left over from the removed stash-packing game; old saves may still carry it. |
 | `drops`, `regText` | array, object | Crew drops out overnight (`{name, bags, day}`), and the day each regular was last texted to meet. |
 | `runs` | object | The Tunnels: `smug` runs delivered, `heists` pulled, `best` heist cut, `last` day each route or target was last done. A save made mid-run loads in town (`scene` `run` is never kept). |
 | `keys`, `scrap`, `pity`, `cfound`, `csets` | number, number, object, object, object | Crates: keys for street crates, Scrap from duplicates, bad-luck counters `{e, l}`, best condition found per crate item (`id: quality + 1`), and which rarity sets have paid out. `crates` also has a `street` count. |
