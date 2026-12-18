@@ -20,8 +20,10 @@ node tools/sim/run.js --seeds 1-16 --persona all --days 200 -j 8 --out runs/toda
   - `advance(sec)` steps the game's `update()` by `sec` of game time (a game minute is 0.35 s, a day about 504 s) with nothing drawn.
   - `realtime(ms, onFrame)` runs the browser loop (frames, timers) on the fake clock in 16 ms frames, for minigames; `onFrame` returning true stops early.
   - `key('keydown', ' ')` sends a key; `click(/regex/)` presses a menu button; `newGame()` starts a game from the title screen.
+- `api.js`: actions and observations for bots. `attachApi(sim)` gives `choice()` (the open menu's buttons and cards, captured from `openModal`/`phoneApp`, so no DOM scraping), `choose(i | /regex/)`, `walkTime(x, y)` and `goto(x, y)`: the player walks a tile path while the game runs, so travel costs game time and meets cops and muggers on the way. `stats` counts walks, walking time and trips with no path (those teleport).
 - `play.js`: the day loop and minigame players, ported from `playbot.py` (fishing, the lab hold bar, pickpocketing, fights at The Pit, family outings). `play({days, seed, persona, minigames})`; pass `minigames` to swap in other players.
 - `run.js`: the command line, and many-run fan-out.
+- `selftest.js`: quick checks of the harness and the action API (run by the test).
 
 ## What is faked
 
@@ -34,6 +36,6 @@ node tools/sim/run.js --seeds 1-16 --persona all --days 200 -j 8 --out runs/toda
 
 ## Limits
 
-The bot's own shortcuts and gaps are the same as in `tools/playbot/README.md` (it teleports, launders through a shortcut, and needs a handler per story step). Fixing those is the next stage of the plan: an action API, minigame agents with skill levels, story-step goals and a planner. Treat a STUCK as the bot's until a person checks the step by hand.
+The bot walks everywhere here (its `A.tp` calls go through `goto`); `--teleport` restores the browser bot's jumps for comparison. Expect slower progress per game day than the browser bot: in early runs it spent about 7 to 12 game hours a day walking, because it visits buyers all over town. Its other shortcuts and gaps are as in `tools/playbot/README.md` (it launders through a shortcut and needs a handler per story step). Each day row has `walkMin` (game minutes walked so far) and `noPath`. Fixing those is the next stage of the plan: an action API, minigame agents with skill levels, story-step goals and a planner. Treat a STUCK as the bot's until a person checks the step by hand.
 
 `tests/test_sim_harness.py` plays 6 days twice and checks for page errors, story progress and the same run hash.

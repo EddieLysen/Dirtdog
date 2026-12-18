@@ -6,6 +6,7 @@
 const path = require('path');
 const fs = require('fs');
 const { boot, ROOT } = require('./harness');
+const { attachApi } = require('./api');
 
 const BOT = path.join(ROOT, 'tools', 'playbot', 'playbot.js');
 const T = 16; // tile size in pixels, as in the game
@@ -226,7 +227,8 @@ const MINIGAMES = { fish, holdGame, lab, outing, pickPocket, pit, bout };
 /**
  * Play a run. Returns { rows, errors, log, state? }.
  * @param {object} o  days, seed, until, stuckDays, persona, scenario, load (state JSON text), save (bool),
- *                    minigames (overrides), onDay(row) callback
+ *                    minigames (overrides), onDay(row) callback, teleport (bool: skip walking, like the
+ *                    browser bot; by default the bot walks to every place it goes and the time counts)
  */
 async function play(o = {}) {
   const days = o.days ?? 30,
@@ -242,6 +244,17 @@ async function play(o = {}) {
     // the browser bot advances time with update(0.5) in a loop; route that through the harness so the
     // fake clock (timers, performance.now) keeps pace with the game
     sim.w.__ap.tick = (sec) => sim.advance(sec);
+    const api = attachApi(sim);
+    // The browser bot teleports (A.tp). Here it walks the tile path instead, so travel costs game time
+    // and passes cops and muggers on the way. --teleport keeps the old behaviour for comparison.
+    if (!o.teleport) {
+      const tp = sim.w.__ap.tp;
+      sim.w.__ap.tp = (x, y) => {
+        if (ev("S.scene!=='town'||modalOpen")) return tp(x, y);
+        api.goto(x, y);
+        ev("S.scene='town'");
+      };
+    }
     if (o.scenario) {
       ev(`__dev.load(${JSON.stringify(o.scenario)})`);
       sim.realtime(400);
@@ -272,6 +285,8 @@ async function play(o = {}) {
       }
       r = JSON.parse(JSON.stringify(r)); // out of the page's realm
       r.errors = sim.errors.length;
+      r.walkMin = Math.round(api.stats.walkedSec / 0.35); // game minutes spent walking so far
+      r.noPath = api.stats.noPath;
       rows.push(r);
       if (r.step1 === 'Gone fishing' && !ev("stt('fished')")) mg.fish(sim);
       r.lab = [];
