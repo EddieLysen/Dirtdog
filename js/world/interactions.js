@@ -366,7 +366,7 @@ function potAct(loc, i, pos, arr) {
   const st = STRAINS[p.strain];
   if (p.days >= growDays(p.strain)) {
     if (!useEnergy(3)) return;
-    const n = 3 + (p.f ? 2 : 0) + yieldBonus() + (rnd() < 0.5 ? 1 : 0);
+    const n = 3 + (p.f ? 2 : 0) + yieldBonus() + (rnd() < 0.5 ? 1 : 0) + (rnd() < petFx('yield') ? 1 : 0);
     arr[i] = null;
     if (p.left) leftoverHarvested(arr, i);
     S.stats.harvested++;

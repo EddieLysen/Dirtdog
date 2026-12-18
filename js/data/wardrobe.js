@@ -210,6 +210,7 @@ const HAIR_COLORS = [
   '#3a8ac0',
 ];
 const drip = () =>
+  petFx('drip') +
   Object.values(S.wear).reduce((a, k) => a + (k && WEAR[k] ? WEAR[k].style + crateQDrip(k) : 0), 0) +
   (hasT('t_locket') ? 3 : 0) +
   (hasT('t_style') ? 6 : 0) +

@@ -47,6 +47,64 @@ const PET_TYPES = {
     ],
   },
 };
+// Every breed has a small trait of its own, on top of what its kind of animal does.
+// k: what it touches; v: how much; out: only while it's walking with you (dogs).
+const PET_TRAIT = {
+  Mutt: { n: 'Street smart', d: '+4% sale prices while it walks with you', k: 'price', v: 0.04, out: true },
+  Shepherd: {
+    n: 'On guard',
+    d: 'cops get suspicious 15% slower while it walks with you',
+    k: 'sus',
+    v: 0.15,
+    out: true,
+  },
+  Husky: {
+    n: 'Tireless',
+    d: 'running costs 30% less energy while it walks with you',
+    k: 'run',
+    v: 0.3,
+    out: true,
+  },
+  Pit: {
+    n: 'Backup',
+    d: 'your punches hit 10% harder while it walks with you',
+    k: 'fight',
+    v: 0.1,
+    out: true,
+  },
+  Corgi: { n: 'Crowd favorite', d: '+1 family bond every day', k: 'bond', v: 1 },
+  'Black lab': { n: 'Retriever', d: 'fish sell for 8% more', k: 'fish', v: 0.08 },
+  'Orange tabby': { n: 'Lucky', d: '+8% Player XP', k: 'xp_player', v: 0.08 },
+  Tuxedo: { n: 'Classy', d: '+2 drip', k: 'drip', v: 2 },
+  Grey: { n: 'Mouser', d: 'bugs show up 30% less', k: 'pests', v: 0.3 },
+  Calico: { n: 'Light sleeper', d: 'heat cools 2 more every night', k: 'cool', v: 2 },
+  Snow: { n: 'Green paws', d: '+8% Grower XP', k: 'xp_grow', v: 0.08 },
+  Cocoa: { n: 'Garden helper', d: '12% chance of an extra bag at harvest', k: 'yield', v: 0.12 },
+  Spotted: { n: 'Quick feet', d: '+8% Thief XP', k: 'xp_thief', v: 0.08 },
+  Green: { n: 'Gossip', d: '+8% Hustler XP', k: 'xp_hustle', v: 0.08 },
+  Blue: { n: 'Sea legs', d: '+8% Angler XP', k: 'xp_fish', v: 0.08 },
+  Scarlet: { n: "Chemist's canary", d: '+8% Chemist XP', k: 'xp_chem', v: 0.08 },
+};
+const petTrait = (p) => PET_TRAIT[p.coat] || null;
+// Best friends (bond 80+) give half again as much.
+const petBest = (p) => p.bond >= 80;
+// Total of one kind of trait across your happy pets.
+function petFx(k) {
+  if (!S || !S.pets || !S.pets.length) return 0;
+  let v = 0;
+  S.pets.forEach((p, i) => {
+    const t = petTrait(p);
+    if (!t || t.k !== k || !petHappy(p) || (t.out && S.petOut !== i)) return;
+    v += t.v * (petBest(p) ? 1.5 : 1);
+  });
+  return v;
+}
+const petTraitLine = (p) => {
+  const t = petTrait(p);
+  return t
+    ? `<b>${t.n}:</b> ${t.d}${p.bond != null && petBest(p) ? ' <b style="color:var(--amber)">Best friends: half again as strong.</b>' : ''}`
+    : '';
+};
 const PET_NAMES = [
   'Biscuit',
   'Tank',
@@ -556,7 +614,7 @@ function petMenu(i) {
     `${p.name}`,
     `<div class="dlg"><img class="por" alt="" src="${petPortrait(p)}" style="image-rendering:pixelated;width:90px;height:70px;object-fit:contain"><div><p style="font-size:18px;margin:0">${p.word && p.kind === 'parrot' ? p.name + ' squawks: ' + p.word : status}</p>
     <div class="lbl" style="margin-top:8px">Bond</div>${bar(p.bond, 'linear-gradient(#ffb0c8,#e05a8a)')}
-    <p class="k">${p.coat} ${t.name.toLowerCase()} · ${t.perk}${petHappy(p) ? ' <b style="color:var(--green)">Active.</b>' : ' <b style="color:var(--red)">Needs feeding and a bond of 30 to work.</b>'}<br>Feed it every day. A happy pet raises your family bond every day; a hungry one makes the kids sad.</p></div></div>`,
+    <p class="k">${p.coat} ${t.name.toLowerCase()} · ${t.perk}<br>${petTraitLine(p)}<br>${petHappy(p) ? ' <b style="color:var(--green)">Active.</b>' : ' <b style="color:var(--red)">Needs feeding and a bond of 30 to work.</b>'}<br>Feed it every day. A happy pet raises your family bond every day; a hungry one makes the kids sad.</p></div></div>`,
     btns,
   );
 }
@@ -645,7 +703,7 @@ function pawsApp() {
           toast(`${p.name} is waiting for you at home.`, 'good');
         });
       });
-      return `<div class="item"><img class="ic" alt="" src="${petPortrait(pp)}" style="width:54px;height:42px;image-rendering:pixelated"><div><b>${a.n}</b> <span class="k">· ${pp.coat} ${t.name.toLowerCase()}</span><br><span class="k">${t.perk}</span></div><button class="mini" data-a="${acts.length - 1}" ${full || S.dirty + S.clean < t.price ? 'disabled' : ''}>Adopt ${fmt(t.price)}</button></div>`;
+      return `<div class="item"><img class="ic" alt="" src="${petPortrait(pp)}" style="width:54px;height:42px;image-rendering:pixelated"><div><b>${a.n}</b> <span class="k">· ${pp.coat} ${t.name.toLowerCase()}</span><br><span class="k">${t.perk}<br>${petTraitLine(pp)}</span></div><button class="mini" data-a="${acts.length - 1}" ${full || S.dirty + S.clean < t.price ? 'disabled' : ''}>Adopt ${fmt(t.price)}</button></div>`;
     })
     .join('');
   openModal(
@@ -674,6 +732,8 @@ function petNight() {
     }
   }
   if (happy) loveUp(Math.min(3, happy));
+  if (petFx('bond')) loveUp(Math.round(petFx('bond')));
+  if (petFx('cool')) S.heat = clamp(S.heat - Math.round(petFx('cool')), 0, 100);
   if (hungry.length) {
     for (const p of hungry) p.fed = S.day;
     loveUp(-2);

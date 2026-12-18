@@ -8,7 +8,7 @@ ITEMS.spray = {
 };
 function pestNight() {
   if (lvl('grow') >= 10) return;
-  const base = 0.05 * (lvl('grow') >= 3 ? 0.5 : 1);
+  const base = 0.05 * (lvl('grow') >= 3 ? 0.5 : 1) * (1 - petFx('pests'));
   const killed = [];
   for (const loc in S.plants)
     S.plants[loc].forEach((p, i, arr) => {

@@ -590,6 +590,7 @@ function sellFish(who) {
     idx.reduce((a, i) => a + ITEMS[S.inv[i].id].p * S.inv[i].n * fishMult(S.inv[i].id), 0) *
       (hasT('t_trophy') ? 1.25 : 1) *
       (lvl('fish') >= 8 ? 1.2 : 1) *
+      (1 + petFx('fish')) *
       (hasT('t_hat') ? 1.15 : 1) *
       (festToday() && festToday().n === 'Harvest Fair' ? 1.25 : 1),
   );
