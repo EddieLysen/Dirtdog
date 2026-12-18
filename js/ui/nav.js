@@ -10,7 +10,7 @@ const NAV_WORDS = [
     () => ({ x: BOARD.x * T + 11, y: BOARD.y * T + 12, place: 'Quest board' }),
   ],
   [
-    /your alley|alley stash|your pots|your shelter/i,
+    /your alley|alley stash|your pots|your shelter|your dumpster/i,
     () => ({ x: HOME.shelter.x * T + 18, y: HOME.shelter.y * T + 22, place: 'Your alley' }),
   ],
   [/\bteal\b|teal's/i, () => navBuilding('tavern')],

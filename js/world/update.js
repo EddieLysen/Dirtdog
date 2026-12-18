@@ -310,7 +310,7 @@ function bedtimeWarn(h) {
     if (!modalOpen && !quiet)
       return openModal(
         'It is getting late',
-        `<p>The day ends at <b>2am</b>. Be in bed before then: your shelter in the alley, or any place you own.</p>
+        `<p>The day ends at <b>2am</b>. Be in bed before then: your dumpster in the alley, or any place you own.</p>
          <p><b>If you are still on the street at 2am you pass out.</b> Someone goes through your pockets and takes a quarter of your dirty cash (right now that would be ${lose}), and you wake up with half your energy.</p>
          <p class="k">Sleeping in a bed refills your energy, grows your plants and starts the next day. You will get a reminder at 10pm, midnight and 1am.</p>`,
         [{ l: 'Got it', f: closeModal }],
