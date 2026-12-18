@@ -89,7 +89,10 @@ function stepSpans(run) {
         done: true,
       });
   if (cur && run.how === 'ending') cur.done = true;
-  return out.sort((a, b) => a.ch - b.ch || a.first - b.first);
+  out.sort((a, b) => a.ch - b.ch || a.first - b.first);
+  // a run from a scenario may begin partway into its first step, so that span doesn't count as a time
+  if (run.start && run.start !== 'fresh' && out.length) out[0].partial = true;
+  return out;
 }
 
 function chapterDays(run) {
@@ -138,8 +141,12 @@ function aggregate(runs) {
     const row = { ch, by: {} };
     for (const p of personas) {
       const cs = runs.filter((r) => r.persona === p).flatMap((r) => r.chapters.filter((c) => c.ch === ch));
-      const done = cs.filter((c) => c.done);
-      row.by[p] = { reached: cs.length, done: done.length, q: q3(done.map((c) => c.days)) };
+      const done = cs.filter((c) => c.done && !c.partial);
+      row.by[p] = {
+        reached: cs.length,
+        done: cs.filter((c) => c.done).length,
+        q: q3(done.map((c) => c.days)),
+      };
     }
     return row;
   });
@@ -405,7 +412,7 @@ ${A.gates
 ${A.stalls.length ? `<table><tr><th>Step</th><th>Runs</th><th>Which</th></tr>${A.stalls.map((s) => `<tr><td>${esc(s.at)}</td><td>${s.n}</td><td class="k">${s.runs.slice(0, 6).map(esc).join(', ')}${s.runs.length > 6 ? ' …' : ''}</td></tr>`).join('')}</table>` : '<p>No stalls.</p>'}
 
 <h2>Days per chapter</h2>
-<p class="k">Median (p10–p90) over runs that finished the chapter, with how many finished out of how many reached it.</p>
+<p class="k">Median (p10–p90) over runs that played the whole chapter, with how many finished it out of how many reached it. A scenario start's first chapter is partial, so it counts as reached but not in the days.</p>
 <table>${head('Chapter')}
 ${A.chapters
   .map(
