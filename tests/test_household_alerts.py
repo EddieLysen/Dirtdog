@@ -78,15 +78,18 @@ async def main():
             await ev(f"NOTES.length=0;bedtimeWarn({h})"); assert w in await ev("NOTES.map(n=>n.msg).join('|')"), w
         # Nathan's drawing: given at the first dinner, kept, then framed at the house on the hill
         await ev(f"{g}.closeModal();{S}.flags.opDinner=0;{S}.flags.drawing='';openingDinner()")
-        assert await ev(f"{S}.flags.drawing")=='kept' and await ev("countItem('drawing')")==1 and await ev("ITEMS.drawing.p")==0
+        assert await ev(f"{S}.flags.drawing")=='kept' and await ev("countItem('nathan_drawing')")==1 and await ev("ITEMS.nathan_drawing.p")==0 and await ev("ITEMS.drawing.type")=='trinket'
         assert not await ev("drawingCanHang()")
         await ev(f"{S}.scene='mansion'"); assert await ev("drawingCanHang()")
         l0=await ev(f"{S}.home.love"); await ev("drawingHang()"); await pg.wait_for_timeout(300)
-        assert await ev(f"{S}.flags.drawing")=='framed' and await ev("countItem('drawing')")==0 and 'Over the fireplace' in await pg.inner_text('#modal')
+        assert await ev(f"{S}.flags.drawing")=='framed' and await ev("countItem('nathan_drawing')")==0 and 'Over the fireplace' in await pg.inner_text('#modal')
         assert await ev(f"{S}.home.love")>=min(100,l0+10)
         await ev(f"{g}.closeModal();{S}.scene='town'")
         # an old save that already had the first dinner is owed the drawing
         assert await ev("fromSave({day:9,xp:{},flags:{opDinner:1}}).flags.drawing")=='owed'
+        # a staging save where Nathan's drawing had Mia's id: his comes back under its own id, hers is kept only if she gave one
+        r=await ev("(()=>{const s=fromSave({day:9,xp:{},flags:{opDinner:1,drawing:'kept'},family:{drawing:false},inv:[{id:'drawing',n:2}]});return [s.flags.drawing,s.inv.filter(x=>x&&x.id==='drawing').length]})()"); assert r==['owed',0], r
+        r=await ev("(()=>{const s=fromSave({day:9,xp:{},flags:{opDinner:1,drawing:'kept'},family:{drawing:true},inv:[{id:'drawing',n:2}]});return [s.flags.drawing,s.inv.find(x=>x&&x.id==='drawing').n]})()"); assert r==['owed',1], r
         assert errs==[],errs
         print('ok'); await b.close()
 asyncio.run(main())
