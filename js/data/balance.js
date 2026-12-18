@@ -11,6 +11,10 @@ const BAL = {
   deliveryMult: 1.2,
   // Lay low pays little: its real reward is the cooler heat.
   layLow: { cash: 25, rep: 3 },
+  // The lab board job: cash per batch (grows with the story like other jobs) and bonus Chemist XP.
+  labJob: { cash: 60, xp: 20 },
+  // Suspicion at home for a night you missed dinner (before you live in the house). Was 3.
+  missedDinner: 2,
   // The casino keeps this share of dirty money you turn into clean through chips. Chips bought with clean
   // cash are never charged.
   casinoFee: 0.12,

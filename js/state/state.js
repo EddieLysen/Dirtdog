@@ -123,6 +123,7 @@ function newState() {
     cst: { active: null, st: {} },
     bulkLast: 0,
     laborDay: 0,
+    laborWk: { wk: 0, n: 0 },
     repCap: null,
     jobLog: [],
     popSeen: 0,

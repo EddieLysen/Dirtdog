@@ -34,7 +34,7 @@ async def main():
         await ev(f"{g}.flNight('home')"); assert await ev(f"{S}.fl.pend")==None and await ev(f"{S}.home.love")<l1
         # suspicion grows from missed dinners, heat and arrests; nights away only count once home has a bed for you
         await ev(f"{S}.fl.sus=0;{S}.heat=80"); await ev(f"{g}.flNight('motel')")
-        s1=await ev(f"{S}.fl.sus"); assert s1==7 and await ev(f"{S}.fl.nightsOut")==0,s1
+        s1=await ev(f"{S}.fl.sus"); assert s1==6 and await ev(f"{S}.fl.nightsOut")==0,s1
         await ev(f"{S}.fl.sus=0;{S}.heat=0;{S}.flags.movedIn=true;{g}.flNight('motel');{g}.flNight('motel')")
         assert await ev(f"{S}.fl.nightsOut")==2 and await ev(f"{S}.fl.sus")==11
         await ev(f"{S}.flags.movedIn=false;{S}.fl.nightsOut=0;{S}.fl.sus=7")
