@@ -35,16 +35,18 @@ async def main():
         d2=await ev("STORY.flatMap(c=>c.steps).find(s=>s.t==='Sharpen up').d"); assert d2=='Reach level 5 in any skill.', d2
         # day labor: three slow-day shifts a week, a fresh three the next week, and always open when nearly broke
         await ev(f"{S}.clean=2000;{S}.dirty=0;{S}.story.ch=0;{S}.laborWk={{wk:Math.floor(({S}.day-1)/7),n:0}}")
-        # make it a real slow day: day 2 or later, no product anywhere and nothing ready to pick
-        await ev(f"{S}.day=Math.max({S}.day,3);{S}.inv=window.__g.S.inv.map(q=>q&&/^(bag_|hd_)/.test(q.id)?null:q);for(const k in {S}.plants){S}.plants[k]=({S}.plants[k]||[]).map(()=>null);{S}.laborWk={{wk:Math.floor(({S}.day-1)/7),n:0}}")
-        assert await ev('slowDay()'), 'test setup: should be a slow day'
+        # make it a real slow day: day 2 or later, no product on you and nothing ready to pick (cleared again before
+        # each check, because opening rewards can still be arriving)
+        slow=f"(()=>{{const S=window.__g.S;S.day=Math.max(S.day,3);S.inv=S.inv.map(q=>q&&PRODUCT_IDS.includes(q.id)?null:q);for(const k in S.plants)S.plants[k]=(S.plants[k]||[]).map(()=>null);return slowDay()}})()"
+        assert await ev(slow), 'test setup: should be a slow day'
+        await ev(f"{S}.laborWk={{wk:Math.floor(({S}.day-1)/7),n:0}}")
         for i in range(3):
-            assert await ev("laborOpen()"), i
+            assert await ev(slow) and await ev("laborOpen()"), i
             await ev(f"{S}.laborDay=0;{S}.energy=100;{S}.min=Math.floor({S}.min/1440)*1440+9*60;laborMenu()")
             assert f'{i} of 3' in await pg.inner_text('#modal')
             await ev("[...document.querySelectorAll('#foot button')].find(b=>/Work the shift/.test(b.innerText)).click()")
-        assert await ev(f"{S}.laborWk.n")==3 and not await ev("laborOpen()")
-        await ev(f"{S}.day+=7"); assert await ev("laborOpen()") and await ev(f"{S}.laborWk.n")==0
+        assert await ev(slow) and await ev(f"{S}.laborWk.n")==3 and not await ev("laborOpen()")
+        await ev(f"{S}.day+=7"); assert await ev(slow) and await ev("laborOpen()") and await ev(f"{S}.laborWk.n")==0
         await ev(f"{S}.laborWk.n=3;{S}.clean=100;{S}.dirty=0"); assert await ev("laborOpen()"), 'nearly broke always opens it'
         await ev(f"{S}.laborDay=0;{S}.energy=100;laborMenu()"); await ev("[...document.querySelectorAll('#foot button')].find(b=>/Work the shift/.test(b.innerText)).click()")
         assert await ev(f"{S}.laborWk.n")==3, 'a broke shift does not use up a slow-day shift'
