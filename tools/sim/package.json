@@ -1,0 +1,15 @@
+{
+  "name": "dirtdogs-sim",
+  "private": true,
+  "description": "Headless playtest harness: runs the real game in Node under jsdom. See README.md.",
+  "scripts": {
+    "play": "node run.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@sinonjs/fake-timers": "^15.5.0",
+    "jsdom": "^31.3.0"
+  }
+}
