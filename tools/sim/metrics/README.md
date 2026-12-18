@@ -34,9 +34,12 @@ node tools/sim/report/build.js sim-out/baseline --start fresh
 ```
 
 `--starts` takes `fresh` (a new game) or any `__dev` scenario name, so later chapters get measured
-even when an early step stalls. The policy is `tools/playbot/playbot.js`, unchanged. Minigames are
-played by `tools/sim/agents/index.js` when it exists (`handle(h, {pause, step, rec})`, true when it
-played one); without it, steps that need fishing, the lab bench, Rook's run or the Pit stall.
+even when an early step stalls; a scenario run's first step and chapter are partial and don't count as
+times. Each game is `tools/sim/play.js` (the playtest bot's day loop), unchanged: the runner only wraps
+the harness's `boot()` to put the recorder in just before day 1. Minigames are played by
+`tools/sim/agents` at `--skill weak|median|strong` (default median) when that folder exists; `--agents
+off` uses `play.js`'s own players instead. A run stops at an ending, after `--days`, or after `--stall`
+days (default 30) on one step.
 
 ## The report
 

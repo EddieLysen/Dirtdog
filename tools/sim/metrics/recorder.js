@@ -79,7 +79,9 @@ function attach(h, opts = {}) {
     // finish the run: how = 'ending' | 'stall' | 'days' | 'error'
     close: (how, extra = {}) => {
       if (ended) return ended;
-      drain();
+      try {
+        drain();
+      } catch (e) {} // the game may be closed already; every day was drained as it ended
       ended = Object.assign(
         {},
         tag,

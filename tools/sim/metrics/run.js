@@ -1,20 +1,20 @@
 'use strict';
 // Baseline runner: plays many headless games with the metrics recorder attached and writes one folder
-// per run under --out. The policy is today's tools/playbot/playbot.js day loop, unchanged. Minigames
-// are played by tools/sim/agents if that folder exists (handle(h, ctx) -> true when it played one);
-// without it, a minigame step simply stalls and the stall is recorded, which is data too.
+// per run under --out. Each game is tools/sim/play.js (the playtest bot's day loop on the harness), and
+// its minigames are played by tools/sim/agents at --skill when that folder exists, otherwise by
+// play.js's own players. Nothing in the game or the bot is changed.
 //
 //   node tools/sim/metrics/run.js --seeds 1-10 --personas aggressive,conservative,casual \
-//        --starts fresh,flats,harbor --days 120 --jobs 3 --out sim-out/baseline
+//        --starts fresh,flats,harbor --days 150 --jobs 3 --out sim-out/baseline
+//   --skill weak|median|strong   minigame agents' skill (default median); --agents off uses play.js's players
 //
-// Then: node tools/sim/report/build.js sim-out/baseline
+// Then: node tools/sim/report/build.js sim-out/baseline --start fresh
 const path = require('path');
 const fs = require('fs');
 const { fork } = require('child_process');
 const { attach } = require('./recorder');
 
-const ROOT = path.resolve(__dirname, '../../..');
-const PLAYBOT = path.join(ROOT, 'tools/playbot/playbot.js');
+const SIM = path.resolve(__dirname, '..');
 
 function args(argv) {
   const o = {
@@ -25,6 +25,7 @@ function args(argv) {
     jobs: 1,
     out: 'sim-out/baseline',
     stall: 30,
+    skill: 'median',
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -45,84 +46,85 @@ const range = (s) =>
     });
 
 function agentsModule() {
-  const p = path.join(__dirname, '..', 'agents', 'index.js');
+  const p = path.join(SIM, 'agents', 'index.js');
   if (!fs.existsSync(p)) return null;
   try {
     return require(p);
   } catch (e) {
-    console.error('agents failed to load, running without them:', e.message);
+    console.error('agents failed to load, using play.js minigame players:', e.message);
     return null;
   }
 }
 
-// The game loads js/dev/dev.js through a <script> tag it adds itself, which a headless harness may not
-// run. Load it directly if __dev is missing (no panel: nothing to show).
-function ensureDev(h) {
-  if (h.ev('!!window.__dev')) return;
-  h.ev('window.__devNoPanel=true;window.__devBridge=window.__devBridge||((s)=>(0,eval)(s))');
-  h.ev(fs.readFileSync(path.join(ROOT, 'js/dev/dev.js'), 'utf8'));
-}
-
-async function newGame(h, start) {
-  ensureDev(h);
-  h.newGame();
-  if (start && start !== 'fresh') {
-    const ok = h.ev(`window.__dev&&__dev.load(${JSON.stringify(start)})`);
-    if (ok === false) throw new Error('unknown scenario ' + start);
-    h.ev('closeModal&&closeModal()');
-  }
+// play() boots its own game, so catch the booted game by wrapping the harness's boot() before play.js
+// takes its copy. That is where the recorder goes in, before the first day is played.
+function hookBoot(onBoot) {
+  const H = require(path.join(SIM, 'harness.js'));
+  const boot = H.boot;
+  H.boot = async (o) => {
+    const sim = await boot(o);
+    onBoot(sim);
+    return sim;
+  };
+  return require(path.join(SIM, 'play.js'));
 }
 
 // one game, start to finish
-async function runOne({ seed, persona, start, days, out, stall }) {
-  const { boot } = require(path.join(ROOT, 'tools/sim/harness.js'));
+async function runOne({ seed, persona, start, days, out, stall, skill, noAgents }) {
   const id = `${start}-${persona}-s${seed}`;
   const dir = path.join(out, id);
-  const h = await boot({ seed, query: 'dev=1', scripts: [PLAYBOT] });
-  let rec = null;
+  const agents = noAgents ? null : agentsModule();
+  let sim = null,
+    rec = null,
+    dumped = false;
+  const { play } = hookBoot((s) => {
+    sim = s;
+    if (agents && agents.realFights) agents.realFights(s);
+    // The recorder goes in just before the first day is played: after the new game, the bot and any
+    // scenario load, so its day rows and possessions start from the state the run really starts in.
+    const ev = s.ev;
+    s.ev = (src) => {
+      if (!rec && src === 'window.__ap.day()') {
+        rec = attach(s, { dir, stallDays: Number(stall), meta });
+        rec.act('start ' + start);
+      }
+      return ev(src);
+    };
+  });
+  const meta = { id, seed, persona, start, skill, policy: 'play.js', agents: !!agents };
   try {
-    await newGame(h, start);
-    h.ev(`window.__ap.cfg=window.__ap.PERSONAS[${JSON.stringify(persona)}]`);
-    const agents = agentsModule();
-    rec = attach(h, {
-      dir,
-      stallDays: Number(stall),
-      meta: { id, seed, persona, start, policy: 'playbot.js', agents: !!agents },
+    const res = await play({
+      days,
+      seed,
+      persona,
+      scenario: start === 'fresh' ? undefined : start,
+      stuckDays: Number(stall),
+      minigames: agents && agents.minigames ? agents.minigames({ skill, seed }) : undefined,
+      onDay: (r) => {
+        rec.act(`day ${r.d}: ${r.step0} -> ${r.step1}${r.pause ? ' (pause ' + r.pause + ')' : ''}`);
+        for (const l of sim.ev('window.__ap.log.splice(0)').slice()) rec.act(l);
+        rec.drain();
+        if (!dumped && rec.stalled()) {
+          dumped = true;
+          rec.stall(`no story progress for ${rec.stuckFor()} days`);
+        }
+      },
     });
-    const d0 = h.ev('S.day');
-    let resume = false;
-    while (h.ev('S.day') - d0 < days) {
-      const r = JSON.parse(h.ev(`JSON.stringify(window.__ap.day(${resume ? 1 : ''}))`));
-      resume = false;
-      rec.act(`day ${r.d}: ${r.step0} -> ${r.step1}${r.pause ? ' (pause ' + r.pause + ')' : ''}`);
-      if (r.pause) {
-        const played =
-          agents && agents.handle ? await agents.handle(h, { pause: r.pause, step: r.step1, rec }) : false;
-        rec.act(played ? 'played ' + r.pause : 'no agent for ' + r.pause);
-        resume = true;
-        continue;
-      }
-      if (agents && agents.handle) await agents.handle(h, { step: r.step1, rec });
-      for (const l of JSON.parse(h.ev('JSON.stringify(window.__ap.log.splice(0))'))) rec.act(l);
-      rec.drain();
-      if (r.ending || h.ev('!!(S.flags&&S.flags.ending)')) return await rec.close('ending');
-      if (rec.stalled()) {
-        rec.stall(`no story progress for ${rec.stuckFor()} days`);
-        return await rec.close('stall');
-      }
-    }
-    return await rec.close('days');
+    if (!rec) throw new Error('no day was played');
+    const last = res.rows[res.rows.length - 1] || {};
+    const how = last.ending ? 'ending' : dumped || last.stuck ? 'stall' : 'days';
+    return await rec.close(how, { pageErrors: res.errors.length });
   } catch (e) {
     if (rec) {
-      rec.stall('error: ' + e.message);
+      try {
+        rec.stall('error: ' + e.message);
+      } catch (e2) {}
       return await rec.close('error', { error: String(e.stack || e).slice(0, 2000) });
     }
     fs.mkdirSync(dir, { recursive: true });
-    const r = { id, seed, persona, start, how: 'error', error: String(e.stack || e).slice(0, 2000) };
+    const r = Object.assign({}, meta, { how: 'error', error: String(e.stack || e).slice(0, 2000) });
     fs.writeFileSync(path.join(dir, 'run.json'), JSON.stringify(r, null, 1));
     return r;
-  } finally {
-    h.close();
   }
 }
 
@@ -139,7 +141,16 @@ async function main() {
   for (const start of String(o.starts).split(','))
     for (const persona of String(o.personas).split(','))
       for (const seed of range(o.seeds))
-        plan.push({ seed, persona, start, days: Number(o.days), out, stall: o.stall });
+        plan.push({
+          seed,
+          persona,
+          start,
+          days: Number(o.days),
+          out,
+          stall: o.stall,
+          skill: o.skill,
+          noAgents: o.agents === 'off',
+        });
   console.log(`${plan.length} runs, ${o.jobs} at a time -> ${out}`);
   const t0 = Date.now();
   let next = 0,
@@ -167,4 +178,4 @@ async function main() {
 }
 
 if (require.main === module) main();
-module.exports = { runOne, newGame };
+module.exports = { runOne };
