@@ -14,7 +14,7 @@ const { fork } = require('child_process');
 const { attach } = require('./recorder');
 
 const ROOT = path.resolve(__dirname, '../../..');
-const PLAYBOT = 'tools/playbot/playbot.js';
+const PLAYBOT = path.join(ROOT, 'tools/playbot/playbot.js');
 
 function args(argv) {
   const o = {
@@ -65,14 +65,10 @@ function ensureDev(h) {
 
 async function newGame(h, start) {
   ensureDev(h);
-  h.ev("document.getElementById('btnNew').click()");
-  h.clock.tick(500);
-  h.ev("[...document.querySelectorAll('#foot button')].find(b=>/know what/i.test(b.textContent))?.click()");
-  h.clock.tick(500);
+  h.newGame();
   if (start && start !== 'fresh') {
     const ok = h.ev(`window.__dev&&__dev.load(${JSON.stringify(start)})`);
     if (ok === false) throw new Error('unknown scenario ' + start);
-    h.clock.tick(500);
     h.ev('closeModal&&closeModal()');
   }
 }
@@ -82,7 +78,7 @@ async function runOne({ seed, persona, start, days, out, stall }) {
   const { boot } = require(path.join(ROOT, 'tools/sim/harness.js'));
   const id = `${start}-${persona}-s${seed}`;
   const dir = path.join(out, id);
-  const h = await boot({ seed, query: '?dev=1', scripts: [PLAYBOT] });
+  const h = await boot({ seed, query: 'dev=1', scripts: [PLAYBOT] });
   let rec = null;
   try {
     await newGame(h, start);
