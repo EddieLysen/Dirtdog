@@ -25,14 +25,47 @@ A.step=()=>{ const s=curStep(); return s?s.t:null; };
 A.dialog=()=>{let n=0;while(vis()&&n++<12){const b=btn(/Got it|Next|Continue|OK|Close|Leave|Done|Back/i);if(!b){break;}b.click();}if(vis())closeModal();};
 A.tp=(x,y)=>{S.scene='town';S.px=x;S.py=y;};
 A.talk=(id)=>{const n=npcs.find(n=>n.type==='contact'&&n.id===id);if(!n)return 'no npc';A.tp(n.x-8,n.y+4);if(vis())closeModal();interact();const t=document.getElementById('modal').innerText.slice(0,60);A.dialog();return t;};
+// How many plants of each special crop the current step needs growing (the rest of the pots earn money).
+A.needs=()=>{const st=A.step(),n={};const chem=lvl('chem');
+  if(st==='Snow Leaf')n.coca=1;
+  if(st==='The back room'&&A.total('raw_leaf')<5)n.coca=2;
+  if(st==='Red Poppy')n.poppy=2;
+  if(st==='Black Tar'){if(A.total('raw_pod')<4)n.poppy=2;if(chem<2&&A.total('raw_leaf')<5)n.coca=2;}
+  if(st==='Blue Glass'&&chem<3&&A.total('raw_leaf')<5)n.coca=2;
+  if(st==='Pink Lace'&&A.total('raw_pod')<2)n.poppy=1;
+  if(st==='Velvet Violet'||st==='High society')n.violet=6;
+  if(st==='The whole menu'){for(const k of ['kush','glue','violet'])if(!sIn('soldBy',k))n[k]=1;if(!sIn('soldBy','hd_tar')&&A.total('raw_pod')<4)n.poppy=2;if(!sIn('soldBy','hd_pink')&&A.total('raw_pod')<2)n.poppy=1;}
+  if(st==='Sticky fingers'||st==='Glue moves')n.glue=3;
+  // Chemist levels gate Black Tar (2), Blue Glass (3) and Pink Lace (4): about 25 XP a batch, so grow leaves to cook
+  const target={'Black Tar':2,'Blue Glass':3,'Pink Lace':4}[st]||0;
+  if(chem<target)n.coca=Math.max(n.coca||0,6);
+  else if(typeof unl==='function'&&unl('white')&&st!=='Snow Leaf')n.coca=Math.max(n.coca||0,3);   // White Line is good money too
+  return n;};
+// what you own of something, stashes included, and a way to bring it back to the backpack
+A.total=(id)=>countItem(id)+Object.values(S.chests||{}).reduce((a,c)=>a+(c||[]).reduce((x,q)=>x+(q&&q.id===id?q.n:0),0),0);
+A.fetch=(id)=>{for(const k in S.chests)(S.chests[k]||[]).forEach((q,i)=>{if(q&&q.id===id&&A.room()){const left=addItem(id,q.n);if(left>0)q.n=left;else S.chests[k][i]=null;}});return countItem(id);};
+A.growing=(k)=>S.plants.alley.concat(S.plants.lot||[],S.plants.clear||[]).filter(p=>p&&p.strain===k).length;
+A.nextCrop=()=>{const n=A.needs(),poor=S.dirty+S.clean<300&&A.growing('glue')+A.growing('kush')+A.growing('violet')<2;if(!poor)for(const k in n)if(strainOK(k)&&A.growing(k)<n[k])return k;
+  return ['violet','glue','kush'].find(k=>strainOK(k));};
+// keep one backpack slot free: move the biggest stack of something you are not about to use to the alley stash
+A.room=()=>{const N=invSize();if(S.inv.slice(0,N).some(s=>!s))return true;const keep=/^(can|seed_|bag_|hd_|groceries|crate|spray|narcan|labkit)/;const i=S.inv.slice(0,N).findIndex(s=>s&&!keep.test(s.id));if(i<0)return false;const it=S.inv[i];S.inv[i]=null;addItem(it.id,it.n,S.chests.alley,36);return true;};
+A.wantLab=()=>{const st=A.step(),chem=lvl('chem'),has=(id,n)=>A.total(id)>=n&&A.fetch(id)>=n;if(S.energy<12)return null;
+  if(st==='The back room')return has('raw_leaf',5)?'white':null;
+  if(st==='Black Tar')return chem>=2&&has('raw_pod',4)?'tar':has('raw_leaf',5)?'white':null;
+  if(st==='Blue Glass')return chem>=3&&has('labkit',1)?'blue':has('raw_pod',4)&&chem>=2?'tar':has('raw_leaf',5)?'white':null;
+  if(st==='Pink Lace')return chem>=4&&has('raw_pod',2)&&has('labkit',1)?'pink':chem>=3&&has('labkit',1)?'blue':null;
+  // otherwise turn what is on hand into product to sell
+  return has('raw_leaf',5)?'white':chem>=2&&has('raw_pod',4)?'tar':null;};
+A.labIndex=(k)=>hardOpen().indexOf(k);
 A.tend=()=>{
   const lazy=A.lazyDay===S.day;
   const beds=[[HOME.pots,S.plants.alley,S.potsOwned]];
   if(S.visited.flats)beds.push([LOT_POTS,S.plants.lot,LOT_POTS.length]);
+  if(S.unlock.canyon)beds.push([CLEAR_POTS,S.plants.clear,CLEAR_POTS.length]);
   for(const [pots,arr,n] of beds) pots.forEach(([tx,ty],k)=>{ if(k>=n)return; const p=arr[k]; A.tp(tx*T+8,ty*T+20);
     const hold=id=>{const i=slot(id);if(i>=0)S.hot=i;return i>=0};
-    if(!p){const sd=['seed_poppy','seed_coca','seed_violet','seed_glue','seed_kush'].find(s=>slot(s)>=0&&strainOK(s.slice(5)));if(sd){hold(sd);interact();A.did.plant++;}}
-    else if(p.pest){hold('spray');interact();}
+    if(!p){const k=A.nextCrop();if(k){if(countItem('seed_'+k)<1){const c=Math.round(STRAINS[k].seed*seedMult());if(S.dirty+S.clean>=c+20)A.buy('seed_'+k,c);}if(hold('seed_'+k)){interact();A.did.plant++;}}}
+    else if(p.pest){if(countItem('spray')<1&&S.dirty+S.clean>=ITEMS.spray.p+10)A.buy('spray',ITEMS.spray.p);if(hold('spray'))interact();}
     else if(p.days>=growDays(p.strain)){interact();A.did.harvest++;}
     else if(!p.w&&!lazy){if(hold('can'))interact();}
   });
@@ -42,10 +75,11 @@ A.sell=(max=6,want)=>{let n=0;if(S.heat>=A.cfg.heatStop)return 0;if(Math.random(
   if(npcs.some(c=>c.type==='cop'&&Math.hypot(c.x-b.x,c.y-b.y)<T*7))continue;
   A.tp(b.x-8,b.y+2);buyerMenu(b);const s=btn(/Sell 3/)||btn(/Sell 1/);if(s){s.click();n++;}else closeModal();if(n>=max)break;}return n;};
 A.spot=()=>{const st=A.step();const at=id=>{const n=npcs.find(n=>n.type==='contact'&&n.id===id);return n?[n.x-24,n.y+20]:null};
-  if(st==='Corner of the Flats'||st==='Rough trade')return at('dre');
+  if(st==='Corner of the Flats'||st==='Rough trade'||st==='Vacant lot')return at('dre');
+  if(st==='High society')return gateOpen('hill')?at('vic'):null;
   return null;};
 A.board=(type)=>{A.tp(BOARD.x*T+8,(BOARD.y+1)*T+4);interact();let idx=S.board.findIndex(q=>!type||q.type===type);if(!type&&A.cfg.jobs){for(const t of A.cfg.jobs){const i=S.board.findIndex(q=>q.type===t);if(i>=0){idx=i;break;}}}const el=document.querySelectorAll('.qnote')[idx];if(el&&!el.disabled){el.click();return S.board[idx]?S.board[idx].title:'?';}closeModal();return 'none';};
-A.buy=(id,c)=>{ if(!pay(c))return false; addItem(id,1); return true;};
+A.buy=(id,c)=>{ if(!A.room())return false; if(S.dirty+S.clean<c)return false; if(addItem(id,1)>0)return false; pay(c); return true;};
 })();
 (()=>{
 const A=window.__ap;
@@ -57,19 +91,12 @@ A.morning=()=>{
   A.did={plant:0,harvest:0,buy:[]};
   A.lazyDay=Math.random()<A.cfg.skipWater?S.day:0;
   A.dined=false;
-  // keep seeds stocked for all pots; pick best unlocked strain affordable
-  const empty=S.plants.alley.slice(0,S.potsOwned).filter(p=>!p).length+(S.visited.flats?LOT_POTS.filter((_,k)=>!S.plants.lot[k]).length:0);
-  const ks=SKEYS.filter(k=>strainOK(k)&&!STRAINS[k].hard);
-  let best=ks.includes('glue')&&(st==='Sticky fingers'||S.stats.soldBy&&0||true)?'glue':'kush';
-  if(!ks.includes('glue'))best='kush';
-  let have=SKEYS.reduce((a,k)=>a+countItem('seed_'+k),0), need=empty-have;
-  const c=Math.round(STRAINS[best].seed*seedMult());
-  while(need>0&&wealth()>=c+30){pay(c);addItem('seed_'+best,1);need--;L('seed '+best+' $'+c);}
   if(S.potsOwned<S.potsMax&&wealth()>=(A.cfg.buyFast?120:250)&&st!=='Tools of the trade'){pay(50);S.potsOwned++;L('pot');A.did.buy.push('pot');}
-  if(countItem('groceries')<2&&wealth()>=60){pay(8);addItem('groceries',2);}
+  if(countItem('groceries')<2&&wealth()>=60)A.buy('groceries',4);
   // child support: pay Jess in person, through the game's own menu, if this persona does
-  if(S.family.owed>0&&wealth()>=S.family.owed+40&&Math.random()<A.cfg.support){const n=npcs.find(n=>n.type==='contact'&&n.id==='jess');if(n)A.tp(n.x-8,n.y+4);jessMenu();const b=A.btn(/Pay \$/);if(b){b.click();L('paid support');A.did.buy.push('support');}closeModal();}
+  if(S.family.owed>0&&wealth()>=S.family.owed+250&&Math.random()<A.cfg.support){const n=npcs.find(n=>n.type==='contact'&&n.id==='jess');if(n)A.tp(n.x-8,n.y+4);jessMenu();const b=A.btn(/Pay \$/);if(b){b.click();L('paid support');A.did.buy.push('support');}closeModal();}
   if(stt('laundered')>=300&&S.day%2===0&&S.dirty>=600&&A.cfg.support>0){const amt=Math.min(1000,Math.floor(S.dirty/200)*100);buyChips(amt);wager(Math.ceil(amt*0.35));cashOut();closeModal();L('laundered '+amt+' (shortcut)');}
+  for(const id of ['hd_pink','hd_blue','hd_tar','hd_white','bag_violet','bag_glue','bag_kush'])if(A.total(id)>countItem(id))A.fetch(id);
   A.tend();
   // a slow day: nothing to pick or sell, so take the day labor shift if it is offered (not the aggressive persona)
   if(typeof slowDay==='function'&&slowDay()&&laborOpen()&&A.cfg.support>0&&S.laborDay!==S.day&&S.energy>=30){laborMenu();const b=A.btn(/Work the shift/);if(b){b.click();A.did.labor=1;L('day labor');}closeModal();}
@@ -78,20 +105,33 @@ A.morning=()=>{
 };
 A.hooks=()=>{
   const st=A.step(); let r;
-  if(st==='Big Mo')r=A.talk('mo');
+  if(st==='Vacant lot'&&!S.visited.flats){A.tp(LOT_POTS[0][0]*T+8,LOT_POTS[0][1]*T+20);A.tick(2);r='walked into the Flats: '+!!S.visited.flats;}
+  else if(st==='Big Mo')r=A.talk('mo');
   else if(st==="Mo's connect")r=A.talk('mo');
   else if(st==="Rosa's lesson")r=A.talk('rosa');
   else if(st==='Meet Dre'||st==='Dock pass')r=A.talk('dre');
   else if(st==='Meet the Fence'||st==='Word from Sly')r=A.talk('sly');
-  else if((st==='Snow Leaf'||st==='The back room')&&countItem('raw_leaf')<5&&countItem('seed_coca')+S.plants.lot.concat(S.plants.alley).filter(p=>p&&p.strain==='coca').length<3&&wealth()>=STRAINS.coca.seed+30){pay(Math.round(STRAINS.coca.seed*seedMult()));addItem('seed_coca',1);r='bought Snow Leaf seed';}
-  else if(st==='Be ready'&&countItem('narcan')<1&&wealth()>=ITEMS.narcan.p+20){pay(ITEMS.narcan.p);addItem('narcan',1);r='bought narcan';}
+  else if(st==='Be ready'&&countItem('narcan')<1&&wealth()>=ITEMS.narcan.p+20){r=A.buy('narcan',ITEMS.narcan.p)?'bought narcan':'no room for narcan';}
   else if(st==='Port authority'||st==='The trail')r=A.talk('ines');
   else if(st==='Night shipment'){
-    if(S.flags.crateReady&&!S.flags.crate&&!S.flags.crateDone){A.tp(101*T+8,43*T+2);interact();A.dialog();r='picked up the crate: '+(countItem('crate')>0);}
+    if(S.flags.crateReady&&!S.flags.crate&&!S.flags.crateDone){A.room();A.tp(101*T+8,42*T+12);interact();A.dialog();r='picked up the crate: '+(countItem('crate')>0);}
     else if(S.flags.crate&&countItem('crate')>0)r=A.talk('sly');}
-  else if((st==='Red Poppy'||st==='Black Tar')&&countItem('raw_pod')<4&&countItem('seed_poppy')+S.plants.lot.concat(S.plants.alley).filter(p=>p&&p.strain==='poppy').length<4&&wealth()>=STRAINS.poppy.seed+60){pay(Math.round(STRAINS.poppy.seed*seedMult()));addItem('seed_poppy',1);r='bought Red Poppy seed';}
-  else if(st==='Black Tar'&&lvl('chem')<2&&countItem('raw_leaf')<5&&countItem('seed_coca')+S.plants.lot.concat(S.plants.alley).filter(p=>p&&p.strain==='coca').length<3&&wealth()>=STRAINS.coca.seed+60){pay(Math.round(STRAINS.coca.seed*seedMult()));addItem('seed_coca',1);r='bought Snow Leaf seed (practice for Chemist 2)';}
+  else if((st==='Blue Glass'||st==='Pink Lace')&&countItem('labkit')<1&&wealth()>=260){r=A.buy('labkit',200)?'bought a lab kit':'no room for a lab kit';}
   else if(st==='The ranger'||st==='An invitation')r=A.talk('cole');
+  else if(st==='Dress the part'){
+    // buy the best-looking piece you can afford for each slot until the gate lets you in (6 drip)
+    if(drip()<6){for(const slot of ['top','pants','shoes','hat','acc']){if(drip()>=6)break;const cur=S.wear[slot]&&WEAR[S.wear[slot]]?WEAR[S.wear[slot]].style:0;
+      const opt=Object.keys(WEAR).filter(k=>WEAR[k].slot===slot&&!WEAR[k].crate&&WEAR[k].style>cur&&WEAR[k].p>0&&WEAR[k].p<=wealth()-200).sort((a,b)=>WEAR[b].style/WEAR[b].p-WEAR[a].style/WEAR[a].p)[0];
+      if(opt&&pay(WEAR[opt].p)){S.wear[slot]=opt;A.did.buy.push(WEAR[opt].name);r='bought '+WEAR[opt].name+', drip '+drip();}}}
+    else if(gateOpen('hill')){const d=DISTRICTS.find(d=>d.id==='hill');A.tp((d.x+d.w/2)*T,(d.y+d.h/2)*T);A.tick(2);r='through the gate: '+!!S.visited.hill;}}
+  else if(st==='Victoria'||st==='Something stronger')r=A.talk('vic');
+  else if(st==='Kingpin'&&!S.props.mansion&&S.clean>=PROPS.mansion.cost){S.clean-=PROPS.mansion.cost;S.props.mansion=true;A.did.buy.push('Hillcrest Mansion');r='bought the mansion';}
+  else if(st==='Tell Jenn'||st==='The talk'){S.scene=homeScene();familyMenu('jenn');r='talked to Jenn';A.dialog();S.scene='town';}
+  else if(st==='Moving day'||st==='The championship'){S.scene=homeScene();familyMenu('nathan');r='talked to Nathan';A.dialog();S.scene='town';}
+  else if(st==='Meet Teal'||st==="Somebody's asking"||st==='Word on the boardwalk'||st==='Follow the money'||st==='The invitation')r=A.talk('teal');
+  else if(st==='Find the leak')r=A.talk('dutch');
+  else if(st==='Wings')r=A.talk('rook');
+  else if(st==='A front'&&!S.props.laundry&&S.clean>=PROPS.laundry.cost){S.clean-=PROPS.laundry.cost;S.props.laundry=true;A.did.buy.push("Jeret's Laundry");r='bought the laundry';}
   else if(st==='Tools of the trade'&&wealth()>=180){pay(180);S.gear.shoes=1;r='bought shoes';A.did.buy.push('running shoes');}
   else if(st==='Off the street'&&S.clean>=400&&!S.room){S.clean-=400;S.room=true;r='motel';A.did.buy.push('motel room');}
   else if(st==='Wash it'&&S.dirty>=300){const d0=S.dirty;buyChips(300);wager(100);S.chips+=0;cashOut();closeModal();r='laundered 300 (shortcut), clean now '+S.clean;}

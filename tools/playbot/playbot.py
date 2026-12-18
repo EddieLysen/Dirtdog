@@ -46,16 +46,18 @@ async def fish(pg, ev, x=10, y=41, done="stt('fished')"):
     return False
 
 
-async def lab(pg, ev):
+async def lab(pg, ev, key):
     """Cook one batch at Sly's back-room bench by really playing the hold game: hold Space while the marker
     is left of the green zone's middle, let go when it is right of it."""
     await ev("(()=>{closeModal();const n=npcs.find(n=>n.type==='contact'&&n.id==='sly');if(n){S.scene='town';S.px=n.x-8;S.py=n.y+4;}labMenu(true);})()")
     await pg.wait_for_timeout(250)
-    ok = await pg.evaluate("(()=>{const b=[...document.querySelectorAll('#body button')].find(b=>!b.disabled&&b.dataset.a!==undefined);if(b){b.click();return true}return false})()")
+    idx = await ev(f"window.__ap.labIndex({json.dumps(key)})")
+    ok = await pg.evaluate("(i)=>{const b=document.querySelector('#body button[data-a=\"'+i+'\"]');if(b&&!b.disabled){b.click();return true}return false}", idx)
     if not ok:
         await ev('closeModal()'); return False
     held = False
-    for _ in range(400):
+    # the game runs on real frames, so on a busy machine 7 game seconds can take far longer: wait it out
+    for _ in range(4000):
         st = await pg.evaluate("(()=>{const z=document.getElementById('hgz'),m=document.getElementById('hgm');if(!z||!m)return null;return [parseFloat(z.style.left)||0,parseFloat(z.style.width)||0,parseFloat(m.style.left)||0]})()")
         if not st: break
         want = st[2] < st[0] + st[1] / 2
@@ -63,6 +65,21 @@ async def lab(pg, ev):
         elif not want and held: await pg.keyboard.up('Space'); held = False
         await pg.wait_for_timeout(25)
     if held: await pg.keyboard.up('Space')
+    await pg.wait_for_timeout(300); await ev('closeModal()')
+    return True
+
+
+async def pick_pocket(pg, ev):
+    """Pick one pocket for real: start the game's own pickpocket on a nearby passer-by, then click the lock
+    bar each time the marker is inside the zone (checked every frame in the page)."""
+    ok = await ev("(()=>{closeModal();const n=npcs.find(n=>n.type==='civ'&&!n.done&&MARKS[n.mark||'local'].lv<=lvl('thief'));if(!n)return false;S.scene='town';S.px=n.x-8;S.py=n.y+2;pickpocket(n);return !!document.getElementById('lk')})()")
+    if not ok: return False
+    await pg.evaluate("""() => new Promise((res) => { let n = 0, cool = 0; (function f() {
+        const z = document.getElementById('lkz'), m = document.getElementById('lkm'), lk = document.getElementById('lk');
+        if (!z || !m || !lk || n++ > 3000) return res();
+        const a = parseFloat(z.style.left), w = parseFloat(z.style.width), x = parseFloat(m.style.left);
+        if (cool > 0) cool--; else if (x > a + w * 0.3 && x < a + w * 0.7) { (lk.onpointerdown || lk.onclick || (() => {}))({ preventDefault() {} }); cool = 12; }
+        requestAnimationFrame(f); })(); })""")
     await pg.wait_for_timeout(300); await ev('closeModal()')
     return True
 
@@ -87,7 +104,7 @@ async def ui_pass(pg, ev, tag, shots):
     return found
 
 
-async def play(days=30, seed=None, until=None, stuck_days=10, viewport=(1280, 760), ui=False, touch=False, persona='aggressive'):
+async def play(days=30, seed=None, until=None, stuck_days=10, viewport=(1280, 760), ui=False, touch=False, persona='aggressive', load=None, save=None):
     rows, errs = [], []
     shots = os.path.join(HERE, '..', '..', 'tests', 'shots'); os.makedirs(shots, exist_ok=True)
     async with async_playwright() as p:
@@ -101,6 +118,9 @@ async def play(days=30, seed=None, until=None, stuck_days=10, viewport=(1280, 76
         await pg.evaluate("[...document.querySelectorAll('#foot button')].find(b=>/know what/i.test(b.innerText))?.click()")
         await pg.wait_for_timeout(300)
         await ev(open(os.path.join(HERE, 'playbot.js'), encoding='utf-8').read())
+        if load:
+            # development aid: continue from a state an earlier run saved (not a natural playthrough)
+            await pg.evaluate('(j)=>window.__dev.importState(j)', open(load, encoding='utf-8').read()); await pg.wait_for_timeout(400)
         await ev(f"window.__ap.cfg=window.__ap.PERSONAS[{json.dumps(persona)}]")
         if seed is not None: await pg.evaluate(f"window.__devBridge('__dev.seed&&__dev.seed({int(seed)})')")
         same, last = 0, None
@@ -111,13 +131,29 @@ async def play(days=30, seed=None, until=None, stuck_days=10, viewport=(1280, 76
             if ui and (r['step1'] != r['step0'] or len(rows) == 1):
                 r['ui'] = await ui_pass(pg, ev, f"d{r['d']}", shots)
             if r['step1'] == 'Gone fishing' and not await ev("stt('fished')"): await fish(pg, ev)
-            if r['step1'] in ('The back room', 'Black Tar') and await ev("((curStep().t==='Black Tar'&&lvl('chem')>=2&&countItem('raw_pod')>=4)||countItem('raw_leaf')>=5)&&S.energy>=10"): r['lab'] = await lab(pg, ev)
+            r['lab'] = []
+            for _ in range(3):   # up to three batches a day, energy allowing
+                k = await ev('window.__ap.wantLab()')
+                if not k or not await lab(pg, ev, k): break
+                r['lab'].append(k)
             if r['step1'] == 'Deep water': r['fish'] = await fish(pg, ev, 66, 51, "sIn('fishIn','harbor')")
+            # skills past level 4 need every other skill at 1+, so a player who never stole is capped: learn it
+            if await ev("Object.keys(SKILLS).some(k=>capOf(k))&&rawLvl('thief')<1&&S.energy>=10"):
+                r['picks'] = 0
+                await ev("closeModal();S.scene='town';S.px=20*16;S.py=12*16;window.__ap.tick(25)")   # stand on Fifth Street until people walk by
+                for _ in range(6):
+                    if await ev("rawLvl('thief')>=1"): break
+                    if await pick_pocket(pg, ev): r['picks'] += 1
+            if r['step1'] == 'River run':
+                for _ in range(3):
+                    if await ev("sIn('fishIn','river')") >= 3: break
+                    await fish(pg, ev, 147, 1, "sIn('fishIn','river')")
             same = same + 1 if r['step1'] == last else 0
             last = r['step1']
             if same >= stuck_days: r['stuck'] = True; break
             if r['step1'] is None or (until and until == r['step1']): break
         log = await ev('window.__ap.log.slice(-40)')
+        if save: open(save, 'w', encoding='utf-8').write(await pg.evaluate('window.__dev.exportState()'))
         await b.close()
     return rows, errs, log
 
@@ -131,9 +167,11 @@ def main():
     ap.add_argument('--ui', action='store_true', help='scan and screenshot every main screen at each new story step')
     ap.add_argument('--phone', action='store_true', help='with --ui: 844x390 touch layout')
     ap.add_argument('--json', help='write the rows to this file')
+    ap.add_argument('--load', help='start from a state file written by --save (for developing handlers; not a natural run)')
+    ap.add_argument('--save', help='write the final game state to this file')
     ap.add_argument('--persona', choices=['conservative', 'aggressive', 'casual'], default='aggressive', help='how the bot plays')
     a = ap.parse_args()
-    rows, errs, log = asyncio.run(play(a.days, a.seed, a.until, a.stuck_days, (844, 390) if a.phone else (1280, 760), a.ui, a.phone, a.persona))
+    rows, errs, log = asyncio.run(play(a.days, a.seed, a.until, a.stuck_days, (844, 390) if a.phone else (1280, 760), a.ui, a.phone, a.persona, a.load, a.save))
     print('day  step reached                    dirty  clean    net   rev   exp  heat  rep  love sold')
     prev = None
     for r in rows:
