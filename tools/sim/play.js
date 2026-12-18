@@ -9,6 +9,7 @@ const { boot, ROOT } = require('./harness');
 const { attachApi } = require('./api');
 
 const BOT = path.join(ROOT, 'tools', 'playbot', 'playbot.js');
+const PLANNER = path.join(__dirname, 'planner.js');
 const T = 16; // tile size in pixels, as in the game
 
 // ---------- minigame players (ports of the functions of the same name in playbot.py) ----------
@@ -227,7 +228,7 @@ const MINIGAMES = { fish, holdGame, lab, outing, pickPocket, pit, bout };
 /**
  * Play a run. Returns { rows, errors, log, state? }.
  * @param {object} o  days, seed, until, stuckDays, persona, scenario, load (state JSON text), save (bool),
- *                    minigames (overrides), onDay(row) callback, teleport (bool: skip walking, like the
+ *                    minigames (overrides), onDay(row) callback, noPlanner (bool: the bot alone, no goal layer), teleport (bool: skip walking, like the
  *                    browser bot; by default the bot walks to every place it goes and the time counts)
  */
 async function play(o = {}) {
@@ -241,6 +242,7 @@ async function play(o = {}) {
   try {
     sim.newGame();
     ev(fs.readFileSync(BOT, 'utf8'));
+    if (!o.noPlanner) ev(fs.readFileSync(PLANNER, 'utf8')); // steer the bot by each step's `need`
     // the browser bot advances time with update(0.5) in a loop; route that through the harness so the
     // fake clock (timers, performance.now) keeps pace with the game
     sim.w.__ap.tick = (sec) => sim.advance(sec);

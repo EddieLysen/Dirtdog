@@ -26,6 +26,7 @@ const HELP = `Usage: node tools/sim/run.js [options]
   --out DIR         many runs: write one JSON per run plus summary.json here
   -j N              runs at a time (default: CPU cores - 1)
   --teleport        jump to places instead of walking (the browser bot's way; faster, less realistic)
+  --no-planner      the bot alone, without the goal layer that reads each step's need
   --quiet           no day-by-day table`;
 
 function parseArgs(argv) {
@@ -47,6 +48,7 @@ function parseArgs(argv) {
     else if (k === '-j' || k === '--jobs') a.jobs = +v();
     else if (k === '--quiet') a.quiet = true;
     else if (k === '--teleport') a.teleport = true;
+    else if (k === '--no-planner') a.noPlanner = true;
     else if (k === '-h' || k === '--help') {
       console.log(HELP);
       process.exit(0);
@@ -132,6 +134,7 @@ async function single(a) {
     load: a.load ? fs.readFileSync(a.load, 'utf8') : undefined,
     save: !!a.save,
     teleport: !!a.teleport,
+    noPlanner: !!a.noPlanner,
   });
   const ms = Date.now() - t0;
   const sum = summary(res, a, ms);
@@ -164,6 +167,7 @@ async function many(a) {
   if (a.scenario) extra.push('--scenario', a.scenario);
   if (a.load) extra.push('--load', a.load);
   if (a.teleport) extra.push('--teleport');
+  if (a.noPlanner) extra.push('--no-planner');
   const worker = async () => {
     for (let job; (job = queue.shift()); ) {
       const file = path.join(out, `${job.persona}-seed${job.seed}.json`);
