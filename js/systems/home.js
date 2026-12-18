@@ -108,6 +108,7 @@ function familyMenu(who) {
       f: () => {
         H.dinner = S.day;
         H.dinners = (H.dinners || 0) + 1;
+        openingDinner();
         S.energy = 100;
         S.min = Math.max(S.min, 19 * 60);
         S.heat = clamp(S.heat - 6, 0, 100);

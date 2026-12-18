@@ -6,6 +6,7 @@ let CS = null;
 const csQ = [];
 const CS_LIST = [
   ['intro', 'Port Paloma'],
+  ['dinner1', 'Home for dinner'],
   ['ch1', 'Corner Kid'],
   ['ch2', 'The Flats'],
   ['ch3', 'The Harbor'],
@@ -46,13 +47,44 @@ const CUTS = {
       ],
     },
     {
+      bg: [5, 8.8],
+      night: 0.8,
+      fx: ['rain'],
+      actors: [
+        { L: 'player', x: 3.2, y: 8.6, dir: 'side' },
+        { pet: true, x: 9.5, y: 9, to: [4.6, 8.9], t1: 4.5, face: -1 },
+      ],
+      lines: [
+        [
+          '',
+          'Something is watching you from behind the dumpster. Ribs like a washboard. One ear that does not stand up.',
+        ],
+        ['', 'You have half a sandwich. You were saving it. The dog knows you have half a sandwich.'],
+        ['', 'It lies down just out of reach, facing the street, like it has decided to keep watch.'],
+      ],
+    },
+    {
       bg: [56, 39],
       night: 0.7,
       glow: true,
       actors: [{ L: 'jenn', x: 56, y: 38.6, dir: 'down' }],
       lines: [
         ['', 'At the south end of Fifth Street, a porch light is still on.'],
+        ['', 'There was no room on the lease for you. There was barely room for the two of them.'],
         ['Jenn', '"Come home when you\'re ready. Just come home."'],
+      ],
+    },
+    {
+      bg: [30, 21],
+      night: 0.75,
+      cars: [{ x: 18, y: 22.2, to: [40, 22.2], c: '#1a1a22', t1: 5 }],
+      lines: [
+        [
+          '',
+          'A black car rolls down Fifth Street with its lights off. It slows at every corner, like it is counting them.',
+        ],
+        ['', 'Everybody on this street pays somebody. The somebody is a man named Nicky Snorlax.'],
+        ['', 'He does not know your name yet.'],
       ],
     },
     {
@@ -60,9 +92,37 @@ const CUTS = {
       night: 0,
       pan: [1, 0],
       actors: [{ L: 'player', x: 3.2, y: 8.6, to: [8.5, 8.8], dir: 'side', t1: 3 }],
-      lines: [['', 'Morning. Time to grow something.']],
+      lines: [
+        ['', 'Morning. The last guy who slept here left a plant in a cracked pot. It looks about ready.'],
+        ['', 'Time to grow something.'],
+      ],
     },
     { card: ['DIRTDOGS', ''], dur: 2.6 },
+  ],
+  dinner1: () => [
+    { card: ['FIFTH STREET', 'dinner time'], dur: 2.4 },
+    {
+      bg: [56, 39],
+      night: 0.45,
+      glow: true,
+      actors: [
+        { L: 'jenn', x: 55.2, y: 38.6, dir: 'side' },
+        { L: 'nathan', x: 58.5, y: 38.7, to: [56.6, 38.7], dir: 'side', face: -1, t1: 2, hop: true },
+        { L: 'player', x: 53.6, y: 38.7, dir: 'side' },
+      ],
+      lines: [
+        ['', 'Spaghetti. The good bowls. A third chair that has been waiting a while.'],
+        ['Nathan', '"I made you something. Do not look yet. Okay, look."'],
+        ['', 'It is a drawing. Three stick people and a dog in front of a house with about forty windows.'],
+        ['Nathan', '"That is our house. The big one on the hill. You said. Remember? You said."'],
+        [
+          'Jenn',
+          '"He has been working on the windows all week." She does not say anything else. She does not have to.',
+        ],
+        ['', 'You fold it once and put it in your jacket, on the side nothing else goes.'],
+      ],
+    },
+    { card: ['BUILD THE EMPIRE.', 'Just make it home for dinner.'], dur: 3.4 },
   ],
   ch1: () => [
     { card: ['CHAPTER 2', 'Corner Kid'], dur: 2.6 },
@@ -300,7 +360,7 @@ const CUTS = {
 };
 // Cutscene setting (Esc menu): 'all', 'story' (chapter scenes only) or 'off'. Skipped scenes are
 // still marked seen and can be rewatched from the Memories app.
-const CS_STORY = (id) => id === 'intro' || id === 'end' || /^ch\d+$/.test(id);
+const CS_STORY = (id) => id === 'intro' || id === 'dinner1' || id === 'end' || /^ch\d+$/.test(id);
 const csMode = () => (AU.set.cutscenes === 'story' || AU.set.cutscenes === 'off' ? AU.set.cutscenes : 'all');
 const csAllowed = (id) => csMode() === 'all' || (csMode() === 'story' && CS_STORY(id));
 function csWant(id) {
@@ -473,6 +533,19 @@ function csFrame(now) {
           const ph = mv ? Math.floor(CS.st * 8) % 4 : 0,
             fr = mv ? [1, 0, 2, 0][ph] : 0,
             bob = (mv && ph % 2) || (a.hop && Math.floor(CS.st * 3) % 2) ? -1 : 0;
+          if (a.pet) {
+            // a dog (the stray, or yours once you have one)
+            const dog = petSprite(
+              (S && S.pets && S.pets.find((p) => p.kind === 'dog')) || STRAY_P,
+              mv ? fr : Math.floor(CS.st * 1.5) % 5 === 0 ? 1 : 0,
+            );
+            g.save();
+            g.translate(Math.round(x - ox), Math.round(y - oy - 8 + bob));
+            if ((a.face || 1) < 0) g.scale(-1, 1);
+            g.drawImage(dog, -8, 0);
+            g.restore();
+            return;
+          }
           const spr = charSprite(csLook(a.L), a.dir || 'down', fr);
           g.fillStyle = 'rgba(10,5,15,.3)';
           g.beginPath();

@@ -90,6 +90,7 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | `beats`, `caseFile`, `cst` | object, number, object | Story threads: which one-off scenes have played (`id: day`), the watcher's case file 0–100, and contact stories `{active, st: {key: step}, day}`. |
 | `biz` | object | Late-chapter businesses: `{wash, scanner, stall, stock: {item: n}, fam (name or ''), exp: {item, n, pay, due} or null, expLast}`. |
 | `laborDay` | number | The day you last worked day labor (Errands, once a day). `dlog.led` holds the day's ledger by source for the payday screen, and crew members carry `iou` (unpaid days in a row). |
+| opening flags | in `flags` | `opPlant` (leftover plant picked), `op1`/`op2` (Rosa's and Dee's scenes, the day they played), `opFront` (day you fronted Dee, 0 once settled, -1 if refused), `opDinner`. New games start with `potsOwned: 3` and a plant with `left: true` in the third alley pot; harvesting it drops back to 2. |
 | `cserv` | object or null | Community service sentence: `{need, done, due, spots}` (trash piles in the Fifth Street park, by tile). |
 
 ### Markets and records

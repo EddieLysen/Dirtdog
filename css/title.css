@@ -186,3 +186,41 @@
   background: #ffd77a;
   border: 2px solid #b5601c;
 }
+
+/* live scene behind the title (js/ui/title-scene.js) */
+#titleBg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+#title::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(11, 7, 18, 0.72), rgba(11, 7, 18, 0.2) 70%),
+    linear-gradient(
+      rgba(11, 7, 18, 0.5),
+      rgba(11, 7, 18, 0) 30%,
+      rgba(11, 7, 18, 0) 70%,
+      rgba(11, 7, 18, 0.6)
+    );
+  pointer-events: none;
+}
+#title .in {
+  position: relative;
+  z-index: 1;
+}
+#title .hook {
+  font-family: var(--disp);
+  font-size: 30px;
+  line-height: 1.25;
+  color: #fff;
+  text-shadow:
+    0 2px 0 #000,
+    0 0 18px #000;
+  margin: 6px 0 14px;
+}

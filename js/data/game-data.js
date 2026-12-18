@@ -624,7 +624,7 @@ const STORY = [
     steps: [
       {
         t: 'Seed money',
-        d: 'Pick your seeds in the hotbar (2), walk to a pot in the alley and press E. Plant both pots.',
+        d: 'Pick your seeds in the hotbar (2), walk to an empty pot in the alley and press E. Plant both.',
         chk: () => stt('planted') >= 2,
         rw: () => {
           S.dirty += 20;
@@ -633,7 +633,7 @@ const STORY = [
       },
       {
         t: 'Patience',
-        d: 'Hold the watering can (1) and water your plants each day, then harvest.',
+        d: "Somebody left a plant in the cracked pot and it's ready: walk up and press E to harvest. Water your own (1) every day.",
         chk: () => stt('harvested') >= 1,
         rw: () => {
           S.rep += 5;
@@ -642,8 +642,8 @@ const STORY = [
       },
       {
         t: 'First hustle',
-        d: 'Sell 6 bags. Buyers ($ bubble) come out in the evening around the park and sidewalks.',
-        chk: () => stt('sold') >= 6,
+        d: 'Sell 3 bags. Look for a $ bubble near the park and sidewalks. More buyers come out in the evening.',
+        chk: () => stt('sold') >= 3,
       },
       {
         t: 'Word gets around',
