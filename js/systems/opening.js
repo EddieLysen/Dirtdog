@@ -30,7 +30,7 @@ const OPENING = [
     pages: [
       'A woman is watching you from the end of the alley with her arms folded. Gardening gloves. No smile.',
       '"That was Earl\'s plant. Earl has been gone since March, so I suppose it is yours now."',
-      '"You water like you are angry at it. Here." She hands you a bag of fertilizer. "Put this in the pot before the seed. I am Rosa. Do not make me regret this."',
+      '"You water like you are angry at it. Here." She hands you a bag of fertilizer. "Put this in the pot before the seed. I am Rosa. That bag was nine dollars."',
     ],
     done: () => {
       giveItem('fert', 1);
@@ -59,7 +59,7 @@ const OPENING = [
         f: () => {
           removeItem('bag_kush', 2);
           S.flags.opFront = S.day;
-          return '"You will not regret it." He is gone before you can ask where he lives.';
+          return '"Tomorrow. Right here." He is gone before you can ask where he lives.';
         },
       },
       {

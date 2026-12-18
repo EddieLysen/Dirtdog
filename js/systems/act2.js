@@ -148,7 +148,7 @@ function juniorFight(done) {
                   addKarma(5);
                   S.flags.juniorPath = 'message';
                   toast(
-                    '"Tell your uncle the Boardwalk is mine." Junior limps out. The Boardwalk pays you now.',
+                    '"Tell your uncle I said hello." Junior limps out. The Boardwalk pays you now.',
                     'lvl',
                   );
                   done();
@@ -312,7 +312,7 @@ function sitDown(done) {
       dk
         ? '"You took my signet. You took my nephew. And here I am, still eating. That should tell you something."'
         : '"You took my nephew. You took my boardwalk. And here I am, still eating. That should tell you something."',
-      '"This county isn\'t a prize. It\'s a job. A job that never ends."',
+      '"The county is phone calls. I eat every meal cold."',
       '"So. How does this end, kid?"',
     ],
     0,
@@ -377,7 +377,7 @@ const ENDINGS = {
       'Golden Coast Resorts gets a new chairman. The newspapers call you a local success story.',
       "Agent Hollis closes her file. She doesn't look happy about it, but she closes it.",
       'Jenn picks out the curtains for the resort lobby. Nathan gets a job at the snack bar and eats most of the inventory.',
-      'The money is clean. For the first time, so are you.',
+      'You file taxes in April. Jenn frames the receipt.',
     ],
   },
   kingpin: {
