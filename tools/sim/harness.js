@@ -134,6 +134,7 @@ async function boot(o = {}) {
   vc.on('jsdomError', (e) => {
     const msg = String((e && e.message) || e);
     if (/Could not parse CSS stylesheet/.test(msg)) return; // jsdom's CSS parser, not the game
+    if (/Could not load link: "https?:/.test(msg)) return; // a web font or other remote stylesheet failed to download, not the game
     errors.push(msg + (e && e.detail && e.detail.stack ? '\n' + String(e.detail.stack).slice(0, 600) : ''));
   });
   let clock = null;

@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 async def fish(pg, ev, x=10, y=41, done="stt('fished')"):
     """Catch one fish with real casts: hold the rod at the pier, wait for a bite, keep the fish in the bar."""
-    await ev("(()=>{if(!countItem('rod')&&!S.gear.rod){pay(25);addItem('rod',1);}addItem('bait',3);S.hot=S.inv.findIndex(s=>s&&s.id==='rod');S.scene='town';S.px=%d*16+8;S.py=%d*16+8;})()" % (x, y))
+    await ev("(()=>{if(!countItem('rod'))window.__ap.fetch('rod');if(!countItem('rod')){if(!S.gear.rod)pay(25);addItem('rod',1);}addItem('bait',3);S.hot=S.inv.findIndex(s=>s&&s.id==='rod');S.scene='town';S.px=%d*16+8;S.py=%d*16+8;})()" % (x, y))
     n0 = await ev(done)
     await pg.wait_for_timeout(300)
     for _ in range(8):
