@@ -134,7 +134,7 @@ function openingDay() {
   addRep(3);
   sms(
     'Lil Dee',
-    `Told you. ${fmt(pay)} under your cardboard, double like I said. My cousins want to meet you.`,
+    `Told you. ${fmt(pay)} under your tarp, double like I said. My cousins want to meet you.`,
     'good',
   );
 }

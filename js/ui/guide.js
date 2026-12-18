@@ -7,7 +7,7 @@ const GUIDE = [
   ],
   [
     'Your first week',
-    `<ol><li>Plant your 2 Kush seeds in the alley pots and water them every morning.</li><li>Take jobs from the quest board by the park fountain.</li><li>Harvest after 3 watered days and sell to buyers with a green <b>$</b> bubble in the afternoon and evening.</li><li>Buy more seeds and pots at <b>Boone's</b>.</li><li>Follow the story goals on the right. They unlock new products, places and people.</li><li>Have dinner with Jenn at home (south end of Fifth Street) between 5 and 9pm.</li><li>Sleep in your shelter before 2am.</li></ol>`,
+    `<ol><li>Plant your 2 Kush seeds in the alley pots and water them every morning.</li><li>Take jobs from the quest board by the park fountain.</li><li>Harvest after 3 watered days and sell to buyers with a green <b>$</b> bubble in the afternoon and evening.</li><li>Buy more seeds and pots at <b>Boone's</b>.</li><li>Follow the story goals on the right. They unlock new products, places and people.</li><li>Have dinner with Jenn at home (south end of Fifth Street) between 5 and 9pm.</li><li>Sleep in your dumpster before 2am.</li></ol>`,
   ],
   [
     'Growing',

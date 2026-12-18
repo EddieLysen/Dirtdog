@@ -441,7 +441,7 @@ function potAct(loc, i, pos, arr) {
 function sleepMenu() {
   const late = S.min >= 18 * 60 || S.min < 5 * 60;
   openModal(
-    S.gear.tent ? 'Pop-up tent' : 'Cardboard shelter',
+    S.gear.tent ? 'Pop-up tent' : 'Your dumpster',
     `<p>${late ? 'The alley is quiet enough. Mostly.' : "It's early, but you could crash and skip ahead to tomorrow."}</p><p class="k">Restores ${S.gear.tent ? 90 : 70}% energy. A real bed (motel or your own place) restores 100%.</p>`,
     [
       {

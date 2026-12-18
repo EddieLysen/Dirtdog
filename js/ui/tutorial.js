@@ -108,7 +108,7 @@ const TUT = [
   },
   {
     t: 'Get some rest',
-    d: 'Go back to your shelter in the alley and press <kbd>E</kbd> to sleep. Be in bed before 2am.',
+    d: 'Go back to your dumpster in the alley and press <kbd>E</kbd> to sleep. Be in bed before 2am.',
     chk: () => S.day >= 2,
     tg: () => [HOME.shelter.x * T + 18, HOME.shelter.y * T + 20],
   },

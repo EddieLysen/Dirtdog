@@ -1,7 +1,7 @@
 'use strict';
 // ---------- TITLE SCENE ----------
 // The title screen shows Port Paloma instead of describing it: your alley at night in the rain,
-// you and the stray under the cardboard, a porch light down the block, traffic and the odd patrol
+// you and the stray in the dumpster, a porch light down the block, traffic and the odd patrol
 // car washing the walls red and blue. Drawn from the same world art as the game, at 320x180.
 const TS = { t: 0, last: 0, on: false };
 const TS_LOOK = {
