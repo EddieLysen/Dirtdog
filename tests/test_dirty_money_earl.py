@@ -27,9 +27,9 @@ async def main():
         assert 'dirty cash' in await pg.inner_text('#modal')
         assert await ev("[...document.querySelectorAll('#foot button')].find(b=>/Buy it/.test(b.innerText)).disabled")
         await ev(f"{g}.closeModal();{S}.clean=4600;{S}.cs=Object.assign({S}.cs||{{}},{{prop:1}});propMenu('laundry')")
-        await ev("[...document.querySelectorAll('#foot button')].find(b=>/Buy it/.test(b.innerText)).click()")
-        await pg.wait_for_timeout(300)
-        assert await ev(f"[{S}.props.laundry,{S}.clean,{S}.dirty]")==[True,100,1500]
+        # read the state in the same call as the click, so nothing that runs later (toasts, rewards, the clock) can move it
+        got=await ev(f"(()=>{{[...document.querySelectorAll('#foot button')].find(b=>/Buy it/.test(b.innerText)).click();return [{S}.props.laundry,{S}.clean,{S}.dirty]}})()")
+        assert got==[True,100,1500], got
         await ev(f"if(window.__g.S.scene!=='town')leaveInside();{g}.closeModal()")
         # casino wager rule: 30% at Player 1, 20% from Player 2
         await ev(f"{S}.xp.player=0"); lv1=await ev("[lvl('player'),washReq()]")
