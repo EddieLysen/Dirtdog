@@ -18,10 +18,21 @@ function newState() {
     rep: 0,
     inv,
     hot: 0,
-    potsOwned: 2,
+    potsOwned: 4,
     potsMax: 4,
     plants: {
-      alley: emptyInv(8),
+      // the last tenant's plant, ready to pick, in a cracked third pot (js/systems/opening.js)
+      alley: [
+        null,
+        null,
+        // ...and a young one beside it that is ready on day 3 if you water it, so harvests are staggered
+        { strain: 'kush', days: 1, w: false, f: false, left2: true },
+        { strain: 'kush', days: 9, w: true, f: false, left: true },
+        null,
+        null,
+        null,
+        null,
+      ],
       apt: emptyInv(8),
       wh: emptyInv(16),
       trap: emptyInv(6),
@@ -79,6 +90,8 @@ function newState() {
     regs: {},
     fl: {
       sus: 0,
+      warn: 0,
+      warnDay: 0,
       knows: false,
       away: 0,
       left: 0,
@@ -103,11 +116,24 @@ function newState() {
     celLog: [],
     pin: null,
     bulk: null,
+    beats: {},
+    prom: { cur: null, last: 0, kept: 0, broken: 0, mem: {} },
+    biz: { wash: false, scanner: false, stall: false, stock: {}, fam: '', exp: null, expLast: 0 },
+    caseFile: 0,
+    cst: { active: null, st: {} },
     bulkLast: 0,
+    laborDay: 0,
+    repCap: null,
+    jobLog: [],
+    popSeen: 0,
+    sex: 'm',
+    mate: { sex: 'f', look: 0 },
+    rest: null,
     runs: { smug: 0, heists: 0, best: 0, last: {} },
     drops: [],
     regText: {},
     karma: 0,
+    ddl: { major: 50000, grand: 250000 }, // Dirt Dog Link progressives, at max-bet size
     pets: [],
     petOut: -1,
     xp: { grow: 0, hustle: 0, player: 0, fish: 0, thief: 0, chem: 0 },
@@ -195,6 +221,30 @@ function mergeDefaults(d, v) {
 }
 function fromSave(saved) {
   const s = newState();
+  // players who already sat down to the first dinner get Nathan's drawing as well
+  if (saved && saved.flags && saved.flags.opDinner && !saved.flags.drawing) saved.flags.drawing = 'owed';
+  // For a day on staging Nathan's drawing shared the id of Mia's Drawing. Give Nathan's back under its own
+  // id, and take away a "drawing" that was really his (you only own Mia's if she has given you one).
+  if (saved && saved.flags && saved.flags.drawing === 'kept') {
+    const all = (saved.inv || []).concat(...Object.values(saved.chests || {}).map((c) => c || []));
+    if (!all.some((x) => x && x.id === 'nathan_drawing')) {
+      saved.flags.drawing = 'owed';
+      const mias = saved.family && saved.family.drawing ? 1 : 0;
+      let seen = 0;
+      const fix = (arr) =>
+        (arr || []).forEach((x, i) => {
+          if (!x || x.id !== 'drawing') return;
+          const keep = Math.max(0, Math.min(x.n, mias - seen));
+          seen += keep;
+          if (keep) x.n = keep;
+          else arr[i] = null;
+        });
+      fix(saved.inv);
+      for (const k in saved.chests || {}) fix(saved.chests[k]);
+    }
+  }
+  // someone already playing does not get the beginner pacing for alerts
+  if (saved && saved.popSeen === undefined && (saved.day || 1) > 2) saved.popSeen = 99;
   if (saved && !saved.capsV && saved.xp) {
     const L = {};
     for (const k in saved.xp) {
@@ -207,6 +257,10 @@ function fromSave(saved) {
     saved.capsV = 1;
   }
   mergeDefaults(s, saved);
+  // only brand-new games get the leftover plant and its cracked third pot
+  if (saved && saved.potsOwned == null) s.potsOwned = 2;
+  // the tutorial was rebuilt: anyone part-way through the old one is past the basics
+  if (s.tut && s.tut.on && s.tut.v !== 2) s.tut.on = false;
   if (!saved.inv) {
     // migrate v2 save
     s.inv = emptyInv(36);
@@ -248,7 +302,7 @@ function fromSave(saved) {
         if (s.story.ch === 0 && (saved.mi || 0) >= 5) {
         } else break;
       } else if (!stp.chk()) break;
-      if (stp.rw && stp.t === 'First hustle') s.unlockGlue = true;
+      if (stp.rw && stp.t === 'Sell 3 bags') s.unlockGlue = true;
       s.story.st++;
       if (s.story.st >= c.steps.length) {
         s.story.ch++;
@@ -294,7 +348,13 @@ function fromSave(saved) {
 const CLOUD = !!(window.Cloud && Cloud.enabled);
 let cloudSave = null; // the last save text read from or written to the cloud
 let lastSaved = null; // the save text this page last loaded or wrote (see saveOnLeave in main.js)
+// True while someone plays on the hosted game without signing in: nothing is written anywhere (js/ui/guest.js).
+let GUEST = false;
 function save() {
+  if (GUEST) {
+    guestNag();
+    return Promise.resolve(false);
+  }
   const t = JSON.stringify(S);
   lastSaved = t;
   if (CLOUD) {
@@ -307,7 +367,7 @@ function save() {
   return Promise.resolve(true);
 }
 function storeBackup(t) {
-  if (!t) return Promise.resolve();
+  if (!t || GUEST) return Promise.resolve();
   if (CLOUD) {
     let d = 0;
     try {

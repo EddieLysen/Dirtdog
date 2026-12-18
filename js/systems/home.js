@@ -65,31 +65,31 @@ function homeLines(who) {
   if (who === 'jenn') {
     if (heat)
       return pick([
-        '"You look wound up. Whatever it is, leave it at the door, okay?"',
-        '"Sit. Breathe. You\'re home now."',
+        '"Your jaw is doing the thing. Wash your hands, we are eating."',
+        '"Sit. Eat. Talk after."',
       ]);
     if (H.love >= 80)
       return pick([
-        '"We\'re proud of you. You know that, right?"',
-        '"Nathan told his whole class his dad is the best fisherman in Port Paloma."',
-        '"Whatever happens out there, this is where you come back to."',
+        '"He set your place. Two forks, no knife."',
+        '"Nathan told his whole class his dad\u2061 is the best fisherman in Port Paloma."',
+        '"You\'re early. I haven\'t even started the rice."',
       ]);
     if (H.love >= 40)
       return pick([
         '"Nathan\'s been waiting by the window since four."',
         '"I made extra. You never eat enough."',
-        '"Rent\'s covered this month. One day at a time."',
+        '"Rent\'s covered this month. I checked twice."',
       ]);
     return pick([
-      '"We miss you around here. He asks about you every night."',
-      '"Just come home for dinner sometimes. That\'s all I ask."',
+      '"He asks at bedtime. I say working. He says, still?"',
+      '"Dinner\'s at six. It has been at six for six years."',
     ]);
   }
   return pick([
-    '"Dad! Did you catch anything today?"',
+    '"Dad\u2061! Did you catch anything today?"',
     '"Can we go to the pier? Please?"',
     '"I drew you a fish. It\'s a shark. A nice shark."',
-    '"Mom says if I finish my homework we can play catch."',
+    '"Mom\u2063 says if I finish my homework we can play catch."',
     '"Watch this!" Nathan does a very serious cartwheel.',
   ]);
 }
@@ -108,14 +108,17 @@ function familyMenu(who) {
       f: () => {
         H.dinner = S.day;
         H.dinners = (H.dinners || 0) + 1;
+        openingDinner();
         S.energy = 100;
         S.min = Math.max(S.min, 19 * 60);
         S.heat = clamp(S.heat - 6, 0, 100);
         loveUp((S.heat > 60 ? 3 : 7) * (H.feast === S.day ? 2 : 1));
+        earnRep('home', 1, 4);
+        const brought = dinnerMeal();
         closeModal();
         openModal(
           'Dinner',
-          `<p style="font-size:18px">${pick(['Spaghetti night. Nathan tells a twenty-minute story about a lizard at recess. Jenn laughs so hard she snorts.', 'Tacos. Nathan builds his into a tower. Jenn pretends not to notice. You pretend not to notice her pretending.', 'Jenn\'s chili. Nathan says it\'s "spicy but in a good way" and drinks three glasses of milk.', 'Breakfast for dinner. Pancakes shaped like fish, by request.'])}</p><p class="k">Energy fully restored. Heat -6. Family bond up.</p>`,
+          `<p style="font-size:18px">${pick(['Spaghetti night. Nathan tells a twenty-minute story about a lizard at recess. Jenn laughs so hard she\u2063 snorts.', 'Tacos. Nathan builds his into a tower. Jenn pretends not to notice. You pretend not to notice her\u2062 pretending.', 'Jenn\'s chili. Nathan says it\'s "spicy but in a good way" and drinks three glasses of milk.', 'Breakfast for dinner. Pancakes shaped like fish, by request.'])}</p><p class="k">Energy fully restored. Heat -6. Family bond up.</p>${brought ? `<p>${brought.trim()}</p>` : ''}`,
           [{ l: 'Good night', f: closeModal }],
         );
       },
@@ -216,7 +219,7 @@ function familyMenu(who) {
     title: who === 'jenn' ? 'Jenn' : 'Nathan',
     meter:
       who === 'jenn' && S.fl.sus >= 20
-        ? { label: S.fl.knows ? 'How worried she is' : 'How much she suspects', v: S.fl.sus }
+        ? { label: S.fl.knows ? 'How worried she\u2063 is' : 'How much she\u2063 suspects', v: S.fl.sus }
         : { label: 'Family bond', v: H.love },
     text: `<p>${homeLines(who)}</p><p class="k">${who === 'jenn' ? 'Dinner is 5pm-9pm. Coming home often keeps the bond strong.' : 'Catch every day, fishing every other day (you need a rod), little league on Saturdays, the beach on Sundays.'}</p>`,
     choices: btns,
@@ -226,7 +229,7 @@ function epilogue() {
   if (performance.now() < devQuietUntil) return;
   openModal(
     'Dirtdogs',
-    `<p style="font-size:19px;line-height:1.55">A year ago you were sleeping behind a dumpster on Fifth Street.</p><p style="font-size:19px;line-height:1.55">Tonight Jenn is laughing in a kitchen with too many cabinets, and Nathan is in the yard trying to teach a sprinkler to play catch.</p><p style="font-size:19px;line-height:1.55">Whatever the city says about you, this is the part that counts.</p><p class="k">Story complete. Your family lives with you in the Hillcrest Mansion now. Keep playing as long as you like.</p>`,
+    `<p style="font-size:19px;line-height:1.55">A year ago you were sleeping behind a dumpster on Fifth Street.</p><p style="font-size:19px;line-height:1.55">Tonight Jenn is laughing in a kitchen with too many cabinets, and Nathan is in the yard trying to teach a sprinkler to play catch.</p><p style="font-size:19px;line-height:1.55">The drawing came with you. He still wants the pool.</p><p class="k">Story complete. Your family lives with you in the Hillcrest Mansion now. Keep playing as long as you like.</p>`,
     [{ l: 'Home', f: closeModal }],
   );
 }

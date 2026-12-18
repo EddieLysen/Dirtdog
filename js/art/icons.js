@@ -814,6 +814,17 @@ function casinoIcon(id) {
     R(8, 9, 6, 6, '#d8303a');
     R(9, 8, 4, 1, '#d8303a');
     R(9, 10, 2, 2, '#ffb0b0');
+  } else if (id === 'dl') {
+    // a golden paw coin
+    R(4, 1, 8, 14, '#a8701a');
+    R(1, 4, 14, 8, '#a8701a');
+    R(2, 2, 12, 12, '#a8701a');
+    R(3, 3, 10, 10, '#e8b830');
+    R(4, 2, 8, 1, '#ffd860');
+    R(6, 8, 4, 4, '#5a3410');
+    R(4, 6, 2, 2, '#5a3410');
+    R(7, 5, 2, 2, '#5a3410');
+    R(10, 6, 2, 2, '#5a3410');
   } else if (id === 'cage') {
     // chip stacks behind the cashier's brass bars
     const chip = (x, y, col) => {

@@ -60,11 +60,14 @@ js/                   game code as plain scripts, loaded in order by index.html
   core/ data/ state/ art/ world/ systems/ life/ casino/ ui/
   test-hook.js        window.__g, used by tests and the wiki exporter
   main.js             starts the game (loads last)
+audio/                recorded music, ambience and sound effects, listed in audio/manifest.json
 wiki/index.html       the player wiki
 tools/wiki/           wiki generator (export_data.py, gen.py, tpl.html)
+tools/playbot/        playtest bot that plays the game fast (README.md)
 tests/                browser tests (see tests/README.md)
 ```
 
-There are no image or sound files: all art is drawn in code (`js/art/`).
+There are no image files: all art is drawn in code (`js/art/`). Sound is recorded (`audio/`, see
+`docs/audio.md`), with synthesized fallbacks when the game is opened straight from disk.
 
 Code style is Prettier (`.prettierrc.json`): `npx prettier --write "css/**/*.css" "js/**/*.js"`.

@@ -246,6 +246,9 @@ function getInteractable() {
     if (d.chest)
       consider(d.chest.x * T + 8, d.chest.y * T + 18, 'Open chest', () => chestMenu(S.scene, 'Chest'), 16);
     if (d.tv) consider(d.tv.x * T + 11, d.tv.y * T + 18, 'Watch TV', tvMenu, 18);
+    if (drawingCanHang()) consider(15 * T + 16, 2 * T + 24, "Hang Nathan's drawing", drawingHang, 24);
+    else if (S.scene === 'mansion' && S.flags.drawing === 'framed')
+      consider(15 * T + 16, 2 * T + 24, "Look at Nathan's drawing", drawingLook, 24);
     if (d.register)
       consider(d.register.x * T + 16, d.register.y * T + 22, 'Use the register', laundryMenu, 22);
     for (const [pid, px_, py_] of peopleIn(S.scene))
@@ -302,6 +305,7 @@ function eatHeld() {
 }
 const motelRent = () => 200 + 100 * rankIdx();
 function useEnergy(n) {
+  n = restCost(n);
   if (S.energy < n) {
     toast('Too tired. Get some sleep or eat something.', 'bad');
     return false;
@@ -366,8 +370,9 @@ function potAct(loc, i, pos, arr) {
   const st = STRAINS[p.strain];
   if (p.days >= growDays(p.strain)) {
     if (!useEnergy(3)) return;
-    const n = 3 + (p.f ? 2 : 0) + yieldBonus() + (rnd() < 0.5 ? 1 : 0);
+    const n = baseYield(p.strain) + (p.f ? 2 : 0) + yieldBonus() + (rnd() < petFx('yield') ? 1 : 0);
     arr[i] = null;
+    if (p.left || p.left2) leftoverHarvested(arr, i);
     S.stats.harvested++;
     S.stats.harvIn[loc] = (S.stats.harvIn[loc] || 0) + 1;
     S.stats.harvBy = S.stats.harvBy || {};
@@ -388,7 +393,7 @@ function potAct(loc, i, pos, arr) {
         if (!q || q.pest || q.days < growDays(q.strain) || S.energy < 1) continue;
         S.energy = Math.max(0, S.energy - 1);
         const qs = STRAINS[q.strain],
-          m = 3 + (q.f ? 2 : 0) + yieldBonus() + (rnd() < 0.5 ? 1 : 0);
+          m = baseYield(q.strain) + (q.f ? 2 : 0) + yieldBonus();
         arr[j] = null;
         S.stats.harvested++;
         S.stats.harvIn[loc] = (S.stats.harvIn[loc] || 0) + 1;
@@ -423,11 +428,13 @@ function potAct(loc, i, pos, arr) {
         }
       });
       gainXP('grow', c);
+      S.flags.opWater = true;
       toast(`Watered ${c} pot${c > 1 ? 's' : ''}`);
       return;
     }
     if (!useEnergy(2)) return;
     p.w = true;
+    S.flags.opWater = true;
     gainXP('grow', 1);
     toast('Watered');
     return;
@@ -437,8 +444,8 @@ function potAct(loc, i, pos, arr) {
 function sleepMenu() {
   const late = S.min >= 18 * 60 || S.min < 5 * 60;
   openModal(
-    S.gear.tent ? 'Pop-up tent' : 'Cardboard shelter',
-    `<p>${late ? 'The alley is quiet enough. Mostly.' : "It's early, but you could crash and skip ahead to tomorrow."}</p><p class="k">Restores ${S.gear.tent ? 90 : 70}% energy. A real bed (motel or your own place) restores 100%.</p>`,
+    S.gear.tent ? 'Pop-up tent' : 'Your dumpster',
+    `<p>${late ? 'The alley is quiet enough. Mostly.' : "It's early, but you could crash and skip ahead to tomorrow."}</p><p class="k">Restores ${S.gear.tent ? 90 : 70}% energy. A real bed (motel or your own place) restores 100%.</p><p class="k"><b>Be in bed by 2am.</b> Still on the street then and you pass out, lose a quarter of your dirty cash and wake with half your energy.</p>`,
     [
       {
         l: 'Sleep until morning',
@@ -473,7 +480,7 @@ function laundryMenu() {
   const nu = LAUNDRY_UP[S.laundry.up || 0];
   openModal(
     "Jeret's Laundry · Register",
-    `<p>Dirty cash in the register gets rung up as wash-and-fold overnight and comes out clean in the morning, minus a 10% fee.</p>
+    `<p>Dirty cash in the register gets rung up as wash-and-fold overnight and comes out clean in the morning, minus a ${Math.round(laundryFee() * 100)}% fee (the casino keeps ${BAL.casinoFee * 100}%).</p>
   <p class="k">In the register tonight: ${fmt(S.laundry.dep)} of ${fmt(cap)} max (the cap grows with your Player skill and upgrades).${nu ? ` Next upgrade: <b>${nu[0]}</b>, +${fmt(nu[2])} a night.` : ' Fully upgraded.'}<br>Dirty cash on you: ${fmt(S.dirty)}</p>`,
     [
       {
@@ -623,6 +630,7 @@ function sell(n, want, price, q) {
     return;
   }
   S.dirty += price * q;
+  led('sales', price * q);
   S.stats.sold += q;
   S.stats.soldBy = S.stats.soldBy || {};
   S.stats.soldBy[want] = (S.stats.soldBy[want] || 0) + q;
@@ -656,6 +664,7 @@ function odEvent(n, id) {
   const die = (how) => {
     S.stats.odDeaths = (S.stats.odDeaths || 0) + 1;
     regOverdose(n, true);
+    caseAdd(10);
     S.heat = clamp(S.heat + (how === 'left' ? 40 : 25), 0, 100);
     S.rep = Math.max(0, S.rep - 10);
     S.heatFloor = { until: S.day + 3, min: 35 };
@@ -753,6 +762,7 @@ function bust() {
 }
 function bust0() {
   flBusted();
+  caseAdd(12);
   sfx('busted');
   const vest = hasT('t_vest');
   let lost = 0;
@@ -791,6 +801,7 @@ function bust0() {
   npcs = npcs.filter((n) => !n.chase);
   if (fishing) fishing = null;
   S.home.love = Math.max(0, S.home.love - 8);
+  for (const q of S.active) if (q.type === 'lowheat') jobLog(q, 'failed', 'you got busted');
   S.active = S.active.filter((q) => q.type !== 'lowheat');
   if (S.driving) {
     S.driving = false;
@@ -826,6 +837,7 @@ function endDay(where) {
   for (const q of [...S.active]) if (q.type === 'lowheat' && !q.failed && where !== 'jail') completeQuest(q);
   if (S.active.length)
     toast(`${S.active.length} unfinished quest${S.active.length > 1 ? 's' : ''} expired.`, 'bad');
+  for (const q of S.active) jobLog(q, 'failed', 'not finished before bed');
   S.active = [];
   if (fishing) fishing = null;
   let bedE = { ...BED_E, shelter: S.gear.tent ? 90 : 70, jail: 60, passout: 50 }[where] || 70;
@@ -873,6 +885,8 @@ function endDay(where) {
       );
     }
   }
+  const hadOpener = !!(festToday() && festToday().n === 'Opening Day'),
+    wasAtOpener = !!S.flags['pitch' + S.day];
   S.day++;
   S.min = 6 * 60 + 30;
   S.heat = clamp(
@@ -900,7 +914,7 @@ function endDay(where) {
   }
   S.today = { dirtyChips: 0, wagered: 0, cageDirty: 0 };
   if (S.props.laundry && S.laundry.dep > 0) {
-    const net = Math.floor(S.laundry.dep * (lvl('player') >= 5 ? 0.95 : 0.9));
+    const net = Math.floor(S.laundry.dep * (1 - laundryFee()));
     S.clean += net;
     S.stats.laundered += S.laundry.dep;
     gainXP('player', Math.ceil(S.laundry.dep / 50));
@@ -911,6 +925,7 @@ function endDay(where) {
     const rent = motelRent();
     if (S.clean >= rent) {
       S.clean -= rent;
+      led('rent', -rent);
       toast(`Paid ${fmt(rent)} motel rent (clean).`);
     } else {
       S.room = false;
@@ -920,6 +935,13 @@ function endDay(where) {
   overnightStocks();
   genBoard();
   bulkDay();
+  caseDay();
+  openingDay();
+  promDay(S.day);
+  homeRest();
+  slowDayNote();
+  festNight(hadOpener, wasAtOpener);
+  bizDay();
   familyDay();
   homeDay();
   pestNight();

@@ -6,19 +6,20 @@ const RAR = {
   epic: { n: 'Epic', c: '#b06aff' },
   legendary: { n: 'Legendary', c: '#ffb020' },
 };
+// Loot trinkets, on a ladder: Rare is a small edge, Epic is +15% XP in one skill, Legendary changes your whole game.
 const NEWT = {
-  t_shears: { name: 'Golden Shears', rar: 'epic', d: '+10% Grower XP.', fx: { xp_grow: 0.1 } },
+  t_shears: { name: 'Golden Shears', rar: 'epic', d: '+15% Grower XP.', fx: { xp_grow: 0.15 } },
   t_clip: {
     name: 'Diamond Money Clip',
     rar: 'legendary',
-    d: 'All product sells for 5% more.',
-    fx: { price: 0.05 },
+    d: 'All product sells for 10% more.',
+    fx: { price: 0.1 },
   },
   t_brass: { name: 'Lucky Brass', rar: 'rare', d: '+5% odds in every fight.', fx: { fight: 0.05 } },
-  t_mlure: { name: "Mermaid's Lure", rar: 'epic', d: '+10% Angler XP.', fx: { xp_fish: 0.1 } },
-  t_dice: { name: 'Loaded Dice', rar: 'epic', d: '+10% Player XP.', fx: { xp_player: 0.1 } },
-  t_skel: { name: 'Skeleton Key', rar: 'epic', d: '+10% Thief XP.', fx: { xp_thief: 0.1 } },
-  t_beaker: { name: 'Cracked Beaker', rar: 'epic', d: '+10% Chemist XP.', fx: { xp_chem: 0.1 } },
+  t_mlure: { name: "Mermaid's Lure", rar: 'epic', d: '+15% Angler XP.', fx: { xp_fish: 0.15 } },
+  t_dice: { name: 'Loaded Dice', rar: 'epic', d: '+15% Player XP.', fx: { xp_player: 0.15 } },
+  t_skel: { name: 'Skeleton Key', rar: 'epic', d: '+15% Thief XP.', fx: { xp_thief: 0.15 } },
+  t_beaker: { name: 'Cracked Beaker', rar: 'epic', d: '+15% Chemist XP.', fx: { xp_chem: 0.15 } },
   t_paw: {
     name: 'Paw Print Charm',
     rar: 'rare',
@@ -28,11 +29,11 @@ const NEWT = {
   t_wings: {
     name: "Rook's Wings",
     rar: 'legendary',
-    d: '+8% fight odds and +5% sale prices.',
-    fx: { fight: 0.08, price: 0.05 },
+    d: '+12% fight odds and +8% sale prices.',
+    fx: { fight: 0.12, price: 0.08 },
   },
   t_halo: { name: 'Halo Pin', rar: 'legendary', d: 'Heat cools 50% faster.', fx: { heat: 0.5 } },
-  t_crown: { name: 'Paper Crown', rar: 'legendary', d: '+8% XP in every skill.', fx: { xp: 0.08 } },
+  t_crown: { name: 'Paper Crown', rar: 'legendary', d: '+12% XP in every skill.', fx: { xp: 0.12 } },
 };
 for (const k in NEWT) {
   TRINKETS[k] = { name: NEWT[k].name, d: NEWT[k].d, src: `${RAR[NEWT[k].rar].n} loot`, rar: NEWT[k].rar };
@@ -58,7 +59,7 @@ const masteryPrice = () => Math.min(0.3, masteryTotal() * 0.01);
 function giveCrate(r, why) {
   crState();
   S.crates[r]++;
-  toast(`${RAR[r].n} crate! ${why || ''} Open it in Journal → Achievements.`, 'lvl');
+  toast(`${RAR[r].n} crate! ${why || ''} Open it in Journal → Crates (J).`, 'lvl');
 }
 const CRATE_ODDS = {
   common: [60, 28, 10, 2],
@@ -374,8 +375,7 @@ function achTab() {
         .forEach((b) => (b.onclick = () => crateInfo(b.dataset.crate))),
     0,
   );
-  return `${cratesHtml()}
-   <div class="item"><div><b>Mastery</b> <span class="k">· every 1,500 XP past level 9 earns a star. Each star across all skills adds +1% to sale prices (max +30%). Now: +${Math.round(masteryPrice() * 100)}%</span><div class="msts">${ms}</div></div></div>
+  return `<div class="item"><div><b>Mastery</b> <span class="k">· every 1,500 XP past level 9 earns a star. Each star across all skills adds +1% to sale prices (max +30%). Now: +${Math.round(masteryPrice() * 100)}%</span><div class="msts">${ms}</div></div></div>
    <p class="k">${got} of ${ACH.length * 3} medals. Every medal pays a crate or a trinket. Trinkets go in your 3 wardrobe slots (C).</p>${rows}`;
 }
 // daily big score
@@ -384,24 +384,31 @@ const BS_TYPES = [
     k: 'sell',
     l: (n) => `Sell ${n} product`,
     v: () => stt('sold'),
-    n: () => 8 + rankIdx() * 5,
-    ok: () => true,
+    // never more than most of what you carry plus what's ready to pick
+    n: () => Math.max(2, Math.min(8 + rankIdx() * 5, Math.floor(canSellToday() * 0.8))),
+    ok: () => canSellToday() >= 3,
   },
   {
     k: 'harvest',
     l: (n) => `Harvest ${n} plants`,
     v: () => stt('harvested'),
-    n: () => 4 + Math.floor(lvl('grow') * 0.8),
-    ok: () => true,
+    n: () => Math.max(1, Math.min(4 + Math.floor(lvl('grow') * 0.8), readyPlants())),
+    ok: () => readyPlants() >= 1,
   },
   {
     k: 'fish',
     l: (n) => `Catch ${n} fish`,
     v: () => stt('fished'),
     n: () => 3 + Math.floor(lvl('fish') * 0.6),
-    ok: () => countItem('rod') > 0 || S.gear.rod > 0,
+    ok: () => hasRod(),
   },
-  { k: 'quests', l: (n) => `Finish ${n} board jobs`, v: () => stt('quests'), n: () => 2, ok: () => true },
+  {
+    k: 'quests',
+    l: (n) => `Finish ${n} board job${n > 1 ? 's' : ''}`,
+    v: () => stt('quests'),
+    n: () => Math.max(1, Math.min(2, (S.board || []).length + S.active.length)),
+    ok: () => (S.board || []).length + S.active.length >= 1,
+  },
   {
     k: 'cook',
     l: (n) => `Cook ${n} batches`,
@@ -459,12 +466,23 @@ function bsNewDay() {
   });
   const T = pick(opts.length ? opts : BS_TYPES);
   S.bs = { day: S.day, k: T.k, target: T.n(), base: T.v(), done: false, streak };
+  // day one can't be failed by a goal nobody could reach: it's your first sale
+  if (S.day === 1) S.bs = { day: 1, k: 'sell', target: 1, base: stt('sold'), done: false, streak: 1 };
 }
 function hookTick() {
   if (S) {
+    heatWatch();
+    if (S.flags.drawing === 'owed') {
+      S.flags.drawing = '';
+      drawingGive();
+    }
     courtTick();
     serviceTick();
     flTick();
+    beatTick();
+    openingTick();
+    promTick();
+    festTick();
   }
   if (!S) return;
   if (!S.bs || S.bs.day !== S.day) {
@@ -477,6 +495,8 @@ function hookTick() {
       fished: stt('fished'),
       xp: Object.values(S.xp).reduce((a, b) => a + (b || 0), 0),
       ach: Object.values(S.ach || {}).reduce((a, b) => a + b, 0),
+      led: {},
+      rep: {},
     };
   }
   const b = bigScore();
@@ -484,11 +504,28 @@ function hookTick() {
     S.bs.done = true;
     S.bsBest = Math.max(S.bsBest || 0, S.bs.streak);
     sfx('level');
-    giveCrate(b.crate, `Big score done${b.streak > 1 ? `, ${b.streak} days in a row` : ''}.`);
+    // earned during the tutorial: the crate is handed over when the tutorial is done (tutRelease)
+    if (tutQuiet()) S.flags.tutCrate = b.crate;
+    else giveCrate(b.crate, `Big score done${b.streak > 1 ? `, ${b.streak} days in a row` : ''}.`);
     if (b.streak >= 2) giveKey(1, 'Big-score streak.');
   }
   achCheck();
 }
+// The day's ledger: where money came from and went. Anything not logged shows as "everything else".
+const LED = [
+  ['sales', 'Street sales'],
+  ['jobs', 'Jobs and orders'],
+  ['biz', 'Businesses'],
+  ['crew', 'Crew'],
+  ['family', 'Family'],
+  ['rent', 'Rent'],
+  ['court', 'Court'],
+  ['wash', 'Laundering fees'],
+];
+function led(k, n) {
+  if (S && S.dlog && S.dlog.led && n) S.dlog.led[k] = (S.dlog.led[k] || 0) + Math.round(n);
+}
+const netWorth = () => Math.round(S.dirty + S.clean + ((S.bank && S.bank.bal) || 0));
 // payday summary after you sleep
 function paydayQueue(where) {
   if (where === 'jail' || !S.dlog) return;
@@ -503,6 +540,8 @@ function paydayQueue(where) {
     xp: Object.values(S.xp).reduce((a, c) => a + (c || 0), 0) - L.xp,
     ach: Object.values(S.ach || {}).reduce((a, c) => a + c, 0) - L.ach,
     bs: b,
+    led: { ...(L.led || {}) },
+    rep: { ...(L.rep || {}) },
   };
   let tries = 0;
   const iv = setInterval(() => {
@@ -515,12 +554,40 @@ function paydayQueue(where) {
 function paydayModal(x) {
   const sg = (v) =>
     `<b style="color:${v >= 0 ? 'var(--green)' : 'var(--red)'}">${v >= 0 ? '+' : ''}${fmt(Math.abs(v)).replace('$', v < 0 ? '-$' : '$')}</b>`;
+  const L = x.led || {},
+    net = x.dirty + x.clean,
+    other = net - LED.reduce((a, [k]) => a + (L[k] || 0), 0);
+  const rows = LED.filter(([k]) => L[k])
+    .map(([k, n]) => `<tr><td>${n}</td><td>${sg(L[k])}</td></tr>`)
+    .join('');
+  const g = S.pin && typeof goalCur === 'function' ? goalCur() : null;
+  const ahead = [];
+  const adv = loopAdvice();
+  ahead.push(`<b style="color:var(--amber)">${adv.t}.</b> ${adv.d}`);
+  if (restLine()) ahead.push(restLine());
+  if (repLine(x.rep)) ahead.push(repLine(x.rep));
+  if (g)
+    ahead.push(
+      `<b>${g.name}:</b> ${goalMoney(g) >= g.cost ? '<b style="color:var(--green)">you can afford it</b>' : `${fmt(g.cost - goalMoney(g))}${g.clean ? ' clean' : ''} to go`}`,
+    );
+  if (S.case)
+    ahead.push(
+      `<b style="color:var(--red)">Court on Day ${S.case.day}</b>${S.case.day === S.day ? ' (today, 9am to 4pm)' : ''}`,
+    );
+  if (S.courtDebt > 0) ahead.push(`Court debt: ${fmt(Math.round(S.courtDebt))}`);
+  if (S.family && S.family.owed > 0) ahead.push(`Support due Day ${S.family.due}: ${fmt(S.family.owed)}`);
+  if (S.bulk) ahead.push(`Big order due ${S.bulk.due === S.day ? 'today' : 'tomorrow'}`);
+  const f = typeof festToday === 'function' && festToday();
+  if (f) ahead.push(`<b style="color:var(--amber)">Today: ${f.n}</b>`);
   openModal(
     `Payday · Day ${x.day}`,
-    `<div class="payday">
-   <div><span>Dirty cash</span>${sg(x.dirty)}</div><div><span>Clean cash</span>${sg(x.clean)}</div>
+    `<table class="ledger">${rows}<tr><td>Everything else <span class="k">(shopping, washing fees, casino, thefts)</span></td><td>${sg(other)}</td></tr>
+   <tr class="tot"><td>Net for the day</td><td>${sg(net)}</td></tr></table>
+   <div class="payday">
+   <div><span>Net worth</span><b>${fmt(netWorth())}</b></div><div><span>Dirty / clean</span><b>${sg(x.dirty)} / ${sg(x.clean)}</b></div>
    <div><span>Product sold</span><b>${x.sold}</b></div><div><span>Fish caught</span><b>${x.fished}</b></div>
    <div><span>XP earned</span><b>${x.xp}</b></div><div><span>Medals</span><b>${x.ach}</b></div></div>
+   ${ahead.length ? `<div class="lbl" style="margin-top:12px">Coming up</div><p style="margin:4px 0">${ahead.join('<br>')}</p>` : ''}
    <p class="k" style="margin-top:10px">${x.bs ? (x.bs.done ? `<b style="color:var(--green)">Big score done.</b> Streak: ${x.bs.streak} day${x.bs.streak > 1 ? 's' : ''}. Keep it going for better crates.` : `<b style="color:var(--red)">Big score missed.</b> Your streak resets.`) : ''} A new big score is waiting today.</p>`,
     [{ l: 'Rise and grind', f: closeModal }],
   );

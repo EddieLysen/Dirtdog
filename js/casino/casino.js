@@ -7,8 +7,8 @@ function wager(n) {
   gainXP('player', Math.max(1, Math.round(n / 25)));
 }
 // The casino menu is the floor seen from above: a gold-trimmed carpet with one card per table (picture,
-// short line, stakes), the cashier cage across the top with today's washing progress. Number keys 1-7
-// pick the cards in order (pressFoot counts .ct cards before the footer buttons), 8 leaves.
+// short line, stakes), the cashier cage across the top with today's washing progress. Number keys 1-8
+// pick the cards in order (pressFoot counts .ct cards before the footer buttons), 9 leaves.
 function casTile(o, acts, n) {
   acts.push(o.f || (() => {}));
   const num = n < 9 && !TOUCH ? `<kbd class="ct-k">${n + 1}</kbd>` : '';
@@ -68,6 +68,13 @@ function casinoMenu() {
       stake: '$5 a coin',
       f: slView,
     },
+    {
+      id: 'dl',
+      name: 'Dirt Dog Link',
+      desc: 'Six paw coins start Hold & Spin. Four jackpots.',
+      stake: `Grand ${fmt(Math.floor((S.ddl && S.ddl.grand) || 250000))}`,
+      f: play('dl'),
+    },
     { id: 'pg', name: 'Pai Gow', desc: "The table's still under a cover.", stake: 'Opening soon', dis: true },
   ];
   const acts = [];
@@ -87,7 +94,7 @@ const cageLimit = () =>
   (hasT('t_fakeid') ? 1500 : 0) +
   (hasT('t_chip') ? 1000 : 0) +
   (lvl('player') >= 8 ? 2000 : 0);
-const washReq = () => (lvl('player') >= 4 ? 0.2 : 0.3);
+const washReq = () => (lvl('player') >= 2 ? 0.2 : 0.3);
 // The cage: chips you can buy laid out as real casino chips, the same meters as the floor card, and cash out.
 function cageMenu() {
   const need = Math.ceil(S.today.dirtyChips * washReq());
@@ -100,10 +107,10 @@ function cageMenu() {
     return `<button class="ct chipb" data-a="${acts.length - 1}" ${dis ? 'disabled' : ''} style="--chip:${col}"><span class="chip"><b>${amt >= 1000 ? amt / 1000 + 'K' : amt}</b></span><span class="ct-t"><b>Buy ${fmt(amt)}</b><small>${money}</small></span>${num}</button>`;
   };
   const chips =
-    chip(50, 'Dirty cash', '#d8303a', S.dirty < 50, () => buyChips(50)) +
-    chip(200, 'Dirty cash', '#2a7ae0', S.dirty < 200, () => buyChips(200)) +
-    chip(1000, 'Dirty cash', '#1a1626', S.dirty < 1000, () => buyChips(1000)) +
-    chip(100, 'Clean cash', '#2a8a4a', S.clean < 100, () => {
+    chip(50, `Dirty cash · ${BAL.casinoFee * 100}% fee`, '#d8303a', S.dirty < 50, () => buyChips(50)) +
+    chip(200, `Dirty cash · ${BAL.casinoFee * 100}% fee`, '#2a7ae0', S.dirty < 200, () => buyChips(200)) +
+    chip(1000, `Dirty cash · ${BAL.casinoFee * 100}% fee`, '#1a1626', S.dirty < 1000, () => buyChips(1000)) +
+    chip(100, 'Clean cash · no fee', '#2a8a4a', S.clean < 100, () => {
       S.clean -= 100;
       S.chips += 100;
       cageMenu();
@@ -114,6 +121,7 @@ function cageMenu() {
     'Cashier cage',
     `<div class="cas-wallet"><span class="chips">Chips <b>${fmt(S.chips)}</b></span><span>Dirty <b class="d">${fmt(S.dirty)}</b></span><span>Clean <b class="c">${fmt(S.clean)}</b></span></div>
   <div class="cas-floor cage">
+    <p class="k">Chips bought with dirty cash come back clean, less a <b>${BAL.casinoFee * 100}% house fee</b> taken when you cash out${S.dirtyChipsOut > 0 ? ` (right now: about ${fmt(casinoFee(Math.min(S.chips, S.dirtyChipsOut)))})` : ''}. Chips bought with clean cash are never charged.</p>
     <div class="cage-ms">${casMeter('Dirty cash bought in today', S.today.cageDirty, cageLimit(), S.today.cageDirty > cageLimit())}${casMeter('Wagered, to cash out clean', Math.min(S.today.wagered, need), need, false)}</div>
     <p class="cage-note">Buy in past the limit and the cashier gets curious. Cash out before you've wagered enough and they'll remember you.</p>
     <div class="chips-row">${chips}</div>${out}
@@ -122,6 +130,8 @@ function cageMenu() {
     acts,
   );
 }
+// What the cage keeps when dirty-bought chips are cashed out.
+const casinoFee = (washed) => Math.round(washed * BAL.casinoFee);
 function buyChips(n) {
   S.dirty -= n;
   S.chips += n;
@@ -145,8 +155,15 @@ function cashOut() {
   S.dirtyChipsOut -= washed;
   S.stats.laundered += washed;
   if (washed) gainXP('player', Math.ceil(washed / 40));
+  // the house keeps its cut of the dirty money only, once, here
+  const fee = casinoFee(washed);
   S.chips = 0;
-  S.clean += amt;
-  toast(`Cashed out ${fmt(amt)} clean` + (washed ? ` (${fmt(washed)} laundered)` : ''), 'good');
+  S.clean += amt - fee;
+  if (fee) led('wash', -fee);
+  toast(
+    `Cashed out ${fmt(amt - fee)} clean` +
+      (washed ? ` (${fmt(washed)} laundered, ${fmt(fee)} house fee)` : ''),
+    'good',
+  );
   cageMenu();
 }

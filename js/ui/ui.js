@@ -4,6 +4,9 @@ let modalOpen = false,
   panelOpen = false,
   lockModal = false;
 function openModal(title, html, btns = [], acts = [], sc = null) {
+  title = gx(title);
+  html = gx(html);
+  for (const b of btns) if (b && typeof b.l === 'string') b.l = gx(b.l);
   if (phoneOn) return phoneApp(title, html, btns, acts);
   sceneReset();
   $('modal').classList.remove('jr', 'pm', 'chest');
@@ -19,7 +22,7 @@ function openModal(title, html, btns = [], acts = [], sc = null) {
   // Shops and the casino get a wider box for their card grid; footer numbers continue after the cards
   const cards = $('body').querySelectorAll('.sc, .ct').length;
   $('modal').classList.toggle('shopm', !!$('body').querySelector('.sc'));
-  $('modal').classList.toggle('casm', !!$('body').querySelector('.ct'));
+  $('modal').classList.toggle('casm', !!$('body').querySelector('.ct, .cas-floor'));
   const f = $('foot');
   f.innerHTML = '';
   btns.forEach((b, i) => {
@@ -74,6 +77,7 @@ function noteBadge() {
   if (b) b.classList.toggle('dot', notesUnseen > 0 || (S && S.unread > 0));
 }
 function toast(msg, cls = '', from = '') {
+  msg = gx(msg);
   if (performance.now() < devQuietUntil) return;
   if (cls === 'lvl') sfx('level');
   else if (cls === 'good') sfx('coin');
@@ -108,7 +112,12 @@ function toast(msg, cls = '', from = '') {
     t.style.transform = 'translateY(-6px)';
     setTimeout(() => t.remove(), 300);
   };
-  setTimeout(gone, PHONE ? (cls === 'lvl' ? 4500 : 3000) : cls === 'lvl' ? 5200 : 3800);
+  // While you are new, good news stays until you click it away (or newer alerts push it off).
+  if (S && popLearning() && !PHONE && (cls === 'lvl' || cls === 'good')) {
+    t.classList.add('stay');
+    t.insertAdjacentHTML('beforeend', '<i class="tclose">✕</i>');
+    t.onclick = gone;
+  } else setTimeout(gone, PHONE ? (cls === 'lvl' ? 4500 : 3000) : cls === 'lvl' ? 5200 : 3800);
   while (box.children.length > (PHONE ? 2 : 3)) {
     box.firstChild.remove();
     notesUnseen++;
@@ -192,13 +201,18 @@ const UI = (() => {
     return {};
   }
 })(); // cloud settings arrive after sign-in
+// The HUD starts small: a skill box shows up the first time you earn XP in it, and all six from day 3.
+const hudSkills = () => Object.keys(SKILLS).filter((k) => S.day > 2 || (S.xp[k] || 0) > 0);
 function uiSave() {
+  if (GUEST) return;
   if (CLOUD) return Cloud.saveUI({ ...UI });
   try {
     localStorage.setItem('g2g_ui', JSON.stringify(UI));
   } catch (e) {}
 }
 function uiApply() {
+  if (!modalOpen && $('modal').style.display !== 'flex' && document.body.classList.contains('scn-on'))
+    document.body.classList.remove('scn-on');
   const all = !!UI.all;
   const show = (id, v) => {
     const el = $(id);
@@ -216,7 +230,7 @@ function uiApply() {
   ht.classList.toggle('min', !!UI.hud);
   qt.classList.toggle('min', !!UI.q);
   const hTxt = UI.hud
-    ? `▸ <b style="color:var(--red)">${fmt(S.dirty)}</b> · <b style="color:var(--green)">${fmt(S.clean)}</b> · Heat ${Math.round(S.heat)}`
+    ? `▸ <b style="color:var(--dirty)">${fmt(S.dirty)}</b> · <b style="color:var(--green)">${fmt(S.clean)}</b> · Heat ${Math.round(S.heat)}`
     : '–';
   if (ht.dataset.t !== hTxt) {
     ht.dataset.t = hTxt;
@@ -235,18 +249,18 @@ function drawHUD() {
   setHTML(
     'hud',
     `
-  <div class="row"><span class="lbl">Dirty</span><span class="money" style="color:var(--red)">${fmt(S.dirty)}</span></div>
-  <div class="row"><span class="lbl">Clean</span><span class="money" style="color:var(--green)">${fmt(S.clean)}</span></div>
+  <div class="row"><span class="lbl"><i class="cdot" style="background:var(--dirty)"></i>Dirty</span><span class="money" style="color:var(--dirty)">${fmt(S.dirty)}</span></div>
+  <div class="row"><span class="lbl"><i class="cdot" style="background:var(--green)"></i>Clean</span><span class="money" style="color:var(--green)">${fmt(S.clean)}</span></div>
   ${S.chips ? `<div class="row"><span class="lbl">Chips</span><span class="money" style="color:var(--amber)">${fmt(S.chips)}</span></div>` : ''}
   <div class="lbl" style="margin-top:8px">Energy</div>${bar(Math.round(S.energy), 'linear-gradient(#9ae86a,#4fa832)')}
-  <div class="lbl">Heat${S.heatFloor && S.day <= S.heatFloor.until ? ' <span style="color:var(--red)">· wanted</span>' : ''}${starsHtml()}</div>${bar(Math.round(S.heat), S.heat > 60 ? 'linear-gradient(#ff7a5a,#d0301e)' : S.heat > 30 ? 'linear-gradient(#ffb05a,#e0702a)' : 'linear-gradient(#ffe08a,#e0b040)')}
-  <div class="sk">${Object.keys(SKILLS)
+  <div class="lbl">Heat${S.heatFloor && S.day <= S.heatFloor.until ? ' <span style="color:var(--red)">· wanted</span>' : ''} <span class="hband">· ${heatBand()[1]}</span>${starsHtml()}</div>${bar(Math.round(S.heat), S.heat > 60 ? 'linear-gradient(#ff7a5a,#d0301e)' : S.heat > 30 ? 'linear-gradient(#ffb05a,#e0702a)' : 'linear-gradient(#ffe08a,#e0b040)')}
+  <div class="sk"${hudSkills().length ? '' : ' style="display:none"'}>${hudSkills()
     .map(
       (k) =>
         `<div><b>${lvl(k)}</b><span>${{ grow: 'Grow', hustle: 'Hustle', player: 'Player', fish: 'Fish', thief: 'Thief', chem: 'Chem' }[k]}</span></div>`,
     )
     .join('')}</div>
-  <div class="row" style="margin-top:8px"><span class="lbl">Completion</span><span style="font-weight:900;font-size:15px;color:var(--wood2)">${pc.toFixed(1)}%</span></div>${bar(pc, 'linear-gradient(90deg,#e8a040,#ff6fd8,#5ac8d8)')}`,
+  ${S.day < 2 ? '' : `<div class="row" style="margin-top:8px"><span class="lbl">Completion</span><span style="font-weight:900;font-size:15px;color:var(--wood2)">${pc.toFixed(1)}%</span></div>${bar(pc, 'linear-gradient(90deg,#e8a040,#ff6fd8,#5ac8d8)')}`}`,
   );
   setHTML(
     'clock',
@@ -265,7 +279,7 @@ function drawHUD() {
     q += row(
       'Family',
       '#c03a3a',
-      "At her mom's",
+      "At her\u2063 mom's",
       `Jenn and Nathan are back Day ${S.fl.away}. Stay out of trouble.`,
     );
   if (RUN)
@@ -283,18 +297,27 @@ function drawHUD() {
           : 'Head right. Stay out of the flashlights. Running is loud.',
       ) + q;
   {
+    const fr = tutQuiet() ? null : festRow();
+    if (fr) q += row('Festival today', '#ffd56a', fr.t, fr.d);
+  }
+  {
+    const pr = promRow();
+    if (pr) q += row(pr.t, pr.done ? '#5fd05f' : '#ff6fd8', pr.done ? 'Promise kept' : 'A promise', pr.d);
+  }
+  {
     const sv = serviceRow();
     if (sv) q += row(sv.t, '#c03a3a', `${S.cserv.done}/${S.cserv.need} bags`, sv.d);
   }
   {
-    const bs = bigScore();
+    // held back while the tutorial runs (tutQuiet)
+    const bs = tutQuiet() ? null : bigScore();
     if (bs)
       q += row(
         `Today's big score${bs.streak > 1 ? ` · ${bs.streak} day streak` : ''}`,
         '#c8641e',
         bs.done ? 'Done! Crate earned.' : `${bs.label} (${Math.min(bs.prog, bs.target)}/${bs.target})`,
         bs.done
-          ? 'Open it in Journal → Achievements.'
+          ? 'Open it in Journal → Crates (J).'
           : `Reward: ${bs.crate} crate. Streaks give better crates.`,
       );
   }

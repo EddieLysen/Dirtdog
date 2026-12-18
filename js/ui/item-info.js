@@ -12,6 +12,7 @@ const CAT = {
   tool: ['Tool', '#7a5a3a'],
   food: ['Food', '#e0903a'],
   trinket: ['Trinket', '#a8307a'],
+  keepsake: ['Keepsake', '#c9a54a'],
   wear: ['Clothing', '#ff6fd8'],
   furn: ['Furniture', '#5a8a7a'],
   safety: ['Safety', '#2a8a7a'],
@@ -122,12 +123,17 @@ function itemInfo(id) {
     case 'trinket': {
       const T = TRINKETS[id];
       I.what = T ? T.d : I.what;
-      I.help = 'Works while equipped. You have 3 trinket slots.';
+      I.help = `${T && T.rar ? `${RAR[T.rar].n} loot from crates. ` : ''}Works while equipped. You have 3 trinket slots.`;
       I.where = `Press C (wardrobe) to equip it.${T && T.src ? ` Source: ${T.src}.` : ''}${T && T.cred ? ` Sly sells these for ${T.cred} Cred.` : ''}`;
       break;
     }
     case 'wear':
       I.help =
+        (wearPerkTxt(id)
+          ? `${RAR[WEAR[id].crate].n} crate piece: ${wearPerkTxt(id)}, on top of its drip. `
+          : WEAR[id] && WEAR[id].crate
+            ? `${RAR[WEAR[id].crate].n} crate piece. `
+            : '') +
         'Changes your look and adds drip. 6+ drip gets you through the Hillcrest gate, and buyers there pay more to people who look the part.';
       I.where = "Press C (wardrobe) to wear it. Megan's and the Hillcrest Boutique sell more.";
       break;
@@ -249,7 +255,8 @@ let newQ = [],
 function newItemCard(id) {
   if (!ITEMS[id] || (S.tut && S.tut.on && S.tut.i < 3)) return;
   newQ.push(id);
-  if (!newShowing) nextNewCard();
+  // cards queue up while the tutorial runs; tutRelease() shows them afterwards
+  if (!newShowing && !tutQuiet()) nextNewCard();
 }
 function nextNewCard() {
   const id = newQ.shift();
@@ -264,9 +271,10 @@ function nextNewCard() {
   el.innerHTML = `<div class="lbl" style="color:${I.cat[1]}">New ${I.cat[0].toLowerCase()}</div>${itemInfoHTML(id, 1)}<button id="ncx" title="Dismiss">×</button>`;
   el.style.display = 'block';
   $('ncx').onclick = () => {
+    popSeen();
     clearTimeout(el._t);
     nextNewCard();
   };
   clearTimeout(el._t);
-  el._t = setTimeout(nextNewCard, 7000);
+  el._t = setTimeout(nextNewCard, popLearning() ? POP_STAY : 7000);
 }

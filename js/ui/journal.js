@@ -11,6 +11,7 @@ const JR_TABS = [
   ['unlk', 'Unlocks', 'You'],
   ['gear', 'Gear', 'You'],
   ['trink', 'Trinkets', 'You'],
+  ['crates', 'Crates', 'Collect'],
   ['ach', 'Achievements', 'Collect'],
   ['coll', 'Collection', 'Collect'],
   ['case', 'Trophy case', 'Collect'],
@@ -39,7 +40,7 @@ function jrBadges() {
     story: { t: `Ch ${S.story.ch + 1}`, k: 'info' },
     unlk: celUnseen() ? { t: celUnseen(), k: 'hot' } : null,
     jobs: S.active.length ? { t: S.active.length, k: 'info' } : null,
-    ach: cr ? { t: cr, k: 'hot' } : null,
+    crates: cr ? { t: cr, k: 'hot' } : null,
     coll: collReady() ? { t: collReady(), k: 'hot' } : null,
   };
 }
@@ -78,6 +79,7 @@ function journal(tab) {
   if (tab === 'story')
     html =
       karmaLine() +
+      caseLine() +
       STORY.map((c, ci) => {
         const done = ci < S.story.ch,
           cur = ci === S.story.ch,
@@ -88,6 +90,7 @@ function journal(tab) {
     const F = S.family,
       H = S.home;
     html =
+      promLine() +
       `<p><b>Jenn and Nathan</b> <span class="k">· ${S.flags.movedIn ? 'living with you in the Hillcrest Mansion' : 'home, at the south end of Fifth Street'}</span></p><div class="lbl">Family bond</div>${bar(H.love, 'linear-gradient(#ffd27a,#e0903a)')}<p>Family dinners: ${H.dinners || 0}<br><span class="k">Dinner 5pm-9pm, catch every day, fishing every other day, little league Saturdays, beach Sundays. Staying away lowers the bond a little each day, and getting busted hurts it. Keepsakes at 50, 75 and 95: ${KEEPSAKES.map(([th, id]) => `${ITEMS[id].name}${H.got[id] ? ' ✓' : ''}`).join(', ')}.</span></p><hr style="border:0;border-top:2px dotted #c9a070;margin:12px 0">` +
       `<p><b>Jess and Mia</b> <span class="k">· outside her building, northeast Fifth Street</span></p><div class="lbl">Jess trusts you</div>${bar(F.rel, 'linear-gradient(#ff9ad8,#c84a9a)')}<p>Support: ${F.owed > 0 ? `<b style="color:var(--red)">${fmt(F.owed)} due Day ${F.due}</b>` : '<b style="color:var(--green)">paid up</b>'} · ${fmt(supportAmt())} a week (grows with your rank)<br>Payments made: ${F.paid || 0} · Times reported to police: ${F.strikes}</p><p class="k">Miss the due date and Jess calls the police: heat +25, a 10% late fee, and heat can't drop below 30 for 2 days. Pay on time and spend afternoons with Mia to build trust. At high trust, Mia gives you something special.</p>`;
   }
@@ -132,7 +135,7 @@ function journal(tab) {
         .map((k) => {
           const t = TRINKETS[k],
             own = hasT(k) || countItem(k) > 0;
-          return `<div class="item" style="${own ? '' : 'opacity:.6'}"><img class="ic" src="${icon(k)}" alt=""><div><b>${t.name}</b> ${hasT(k) ? '<span class="up">EQUIPPED</span>' : own ? '<span class="up">OWNED</span>' : ''}<br><span class="k">${t.d} · ${t.src}</span></div></div>`;
+          return `<div class="item" style="${own ? '' : 'opacity:.6'}"><img class="ic" src="${icon(k)}" alt=""><div><b>${t.name}</b> ${hasT(k) ? '<span class="up">EQUIPPED</span>' : own ? '<span class="up">OWNED</span>' : ''}<br><span class="k">${t.d} · ${t.rar ? `<b style="color:${RAR[t.rar].c}">${t.src}</b>` : t.src}</span></div></div>`;
         })
         .join('');
   if (tab === 'props')
@@ -140,15 +143,16 @@ function journal(tab) {
       Object.keys(PROPS)
         .map(
           (k) =>
-            `<div class="item"><div><b>${PROPS[k].name}</b> ${S.props[k] ? '<span class="up">OWNED</span>' : `<span class="k">${fmt(PROPS[k].cost)} clean</span>`}<br><span class="k">${PROPS[k].d}</span></div></div>`,
+            `<div class="item"><div><b>${PROPS[k].name}</b> ${S.props[k] ? '<span class="up">OWNED</span>' : `<span class="k">${fmt(PROPS[k].cost)} ${PROPS[k].dirtyShare ? 'clean, up to half dirty' : 'clean'}</span>`}<br><span class="k">${PROPS[k].d}</span></div></div>`,
         )
         .join('') +
       `<div class="item"><div><b>Seaview Motel room</b> ${S.room ? '<span class="up">RENTING</span>' : '<span class="k">$400 clean</span>'}<br><span class="k">Bed and a chest. ${fmt(motelRent())} rent each Monday (goes up with your rank).</span></div></div>`;
   if (tab === 'prog') html = progTab();
   if (tab === 'guide') html = guideHTML();
-  if (tab === 'side') html = sideTab();
+  if (tab === 'side') html = sideTab() + cstTab();
   if (tab === 'coll') html = collTab();
   if (tab === 'ach') html = achTab();
+  if (tab === 'crates') html = cratesTab();
   if (tab === 'case') html = caseTab();
   openModal(
     'Journal',

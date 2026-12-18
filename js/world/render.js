@@ -160,20 +160,31 @@ function drawHome(ox, oy) {
     R(14, 18, 8, 11, '#3a4a5a');
     R(3, 9, 30, 1, '#6ac0b0');
   } else {
-    R(2, 10, 34, 20, '#140c14');
-    R(3, 11, 32, 18, '#b98a5a');
-    R(3, 11, 32, 3, '#d0a070');
-    R(3, 14, 32, 1, '#8f6640');
-    R(14, 15, 10, 14, '#2a1e24');
-    R(15, 19, 8, 10, '#4a3a6a');
-    R(16, 19, 6, 2, '#6a5a8a');
-    R(0, 6, 22, 8, '#140c14');
-    R(1, 7, 20, 6, '#3a6aa8');
-    R(1, 7, 20, 1, '#5a8ac8');
-    R(5, 9, 1, 1, '#2a4a78');
-    R(12, 10, 1, 1, '#2a4a78');
-    R(25, 15, 6, 4, '#8f6640');
-    R(26, 16, 4, 1, '#6a4a30');
+    // home is a dumpster: lid propped open against the wall, a blue tarp hung over the front as a door
+    const O = '#140c14';
+    R(1, 1, 34, 7, O); // the open lid
+    R(2, 2, 32, 5, '#2f6a4a');
+    R(2, 2, 32, 1, '#4a9a6a');
+    R(28, 7, 1, 6, '#8f6640'); // the prop
+    R(1, 11, 34, 18, O); // body
+    R(2, 12, 32, 16, '#3a8a5a');
+    R(2, 12, 32, 1, '#5ab07a');
+    R(2, 25, 32, 3, '#27603f');
+    for (const k of [7, 28]) R(k, 14, 1, 11, '#27603f');
+    R(0, 15, 2, 3, O); // side handles
+    R(34, 15, 2, 3, O);
+    R(4, 29, 3, 2, O); // wheels
+    R(29, 29, 3, 2, O);
+    R(3, 8, 30, 4, '#1a1420'); // inside, under the lid
+    R(6, 9, 10, 3, '#4a3a6a'); // bedroll
+    R(7, 9, 8, 1, '#6a5a8a');
+    R(11, 13, 12, 15, O); // tarp door
+    R(12, 14, 10, 14, '#3a6aa8');
+    R(12, 14, 10, 1, '#5a8ac8');
+    R(16, 14, 1, 14, '#2a4a78');
+    R(12, 21, 3, 7, '#1a1420');
+    R(4, 17, 4, 1, '#e8e0d0'); // stickers
+    R(26, 19, 5, 1, '#e8e0d0');
   }
   const sx = HOME.chest.x * T - ox,
     sy = HOME.chest.y * T - oy,
@@ -522,7 +533,9 @@ function renderTown(dark) {
   drawPuffs(ox, oy, 1 / 60);
   drawCopCones(ox, oy);
   ents.sort((a, b) => a.y - b.y).forEach((e) => e.f());
+  fountainFx(vx, ox, oy, VW, VH);
   vx.drawImage(canopy, ox, oy, VW, VH, 0, 0, VW, VH);
+  drawFestival(ox, oy);
   drawSeasonFX();
   drawCopSuspicion(ox, oy);
   for (const n of npcs) {
@@ -549,7 +562,7 @@ function renderTown(dark) {
         vx.fillRect(Math.round(x) + 4, Math.round(y) + 24, 2, 3);
       }
     } else if (n.type === 'side') bubble(x, y, '!', n.red ? '#c03a3a' : '#e0a020');
-    else if (n.type === 'contact' && sideWants(n.id)) bubble(x, y, '!', '#5ac8d8');
+    else if (n.type === 'contact' && (sideWants(n.id) || cstWants(n.id))) bubble(x, y, '!', '#5ac8d8');
     else if (
       n.type === 'contact' &&
       S.active.some(
@@ -603,6 +616,7 @@ function renderInterior(dark) {
   vx.fillStyle = '#1a1014';
   vx.fillRect(-ox - 4, -oy - 4, W + 8, H + 8);
   vx.drawImage(interiorCanvas[S.scene], -ox, -oy);
+  drawingFrame(vx, ox, oy);
   runCones(ox, oy);
   for (const w of d.win) {
     vx.fillStyle = `rgba(12,8,40,${dark * 0.9})`;
@@ -768,5 +782,37 @@ function render() {
     ctx.strokeText(htx, cv.width / 2, cv.height - 150);
     ctx.fillStyle = '#fff3d8';
     ctx.fillText(htx, cv.width / 2, cv.height - 150);
+  }
+}
+
+// Moving water on the park fountain: falling streams, a jet on top and ripples in the basin.
+function fountainFx(g, ox, oy, w, h) {
+  const x = FOUNT.x - ox,
+    y = FOUNT.y - oy;
+  if (x < -30 || y < -30 || x > w + 30 || y > h + 30) return;
+  const t = performance.now() / 1000;
+  const P = (px, py, pw, ph, col) => {
+    g.fillStyle = col;
+    g.fillRect(Math.round(x + px), Math.round(y + py), pw, ph);
+  };
+  // jet
+  const jh = 4 + Math.round(Math.sin(t * 5) * 1);
+  P(-1, -20 - jh, 2, jh, '#bfe2ff');
+  P(-1, -21 - jh, 1, 1, '#ffffff');
+  // streams off the bowl, each a dashed line sliding down
+  for (const sx of [-8, -5, 4, 7]) {
+    for (let k = 0; k < 4; k++) {
+      const fy = (((t * 14 + k * 4 + sx * 3) % 14) + 14) % 14;
+      P(sx, -11 + fy, 1, 2, k % 2 ? '#a8d4f4' : '#d8eeff');
+    }
+    // splash where it lands
+    if (Math.floor(t * 6 + sx) % 2) P(sx - 1, 4, 3, 1, '#e8f6ff');
+    else P(sx, 5, 1, 1, '#e8f6ff');
+  }
+  // ripples
+  for (let i = 0; i < 5; i++) {
+    const a = t * 0.9 + i * 1.3,
+      r = 0.45 + 0.4 * ((t * 0.5 + i * 0.37) % 1);
+    P(Math.cos(a) * 15 * r, 2 + Math.sin(a) * 7 * r, 2, 1, 'rgba(200,232,255,.7)');
   }
 }

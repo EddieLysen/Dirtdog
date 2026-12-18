@@ -79,7 +79,9 @@ const WEAR = {
   shoes_designer: { slot: 'shoes', name: 'Italian loafers', shoes: '#5a2a1a', p: 1200, style: 7, lux: true },
   hat_white_cap: { slot: 'hat', name: 'Club cap', hat: 'cap', hatc: '#f3ead8', p: 300, style: 3, lux: true },
   acc_chain: { slot: 'acc', name: 'Gold chain', acc: 'chain', p: 300, style: 4 },
-  // crate-only clothes (p: 0 keeps them out of the shops; `crate` is the rarity they drop at)
+  // crate-only clothes (p: 0 keeps them out of the shops; `crate` is the rarity they drop at).
+  // `perk` is a bonus that works only while the piece is worn: Epic pieces lift sale prices a little, and each
+  // Legendary piece does one thing of its own. wearFx() adds them up.
   hat_teal_cap: {
     slot: 'hat',
     name: 'Teal cap',
@@ -138,8 +140,17 @@ const WEAR = {
     p: 0,
     style: 6,
     crate: 'epic',
+    perk: { price: 0.02 },
   },
-  shoes_chrome: { slot: 'shoes', name: 'Chrome kicks', shoes: '#d8e0f0', p: 0, style: 6, crate: 'epic' },
+  shoes_chrome: {
+    slot: 'shoes',
+    name: 'Chrome kicks',
+    shoes: '#d8e0f0',
+    p: 0,
+    style: 6,
+    crate: 'epic',
+    perk: { price: 0.02 },
+  },
   hat_gold_bucket: {
     slot: 'hat',
     name: 'Gold bucket hat',
@@ -148,8 +159,17 @@ const WEAR = {
     p: 0,
     style: 5,
     crate: 'epic',
+    perk: { price: 0.02 },
   },
-  pants_white: { slot: 'pants', name: 'All-white slacks', pants: '#f0ece4', p: 0, style: 5, crate: 'epic' },
+  pants_white: {
+    slot: 'pants',
+    name: 'All-white slacks',
+    pants: '#f0ece4',
+    p: 0,
+    style: 5,
+    crate: 'epic',
+    perk: { price: 0.02 },
+  },
   top_dogfather: {
     slot: 'top',
     name: 'The Dogfather coat',
@@ -159,6 +179,7 @@ const WEAR = {
     p: 0,
     style: 11,
     crate: 'legendary',
+    perk: { wage: 0.1 },
   },
   shoes_diamond: {
     slot: 'shoes',
@@ -167,6 +188,7 @@ const WEAR = {
     p: 0,
     style: 9,
     crate: 'legendary',
+    perk: { run: 0.2 },
   },
   hat_crown_cap: {
     slot: 'hat',
@@ -176,13 +198,44 @@ const WEAR = {
     p: 0,
     style: 8,
     crate: 'legendary',
+    perk: { heat: 0.15 },
   },
+};
+// What a worn perk does, in words. Used by item cards, the wardrobe, crate contents and crate results.
+const WEAR_PERK = {
+  price: (v) => `+${Math.round(v * 100)}% sale prices`,
+  wage: (v) => `crew wages cost ${Math.round(v * 100)}% less`,
+  run: (v) => `running drains ${Math.round(v * 100)}% less energy`,
+  heat: (v) => `heat cools ${Math.round(v * 100)}% faster`,
+};
+const wearPerkTxt = (id) => {
+  const P = WEAR[id] && WEAR[id].perk;
+  return P
+    ? Object.keys(P)
+        .map((k) => WEAR_PERK[k](P[k]))
+        .join(', ') + ' while worn'
+    : '';
+};
+// Total of one perk across everything you have on right now.
+function wearFx(k) {
+  let v = 0;
+  if (typeof S === 'undefined' || !S || !S.wear) return 0;
+  for (const sl in S.wear) {
+    const W = WEAR[S.wear[sl]];
+    if (W && W.perk && W.perk[k]) v += W.perk[k];
+  }
+  return v;
+}
+// "Legendary" in its colour, for a crate-only piece or a loot trinket ('' for anything else).
+const rarTag = (id) => {
+  const r = WEAR[id] ? WEAR[id].crate : typeof NEWT !== 'undefined' && NEWT[id] && NEWT[id].rar;
+  return r ? `<b class="rar" style="color:${RAR[r].c}">${RAR[r].n}</b>` : '';
 };
 for (const k in WEAR)
   ITEMS[k] = {
     name: WEAR[k].name,
     type: 'wear',
-    desc: `Clothing (${WEAR[k].slot}). Hold and press E, or open your wardrobe (C), to put it on.${WEAR[k].style ? ` +${WEAR[k].style} drip.` : ''}`,
+    desc: `Clothing (${WEAR[k].slot}). Hold and press E, or open your wardrobe (C), to put it on.${WEAR[k].style ? ` +${WEAR[k].style} drip.` : ''}${WEAR[k].perk ? ` ${wearPerkTxt(k).replace(/^./, (c) => c.toUpperCase())}.` : ''}`,
     p: Math.floor(WEAR[k].p / 3),
   };
 const SLOT_NAMES = { hat: 'Hat', top: 'Top', pants: 'Pants', shoes: 'Shoes', acc: 'Accessory' };
@@ -210,6 +263,7 @@ const HAIR_COLORS = [
   '#3a8ac0',
 ];
 const drip = () =>
+  petFx('drip') +
   Object.values(S.wear).reduce((a, k) => a + (k && WEAR[k] ? WEAR[k].style + crateQDrip(k) : 0), 0) +
   (hasT('t_locket') ? 3 : 0) +
   (hasT('t_style') ? 6 : 0) +
@@ -281,7 +335,7 @@ function wardrobe() {
         });
         b = `<button class="mini" data-a="${acts.length - 1}">Take off</button>`;
       }
-      return `<div class="item"><div><span class="k">${SLOT_NAMES[sl]}</span><br>${id ? WEAR[id].name : 'none'}</div>${b}</div>`;
+      return `<div class="item"><div><span class="k">${SLOT_NAMES[sl]}</span><br>${id ? `${WEAR[id].name} ${rarTag(id)}${wearPerkTxt(id) ? `<br><span class="up">${wearPerkTxt(id)}</span>` : ''}` : 'none'}</div>${b}</div>`;
     })
     .join('');
   const owned = S.inv
@@ -294,7 +348,7 @@ function wardrobe() {
         equip(id);
         wardrobe();
       });
-      return `<div class="item"><img class="ic" src="${icon(id)}" alt=""><div>${WEAR[id].name} <span class="k">(${SLOT_NAMES[WEAR[id].slot]})</span></div><button class="mini" data-a="${acts.length - 1}">Wear</button></div>`;
+      return `<div class="item"><img class="ic" src="${icon(id)}" alt=""><div>${WEAR[id].name} ${rarTag(id)} <span class="k">(${SLOT_NAMES[WEAR[id].slot]} · +${WEAR[id].style + crateQDrip(id)} drip)</span>${wearPerkTxt(id) ? `<br><span class="up">${wearPerkTxt(id)}</span>` : ''}</div><button class="mini" data-a="${acts.length - 1}">Wear</button></div>`;
     })
     .join('');
   const trs = S.trink
@@ -308,7 +362,7 @@ function wardrobe() {
         });
         b = `<button class="mini" data-a="${acts.length - 1}">Take off</button>`;
       }
-      return `<div class="item">${t ? `<img class="ic" src="${icon(t)}" alt="">` : ''}<div><span class="k">Trinket ${i + 1}</span><br>${t ? `<b>${TRINKETS[t].name}</b> <span class="k">${TRINKETS[t].d}</span>` : 'empty'}</div>${b}</div>`;
+      return `<div class="item">${t ? `<img class="ic" src="${icon(t)}" alt="">` : ''}<div><span class="k">Trinket ${i + 1}</span><br>${t ? `<b>${TRINKETS[t].name}</b> ${rarTag(t)} <span class="k">${TRINKETS[t].d}</span>` : 'empty'}</div>${b}</div>`;
     })
     .join('');
   const ownedT = [
@@ -328,14 +382,14 @@ function wardrobe() {
         S.trink[k] = id;
         wardrobe();
       });
-      return `<div class="item"><img class="ic" src="${icon(id)}" alt=""><div><b>${TRINKETS[id].name}</b> <span class="k">${TRINKETS[id].d}</span></div><button class="mini" data-a="${acts.length - 1}">Equip</button></div>`;
+      return `<div class="item"><img class="ic" src="${icon(id)}" alt=""><div><b>${TRINKETS[id].name}</b> ${rarTag(id)} <span class="k">${TRINKETS[id].d}</span></div><button class="mini" data-a="${acts.length - 1}">Equip</button></div>`;
     })
     .join('');
   const top = WEAR[S.wear.top];
   openModal(
     'Wardrobe',
     `<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start">
-    <div style="text-align:center"><img src="${portrait()}" alt="Your character" style="width:108px;height:168px;image-rendering:pixelated;background:#2a1e18;border:2px solid #1a100c;border-radius:4px;padding:6px"><p class="k" style="margin-top:6px">Drip ${drip()} · +${Math.round(dripBonus() * 100)}% sale prices</p></div>
+    <div style="text-align:center"><img src="${portrait()}" alt="Your character" style="width:108px;height:168px;image-rendering:pixelated;background:#2a1e18;border:2px solid #1a100c;border-radius:4px;padding:6px"><p class="k" style="margin-top:6px">Drip ${drip()} · +${Math.round(dripBonus() * 100)}% sale prices${wearFx('price') ? `<br>Worn perks · +${Math.round(wearFx('price') * 100)}% more` : ''}</p></div>
     <div style="flex:1;min-width:260px">${slots}</div></div>
     <p class="k" style="margin-top:10px">Clothes in your backpack</p>${list || "<p>None. Megan's, at the south end of town, sells clothes and has a barber chair.</p>"}
     <p class="k" style="margin-top:14px">Trinkets (3 slots)</p>${trs}${tlist ? '<p class="k" style="margin-top:8px">Trinkets in your backpack</p>' + tlist : ''}`,

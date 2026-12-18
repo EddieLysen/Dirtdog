@@ -248,6 +248,7 @@ function maybeMugger() {
   const d = curDist();
   let p = { flats: 0.18, harbor: 0.16, down: 0.08, hill: 0.03, canyon: 0.05 }[d.id] || 0.08;
   if (d.id === 'flats' && vipersActive()) p *= 2;
+  p *= 1 - petFx('mug');
   if (hasT('t_pager')) p *= 0.7;
   if (rnd() < p) {
     const sp = randomSpot([0, 1, 2, 4, 5, 6, 8, 9, 13, 14], S.px, S.py, 6);
@@ -394,7 +395,7 @@ function raiseAlarm(heat, msg) {
   toast(msg, 'bad');
   const c = copNearPlayer(10);
   if (c) {
-    sfx('siren');
+    sfxAt('siren', c.x, c.y);
     c.chase = 6 * (hasT('t_pager') ? 0.8 : 1);
     c.spd = [50, 46, 42][S.gear.shoes || 0];
   } else if (S.heat > 55) {
@@ -593,7 +594,7 @@ function sellLoot(mult, clean, who) {
   toast(`${who} paid ${fmt(v)} ${clean ? 'clean' : 'dirty'}.`, 'good');
 }
 function buyOne(id, cost, cred, again) {
-  if (countItem(id) > 0) return toast('You already have one.');
+  if (countOwned(id) > 0) return toast('You already have one.');
   if (cred && S.cred < cred) return toast('Not enough Cred.', 'bad');
   if (cost && S.dirty + S.clean < cost) return toast('Not enough cash.', 'bad');
   if (addItem(id, 1) > 0) return toast('Backpack full.', 'bad');

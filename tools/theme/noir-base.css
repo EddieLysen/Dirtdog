@@ -6,7 +6,9 @@ body.noir {
   --amber: #ffcf6a;
   --pink: #ff4fae;
   --cyan: #4ad6ff;
-  --red: #ff6f9a;
+  /* red is for danger and losses only; pink is story and rank; dirty cash is gold */
+  --red: #f15b64;
+  --dirty: #ffc76b;
   --green: #7cf0a0;
   --paper: #171026;
   --paper2: #110b1d;
@@ -119,8 +121,7 @@ body.noir #help {
 body.noir [style*='color:var(--wood2)']:not(#phone *),
 body.noir [style*='color: var(--wood2)']:not(#phone *),
 body.noir .guide summary,
-body.noir #tut .tt,
-body.noir #tblbar .tt {
+body.noir #tut .tt {
   color: #fff !important;
 }
 body.noir [style*='color:var(--wood)']:not(#phone *),
@@ -227,7 +228,7 @@ body.noir .lockbar.good:not(#phone *) {
   box-shadow: 0 0 0 2px #7cf0a0, 0 0 14px rgba(124, 240, 160, 0.45);
 }
 body.noir .lockbar.bad:not(#phone *) {
-  box-shadow: 0 0 0 2px #ff6f9a, 0 0 14px rgba(255, 111, 154, 0.45);
+  box-shadow: 0 0 0 2px #f15b64, 0 0 14px rgba(241, 91, 100, 0.45);
 }
 body.noir .lkzone:not(#phone *) {
   background: linear-gradient(#ffdf8a, #e0a83a);
@@ -251,8 +252,8 @@ body.noir .cgbeats i.ok:not(#phone *) {
   border-color: #3a8a5a;
 }
 body.noir .cgbeats i.no:not(#phone *) {
-  background: #ff6f9a;
-  border-color: #8a2a4a;
+  background: #f15b64;
+  border-color: #8a2a34;
 }
 
 /* mastery: skill name, number and one star */
@@ -271,4 +272,40 @@ body.noir #body .ch-sum .dirty {
 }
 body.noir #body .ch-sum .hid {
   color: var(--green);
+}
+
+/* conversation scenes keep their own look (css/scene.css): undo the hand-written modal rules above */
+body.noir #modal.scn #box h2 {
+  background: none;
+  border: 0;
+}
+
+/* payday tiles */
+body.noir .payday div:not(#phone *) {
+  background: #171026;
+  border: 1px solid #34284f;
+}
+body.noir .payday span:not(#phone *) {
+  color: #a396c4;
+}
+body.noir .ledger td:not(#phone *) {
+  border-bottom-color: #2a2042;
+}
+
+/* quest board: footer line and reward stamps readable on the dark notes */
+body.noir .qfoot:not(#phone *) {
+  color: #a397c4;
+}
+body.noir .qnote .stamp:not(#phone *) {
+  color: #7cf0a0;
+  border-color: #7cf0a0;
+  background: #0f1a14;
+}
+
+/* wanted stars: lit ones are gold, and red when you're hot (they were staying grey on this theme) */
+body.noir #hud .stars i.on:not(#phone *):not(.scn, .scn *) {
+  color: #ffc76b;
+}
+body.noir #hud .stars.hot i.on:not(#phone *):not(.scn, .scn *) {
+  color: #f15b64;
 }

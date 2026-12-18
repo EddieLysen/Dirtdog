@@ -27,14 +27,14 @@ async def main():
         await ev(f"{g}.journal('story')"); await pg.wait_for_timeout(200)
         assert await ev("getComputedStyle(document.getElementById('navBar')).display")=='none'
         await ev(f"{g}.closeModal()")
-        # rewards pill when there's a crate, and it opens the achievements page
+        # rewards pill when there's a crate, and it opens the Crates tab
         await ev(f"{S}.crates={{common:1,rare:0,epic:0,legendary:0}};NAV.rwT=0"); await pg.wait_for_timeout(300)
         assert await ev("getComputedStyle(document.getElementById('navRw')).display")=='flex'
         await pg.click('#navRw'); await pg.wait_for_timeout(200)
-        assert 'Crates' in await pg.inner_text('#body')
+        assert 'Where crates come from' in await pg.inner_text('#body')
         # sidebar: groups, badges, the active tab
         assert await pg.locator('#foot .jr-g').count()==4
-        assert await pg.locator('#foot button.on', has_text='Achievements').count()==1
+        assert await pg.locator('#foot button.on', has_text='Crates').count()==1
         assert await pg.locator('#foot .jr-b.hot').count()>=1
         await pg.locator('#foot button',has_text='Skills').click(); await pg.wait_for_timeout(150)
         assert await pg.locator('#foot button.on', has_text='Skills').count()==1
@@ -59,6 +59,12 @@ async def main():
         assert await ev("collReady()")==0
         c0=await ev("COLL[0].ids()"); await ev(f"COLL[0].ids().forEach(id=>{S}.seen[id]=1)")
         assert await ev("collReady()")==1, await ev("collReady()")
+        # colour roles on the dark theme: dirty cash is gold, red is a true red, lit wanted stars are gold
+        await ev(f"AU.set.theme='noir';applyTheme();{S}.heat=40"); await pg.wait_for_timeout(700)
+        assert await ev("getComputedStyle(document.querySelector('#hud .money')).color")=='rgb(255, 199, 107)'
+        assert (await ev("getComputedStyle(document.body).getPropertyValue('--red')")).strip()=='#f15b64'
+        assert await ev("document.querySelectorAll('#hud .cdot').length")==2
+        assert await ev("(()=>{const i=document.querySelector('#hud .stars i.on');return i&&getComputedStyle(i).color})()")=='rgb(255, 199, 107)'
         # mastery: one star per skill with a number, not a row of stars
         await ev(f"{S}.xp.grow=3000+1500*10"); await ev("journal('ach')"); await pg.wait_for_timeout(150)
         mt=await pg.inner_text('.msts'); assert 'Grower' in mt and '10' in mt, mt

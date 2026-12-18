@@ -6,6 +6,7 @@ let CS = null;
 const csQ = [];
 const CS_LIST = [
   ['intro', 'Port Paloma'],
+  ['dinner1', 'Home for dinner'],
   ['ch1', 'Corner Kid'],
   ['ch2', 'The Flats'],
   ['ch3', 'The Harbor'],
@@ -41,18 +42,55 @@ const CUTS = {
       pan: [-2, 0],
       actors: [{ L: 'player', x: 3.2, y: 8.6, dir: 'down' }],
       lines: [
-        ['', 'Twenty-four years old. Two seeds in your pocket, forty dollars, and a cardboard roof.'],
-        ['', 'Every city has a gutter. This one has an ocean view.'],
+        ['', 'In February the construction site let you go. By April the mortgage check had bounced twice.'],
+        [
+          '',
+          "Jenn said come back when you can carry your half. She\u2063 wasn't mean about it. That made it much worse.",
+        ],
+      ],
+    },
+    {
+      bg: [5, 8.8],
+      night: 0.8,
+      fx: ['rain'],
+      actors: [
+        { L: 'player', x: 3.2, y: 8.6, dir: 'side' },
+        { pet: true, x: 9.5, y: 9, to: [4.6, 8.9], t1: 4.5, face: -1 },
+      ],
+      lines: [
+        [
+          '',
+          'Something behind the dumpster is deciding whether you are worth the trouble. Ribs like a washboard. One ear that does not stand up.',
+        ],
+        ['', 'It lies down facing the street. Apparently you are.'],
       ],
     },
     {
       bg: [56, 39],
       night: 0.7,
       glow: true,
-      actors: [{ L: 'jenn', x: 56, y: 38.6, dir: 'down' }],
+      actors: [
+        { L: 'jenn', x: 56, y: 38.6, dir: 'down' },
+        { L: 'nathan', x: 57.2, y: 38.8, dir: 'side', face: -1 },
+      ],
       lines: [
-        ['', 'At the south end of Fifth Street, a porch light is still on.'],
-        ['Jenn', '"Come home when you\'re ready. Just come home."'],
+        [
+          '',
+          'Six blocks south, the porch light is on. Dinner is at six and you are still welcome at it. Nathan made sure of it.',
+        ],
+        ['Nathan', '"Will Dad\u2061 be here tonight?"'],
+        ['Jenn', '"Not tonight, baby. Maybe tomorrow."'],
+        ['', 'She\u2063 sets a third plate anyway, then puts it back in the cupboard.'],
+      ],
+    },
+    {
+      bg: [22, 12.5],
+      night: 0.75,
+      cars: [{ x: 8, y: 13, to: [33, 13], c: '#1a1a22', t1: 5 }],
+      lines: [
+        ['', 'A black car takes Fifth Street slow with its lights off, like it is counting doors.'],
+        ['', 'Nicky Snorlax owns this street. Everybody on it pays him.'],
+        ['', 'He has never heard of you. Enjoy it while it lasts.'],
       ],
     },
     {
@@ -60,9 +98,33 @@ const CUTS = {
       night: 0,
       pan: [1, 0],
       actors: [{ L: 'player', x: 3.2, y: 8.6, to: [8.5, 8.8], dir: 'side', t1: 3 }],
-      lines: [['', 'Morning. Time to grow something.']],
+      lines: [
+        ['', "Morning. Forty dollars, two seeds and a plant. It's a start. I've got to get back home."],
+      ],
     },
     { card: ['DIRTDOGS', ''], dur: 2.6 },
+  ],
+  dinner1: () => [
+    { card: ['FIFTH STREET', 'dinner time'], dur: 2.4 },
+    {
+      bg: [56, 39],
+      night: 0.45,
+      glow: true,
+      actors: [
+        { L: 'jenn', x: 55.2, y: 38.6, dir: 'side' },
+        { L: 'nathan', x: 58.5, y: 38.7, to: [56.6, 38.7], dir: 'side', face: -1, t1: 2, hop: true },
+        { L: 'player', x: 53.6, y: 38.7, dir: 'side' },
+      ],
+      lines: [
+        ['', 'Spaghetti. Garlic bread. Your usual seat at the table.'],
+        ['Nathan', '"Dad\u2061, close your eyes. Okay, open \'em."'],
+        ['', "It's a drawing of the three of you and a dog standing outside a huge house."],
+        ['Nathan', '"It\'s that house on the hill you always talk about. I added a pool."'],
+        ['Jenn', '"Apparently we\'re getting a pool now." She\u2063 smiles and passes you the bread.'],
+        ['', 'You fold the drawing and tuck it into your jacket.'],
+      ],
+    },
+    { card: ['BUILD THE EMPIRE.', 'Just make it home for dinner.'], dur: 3.4 },
   ],
   ch1: () => [
     { card: ['CHAPTER 2', 'Corner Kid'], dur: 2.6 },
@@ -76,7 +138,7 @@ const CUTS = {
       ],
       lines: [
         ['', STORY[1].intro],
-        ['Lil Dee', '"You\'re that alley kid. Heard your stuff is clean. Heard you\'re hungry."'],
+        ['Lil Dee', '"Alley guy. My cousins say your bags weigh right. Nobody\'s do."'],
       ],
     },
   ],
@@ -109,10 +171,7 @@ const CUTS = {
       ],
       lines: [
         ['', STORY[3].intro],
-        [
-          'Captain Ines',
-          '"Everything that comes into this county comes through my cranes. Some of it can be yours."',
-        ],
+        ['Captain Ines', '"Forty ships a week come under my cranes. Not every box gets written down."'],
       ],
     },
   ],
@@ -129,7 +188,7 @@ const CUTS = {
       ],
       lines: [
         ['', STORY[4].intro],
-        ['', 'Out here the only law is a tired park ranger and the river.'],
+        ['', 'One ranger for the whole canyon. His truck needs a jump.'],
       ],
     },
   ],
@@ -163,8 +222,8 @@ const CUTS = {
       ],
       lines: [
         ['', STORY[6].intro],
-        ['Nathan', '"Dad! You came! You actually came!"'],
-        ['Jenn', '"Whatever you\'ve been doing out there... it was for this, right? Then stay."'],
+        ['Nathan', '"Dad\u2061! I lost a tooth! Look! Look!"'],
+        ['Jenn', '"Shoes off, I mopped. Your plate is in the oven. It is still warm."'],
       ],
     },
   ],
@@ -178,10 +237,19 @@ const CUTS = {
         { L: 'player', x: 31, y: 46.5, dir: 'down' },
         { L: 'jenn', x: 32.2, y: 46.5, dir: 'down' },
         { L: 'nathan', x: 33.4, y: 46.7, dir: 'down', hop: true },
+        ...(S.pets && S.pets.some((p) => p.kind === 'dog') ? [{ pet: true, x: 34.6, y: 46.9 }] : []),
       ],
       lines: [
-        ['', 'The money, the houses, the Tidewater, Nicky Snorlax. None of it is what you remember.'],
-        ['', 'You remember the pier, and Nathan yelling that he caught one.'],
+        ['', 'In ten years the Tidewater and Nicky Snorlax will be stories you tell wrong.'],
+        ['', 'The pier you get right. Nathan yelling that he caught one.'],
+        ...(S.pets && S.pets.some((p) => p.kind === 'dog')
+          ? [
+              [
+                '',
+                `And ${S.pets.find((p) => p.kind === 'dog').name}, one ear still down, asleep on your shoes.`,
+              ],
+            ]
+          : []),
       ],
     },
     { card: ['FROM THE GUTTER', 'TO GLORY'], dur: 3.6 },
@@ -200,7 +268,7 @@ const CUTS = {
         ],
         lines: [
           ['Officer', '"Hands where I can see \'em! On the ground!"'],
-          ['', 'The cuffs are cold. The back seat smells like old coffee and bad decisions.'],
+          ['', 'The cuffs are cold. The back seat is hard plastic, hosed down this morning.'],
           ['', 'A court date is coming. Better call somebody.'],
         ],
       },
@@ -236,8 +304,8 @@ const CUTS = {
         actors: [{ L: 'player', x: x - 1.5, y, dir: 'side' }],
         cars: [{ c, x: x + 12, y: y + 1.4, to: [x + 1.5, y + 1.4], t1: 2.6, dir: 'side', face: -1 }],
         lines: [
-          ['', 'It rolls off the trailer like it owns the street.'],
-          ['', `The ${c.name}. A kid who slept in an alley is holding the keys.`],
+          ['', 'It backs off the trailer. The block goes quiet.'],
+          ['', `The ${c.name}. You check your pocket for the keys twice.`],
         ],
       },
     ];
@@ -285,7 +353,7 @@ const CUTS = {
           { L: LK.duke, x: 122.4, y: 25.2, dir: 'side', face: -1 },
         ],
         lines: [
-          ['Nicky Snorlax', '"Thirty years I built this town. You think you can just take it?"'],
+          ['Nicky Snorlax', '"Thirty years I ran this town. You had a pot and two seeds."'],
           [
             '',
             p === 'leak' || p === 'peace' || p === 'expose'
@@ -300,7 +368,7 @@ const CUTS = {
 };
 // Cutscene setting (Esc menu): 'all', 'story' (chapter scenes only) or 'off'. Skipped scenes are
 // still marked seen and can be rewatched from the Memories app.
-const CS_STORY = (id) => id === 'intro' || id === 'end' || /^ch\d+$/.test(id);
+const CS_STORY = (id) => id === 'intro' || id === 'dinner1' || id === 'end' || /^ch\d+$/.test(id);
 const csMode = () => (AU.set.cutscenes === 'story' || AU.set.cutscenes === 'off' ? AU.set.cutscenes : 'all');
 const csAllowed = (id) => csMode() === 'all' || (csMode() === 'story' && CS_STORY(id));
 function csWant(id) {
@@ -326,7 +394,7 @@ function csPlay(id, done, replay) {
   S.cs[id] = true;
   CS = {
     id,
-    shots: CUTS[id](),
+    shots: CUTS[id]().map((sh) => (sh.lines ? { ...sh, lines: sh.lines.map((l) => [l[0], gx(l[1])]) } : sh)),
     si: -1,
     done,
     lt: performance.now(),
@@ -425,6 +493,9 @@ function csLook(L) {
     };
   return L;
 }
+// Cutscenes wait for you: a line or a title card stays until you click or press Space. (Automated tests
+// still let them run on their own unless they ask for the real behaviour.)
+const csAuto = () => typeof navigator !== 'undefined' && navigator.webdriver && !window.__beatsOn;
 function csFrame(now) {
   if (!CS) return;
   const dt = Math.min(0.05, (now - CS.lt) / 1000);
@@ -437,7 +508,8 @@ function csFrame(now) {
   g.fillStyle = '#000';
   g.fillRect(0, 0, CS_W, CS_H);
   if (sh.card) {
-    if (CS.st > sh.dur) csShot(CS.si + 1);
+    if (csAuto() && CS.st > sh.dur) csShot(CS.si + 1);
+    $('csHint').classList.toggle('go', CS.st > 0.8);
   } else {
     const L = sh.lines[CS.li];
     if (L) {
@@ -446,7 +518,9 @@ function csFrame(now) {
         CS.typed = n;
         $('csTxt').textContent = L[1].slice(0, n);
       }
-      if (CS.typed >= L[1].length && CS.st - CS.lt0 > L[1].length / 38 + 2.8) csNext();
+      const full = CS.typed >= L[1].length;
+      $('csHint').classList.toggle('go', full);
+      if (csAuto() && full && CS.st - CS.lt0 > L[1].length / 38 + 2.8) csNext();
     }
     if (!CS) return;
     const sh2 = CS.shots[CS.si];
@@ -473,6 +547,19 @@ function csFrame(now) {
           const ph = mv ? Math.floor(CS.st * 8) % 4 : 0,
             fr = mv ? [1, 0, 2, 0][ph] : 0,
             bob = (mv && ph % 2) || (a.hop && Math.floor(CS.st * 3) % 2) ? -1 : 0;
+          if (a.pet) {
+            // a dog (the stray, or yours once you have one)
+            const dog = petSprite(
+              (S && S.pets && S.pets.find((p) => p.kind === 'dog')) || STRAY_P,
+              mv ? fr : Math.floor(CS.st * 1.5) % 5 === 0 ? 1 : 0,
+            );
+            g.save();
+            g.translate(Math.round(x - ox), Math.round(y - oy - 8 + bob));
+            if ((a.face || 1) < 0) g.scale(-1, 1);
+            g.drawImage(dog, -8, 0);
+            g.restore();
+            return;
+          }
           const spr = charSprite(csLook(a.L), a.dir || 'down', fr);
           g.fillStyle = 'rgba(10,5,15,.3)';
           g.beginPath();
@@ -493,7 +580,8 @@ function csFrame(now) {
         ee = 1 - (1 - k) * (1 - k);
       const x = (c.x + (c.to[0] - c.x) * ee) * T,
         y = (c.y + (c.to[1] - c.y) * ee) * T;
-      ents.push({ y, f: () => drawAuto(g, x - ox, y - oy - 4, c.c, c.dir || 'side', c.face || 1) });
+      const car = typeof c.c === 'string' ? { col: c.c, shape: 'sedan' } : c.c;
+      ents.push({ y, f: () => drawAuto(g, x - ox, y - oy - 4, car, c.dir || 'side', c.face || 1) });
     }
     ents.sort((a, b) => a.y - b.y).forEach((o) => o.f());
     g.drawImage(canopy, ox, oy, CS_W, CS_H, 0, 0, CS_W, CS_H);

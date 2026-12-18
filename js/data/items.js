@@ -1,8 +1,8 @@
 'use strict';
 // ---------- ITEMS ----------
 const STRAINS = {
-  kush: { name: 'Alley Kush', short: 'Kush', seed: 15, base: 30, days: 3, bud: '#a8d870', leaf: '#4f9a3c' },
-  glue: { name: 'Gutter Glue', short: 'Glue', seed: 40, base: 65, days: 4, bud: '#d0f0c0', leaf: '#3f8a4a' },
+  kush: { name: 'Alley Kush', short: 'Kush', seed: 15, base: 35, days: 3, bud: '#a8d870', leaf: '#4f9a3c' },
+  glue: { name: 'Gutter Glue', short: 'Glue', seed: 40, base: 75, days: 4, bud: '#d0f0c0', leaf: '#3f8a4a' },
   violet: {
     name: 'Velvet Violet',
     short: 'Violet',
@@ -634,6 +634,14 @@ for (const k in TRINKETS)
     desc: TRINKETS[k].d + ' Equip it in your wardrobe (C).',
     p: 0,
   };
+// Nathan's drawing from the first dinner. Nothing buys it and nothing takes it; it gets framed at Hillcrest.
+// (its id must not be `drawing`: that is Mia's Drawing, a trinket)
+ITEMS.nathan_drawing = {
+  name: "Nathan's drawing",
+  type: 'keepsake',
+  desc: 'The three of you and a dog outside the house on the hill. He added a pool. Not for sale. When you own that house, hang it over the fireplace.',
+  p: 0,
+};
 ITEMS.crate = {
   name: "Ines's crate",
   type: 'quest',

@@ -1,20 +1,32 @@
 name: Ship release
 
 # One-step releases: merging the release PR ("Release the next version
-# (patch notes)") into dev is the only thing a person does. When the tests
-# then pass on dev and dev's package.json has a version that isn't live yet,
-# this merges dev into main and starts the Pages deploy, which publishes the
-# live site, tags vX.Y.Z and creates the GitHub release.
+# (patch notes)") into dev is the only thing a person does. It ships as soon
+# as the release PR's own Tests run has passed, without a second test run on
+# dev: every feature PR was tested on its own, and the release PR only changes
+# the version and patch notes. Then this merges dev into main and starts the
+# Pages deploy, which publishes the live site, tags vX.Y.Z and creates the
+# GitHub release.
 #
+# Release PR checks: the bot opens that PR with the workflow token, which
+# can't start pull_request runs, so release-pr.yml starts Tests on the
+# changeset-release/dev branch itself, and the result shows on the PR.
+#
+# Triggers (whichever comes last ships; the rest find nothing to do):
+#  - a push to dev that changes package.json (the release PR merge),
+#  - a Tests run finishing on the release branch (merged before it was done)
+#    or on dev (the old route, still a fallback),
+#  - a manual run, which ships dev's tip without checking tests.
 # Ordinary pushes to dev don't change the version, so they never reach main.
-# Because the check is "is dev's version live yet?", a run that gets skipped
-# (say a newer dev push cancelled the tests) is picked up by the next green run.
 # Full flow: docs/releasing.md
 on:
+  push:
+    branches: [dev]
+    paths: [package.json]
   workflow_run:
     workflows: [Tests]
     types: [completed]
-    branches: [dev]
+    branches: [dev, changeset-release/dev]
   workflow_dispatch:
 
 concurrency:
@@ -23,38 +35,60 @@ concurrency:
 
 jobs:
   ship:
-    # Only after a green test run on a push to dev (or a manual run).
     if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+      github.event_name != 'workflow_run' ||
+      github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write # push main
       actions: write # start the Pages deploy
+      pull-requests: read # find the release PR behind a dev commit
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
           fetch-depth: 0
 
-      - name: Is there a new version to ship?
+      - name: Is there a new, tested version to ship?
         id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          RUN_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          # The exact commit the tests passed on (or dev's tip for a manual run).
-          sha="${{ github.event.workflow_run.head_sha }}"
           git fetch -q origin dev
-          [ -n "$sha" ] || sha="$(git rev-parse origin/dev)"
+          # A green Tests run on dev ships the commit it tested; anything else
+          # looks at dev's tip.
+          if [ "$EVENT" = workflow_run ] && [ "$RUN_BRANCH" = dev ]; then sha="$RUN_SHA"; else sha="$(git rev-parse origin/dev)"; fi
           dev_v="$(git show "$sha:package.json" | node -p "JSON.parse(require('fs').readFileSync(0)).version")"
           main_v="$(node -p "require('./package.json').version" 2>/dev/null || echo none)"
           echo "dev ($sha) is v$dev_v, main is v$main_v"
           if [ "$dev_v" = "$main_v" ] || git rev-parse -q --verify "refs/tags/v$dev_v" >/dev/null; then
             echo "v$dev_v is already live; nothing to ship."
-            echo "ship=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "ship=true" >> "$GITHUB_OUTPUT"
-            echo "sha=$sha" >> "$GITHUB_OUTPUT"
-            echo "version=$dev_v" >> "$GITHUB_OUTPUT"
+            echo "ship=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
+          passed() { # did a Tests run pass on this commit?
+            [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs?head_sha=$1&status=success&per_page=1" --jq '.total_count')" != 0 ]
+          }
+          ok=""
+          if [ "$EVENT" = workflow_dispatch ]; then ok="manual run"
+          elif [ "$EVENT" = workflow_run ] && [ "$RUN_BRANCH" = dev ]; then ok="Tests passed on dev"
+          else
+            # The release PR that put this version on dev: the commit that last changed package.json.
+            vsha="$(git log -1 --format=%H "$sha" -- package.json)"
+            pr="$(gh api "repos/$GITHUB_REPOSITORY/commits/$vsha/pulls" --jq '[.[]|select(.head.ref=="changeset-release/dev" and .merged_at!=null)][0]|"\(.number) \(.head.sha)"')"
+            if [ -n "$pr" ] && [ "$pr" != "null null" ] && passed "${pr#* }"; then ok="release PR #${pr% *} passed its tests"
+            elif passed "$sha"; then ok="Tests passed on dev"; fi
+          fi
+          if [ -z "$ok" ]; then
+            echo "::notice::v$dev_v is on dev but its release PR's tests haven't passed yet; it ships when they do (or run this workflow by hand)."
+            echo "ship=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "Shipping v$dev_v: $ok."
+          echo "ship=true" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "version=$dev_v" >> "$GITHUB_OUTPUT"
 
       - name: Merge dev into main
         if: steps.check.outputs.ship == 'true'

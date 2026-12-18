@@ -45,11 +45,13 @@ function tblOpen(kind) {
   modalOpen = true;
   for (const k in keys) keys[k] = false;
   const el = $('tbl');
+  el.dataset.k = kind; // picks the felt that matches this table's card on the floor (css/tables.css)
   el.style.display = 'flex';
   addEventListener('keydown', tblKey, true);
   if (kind === 'bj') bjInit();
   else if (kind === 'cr') crInit();
   else if (kind === 'sl') slInit();
+  else if (kind === 'dl') dlInit();
   else rlInit();
   tblBar();
   requestAnimationFrame(tblFrame);
@@ -71,6 +73,7 @@ function tblKey(e) {
   if (TB.kind === 'bj') bjKey(k);
   else if (TB.kind === 'cr') crKey(k);
   else if (TB.kind === 'sl') slKey(k);
+  else if (TB.kind === 'dl') dlKey(k);
   else rlKey(k);
 }
 function tblFrame(now) {
@@ -82,6 +85,7 @@ function tblFrame(now) {
   if (TB.kind === 'bj') bjDrawScene(x, now);
   else if (TB.kind === 'cr') crDrawScene(x, now);
   else if (TB.kind === 'sl') slDrawScene(x, now);
+  else if (TB.kind === 'dl') dlDrawScene(x, now);
   else rlDrawScene(x, now);
   requestAnimationFrame(tblFrame);
 }
@@ -94,9 +98,23 @@ function tblBar() {
         ? crBarHTML()
         : TB.kind === 'sl'
           ? slBarHTML()
-          : rlBarHTML();
+          : TB.kind === 'dl'
+            ? dlBarHTML()
+            : rlBarHTML();
   // Touch hides the key hints, so drop them before tw() turns them into words
   $('tblbar').innerHTML = tw(TOUCH ? tblTouchWords(b.html.replace(/<kbd>[^<]*<\/kbd>/g, '')) : b.html);
+  // Bet sizes ($5, $25...) are drawn as poker chips, in the same colors as the chips on the felt
+  $('tblbar')
+    .querySelectorAll('button.tb')
+    .forEach((el) => {
+      const m = /^\$([\d,]+)$/.exec(el.firstChild?.nodeType === 3 ? el.firstChild.textContent : '');
+      const col = m && CHIP_COL[+m[1].replace(/,/g, '')];
+      if (!col) return;
+      el.classList.add('tchip');
+      if (col === '#f3ead8') el.classList.add('light');
+      el.style.setProperty('--chip', col);
+      if (col === '#f3ead8') el.style.setProperty('--chipt', '#2a1606');
+    });
   $('tblbar')
     .querySelectorAll('[data-t]')
     .forEach(
@@ -109,6 +127,11 @@ function tblBar() {
 }
 // drawing helpers (full-res canvas, chunky pixel look)
 const TP = 3;
+// Chip colors by value, shared by the stacks on the felt and the chip buttons in the bar
+const CHIP_COL = { 500: '#7a3ab0', 100: '#1a1418', 25: '#3a8a3a', 5: '#c03a3a', 1: '#f3ead8' };
+const CHIP_DEN = Object.entries(CHIP_COL)
+  .map(([v, c]) => [+v, c])
+  .sort((a, b) => b[0] - a[0]);
 function tpx(x, X, Y, W, H, c) {
   x.fillStyle = c;
   x.fillRect(Math.round(X), Math.round(Y), Math.round(W), Math.round(H));
@@ -150,17 +173,10 @@ function drawCard(x, c, X, Y, w, h, faceUp = true, flip = 1) {
   tText(x, s, X + w * 0.56, Y + h * 0.64, Math.round(w * 0.5), col, 'center', 'Nunito', 700);
 }
 function drawChipStack(x, X, Y, amt, scale = 1) {
-  const den = [
-    [500, '#7a3ab0'],
-    [100, '#1a1418'],
-    [25, '#3a8a3a'],
-    [5, '#c03a3a'],
-    [1, '#f3ead8'],
-  ];
   let k = 0;
   let left = amt;
   const stacks = [];
-  for (const [v, c] of den) {
+  for (const [v, c] of CHIP_DEN) {
     while (left >= v && stacks.length < 14) {
       stacks.push(c);
       left -= v;

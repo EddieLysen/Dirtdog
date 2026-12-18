@@ -17,7 +17,7 @@ const FAM_M = [
     lines: [
       'The sun drops into the water like a coin into a slot.',
       'Jenn leans on the railing. "Remember when we used to do this every Friday?"',
-      '"Let\'s do it every Friday again."',
+      '"Friday, then. You bring chairs."',
     ],
     rw: () => {
       loveUp(8);
@@ -64,7 +64,7 @@ const FAM_M = [
     at: [29, 46.5],
     lines: [
       'Nathan runs ahead to every gull on the railing. Every single one.',
-      "Jenn takes your hand. Nobody says anything for a while, and that's the good part.",
+      'Jenn takes your hand. Nobody says anything as far as the bait shack.',
     ],
     rw: () => {
       loveUp(7);
@@ -209,7 +209,10 @@ function famTick(dt) {
           loveUp(ok ? 6 : 4);
           S.home.play = S.day;
           S.fam.mission.done = false;
-          famComplete(c.def, ok ? ' Nathan: "You caught ALL of them!"' : ' Nathan: "You\'re rusty, Dad."');
+          famComplete(
+            c.def,
+            ok ? ' Nathan: "You caught ALL of them!"' : ' Nathan: "You\'re rusty, Dad\u2061."',
+          );
         },
       );
       return;
@@ -234,7 +237,7 @@ function famEnterHook(kind) {
       lines: [
         'Megan helps Nathan try on eleven pairs.',
         'He picks the loudest ones in the store and runs laps around the racks.',
-        '"These are the fastest shoes in the world, Dad."',
+        '"These are the fastest shoes in the world, Dad\u2061."',
       ],
       rw: () => {
         loveUp(6);
@@ -246,7 +249,7 @@ function famEnterHook(kind) {
     famComplete({
       ...c.def,
       lines: [
-        'Jenn reads the list out loud. You keep putting snacks in the basket. She keeps taking them out.',
+        'Jenn reads the list out loud. You keep putting snacks in the basket. She\u2063 keeps taking them out.',
         '"Fine. ONE bag of chips."',
       ],
       rw: () => {

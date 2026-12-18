@@ -1,5 +1,16 @@
 'use strict';
 // ---------- QUESTS ----------
+// Is this kind of job something you're set up to do yet?
+function jobFits(q) {
+  if (q.type === 'bj' || q.type === 'jackpot') return S.day >= 3 && (S.chips || 0) + S.dirty + S.clean >= 300;
+  if (q.type === 'stock') return Object.values(S.shares || {}).some((n) => n > 0) || S.clean >= 300;
+  if (q.type === 'fish' || q.type === 'bringfish') return hasRod();
+  if (q.type === 'water')
+    return (
+      Object.values(S.plants).some((a) => a.some((p) => p)) || SKEYS.some((k) => countItem('seed_' + k) > 0)
+    );
+  return true;
+}
 function genBoard() {
   const ok = SKEYS.filter(strainOK);
   const rk = rankIdx();
@@ -11,18 +22,29 @@ function genBoard() {
   const mkDeliver = () => {
     const ck = pick(pool0),
       c = CONTACTS[ck],
-      st = pick(ok),
-      n = 2 + Math.floor(rnd() * 3) + rk,
+      // only a strain you could actually have that many of today
+      have = ok.filter((k) => canHaveToday(k) >= 1);
+    if (!have.length) return null;
+    const st = pick(have),
+      // the very first delivery is a flat introductory premium; after that they pay a little over street price
+      first = !S.flags.firstDelivery && st === 'kush' && canHaveToday('kush') >= BAL.firstDelivery.n,
+      n = first ? BAL.firstDelivery.n : Math.min(2 + Math.floor(rnd() * 3) + rk, canHaveToday(st)),
       dl = 20 + Math.floor(rnd() * 4);
-    const rw = Math.round((n * STRAINS[st].base * priceMult() * 1.6) / 5) * 5;
+    const rw = first
+      ? BAL.firstDelivery.pay
+      : Math.round((n * STRAINS[st].base * priceMult() * BAL.deliveryMult * (cstPerk('mo') ? 1.15 : 1)) / 5) *
+        5;
     return {
       type: 'deliver',
       who: ck,
       st,
       n,
       dl: dl * 60,
+      first,
       title: `Delivery for ${c.name}`,
-      short: `Bring ${n} ${STRAINS[st].name} to ${c.name} ${c.spot} by ${clockStr(dl * 60)}.`,
+      short:
+        `Bring ${n} ${STRAINS[st].name} to ${c.name} ${c.spot} by ${clockStr(dl * 60)}.` +
+        (first ? ' First-job bonus: this one pays well over street price. Later deliveries pay less.' : ''),
       rw: { dirty: rw },
       xp: ['hustle', 15 + n * 5],
     };
@@ -33,7 +55,9 @@ function genBoard() {
     mkDeliver,
     mkDeliver,
     () => {
-      const n = 5 + Math.floor(rnd() * 6) + rk * 2;
+      const cap = Math.floor(canSellToday() * 0.8);
+      if (cap < 2) return null;
+      const n = Math.min(5 + Math.floor(rnd() * 6) + rk * 2, cap);
       return {
         type: 'sell',
         n,
@@ -44,7 +68,8 @@ function genBoard() {
       };
     },
     () => {
-      const n = 1 + Math.floor(rnd() * 2);
+      if (!readyPlants()) return null;
+      const n = Math.min(1 + Math.floor(rnd() * 2), readyPlants());
       return {
         type: 'harvest',
         n,
@@ -87,7 +112,7 @@ function genBoard() {
       n: 1,
       title: 'Lay low',
       short: 'Keep heat under 25 until you sleep tonight.',
-      rw: { dirty: chm(60), rep: 8 },
+      rw: { dirty: chm(BAL.layLow.cash), rep: BAL.layLow.rep },
       xp: ['hustle', 20],
     }),
     () => ({
@@ -125,13 +150,28 @@ function genBoard() {
   const out = [];
   const used = new Set();
   let guard = 0;
-  while (out.length < 3 && guard++ < 50) {
+  // on day one, only jobs a newcomer on Fifth Street can do
+  const DAY1 = ['deliver', 'water', 'lowheat'];
+  while (out.length < 3 && guard++ < 80) {
     const q = pick(pool)();
+    if (!q || !jobFits(q)) continue;
+    if (S.day === 1 && !DAY1.includes(q.type)) continue;
     const key = q.type + (q.who || '');
     if (used.has(key)) continue;
     used.add(key);
     q.id = Math.floor(rnd() * 1e9);
     out.push(q);
+  }
+  // in the first week there is always one job you can do with empty pockets
+  const FREE = ['water', 'lowheat'];
+  if (S.day <= 7 && out.length && !out.some((q) => FREE.includes(q.type))) {
+    for (let k = 0; k < 80; k++) {
+      const q = pick(pool)();
+      if (!q || !FREE.includes(q.type) || !jobFits(q)) continue;
+      q.id = Math.floor(rnd() * 1e9);
+      out[out.length - 1] = q;
+      break;
+    }
   }
   S.board = out;
   S.boardDay = S.day;
@@ -148,12 +188,9 @@ function baseline(q) {
   };
   q.failed = false;
 }
+// every pot with something growing in it, wherever it is (alley, properties, the lot, the clearing, the farm)
 function allPots() {
-  const out = [];
-  for (let i = 0; i < S.potsOwned; i++) out.push(S.plants.alley[i]);
-  if (S.props.apt) out.push(...S.plants.apt);
-  if (S.props.wh) out.push(...S.plants.wh);
-  return out;
+  return Object.values(S.plants).flat();
 }
 function qProg(q) {
   const st = S.stats,
@@ -194,8 +231,12 @@ function rewardStr(r) {
 }
 function completeQuest(q) {
   const r = q.rw;
+  jobLog(q, 'done');
+  if (q.type === 'deliver') S.flags.firstDelivery = true;
   if (r.dirty) S.dirty += r.dirty;
   if (r.clean) S.clean += r.clean;
+  led('jobs', (r.dirty || 0) + (r.clean || 0));
+  earnRep('jobs', 2, 4);
   if (r.chips) S.chips += r.chips;
   if (r.fert) giveItem('fert', r.fert);
   if (r.rep) S.rep += r.rep;
@@ -205,18 +246,23 @@ function completeQuest(q) {
   S.active = S.active.filter((a) => a !== q);
   toast(`QUEST DONE: ${q.title}. ${rewardStr(r)}, +${q.xp[1]} ${SKILLS[q.xp[0]].name} XP`, 'good');
 }
+// Minutes since 6am, so a deadline is still "passed" after midnight or after a jump of the clock
+const dayMin = (m) => (m - 360 + 1440) % 1440;
+const pastDue = (dl) => dayMin(S.min) >= dayMin(dl);
 function checkQuests() {
   for (const q of [...S.active]) {
     if (q.type === 'lowheat') {
       if (S.heat >= 25 && !q.failed) {
         q.failed = true;
         S.active = S.active.filter((a) => a !== q);
+        jobLog(q, 'failed', 'too much heat');
         toast('Quest failed: Lay low. Too much heat.', 'bad');
       }
       continue;
     }
-    if (q.dl && S.min >= q.dl && S.min < q.dl + 60) {
+    if (q.dl && pastDue(q.dl)) {
       S.active = S.active.filter((a) => a !== q);
+      jobLog(q, 'failed', 'missed the deadline');
       toast(`Quest failed: ${q.title}. Missed the deadline.`, 'bad');
       continue;
     }
@@ -239,19 +285,23 @@ function boardMenu() {
   const PAP = ['#fff8dc', '#e2f2ff', '#ffe4ea', '#eaffdc', '#fff0c8', '#efe6ff'],
     PIN = ['#d8302a', '#2a7ae0', '#e0a020', '#3a9a3a'];
   const full = S.active.length >= 3;
+  // a note whose deadline has passed comes down
+  S.board = S.board.filter((q) => !(q.dl && pastDue(q.dl)));
   const notes = S.board
     .map((q, i) => {
       acts.push(() => {
+        // take it now; the 260ms tear is only the animation, so fast clicks can't take a note twice or a 4th quest
+        if (S.active.includes(q)) return;
         if (S.active.length >= 3) return toast('You can only juggle 3 quests at once.', 'bad');
+        baseline(q);
+        S.active.push(q);
+        S.board = S.board.filter((x) => x !== q);
+        toast('Quest accepted: ' + q.title, 'good');
         const el = document.querySelector(`.qnote[data-a="${i}"]`);
         if (el) el.classList.add('torn');
         setTimeout(() => {
-          baseline(q);
-          S.active.push(q);
-          S.board = S.board.filter((x) => x !== q);
-          toast('Quest accepted: ' + q.title, 'good');
           typeof sfx === 'function' && sfx('paper');
-          boardMenu();
+          if (modalOpen && $('mt').textContent === 'Quest board') boardMenu();
         }, 260);
       });
       const rot = (((i * 37) % 7) - 3) * 0.9;
@@ -259,13 +309,26 @@ function boardMenu() {
       return `<button class="qnote" data-a="${acts.length - 1}" ${full ? 'disabled' : ''} style="--rot:${rot}deg;--pap:${PAP[i % PAP.length]};--pin:${PIN[i % PIN.length]}"><b>${q.title}</b><span>${q.short}</span><em style="background:${SC[sk] || '#7a5a3a'}">${SKILLS[sk].name} +${q.xp[1]}</em><i class="stamp">${rewardStr(q.rw)}</i></button>`;
     })
     .join('');
-  const mine = S.active
-    .map((q) => `<div class="qmine"><b>${q.title}</b><span>${q.short}</span></div>`)
-    .join('');
+  // three states that never look alike: a word and a mark as well as a colour
+  const mine =
+    S.active
+      .map(
+        (q) =>
+          `<div class="qmine act"><i class="qtag">● Active</i><b>${q.title}</b><span>${q.short}</span></div>`,
+      )
+      .join('') +
+    (S.jobLog || [])
+      .filter((j) => j.day >= S.day - 1)
+      .map((j) =>
+        j.st === 'done'
+          ? `<div class="qmine done"><i class="qtag">✓ Done</i><b>${j.t}</b><span>Paid${j.day < S.day ? ' yesterday' : ''}.</span></div>`
+          : `<div class="qmine fail"><i class="qtag">✕ Failed</i><b>${j.t}</b><span>${j.why}${j.day < S.day ? ', yesterday' : ''}.</span></div>`,
+      )
+      .join('');
   openModal(
     'Quest board',
     `<div class="cork">${notes || '<div class="qempty">Nothing pinned up. New notes go up every morning.</div>'}</div>
-    <div class="qfoot"><span>${full ? 'Your pockets are full: finish a job first.' : 'Click a note to tear it off.'}</span><span>Taken ${S.active.length}/3</span></div>${mine ? `<div class="lbl" style="margin-top:10px">In your pocket</div><div class="qmines">${mine}</div>` : ''}`,
+    <div class="qfoot"><span>${full ? 'Your pockets are full: finish a job first.' : 'Click a note to tear it off.'}</span><span>Taken ${S.active.length}/3</span></div>${mine ? `<div class="lbl" style="margin-top:10px">Your jobs</div><div class="qmines">${mine}</div>` : ''}`,
     [closeBtn],
     acts,
   );
@@ -311,6 +374,15 @@ function dialog(name, lines, i, done) {
     ],
   });
 }
+// Who Earl was to Rosa. Asked about once, after the unknown number's text.
+const EARL_LINES = [
+  'Rosa pulls off one glove and looks down the alley at Earl\'s old pot for a while. "Somebody told you to ask me. Fine."',
+  '"Earl lived two doors down from me for eleven years. Grew tomatoes first. Then not tomatoes."',
+  '"I taught him to trim. He fixed my drip line every spring and never let me pay him. That was about the size of it, and it was enough."',
+  '"He worked that corner two years and never paid Nicky a dime. Said nobody owns a sidewalk. He said it to the wrong people."',
+  '"In March his truck was gone and his door was open. I watered his plant for three weeks. Then you showed up."',
+  '"So no, I don\'t know what happened to Earl. Keep your heat down and I won\'t have to wonder about you too."',
+];
 function contactMenu(n) {
   const c = CONTACTS[n.id];
   const stp = curStep();
@@ -319,6 +391,13 @@ function contactMenu(n) {
     return;
   }
   if (sideTalk(n.id)) return;
+  if (cstTalk(n.id)) return;
+  // The text after the first dinner says to ask Rosa about Earl. She tells you once.
+  if (n.id === 'rosa' && S.flags.opDinner && !S.flags.earlTold) {
+    S.flags.earlTold = S.day;
+    dialog(c.name, EARL_LINES, 0, () => toast('Rosa told you about Earl.', 'good'));
+    return;
+  }
   if (n.id === 'sly' && S.flags.crate && countItem('crate') > 0) {
     removeItem('crate', 1);
     S.flags.crate = false;
@@ -464,7 +543,14 @@ function slyMenu() {
       { id: 'labkit', name: 'Lab kit', d: 'For Blue Glass and Pink Lace.', c: 200, u: 'blue' },
     ]
       .filter((x) => unl(x.u))
-      .map((x) => ({ ...x, c: x.id.startsWith('seed_') ? Math.round(x.c * seedMult()) : x.c }));
+      .map((x) => ({
+        ...x,
+        c: x.id.startsWith('seed_')
+          ? Math.round(x.c * seedMult())
+          : x.id === 'labkit' && cstPerk('sly')
+            ? Math.round(x.c * 0.75)
+            : x.c,
+      }));
     cards.push(
       { h: 'The heavy stuff (cash)' },
       ...cash.map((it) => ({
@@ -581,12 +667,15 @@ function sellFish(who) {
     idx.reduce((a, i) => a + ITEMS[S.inv[i].id].p * S.inv[i].n * fishMult(S.inv[i].id), 0) *
       (hasT('t_trophy') ? 1.25 : 1) *
       (lvl('fish') >= 8 ? 1.2 : 1) *
+      (1 + petFx('fish')) *
       (hasT('t_hat') ? 1.15 : 1) *
       (festToday() && festToday().n === 'Harvest Fair' ? 1.25 : 1),
   );
   if (!total) return toast('No fish to sell.');
   for (const i of idx) S.inv[i] = null;
   S.clean += total;
+  // the fish market talks: a good haul builds your name too
+  earnRep('fish', Math.max(1, Math.round(total / 80)), 6);
   gainXP('fish', Math.ceil(total / 40));
   toast(`${who} paid ${fmt(total)} clean.`, 'good');
 }
@@ -617,4 +706,10 @@ function checkChallenges() {
       );
     }
   }
+}
+
+// A short record of jobs finished or failed, so the board can show them (today and yesterday).
+function jobLog(q, st, why) {
+  S.jobLog = (S.jobLog || []).filter((j) => j.day >= S.day - 1).slice(-8);
+  S.jobLog.push({ t: q.title, st, why: why ? why[0].toUpperCase() + why.slice(1) : '', day: S.day });
 }

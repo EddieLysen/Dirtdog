@@ -38,14 +38,23 @@ jobs:
           path: live
 
       # The dev branch may not exist yet; the live site still deploys.
+      # Only "no such branch" (exit 2) skips staging. Any other failure,
+      # such as a network blip, is retried and then fails the deploy, so a
+      # hiccup can never publish the site without /dev/ (that 404'd staging
+      # on 2026-12-18).
       - name: Check for dev branch
         id: dev
         run: |
-          if git ls-remote --exit-code --heads "https://github.com/${{ github.repository }}" dev >/dev/null; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
+          for i in 1 2 3 4 5; do
+            rc=0
+            git ls-remote --exit-code --heads "https://github.com/${{ github.repository }}" dev >/dev/null || rc=$?
+            if [ "$rc" = 0 ]; then echo "exists=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+            if [ "$rc" = 2 ]; then echo "exists=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+            echo "git ls-remote failed (exit $rc), retrying in $((i * 5))s"
+            sleep $((i * 5))
+          done
+          echo "::error::Couldn't reach GitHub to check for the dev branch; not deploying a site without /dev/."
+          exit 1
 
       - uses: actions/checkout@v4
         if: steps.dev.outputs.exists == 'true'
@@ -53,8 +62,8 @@ jobs:
           ref: dev
           path: staging
 
-      # Publish only what players need: the game (index.html, plus css/
-      # and js/ when the branch has them), the wiki at /wiki/ and the
+      # Publish only what players need: the game (index.html, plus css/,
+      # js/ and the recorded sounds in audio/ when the branch has them), the wiki at /wiki/ and the
       # patch notes at /patch-notes/. tools/,
       # tests/ and the .md files stay out of the site.
       #
@@ -65,7 +74,7 @@ jobs:
           stage() {  # stage <checkout> <dest>
             mkdir -p "$2"
             cp "$1/index.html" "$2/"
-            for d in css js icons; do [ -d "$1/$d" ] && cp -r "$1/$d" "$2/"; done
+            for d in css js icons audio; do [ -d "$1/$d" ] && cp -r "$1/$d" "$2/"; done
             for f in manifest.webmanifest sw.js; do [ -f "$1/$f" ] && cp "$1/$f" "$2/"; done
             cp -r "$1/wiki" "$2/wiki"
             [ -d "$1/patch-notes" ] && cp -r "$1/patch-notes" "$2/patch-notes"

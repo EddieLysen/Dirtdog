@@ -23,10 +23,59 @@ const ER_LIST = [
     () => rideMenu(),
   ],
   ['Big order', 'When a regular texts a big order, see it and hand it over here.', () => bulkMenu()],
+  [
+    'Businesses',
+    'The car wash, scanner, Boardwalk stall, exports and the rest. One opens each late chapter.',
+    () => bizMenu(),
+  ],
   ['Crew jobs', 'Send your crew on a drop or have them bring product from a stash.', () => crewJobs()],
   ['Check the stash', 'What is in every stash, fridge and trunk, from anywhere.', () => stashView()],
 ];
+// Day labor: a way back up when you're nearly broke. Clean pay, half a day, once a day.
+const LABOR_MAX = 600;
+const laborPay = () => 90 + 30 * S.story.ch;
+// Also open on a slow day in the first two chapters: nothing to pick and nothing to sell.
+const laborOpen = () =>
+  S.dirty + S.clean + ((S.bank && S.bank.bal) || 0) < LABOR_MAX || (S.story.ch <= 1 && slowDay());
+function laborMenu() {
+  const done = S.laborDay === S.day,
+    late = S.min / 60 >= 20 || S.min / 60 < 6;
+  openModal(
+    'Day labor',
+    `<p>A guy with a truck picks up whoever is standing outside Boone's. Loading, hauling, no questions.</p><p>Pays <b style="color:var(--green)">${fmt(laborPay())} clean</b> for 4 hours and 30 energy. Once a day, daytime only.</p><p class="k">This only shows up when you have less than ${fmt(LABOR_MAX)} to your name. It is a way back up, not a career.</p>`,
+    [
+      {
+        l: done ? 'Already worked today' : late ? 'The truck is gone for the night' : 'Work the shift',
+        dis: done || late || S.energy < 30,
+        f: () => {
+          S.laborDay = S.day;
+          S.energy -= 30;
+          S.min += 240;
+          S.clean += laborPay();
+          led('jobs', laborPay());
+          S.stats.labor = (S.stats.labor || 0) + 1;
+          closeModal();
+          toast(`Four hours of boxes. +${fmt(laborPay())} clean.`, 'good');
+        },
+      },
+      erBack,
+    ],
+  );
+}
 function errandsApp() {
+  const list = laborOpen()
+    ? [
+        [
+          'Day labor',
+          `${slowDay() ? 'Slow day?' : 'Nearly broke?'} Four hours of honest work for ${fmt(laborPay())} clean.`,
+          () => laborMenu(),
+        ],
+        ...ER_LIST,
+      ]
+    : ER_LIST;
+  return errandsList(list);
+}
+function errandsList(ER_LIST) {
   const acts = ER_LIST.map((e) => e[2]);
   openModal(
     'Errands',
@@ -78,7 +127,7 @@ function billsMenu() {
       'Send money for the house',
       S.home.sent === S.day
         ? 'Already sent today.'
-        : "Clean money, so she doesn't ask questions. Family bond up a little.",
+        : "Clean money, so she\u2063 doesn't ask questions. Family bond up a little.",
       200,
       () => {
         if (S.clean < 200) return toast('This one has to be clean money.', 'bad');

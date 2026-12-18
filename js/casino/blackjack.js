@@ -2,7 +2,7 @@
 // ===================== BLACKJACK (2-deck shoe, up to 3 hands) =====================
 const BJ2 = { decks: 2, min: 5, max: 500, cut: 0.68 };
 const BJ2_RULES =
-  '2 decks · Dealer stands on all 17s · Blackjack pays 3:2 · Double any two cards, also after splits · Split to 4 hands (aces once, one card each) · Insurance 2:1 · $5–$500 per spot';
+  '2 decks · Dealer stands on all 17s · Blackjack pays 3:2 · Double any two cards, also after splits · Split to 4 hands on one spot, 2 per spot when you play more than one (aces once, one card each) · Insurance 2:1 · $5–$500 per spot';
 let BJS = null;
 const SPOTX = [250, 480, 710];
 function bjNewShoe() {
@@ -138,6 +138,8 @@ async function bjReveal() {
   }
 }
 function bjAdvance() {
+  // only one advance at a time can start the dealer, or the round settles twice
+  if (BJS.phase !== 'play') return;
   while (true) {
     BJS.cur++;
     if (BJS.cur >= BJS.hands.length) return bjDealerPlay();
@@ -160,7 +162,7 @@ function bjAdvance() {
 function bjCan() {
   if (BJS.phase !== 'play') return {};
   const h = BJS.hands[BJS.cur];
-  if (!h) return {};
+  if (!h || h.done) return {};
   const two = h.cards.length === 2,
     cs = hc(h);
   const spotHands = BJS.hands.filter((x) => x.spot === h.spot).length,
@@ -178,16 +180,18 @@ async function bjHit() {
   const h = BJS.hands[BJS.cur];
   h.cards.push({ c: bjDrawC(), t0: performance.now() });
   await tsleep(280);
-  BJS.busy = false;
   const v = hval(hc(h)).t;
   if (v > 21) {
     h.res = 'BUST';
     h.done = true;
     BJS.msg = 'Bust.';
     tblBar();
+    // stay busy through the pause: a Hit or Stand here would act on the busted hand
     await tsleep(500);
+    BJS.busy = false;
     return bjAdvance();
   }
+  BJS.busy = false;
   if (v === 21) {
     h.done = true;
     return bjAdvance();
@@ -640,8 +644,8 @@ function bjDrawScene(x, now) {
     tpx(x, X + 2, Y + 2, 14, 14, r === 'W' ? '#4fa832' : r === 'L' ? '#b4322a' : '#6a6a78');
     tText(x, r, X + 9, Y + 10, 11, '#fff', 'center');
   });
-  ['2 DECKS · STANDS ON ALL 17s', 'DOUBLE AFTER SPLIT · RESPLIT TO 4', '$5–$500 PER SPOT'].forEach((l, i) =>
-    tText(x, l, TW - 16, 18 + i * 15, 11, '#cfe8d0', 'right', 'Nunito', 800, ['#120a18', 4]),
+  ['2 DECKS · STANDS ON ALL 17s', 'DOUBLE AFTER SPLIT · RESPLIT TO 4 (1 SPOT)', '$5–$500 PER SPOT'].forEach(
+    (l, i) => tText(x, l, TW - 16, 18 + i * 15, 11, '#cfe8d0', 'right', 'Nunito', 800, ['#120a18', 4]),
   );
   if (lvl('player') >= 3) {
     const tc = BJS.count / Math.max(0.5, BJS.shoe.length / 52);

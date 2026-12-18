@@ -2,7 +2,13 @@
 // ---------- PINNED GOAL ----------
 // Pin one thing you're saving for. A small bar under the objective shows how close you are,
 // lights up when you can afford it, and celebrates when you own it.
-const goalMoney = (g) => (g.clean ? S.clean : S.clean + S.dirty);
+const goalMoney = (g) => {
+  if (g.k === 'prop' && PROPS[g.id] && PROPS[g.id].dirtyShare) {
+    const sp = propSplit(g.id);
+    return S.clean >= sp.clean ? g.cost : S.clean + sp.dirty;
+  }
+  return g.clean ? S.clean : S.clean + S.dirty;
+};
 function goalTargets() {
   const out = [];
   Object.keys(PROPS).forEach((k) => {
@@ -37,7 +43,8 @@ function goalCur() {
 }
 function goalSet(t) {
   S.pin = t ? { k: t.k, id: t.id, lv: t.k === 'gear' ? (S.gear[t.id] || 0) + 1 : 0, ready: false } : null;
-  if (t) toast(`Pinned: ${t.name}. Watch the bar under your objective.`, 'good');
+  // pinned for you during the tutorial: the bar shows up when the tutorial is done
+  if (t && !tutQuiet()) toast(`Pinned: ${t.name}. Watch the bar under your objective.`, 'good');
 }
 function goalMenu() {
   const T = goalTargets(),

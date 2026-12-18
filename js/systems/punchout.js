@@ -214,10 +214,13 @@ function brawl(en, c, w, done) {
     over: 0,
     res: null,
     style: sk,
+    kind: ST.build || sk,
+    sub: en.nick || '',
+    freeze: 0,
     ST,
     hints: stt('brawls') < 3,
     speed: 1 - Math.min(0.45, en.diff * 0.5),
-    pdm: 0.75 + c * 0.8 + (w.p - 0.5) * 0.1,
+    pdm: (0.75 + c * 0.8 + (w.p - 0.5) * 0.1) * (1 + petFx('fight')),
     edm: 0.75 + en.diff * 0.9,
     p: {
       hp: pMax,
@@ -246,7 +249,7 @@ function brawl(en, c, w, done) {
       last: -1,
       openHits: 0,
     },
-    msg: ST.label,
+    msg: en.nick ? en.name.toUpperCase() : ST.label,
     msgT: 1.4,
     hits: 0,
     taken: 0,
@@ -289,7 +292,9 @@ function brawl(en, c, w, done) {
     PO.last = now;
     PO.t += dt;
     if (PO.msgT > 0) PO.msgT -= dt;
-    if (!PO.res && PO.msgT < 0.6) poTick(dt);
+    if (PO.callT > 0) PO.callT -= dt;
+    if (PO.freeze > 0) PO.freeze -= dt;
+    else if (!PO.res && PO.msgT < 0.6) poTick(dt);
     else if (PO.res) PO.over += dt;
     poDraw();
     requestAnimationFrame(loop);
@@ -336,6 +341,9 @@ function poLand(kind) {
     e.hitT = 0.18;
     PO.hits++;
     PO.shake = kind === 'jab' ? 2 : 5;
+    // a beat of stillness on the heavy ones, and sparks where it landed
+    if (kind !== 'jab') PO.freeze = kind === 'star' ? 0.09 : 0.05;
+    PO.burst = { x: 160 + (kind === 'jab' ? -6 : 8), t: 0.22, big: kind !== 'jab' };
     sfx(kind === 'jab' ? 'punch' : 'punch');
     poNum((txt ? txt + ' ' : '') + Math.round(d), 160 + (rnd() - 0.5) * 30, 62, col || '#ffe08a');
   };
@@ -385,6 +393,7 @@ function poKnockdown() {
   e.move = null;
   PO.shake = 9;
   PO.flash = 0.3;
+  PO.freeze = 0.2;
   sfx('level');
   if (e.kd >= e.maxKd) {
     PO.res = 'win';
@@ -507,6 +516,10 @@ function poTick(dt) {
       if (i === e.last) i = (i + 1) % PO.ST.moves.length;
       e.last = i;
       e.move = PO.ST.moves[i];
+      if (e.move.sig) {
+        PO.call = e.move.name.toUpperCase() + '!';
+        PO.callT = 1.3;
+      }
       e.hi = 0;
       e.state = 'tell';
       e.t = e.move.hits[0][1] * PO.speed;
@@ -709,7 +722,7 @@ function poDraw() {
       (T.lean = Math.sin(B.t * 6) * 5),
       (T.crouch = 5));
   if (e.state === 'taunt') {
-    if (B.style === 'nicky') ((T.rx = 20), (T.ry = -30), (T.lx = -40), (T.ly = 14));
+    if (B.kind === 'nicky') ((T.rx = 20), (T.ry = -30), (T.lx = -40), (T.ly = 14));
     else ((T.lx = -40), (T.rx = 40), (T.ly = T.ry = -36 + Math.sin(B.t * 12) * 3));
   }
   if (e.hitT > 0) ((T.tilt = 0.5), (T.crouch = -3), (T.lean = 6));
@@ -726,7 +739,7 @@ function poDraw() {
     ly = Z.ly,
     rx = Z.rx,
     ry = Z.ry,
-    sc = Z.sc * (B.style === 'nicky' ? 1.14 : B.style === 'bruiser' ? 1.24 : 1.36);
+    sc = Z.sc * (B.kind === 'nicky' ? 1.14 : B.kind === 'bruiser' ? 1.24 : 1.36);
   if (B.punch) {
     B.punch.t -= dt;
     const q = Math.sin(Math.min(1, Math.max(0, 1 - B.punch.t / 0.2)) * Math.PI),
@@ -749,12 +762,12 @@ function poDraw() {
         : e.state === 'open'
           ? 'dizzy'
           : e.state === 'taunt'
-            ? B.style === 'nicky'
+            ? B.kind === 'nicky'
               ? 'yawn'
               : 'grin'
             : cue
               ? 'angry'
-              : B.style === 'nicky'
+              : B.kind === 'nicky'
                 ? 'sleepy'
                 : 'idle';
   const pulse = 0.65 + 0.35 * Math.sin(B.t * 22);
@@ -762,7 +775,8 @@ function poDraw() {
     x: ex + (e.hitT > 0 ? (rnd() - 0.5) * 3 : 0),
     y: ey,
     L: e.L,
-    kind: B.style,
+    kind: B.kind,
+    hurt: e.hp / e.max < 0.34 || e.kd > 1 ? 2 : e.hp / e.max < 0.67 || e.kd ? 1 : 0,
     lx,
     ly,
     rx,
@@ -780,7 +794,7 @@ function poDraw() {
     white: e.hitT > 0 ? e.hitT * 4 : 0,
     t: B.t,
   });
-  const headY = ey - 54 * sc - (FT_BUILD[B.style] || FT_BUILD.swinger).hr * 2.3 * sc;
+  const headY = ey - 54 * sc - (FT_BUILD[B.kind] || FT_BUILD.swinger).hr * 2.3 * sc;
   if (!down && e.state !== 'rise') {
     if (e.state === 'open')
       for (let i = 0; i < 3; i++) {
@@ -788,7 +802,7 @@ function poDraw() {
         ftStar(g, ex + Z.lean * sc + Math.cos(q) * 26, headY + 2 + Math.sin(q) * 5, 5, '#ffd56a');
       }
     if (e.state === 'taunt')
-      poText(g, B.style === 'nicky' ? 'YAAAWN' : 'COME ON!', ex, Math.max(46, headY - 3), 9, '#fff');
+      poText(g, B.kind === 'nicky' ? 'YAAAWN' : 'COME ON!', ex, Math.max(46, headY - 3), 9, '#fff');
     if (e.state === 'tell' && tp < 0.45) {
       const r = 8 + (1 - tp / 0.45) * 3,
         bx = ex + Z.lean * sc + 30 * sc,
@@ -802,6 +816,35 @@ function poDraw() {
       g.stroke();
       poText(g, '!', bx, bY + 4.6, 13, '#fff');
     }
+  }
+  if (B.burst) {
+    B.burst.t -= dt;
+    const k = 1 - Math.max(0, B.burst.t) / 0.22,
+      bx = B.burst.x + Z.lean * sc,
+      bY = headY + 34,
+      R0 = (B.burst.big ? 12 : 7) * (0.4 + k),
+      n = B.burst.big ? 10 : 7;
+    g.save();
+    g.globalAlpha = 1 - k;
+    g.beginPath();
+    for (let i = 0; i < n * 2; i++) {
+      const q = (i / (n * 2)) * Math.PI * 2 + 0.3,
+        rr = i % 2 ? R0 * 0.45 : R0 * 1.5;
+      g.lineTo(bx + Math.cos(q) * rr, bY + Math.sin(q) * rr);
+    }
+    g.closePath();
+    g.fillStyle = '#fff';
+    g.fill();
+    g.lineWidth = 1.5;
+    g.strokeStyle = '#ffd56a';
+    g.stroke();
+    g.restore();
+    if (B.burst.t <= 0) B.burst = null;
+  }
+  if (B.callT > 0 && !B.res) {
+    g.globalAlpha = Math.min(1, B.callT * 3);
+    poText(g, B.call, 66, 50, 9, '#ff6fd8');
+    g.globalAlpha = 1;
   }
   // --- you, from behind ---
   const ducking = p.act === 'duck' && p.at < PO_P.duck.b;
@@ -921,5 +964,6 @@ function poDraw() {
     const k = Math.min(1, (B.msgT > 8 ? 9 - B.msgT : 1.4 - B.msgT) * 6 + 0.4);
     poText(g, B.msg, W / 2, 62, 20 * Math.min(1, Math.max(0.6, k)), B.res === 'lose' ? '#ff6a5a' : '#ffd56a');
   }
+  if (B.msgT > 0 && !B.res && B.sub && B.t < 1.6) poText(g, B.sub.toUpperCase(), W / 2, 76, 8, '#4ad6ff');
   if (B.res && B.over > 1.2) poText(g, 'PRESS ENTER', W / 2, 78, 8, '#fff');
 }

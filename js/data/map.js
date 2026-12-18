@@ -147,7 +147,9 @@ for (const c of roadsV) {
 }
 for (const r of roadsH) for (const c of roadsV) fill(c, r, 2, 2, 2);
 fill(0, 4, 17, 7, 4);
-fill(27, 19, 8, 3, 5);
+fill(27, 18, 8, 5, 5);
+// centre of the park fountain, in world pixels
+const FOUNT = { x: 31 * 16, y: 20.5 * 16 };
 fill(0, 40, 60, 2, 6);
 fill(28, 42, 3, 7, 6);
 // The Flats: dry lots

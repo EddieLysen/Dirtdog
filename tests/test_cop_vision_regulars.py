@@ -8,7 +8,10 @@ async def main():
         b=await p.chromium.launch(); pg=await b.new_page(viewport={'width':1280,'height':800})
         errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
         await setup(pg); await pg.goto(GAME); await pg.wait_for_timeout(900)
-        await pg.click('#btnNew'); await pg.wait_for_timeout(600); await pg.evaluate('window.__g.closeModal()')
+        await pg.click('#btnNew')
+        # the welcome card opens a beat after New Game (later under CI load); close it once it's up, or it
+        # pauses the game and fails the checks below
+        await pg.wait_for_function("modalOpen",timeout=20000); await pg.evaluate('window.__g.closeModal()')
         g='window.__g'; S=g+'.S'; ev=pg.evaluate
         await ev("document.getElementById('toasts').style.display='none'")
         await ev(f"{S}.px=30*16;{S}.py=22*16;{S}.min=12*60;npcs.length=0")
@@ -19,19 +22,17 @@ async def main():
         assert not await ev(f"{g}.copSees(window.__cop,Math.hypot(window.__cop.x-{S}.px,window.__cop.y-{S}.py))")
         await ev(f"{S}.px=window.__cop.x+16")
         assert await ev(f"{g}.copSees(window.__cop,Math.hypot(window.__cop.x-{S}.px,window.__cop.y-{S}.py))")
-        # behind a cop while holding: suspicion never fills
-        await ev(f"{S}.px=30*16;{g}.addItem('bag_kush',3);{S}.heat=100;window.__cop.face=-1;window.__cop.tx=window.__cop.x;window.__cop.ty=window.__cop.y;npcs.push(window.__cop)")
-        # keep him facing away (idle cops glance around on their own)
-        await ev("window.__pin=setInterval(()=>{window.__cop.face=-1;window.__cop.dir='side'},16)")
-        await pg.wait_for_timeout(1800)
-        await ev("clearInterval(window.__pin)")
+        # behind a cop while holding: suspicion never fills. He joins with a long wait so he never picks
+        # a new spot to walk to (that turns him around), and no other patrols spawn. Wait on the game's own
+        # clock (anim), not wall time, so CI load can't skew it.
+        await ev(f"{S}.px=30*16;{g}.addItem('bag_kush',3);{S}.heat=100;window.__cop.face=-1;window.__cop.tx=window.__cop.x;window.__cop.ty=window.__cop.y;window.__cop.wait=1e9;window.__cop.dir='side';window.__spawnCop=spawnCop;spawnCop=()=>{{}};npcs.push(window.__cop)")
+        t0=await ev("anim"); await pg.wait_for_function(f"anim>{t0}+1.8",timeout=20000)
         assert await ev("!(window.__cop.sus>0.5)") and await ev(f"!window.__cop.chase") and await ev("document.getElementById('modal').style.display")!='flex'
         # step into the cone: suspicion builds, then the stop or chase roll happens
         await ev(f"window.__cop.tx={S}.px-40;window.__cop.ty=window.__cop.y;window.__cop.spd=6;Math.random=()=>0.1")
-        await pg.wait_for_timeout(400); await pg.screenshot(path='cop_cone.png')
-        await pg.wait_for_timeout(1600)
-        caught=await ev("!!window.__cop.chase||document.getElementById('modal').style.display==='flex'")
-        assert caught,'cop never reacted'
+        await pg.wait_for_function("window.__cop.sus>0.2",timeout=20000); await pg.screenshot(path='cop_cone.png')
+        await pg.wait_for_function("!!window.__cop.chase||document.getElementById('modal').style.display==='flex'",timeout=20000)
+        await ev("spawnCop=window.__spawnCop")
         # wanted stars
         await ev(f"{g}.closeModal();npcs.length=0;{S}.heat=60;{S}.warrant=0")
         assert await ev(f"{g}.wantedStars()")==2

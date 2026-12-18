@@ -122,6 +122,24 @@ window.__g = {
   celebrate,
   celLevel,
   bulkDay,
+  homeRest,
+  bsNewDay,
+  festTick,
+  festNight,
+  promDay,
+  promAsk,
+  debtDay,
+  laborMenu,
+  bizDay,
+  bizMenu,
+  beatTick,
+  beatDue,
+  beatPlay,
+  caseAdd,
+  caseDay,
+  cstTalk,
+  cstWants,
+  cstPerk,
   bulkMenu,
   goalMenu,
   goalSet,
@@ -246,6 +264,28 @@ window.__g = {
   DISTRICTS,
   AU,
   soundMenu,
+  sfxAt,
+  auSpatial,
+  auRoom,
+  musicNowName,
+  get SC() {
+    return SC;
+  },
+  get AS() {
+    return AS;
+  },
+  scapeEnv,
+  bedTargets,
+  evPick,
+  evPlay,
+  stepSurface,
+  stepSfx,
+  stemsCover,
+  asCount,
+  asReady,
+  songList,
+  nightAmt,
+  stormy,
   volSet,
   volToggleMute,
   musicWant,
@@ -326,6 +366,10 @@ window.__g = {
   casinoSL: () => {
     closeModal();
     tblOpen('sl');
+  },
+  casinoDL: () => {
+    closeModal();
+    tblOpen('dl');
   },
   sideTalk,
   heistRun,

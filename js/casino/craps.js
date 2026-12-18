@@ -47,6 +47,18 @@ function crInit() {
     };
   CR.roll = null;
 }
+// Chips go on the felt with crWager. Player XP for them is paid when the dice roll (crRollStart),
+// so putting a bet up and pulling it back down earns nothing.
+function crWager(n) {
+  S.chips -= n;
+  S.today.wagered += n;
+  CR.xpOwed = (CR.xpOwed || 0) + n;
+}
+function crRefund(n) {
+  S.chips += n;
+  S.today.wagered -= n;
+  CR.xpOwed = Math.max(0, (CR.xpOwed || 0) - n);
+}
 const crOnTable = () =>
   CR.pass +
   CR.odds +
@@ -100,8 +112,7 @@ function crBet(X, Y, remove) {
     const d = Math.min(v, c);
     if (!d) return;
     set(v - d);
-    S.chips += d;
-    S.today.wagered -= d;
+    crRefund(d);
     tblBar();
   };
   if (remove) {
@@ -162,7 +173,7 @@ function crBet(X, Y, remove) {
   if (z.k === 'fire' && CR.shooter.rolls > 0)
     return toast("Fire bet goes up before a new shooter's first roll.", 'bad');
   if (crOnTable() + c > 10000) return toast('Table max is $10,000 in action.', 'bad');
-  wager(c);
+  crWager(c);
   if (z.k === 'place') CR.place[z.n] = (CR.place[z.n] || 0) + c;
   else if (z.k === 'field') CR.field += c;
   else if (z.k === 'prop') CR.props[z.p.k] = (CR.props[z.p.k] || 0) + c;
@@ -179,7 +190,7 @@ function crMaxOdds() {
   let add = CR.pass * 5 - CR.odds;
   add = Math.min(add, S.chips);
   if (add <= 0) return;
-  wager(add);
+  crWager(add);
   CR.odds += add;
   tblBar();
 }
@@ -189,7 +200,7 @@ function crPress() {
   for (const k in CR.place) {
     const v = CR.place[k];
     if (v && S.chips >= v) {
-      wager(v);
+      crWager(v);
       CR.place[k] = v * 2;
       n++;
     }
@@ -203,15 +214,44 @@ function crAcross() {
   let cost = nums.length * CR.chip;
   if (S.chips < cost) return toast('Not enough chips to go across.', 'bad');
   for (const n of nums) {
-    wager(CR.chip);
+    crWager(CR.chip);
     CR.place[n] = (CR.place[n] || 0) + CR.chip;
   }
   CR.msg = `Across: ${fmt(cost)} on every number.`;
   tblBar();
 }
+// Pull every bet that can come down back to the rack. Contract bets stay up:
+// the pass line once a point is set, come bets that already moved to a number,
+// and the fire bet once the shooter has rolled.
+const crPullable = () =>
+  CR.odds +
+  CR.come +
+  CR.field +
+  (CR.point ? 0 : CR.pass) +
+  (CR.shooter.rolls === 0 ? CR.fire : 0) +
+  Object.values(CR.place).reduce((a, b) => a + b, 0) +
+  Object.values(CR.props).reduce((a, b) => a + b, 0) +
+  Object.values(CR.hard).reduce((a, b) => a + b, 0);
+function crPullAll() {
+  if (CR.roll) return;
+  const back = crPullable();
+  if (!back) return;
+  CR.odds = CR.come = CR.field = 0;
+  if (!CR.point) CR.pass = 0;
+  if (CR.shooter.rolls === 0) CR.fire = 0;
+  CR.place = {};
+  CR.props = {};
+  CR.hard = {};
+  crRefund(back);
+  const left = crOnTable();
+  CR.msg = `Pulled ${fmt(back)} down.${left ? ` ${fmt(left)} in contract bets stays up.` : ''}`;
+  tblBar();
+}
 function crRollStart() {
   if (CR.roll) return;
   if (!crOnTable()) return toast('Put a bet down first.', 'bad');
+  if (CR.xpOwed) gainXP('player', Math.max(1, Math.round(CR.xpOwed / 25)));
+  CR.xpOwed = 0;
   const a = 1 + crand(6),
     b = 1 + crand(6);
   CR.roll = { t0: performance.now(), a, b };
@@ -229,7 +269,8 @@ function crResolve() {
   CR.log = CR.log.slice(0, 20);
   CR.shooter.rolls++;
   let win = 0,
-    lose = 0;
+    lose = 0,
+    big = false; // a single bet came back 25x or more (the board's "big win")
   const out = [];
   const pay = (amt, stake, label) => {
     S.chips += amt + stake;
@@ -246,10 +287,11 @@ function crResolve() {
     if (!amt) return;
     if (hit) {
       pay(amt * mult, 0, label);
+      if (mult + 1 >= 25) big = true;
     } else {
       lost(amt);
       if (CR.keepProps && S.chips >= amt) {
-        wager(amt);
+        crWager(amt);
       } else set(0);
     }
   };
@@ -283,18 +325,16 @@ function crResolve() {
       }
     }
   }
-  // come point bets
-  if (CR.point) {
-    for (const n in CR.comeP) {
-      const v = CR.comeP[n];
-      if (!v) continue;
-      if (s === 7) {
-        lost(v);
-        delete CR.comeP[n];
-      } else if (+n === s) {
-        pay(v, v, `Come ${n}`);
-        delete CR.comeP[n];
-      }
+  // come bets on a number work on every roll, the come-out included: 7 loses them, their number wins
+  for (const n in CR.comeP) {
+    const v = CR.comeP[n];
+    if (!v) continue;
+    if (s === 7) {
+      lost(v);
+      delete CR.comeP[n];
+    } else if (+n === s) {
+      pay(v, v, `Come ${n}`);
+      delete CR.comeP[n];
     }
   }
   if (CR.come) {
@@ -344,6 +384,7 @@ function crResolve() {
       const f = CR.firePts.length;
       const m = f >= 6 ? 999 : f === 5 ? 249 : f === 4 ? 24 : 0;
       if (m) pay(CR.fire * m, CR.fire, 'FIRE BET');
+      if (m + 1 >= 25) big = true;
       else lost(CR.fire);
       CR.fire = 0;
     }
@@ -360,17 +401,29 @@ function crResolve() {
   CR.sess += net;
   if (net > 0) CR.streak = CR.streak > 0 ? CR.streak + 1 : 1;
   else if (net < 0) CR.streak = CR.streak < 0 ? CR.streak - 1 : -1;
-  if (win >= 1000) S.stats.jackpots++;
+  if (big) S.stats.jackpots++;
   CR.result = { s, net, t0: performance.now(), out };
   CR.msg = `${note} ${out.length ? out.join(' · ') : ''}`.trim();
   tblBar();
 }
+// Bets that can't come down until they resolve: the pass line on a point, come bets on a number,
+// and a fire bet once its shooter has rolled. While any is up you stay at the table.
+function crContract() {
+  if (CR.point && CR.pass) return 'Your pass bet is working. Finish the point first.';
+  if (Object.values(CR.comeP).some(Boolean)) return 'Your come bets are working. Roll them out first.';
+  if (CR.fire && CR.shooter.rolls > 0) return 'Your fire bet rides until this shooter sevens out.';
+  return '';
+}
+// Leave the table: anything still up that can come down goes back to your chips first
+function crLeave() {
+  if (CR.roll) return;
+  const why = crContract();
+  if (why) return toast(why);
+  crPullAll();
+  tblClose();
+}
 function crKey(k) {
-  if (k === 'escape') {
-    if (!CR.roll && (!CR.point || !CR.pass)) tblClose();
-    else if (CR.point && CR.pass) toast('Your pass bet is working. Finish the point first.');
-    return;
-  }
+  if (k === 'escape') return crLeave();
   if (CR.roll) return;
   if (k === ' ' || k === 'enter') crRollStart();
   const m = { 1: 1, 2: 5, 3: 25, 4: 100, 5: 500 };
@@ -381,6 +434,7 @@ function crKey(k) {
   if (k === 'o') crMaxOdds();
   if (k === 'p') crPress();
   if (k === 'a') crAcross();
+  if (k === 'd') crPullAll();
 }
 function crBarHTML() {
   const acts = [];
@@ -407,6 +461,7 @@ function crBarHTML() {
     btn('Max odds', crMaxOdds, r || !CR.point || !CR.pass || CR.odds >= CR.pass * 5, false, 'O') +
     btn('Across', crAcross, r, false, 'A') +
     btn('Press', crPress, r || !Object.values(CR.place).some(Boolean), false, 'P') +
+    btn('Pull all', crPullAll, r || !crPullable(), false, 'D') +
     btn(`Roll`, crRollStart, r || !crOnTable(), true, 'Space');
   const st =
     CR.streak > 0
@@ -416,7 +471,7 @@ function crBarHTML() {
         : 'Even';
   const html = `<div class="tl"><div class="tt">Crapless craps</div><div class="ts">${CR.msg}</div></div><div class="tm">${mid}</div>
    <div class="tr"><div class="tt">Chips ${fmt(S.chips)} · In action ${fmt(crOnTable())}</div><div class="ts">${st} · shooter ${CR.shooter.rolls} rolls · session ${CR.sess >= 0 ? '+' : ''}${fmt(CR.sess)}</div></div>
-   ${r || (CR.point && CR.pass) ? '' : `<button data-t="${acts.push(tblClose) - 1}" class="tx" title="Leave table">✕</button>`}`;
+   ${r || crContract() ? '' : `<button data-t="${acts.push(crLeave) - 1}" class="tx" title="Leave table">✕</button>`}`;
   return { html, acts };
 }
 function drawDie(x, X, Y, v, sz, rot = 0) {
@@ -1208,29 +1263,32 @@ function slDrawScene(x, now) {
   }
   x.globalAlpha = 1;
   // cabinet
-  tpx(x, 170, 14, 620, 490, '#140c14');
-  tpx(x, 176, 20, 608, 478, '#2a0a20');
+  tpx(x, 170, 14, 620, 490, '#8a6a24');
+  tpx(x, 174, 18, 612, 482, '#e8c86a');
+  tpx(x, 177, 21, 606, 476, '#2a0a20');
   x.strokeStyle = '#ff4fd8';
   x.lineWidth = 3;
-  x.strokeRect(182, 26, 596, 466);
+  x.strokeRect(184, 28, 592, 462);
   // topper + jackpot meter
   tText(x, 'TIDEWATER RICHES', TW / 2, 52, 30, '#ffd6f0', 'center', 'Pixelify Sans', 700, ['#ff4fd8', 3]);
-  tpx(x, 300, 72, 360, 52, '#0b060e');
-  x.strokeStyle = '#e8c040';
-  x.lineWidth = 2;
-  x.strokeRect(300, 72, 360, 52);
+  tpx(x, 290, 68, 380, 60, '#8a6a24');
+  tpx(x, 293, 71, 374, 54, '#0b060e');
+  x.strokeStyle = '#ffe27a';
+  x.lineWidth = 1;
+  x.strokeRect(296.5, 74.5, 367, 47);
   const jpShow = Math.floor(S.jp + ((now / 1000) % 1) * 0);
-  tText(x, 'PROGRESSIVE', TW / 2, 84, 11, '#e8c040', 'center', 'Nunito', 900);
+  tText(x, 'PROGRESSIVE JACKPOT', TW / 2, 85, 13, '#ffe27a', 'center', 'Nunito', 900);
   tText(
     x,
     fmt(jpShow),
     TW / 2,
-    106,
-    28,
-    Math.floor(now / 400) % 2 ? '#ffd77a' : '#ffeec0',
+    108,
+    30,
+    Math.floor(now / 400) % 2 ? '#ffd77a' : '#fff3d8',
     'center',
-    'Pixelify Sans',
-    700,
+    'Nunito',
+    900,
+    ['#5a3a0a', 4],
   );
   for (let i = 0; i < 14; i++) {
     const on = Math.floor(now / 120 + i) % 4 === 0;
@@ -1315,11 +1373,11 @@ function slDrawScene(x, now) {
       `FREE SPINS ${SL.fsTot - SL.fs}/${SL.fsTot} · 3X · WON ${fmt(SL.fsWin)}`,
       TW / 2,
       SLY + 3 * SCH + 16,
-      16,
+      17,
       '#ffd77a',
       'center',
-      'Pixelify Sans',
-      700,
+      'Nunito',
+      900,
     );
   }
   // paytable strip
@@ -1330,7 +1388,7 @@ function slDrawScene(x, now) {
     ['bell', '100'],
     ['cherry', '50'],
   ];
-  tText(x, '5 of a kind × line bet', TW / 2, TH - 66, 11, '#e8c0e0', 'center', 'Nunito', 800);
+  tText(x, '5 of a kind × line bet', TW / 2, TH - 68, 13, '#f0d0e8', 'center', 'Nunito', 800);
   pt.forEach(([k, v], i) => {
     const X = 230 + i * 104,
       Y = TH - 46;
@@ -1339,19 +1397,14 @@ function slDrawScene(x, now) {
     x.scale(0.4, 0.4);
     slSym(x, k, -SCW / 2, -SCH / 2);
     x.restore();
-    tText(x, v, X + 38, Y, 15, '#ffd77a', 'center', 'Nunito', 900);
+    tText(x, v, X + 40, Y, 17, '#ffd77a', 'center', 'Nunito', 900);
   });
-  tText(
-    x,
-    '3+ ★ anywhere = 10 free spins at 3x · 3/4/5 crowns anywhere pay 10/100/2000x · 5 crowns at MAX BET = PROGRESSIVE · WILD on reels 2–4',
-    TW / 2,
-    TH - 24,
-    10.5,
-    '#e8c0e0',
-    'center',
-    'Nunito',
-    800,
-  );
+  // the rules line, sized to fit inside the cabinet (12px unless the font runs wide)
+  const rules =
+    '3+ ★ = 10 free spins at 3x · 3/4/5 crowns pay 10/100/2000x · 5 crowns at max bet = progressive · WILD on reels 2–4';
+  x.font = '800 12px Nunito';
+  const rsz = Math.min(12, (12 * 560) / x.measureText(rules).width);
+  tText(x, rules, TW / 2, TH - 24, rsz, '#f0d0e8', 'center', 'Nunito', 800);
   // celebration
   const C = SL.celebrate;
   if (C) {
@@ -1382,11 +1435,11 @@ function slDrawScene(x, now) {
         700,
         ['#140c14', 10],
       );
-      tText(x, fmt(shown), TW / 2, SLY + 160, 42, '#ffeec0', 'center', 'Pixelify Sans', 700, ['#140c14', 8]);
+      tText(x, fmt(shown), TW / 2, SLY + 160, 44, '#ffeec0', 'center', 'Nunito', 900, ['#140c14', 8]);
       x.globalAlpha = 1;
     }
   } else if (SL.last && SL.last.win && now - SL.last.t0 < 1500) {
-    tText(x, `+${fmt(SL.last.win)}`, TW / 2, SLY - 20, 22, '#7ae86a', 'center', 'Pixelify Sans', 700, [
+    tText(x, `+${fmt(SL.last.win)}`, TW / 2, SLY - 20, 24, '#7ae86a', 'center', 'Nunito', 900, [
       '#140c14',
       5,
     ]);
@@ -1396,6 +1449,9 @@ function slDrawScene(x, now) {
 window.__t = {
   get SL() {
     return SL;
+  },
+  get DL() {
+    return DL;
   },
   get CR() {
     return CR;
@@ -1410,4 +1466,5 @@ window.__t = {
     return TB;
   },
   rlBetAt: (X, Y) => rlBetAt(X, Y),
+  crPullAll: () => crPullAll(),
 };

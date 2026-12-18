@@ -22,16 +22,25 @@ function update(dt) {
   if (S.min >= 24 * 60) S.min -= 24 * 60;
   if (Math.floor(S.min / 60) !== prevH) {
     S.heat = clamp(
-      S.heat - 0.6 * (hasT('t_ghost') ? 2 : 1) * (S.flags.ending === 'legit' ? 2 : 1) * (1 + trFx('heat')),
+      S.heat -
+        0.6 *
+          (hasT('t_ghost') ? 2 : 1) *
+          (S.flags.ending === 'legit' ? 2 : 1) *
+          (1 + trFx('heat') + wearFx('heat')),
       0,
       100,
     );
     maybeMugger();
+    bedtimeWarn(Math.floor(S.min / 60));
   }
-  if (S.min >= 2 * 60 && S.min < 2 * 60 + 1 && !S._passed) {
+  // 2am ends the day. Anything between 2am and 6am counts, so a ride or a cook that jumps
+  // the clock past 2:00 can't skip it. Only a bed of your own (or the family home) is a real
+  // night; anywhere else you pass out and wake in the alley with lighter pockets.
+  if (S.min >= 2 * 60 && S.min < 6 * 60 && !S._passed) {
     S._passed = true;
     closeModal();
-    endDay(S.scene === 'town' ? 'passout' : S.scene);
+    const d = INTERIORS[S.scene];
+    endDay(S.scene !== 'town' && d && (d.bed || S.scene === 'home') ? S.scene : 'passout');
     return;
   }
   if (S.min >= 6 * 60) S._passed = false;
@@ -107,7 +116,7 @@ function update(dt) {
       S.wd = (S.wd || 0) + mv * (MV.run ? 0.8 : 1);
       S.moving = mv > 0.01;
       if (MV.run && S.moving) {
-        S.energy = Math.max(0, S.energy - dt * 0.5);
+        S.energy = Math.max(0, S.energy - restCost(dt * 0.5) * (1 - petFx('run')) * (1 - wearFx('run')));
         MV.dust -= dt;
         if (MV.dust <= 0) {
           MV.dust = 0.09;
@@ -135,12 +144,15 @@ function update(dt) {
   // town npcs
   const h = S.min / 60,
     evening = h >= 16 || h < 3;
-  const wantBuyers = (evening ? 4 : 1) + Math.min(4, rankIdx());
+  // day one always has a couple of buyers out, so the first sale isn't a long wait
+  const wantBuyers =
+    Math.max((evening ? 4 : 1) + Math.min(4, rankIdx()), S.day === 1 && stt('sold') < 3 ? 2 : 0) +
+    festCrowd().buyers;
   if (npcs.filter((n) => n.type === 'buyer').length < wantBuyers && rnd() < dt * 0.5) spawnBuyer();
   const cd = curDist();
-  const wantCops = Math.round(
-    (2 + Math.floor(S.heat / 25) + (evening ? 1 : 0)) * cd.cop * (S.taskforce >= S.day ? 2 : 1),
-  );
+  const wantCops =
+    Math.round((2 + Math.floor(S.heat / 25) + (evening ? 1 : 0)) * cd.cop * (S.taskforce >= S.day ? 2 : 1)) +
+    festCrowd().cops;
   npcs = npcs.filter(
     (n) =>
       n.type === 'contact' ||
@@ -149,12 +161,23 @@ function update(dt) {
       n.chase ||
       Math.hypot(n.x - S.px, n.y - S.py) < 40 * T,
   );
-  if (npcs.filter((n) => n.type === 'cop' && !n.chase).length < wantCops && rnd() < dt * 0.2) spawnCop();
+  const copCap = S.day === 1 ? (stt('sold') < 1 ? 0 : 1) : 99;
+  if (
+    npcs.filter((n) => n.type === 'cop' && !n.chase).length < Math.min(wantCops, copCap) &&
+    rnd() < dt * 0.2
+  )
+    spawnCop();
   const inTown = S.scene === 'town';
   famTick(dt);
   petFollowTick(dt);
   petHomeTick(dt);
-  if (inTown && h >= 8 && h < 23 && npcs.filter((n) => n.type === 'civ').length < 3 && rnd() < dt * 0.3)
+  if (
+    inTown &&
+    h >= 8 &&
+    h < 23 &&
+    npcs.filter((n) => n.type === 'civ').length < 3 + festCrowd().civ &&
+    rnd() < dt * (festCrowd().civ ? 1.2 : 0.3)
+  )
     spawnCiv();
   for (const n of npcs) {
     if (n.type === 'kid') {
@@ -278,4 +301,26 @@ function update(dt) {
   npcs = npcs.filter(
     (n) => !((n.type === 'buyer' || n.type === 'civ' || n.type === 'mugger') && n.life <= 0),
   );
+}
+
+// The day ends at 2am whether you are in bed or not. Say so before it happens: a full explanation the
+// first night, then short reminders at 10pm, midnight and 1am.
+function bedtimeWarn(h) {
+  if (S.scene !== 'town' && h !== 22) return;
+  const lose = fmt(Math.floor(S.dirty * 0.25));
+  if (h === 22 && !S.flags.bedTip) {
+    S.flags.bedTip = true;
+    const quiet = typeof navigator !== 'undefined' && navigator.webdriver && !window.__beatsOn;
+    if (!modalOpen && !quiet)
+      return openModal(
+        'It is getting late',
+        `<p>The day ends at <b>2am</b>. Be in bed before then: your dumpster in the alley, or any place you own.</p>
+         <p><b>If you are still on the street at 2am you pass out.</b> Someone goes through your pockets and takes a quarter of your dirty cash (right now that would be ${lose}), and you wake up with half your energy.</p>
+         <p class="k">Sleeping in a bed refills your energy, grows your plants and starts the next day. You will get a reminder at 10pm, midnight and 1am.</p>`,
+        [{ l: 'Got it', f: closeModal }],
+      );
+  }
+  if (h === 22) toast('10pm. The day ends at 2am. Start heading to bed.', '');
+  else if (h === 0) toast('Midnight. Two hours until you pass out on the street.', 'bad');
+  else if (h === 1) toast(`1am. Get to bed now, or you pass out at 2am and lose ${lose}.`, 'bad');
 }

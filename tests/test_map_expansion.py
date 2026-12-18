@@ -41,7 +41,7 @@ async def main():
         await pg.click('#foot button >> nth=0'); await pg.wait_for_timeout(200)
         f=await ev(f"{g}.S.frenzy"); assert f and f['d'],f
         await pg.screenshot(path='t52_tavern.png')
-        await ev(f"{g}.jukebox()"); await pg.click("#foot button:has-text('Gritty trap')"); assert await ev(f"{g}.AU.juke")=='trap'
+        await ev(f"{g}.jukebox()"); await pg.click("#foot button:has-text('Low tide')"); assert await ev(f"{g}.AU.juke")=='trap'
         await ev(f"{g}.poolGame()"); await pg.wait_for_timeout(100); await ev(f"{g}.closeModal()")
         # shops
         for fn in ['dinerMenu','chopMenu','resortMenu','yachtMenu','pitMenu','hangarMenu','prizeMenu']:

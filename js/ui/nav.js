@@ -10,7 +10,7 @@ const NAV_WORDS = [
     () => ({ x: BOARD.x * T + 11, y: BOARD.y * T + 12, place: 'Quest board' }),
   ],
   [
-    /your alley|alley stash|your pots|your shelter/i,
+    /your alley|alley stash|your pots|your shelter|your dumpster/i,
     () => ({ x: HOME.shelter.x * T + 18, y: HOME.shelter.y * T + 22, place: 'Your alley' }),
   ],
   [/\bteal\b|teal's/i, () => navBuilding('tavern')],
@@ -107,9 +107,9 @@ function navEls() {
   if ($('navBar')) return;
   document.body.insertAdjacentHTML(
     'beforeend',
-    '<div id="navBar" class="pnl"><span class="nv-i">▶</span><div><small id="navK"></small><b id="navL"></b></div><span id="navD" class="nv-d"></span></div><div id="navMark"><div class="nv-a"></div><span id="navMN"></span></div><button id="navRw" type="button"><span class="nv-b" id="navRn"></span><b>Rewards to collect</b><small>Open them in the journal (J)</small></button>',
+    '<div id="navBar" class="pnl"><span class="nv-i">▶</span><div><small id="navK"></small><b id="navL"></b></div><span id="navD" class="nv-d"></span></div><div id="navMark"><div class="nv-a"></div><span id="navMN"></span></div><button id="navRw" type="button"><span class="nv-b nv-key">J</span><b id="navRn"></b><small>Press J or click here</small></button>',
   );
-  $('navRw').onclick = () => journal(NAV.rwC ? 'ach' : 'coll');
+  $('navRw').onclick = () => journal(NAV.rwC ? 'crates' : 'coll');
 }
 // Every frame: place the bar, marker and rewards pill.
 function navFrame() {
@@ -119,19 +119,27 @@ function navFrame() {
     mk = $('navMark'),
     rw = $('navRw');
   const hide = modalOpen || UI.all || UI.nonav || CS || (typeof RUN !== 'undefined' && RUN) || fishing;
+  // during the tutorial its own arrow leads, and rewards and the goal bar wait (js/ui/tutorial.js)
+  const tq = tutQuiet(),
+    navOff = hide || tutNavOff();
   NAV.t -= 1;
   if (NAV.t <= 0) {
     NAV.t = 20;
     NAV.tgt = navTarget();
   }
   const g = NAV.tgt;
-  bar.style.display = hide || !g ? 'none' : 'flex';
-  goalFrame(hide);
-  const n = navRewards();
+  bar.style.display = navOff || !g ? 'none' : 'flex';
+  goalFrame(hide || tq);
+  const n = tq ? 0 : navRewards();
   rw.style.display = hide || !n || TOUCH ? 'none' : 'flex';
   if (TOUCH && $('tMenu')) $('tMenu').classList.toggle('rw', !!n);
-  setText($('navRn'), n);
-  if (hide || !g) {
+  setText(
+    $('navRn'),
+    NAV.rwC
+      ? `${NAV.rwC} crate${NAV.rwC > 1 ? 's' : ''} to open`
+      : `${n} reward${n > 1 ? 's' : ''} to collect`,
+  );
+  if (navOff || !g) {
     mk.style.display = 'none';
     return;
   }

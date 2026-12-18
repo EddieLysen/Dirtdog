@@ -20,21 +20,26 @@ The game itself still has no build step: npm is only used by the release tools.
    the bot updates that PR whether it opened it or a person did, and rebuilds the
    branch from `dev` on every push, so don't commit to it. To change a note's
    wording, edit its `.changeset/*.md` file on `dev` (in a normal PR) and the
-   bot picks it up. Tests and the Changeset check don't run on it (see below).
+   bot picks it up. The workflow also starts **Tests** on that branch (the
+   PR shows the result); the Changeset check doesn't run on it (see below).
 3. **Check staging, then merge the release PR. That's the go-live button.**
    Everything in the release is already on https://eddielysen.github.io/Dirtdog/dev/,
    so check it there first. Merging the release PR into `dev` is the only step a
-   person takes. After that it's automatic:
-   - **Tests** run on `dev`.
-   - When they pass, **Ship release** (`.github/workflows/ship.yml`) sees that
-     `dev` has a version that isn't live yet. It merges `dev` into `main`
-     ("Release vX.Y.Z") and starts **Deploy to GitHub Pages**.
+   person takes. Wait for the PR's Tests check to go green first (merging
+   early is fine too: it then ships when they pass). After that it's automatic:
+   - **Ship release** (`.github/workflows/ship.yml`) sees that `dev` has a
+     version that isn't live yet and that the release PR's own Tests run
+     passed. It merges `dev` into `main` ("Release vX.Y.Z") and starts
+     **Deploy to GitHub Pages**. It doesn't wait for a second test run on
+     `dev`: every feature PR was already tested, and the release PR only
+     changes the version and the notes.
    - The deploy publishes the live site, tags `vX.Y.Z` and creates the GitHub
      release with that version's patch notes.
 
-   Players have it about 5 minutes after the merge (most of that is the tests).
-   If the tests fail, nothing ships. Fix it on `dev` with a normal PR, and the
-   next green run ships the release.
+   Players have it a minute or two after the merge. If the release PR's tests
+   fail, nothing ships. Fix it on `dev` with a normal PR; the release PR
+   refreshes, its tests run again, and a green run ships it (so does a later
+   green Tests run on `dev`).
 
 Ordinary pushes to `dev` don't change the version, so they never reach `main`
 on their own. Nobody needs to open a `dev` → `main` PR. If Ship release fails
@@ -61,7 +66,8 @@ exactly which build a player had.
 | `.changeset/*.md` | Patch notes waiting for the next release |
 | `.changeset/config.json` | Changesets settings (base branch `dev`) |
 | `CHANGELOG.md` | Every release's notes. Changesets writes new entries; older ones can be edited by hand |
-| `.github/workflows/ship.yml` | After green tests on `dev`, merges a new version into `main` and starts the deploy |
+| `.github/workflows/release-pr.yml` | Keeps the release PR up to date and starts its Tests run |
+| `.github/workflows/ship.yml` | When the release PR is merged and its tests passed, merges the new version into `main` and starts the deploy |
 | `tools/release/changelog.mjs` | Keeps commit hashes out of the notes |
 | `tools/release/sync.mjs` | Builds `js/data/patch-notes.js` and `patch-notes/index.html` from `CHANGELOG.md`. Run it after editing `CHANGELOG.md` by hand (`npm run release:notes`) |
 | `js/ui/patch-notes.js` | The title screen version line and the in-game patch notes |
@@ -74,10 +80,11 @@ Actions to create and approve pull requests** → Save. Without it the release
 PR workflow fails with "GitHub Actions is not permitted to create or approve
 pull requests".
 
-PRs opened by a workflow don't start other workflows, so the test suite doesn't
-run on the release PR itself. That's also why Ship release starts the deploy
-with `gh workflow run`: its push to `main` wouldn't start the deploy by itself.
+PRs opened by a workflow don't start other workflows, so the PR's own
+`pull_request` runs sit at "approval required"; ignore them. The release PR
+workflow starts Tests on the branch with `gh workflow run` instead, and that's
+the check Ship release looks for. For the same reason Ship release starts the
+deploy with `gh workflow run`: its push to `main` wouldn't start it by itself.
 If you protect `main` with a ruleset, add GitHub Actions to its bypass list, or
 Ship release can't push. It only touches the version, the notes and the
-generated patch notes files, and the tests run again on the `dev` push after it
-merges.
+generated patch notes files.

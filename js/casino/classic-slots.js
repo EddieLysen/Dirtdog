@@ -54,9 +54,11 @@ function slView() {
   ];
   openModal(
     'Slots · Diamond Line',
-    `<div class="reels">${reels}</div><p style="text-align:center">${sl.msg}</p>
-  <table style="max-width:420px;margin:0 auto"><tr><th>Line</th><th>Pays per coin</th></tr>${pt.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>
-  <p class="k" style="text-align:center;margin-top:8px">Coins: ${sl.coins} ($${sl.coins * 5}) · Chips ${fmt(S.chips)} · Payback about 89-91%</p>`,
+    `<div class="cas-floor cs-floor">
+    <div class="cs-cab"><div class="reels">${reels}</div><p class="cs-msg">${sl.msg}</p>
+      <div class="cas-wallet"><span class="chips">Chips <b>${fmt(S.chips)}</b></span><span>Bet <b>${sl.coins} coin${sl.coins > 1 ? 's' : ''} · ${fmt(sl.coins * 5)}</b></span></div></div>
+    <div class="cs-pay"><b>Pays per coin</b>${pt.map((r) => `<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}<small>Payback about 89-91%</small></div>
+  </div>`,
     [
       {
         l: 'Bet 1 coin',

@@ -102,7 +102,7 @@ function ftArm(g, sx, sy, fx, fy, side, o) {
     }
   }
 }
-function ftFace(g, hx, hy, hr, L, face, t) {
+function ftFace(g, hx, hy, hr, L, face, t, hurt = 0, X = {}) {
   const ex = hr * 0.42,
     ey = hy - hr * 0.08;
   const eye = (x, kind) => {
@@ -178,6 +178,38 @@ function ftFace(g, hx, hy, hr, L, face, t) {
     brow(hx - ex, kinds[1], kinds[2]);
     brow(hx + ex, kinds[1], kinds[2]);
   }
+  // the fight shows on his face: a shiner first, then a swollen eye and a bandage
+  if (hurt >= 1) {
+    g.fillStyle = 'rgba(110,50,140,.5)';
+    g.beginPath();
+    g.ellipse(hx - ex, ey + 3.4, 4.6, 2.6, 0, 0, 7);
+    g.fill();
+  }
+  if (hurt >= 2) {
+    g.fillStyle = 'rgba(170,40,60,.5)';
+    g.beginPath();
+    g.ellipse(hx + ex, ey + 0.5, 5.4, 4.6, 0, 0, 7);
+    g.fill();
+    g.save();
+    g.translate(hx - hr * 0.5, hy - hr * 0.62);
+    g.rotate(-0.4);
+    g.beginPath();
+    g.roundRect(-5, -2, 10, 4, 1.5);
+    ftInk(g, '#f0dcc0', 1);
+    g.restore();
+  }
+  if (X.scar) {
+    g.strokeStyle = shade(L.skin, -0.4);
+    g.lineWidth = 1.3;
+    g.beginPath();
+    g.moveTo(hx + ex + 3, ey - 9);
+    g.lineTo(hx + ex + 1, ey + 8);
+    g.moveTo(hx + ex, ey - 2);
+    g.lineTo(hx + ex + 4, ey - 3);
+    g.moveTo(hx + ex - 0.5, ey + 4);
+    g.lineTo(hx + ex + 3.5, ey + 3);
+    g.stroke();
+  }
   // nose
   g.strokeStyle = shade(L.skin, -0.35);
   g.lineWidth = 1.4;
@@ -202,6 +234,10 @@ function ftFace(g, hx, hy, hr, L, face, t) {
     }
     g.lineWidth = 0.8;
     g.stroke();
+    if (X.tooth) {
+      g.fillStyle = '#ffd56a';
+      g.fillRect(hx - 2.4, my - 1.9, 2.3, 1.9);
+    }
   } else if (face === 'grin') {
     ftPath(
       g,
@@ -212,6 +248,10 @@ function ftFace(g, hx, hy, hr, L, face, t) {
       true,
     );
     ftInk(g, '#fff', 1.3);
+    if (X.tooth) {
+      g.fillStyle = '#ffd56a';
+      g.fillRect(hx - 2.6, my - 1.4, 2.2, 2.6);
+    }
   } else if (face === 'hurt' || face === 'yawn' || face === 'dizzy' || face === 'ko') {
     const big = face === 'yawn' ? 1.6 : 1;
     g.beginPath();
@@ -345,9 +385,13 @@ function ftBeard(g, hx, hy, hr, L) {
 // o: { x, y (waist), L, kind, lx, ly, rx, ry (fist offsets from the chest), lean, crouch, tilt, sc,
 //      face, glowL, glowR, bigL, bigR, white (0..1 hit flash), t }
 function drawFighter(g, o) {
-  const B = FT_BUILD[o.kind] || FT_BUILD.swinger,
-    L = o.L,
+  const L = o.L,
+    X = L.fx || {},
+    B = { ...(FT_BUILD[o.kind] || FT_BUILD.swinger) },
     sc = o.sc || 1;
+  if (X.bare) B.bare = true;
+  if (X.gloves) B.gloves = X.gloves;
+  if (X.band) B.bandana = X.band;
   g.save();
   g.translate(o.x, o.y);
   g.scale(sc, sc);
@@ -503,12 +547,12 @@ function drawFighter(g, o) {
   g.fillRect(hx + hr * 0.45, hy - hr * 1.3, hr, hr * 2.7);
   g.restore();
   ftBeard(g, hx, hy, hr, L);
-  ftFace(g, hx, hy, hr, L, o.face, o.t);
+  ftFace(g, hx, hy, hr, L, o.face, o.t, o.hurt || 0, X);
   ftHair(g, hx, hy, hr, L, false);
   if (B.bandana) {
     g.beginPath();
     g.roundRect(hx - hr * 1.03, hy - hr * 0.72, hr * 2.06, hr * 0.34, 2);
-    ftInk(g, '#c03a3a', 1.4);
+    ftInk(g, B.bandana === true ? '#c03a3a' : B.bandana, 1.4);
   }
   // arms last, in front
   const chY = sy + 22;

@@ -153,7 +153,9 @@ const PROPS = {
   laundry: {
     name: "Jeret's Laundry",
     cost: 9000,
-    d: 'A coin laundry. Drop dirty cash in the register and it comes out clean the next morning, minus a 10% fee.',
+    // Jeret takes up to half of the price under the table, so dirty money can buy the thing that cleans it.
+    dirtyShare: 0.5,
+    d: 'Jeret will take up to half in dirty cash. A coin laundry. Drop dirty cash in the register and it comes out clean the next morning, minus a 6% fee (3% at Player level 5). The casino keeps 12%.',
   },
   trap: {
     name: 'Trap House',
@@ -619,39 +621,45 @@ const stt = (k) => S.stats[k] || 0,
 const STORY = [
   {
     t: 'The Gutter',
-    intro: "You're 24 and sleeping in an alley. Everybody starts somewhere.",
+    intro: "You're 25 and your address is a dumpster on Fifth Street.",
     prod: 'Alley Kush',
     steps: [
       {
-        t: 'Seed money',
-        d: 'Pick your seeds in the hotbar (2), walk to a pot in the alley and press E. Plant both pots.',
-        chk: () => stt('planted') >= 2,
+        t: 'Pick the plant',
+        d: 'Walk up to the bushy plant in the cracked pot in your alley and press E to pick it.',
+        chk: () => stt('harvested') >= 1 || !S.plants.alley.some((p) => p && p.left),
+        // each Chapter 1 reward is something to use on the next step, and says so
         rw: () => {
-          S.dirty += 20;
-          return 'An old timer slips you $20.';
+          giveItem('bag_kush', 1);
+          return '1 more bag of Kush was tucked behind the pot: sell it with the rest.';
         },
       },
       {
-        t: 'Patience',
-        d: 'Hold the watering can (1) and water your plants each day, then harvest.',
-        chk: () => stt('harvested') >= 1,
+        t: 'Sell 3 bags',
+        d: 'Walk up to people with a green $ bubble on Fifth Street and press E to sell them 3 bags.',
+        chk: () => stt('sold') >= 3,
         rw: () => {
           S.rep += 5;
-          return '+5 rep.';
+          giveItem('seed_kush', 1);
+          return '+5 rep and 1 more Kush seed: a spare for the next time a pot is empty.';
         },
       },
       {
-        t: 'First hustle',
-        d: 'Sell 6 bags. Buyers ($ bubble) come out in the evening around the park and sidewalks.',
-        chk: () => stt('sold') >= 6,
+        t: 'Plant your seeds',
+        d: 'Press 2 to hold your seeds and press E at both empty pots in your alley, then water them with the can (1).',
+        chk: () => stt('planted') >= 2,
+        rw: () => {
+          S.energy = 100;
+          return 'You catch your breath: Energy is back to full for the rest of the day.';
+        },
       },
       {
-        t: 'Word gets around',
-        d: 'Finish a job from the quest board by the park fountain.',
+        t: 'Do a board job',
+        d: 'Press E at the quest board by the park fountain, take a job and finish it.',
         chk: () => stt('quests') >= 1,
         rw: () => {
-          S.dirty += 50;
-          return '+$50.';
+          S.dirty += 30;
+          return "+$30: the price of two Kush seeds at Boone's for when you replant.";
         },
       },
       {
@@ -659,16 +667,16 @@ const STORY = [
         d: "Big Mo wants a word. He's outside Adel's Exchange.",
         talk: 'mo',
         lines: [
-          '"So you\'re the kid from the alley. Heard you move product."',
-          '"Small time. But small time\'s how everybody starts."',
-          '"Rosa, at the end of your alley, she grew for my brother back in the day. Go learn something from her."',
+          '"You selling out of that alley on Fifth?"',
+          '"Heard you moved everything by noon. Not bad."',
+          '"Go talk to Rosa. She used to grow for my brother. Knows more than half the people in this town."',
         ],
       },
     ],
   },
   {
     t: 'Corner Kid',
-    intro: 'People on Fifth Street are starting to know your name.',
+    intro: 'On Fifth Street, a man you never met nods first.',
     prod: 'Gutter Glue',
     steps: [
       {
@@ -743,7 +751,7 @@ const STORY = [
   },
   {
     t: 'The Flats',
-    intro: 'Boarded windows, empty lots, and a lot of opportunity.',
+    intro: 'Boarded windows, empty lots, one working streetlight.',
     prod: 'Snow Leaf · White Line',
     steps: [
       {
@@ -753,7 +761,7 @@ const STORY = [
         lines: [
           '"Mo sent you? Then you\'re alright with me."',
           '"See that fenced lot? Nobody owns it. Plant there. Just know the cops raid it when the heat gets high."',
-          '"And go see Sly. He trades in things money can\'t buy."',
+          '"And go see Sly. He doesn\'t take cash. You\'ll see."',
         ],
       },
       {
@@ -799,7 +807,7 @@ const STORY = [
         d: 'Go back to Dre.',
         talk: 'dre',
         lines: [
-          '"You moved real weight out here. Respect."',
+          '"You sold out and nobody bled. Good week."',
           '"Captain Ines runs the Harbor. Ships come in, things come off them. Here\'s a dock pass."',
           "\"Don't lose it. And don't tell her I'm the one who gave it to you.\"",
         ],
@@ -812,7 +820,7 @@ const STORY = [
   },
   {
     t: 'The Harbor',
-    intro: 'Cranes, containers and salt air. Everything moves through here.',
+    intro: 'Cranes, containers, diesel. The gulls here are fat.',
     prod: 'Red Poppy · Black Tar',
     steps: [
       {
@@ -821,7 +829,7 @@ const STORY = [
         talk: 'ines',
         lines: [
           '"Dre\'s pass. Of course."',
-          '"I run a clean port, mostly. I\'ve got a job for someone who doesn\'t ask questions."',
+          '"I run a clean port, mostly. I have a crate that needs to not be in my yard."',
           '"First, show me you can handle the water. Catch something off my docks."',
         ],
       },
@@ -858,7 +866,7 @@ const STORY = [
         lines: [
           '"Sly got his crate. You\'re reliable. That\'s rare."',
           '"There\'s a ranger up in Pinewood Canyon, Cole. Owes me a favor. I\'ve had the trail cleared for you."',
-          '"Take this compass. It belonged to my father."',
+          '"My father\'s compass. Reads a hair east."',
         ],
         rw: () => {
           S.unlock.canyon = true;
@@ -870,7 +878,7 @@ const STORY = [
   },
   {
     t: 'Pinewood',
-    intro: 'Pine trees, a cold river and no streetlights. Nobody comes out here.',
+    intro: 'Pine trees, a cold river, no streetlights. Phone shows one bar.',
     prod: 'Blue Glass',
     steps: [
       {
@@ -878,7 +886,7 @@ const STORY = [
         d: 'Meet Ranger Cole at the Ranger Station in Pinewood Canyon (east past the Harbor).',
         talk: 'cole',
         lines: [
-          '"Ines said you\'d come. I don\'t see much, if you get my meaning."',
+          '"Ines said you\'d come. My eyes aren\'t what they were."',
           '"There\'s a clearing across the north bridge. Good sun, good soil, no visitors."',
           '"River fish are the best eating in the county, too."',
         ],
@@ -928,7 +936,7 @@ const STORY = [
   },
   {
     t: 'Hillcrest',
-    intro: 'Gated lawns, pools and people who pay anything for the best.',
+    intro: 'Gated lawns, heated pools. Nobody up here asks the price.',
     prod: 'Velvet Violet · Pink Lace',
     steps: [
       {
@@ -941,9 +949,9 @@ const STORY = [
         d: 'Meet Victoria outside the Boutique in Hillcrest.',
         talk: 'vic',
         lines: [
-          '"So you\'re the one everyone whispers about. You clean up nicely."',
+          '"So you\'re the one Cole can\'t describe. You clean up nicely."',
           '"My friends want the very best. Velvet Violet, nothing else. Boone will sell you the seeds if you mention my name."',
-          '"Supply us, and Hillcrest will open every door it has."',
+          '"Keep us supplied and the gate guard learns your name."',
         ],
         rw: () => "Velvet Violet seeds are now at Boone's.",
       },
@@ -995,7 +1003,7 @@ const STORY = [
   },
   {
     t: 'Home',
-    intro: 'The money, the house, all of it. It was always for Jenn and Nathan.',
+    intro: "The deed is in your jacket, next to Nathan's drawing.",
     prod: '',
     steps: [
       {
@@ -1004,7 +1012,7 @@ const STORY = [
         talk: 'jenn',
         lines: [
           '"Wait. A house? In Hillcrest? You\'re serious."',
-          '"I don\'t need marble floors. I need you home for dinner."',
+          '"Marble floors. Who do you think mops those?"',
           '"...But Nathan would lose his mind over a real yard."',
         ],
       },
@@ -1046,7 +1054,7 @@ const STORY = [
           '"Get your books clean and I\'ll tell you who\'s asking about you."',
         ],
       },
-      { t: 'Clean books', d: 'Have $25,000 in clean cash on hand.', chk: () => S.clean >= 25000 },
+      { t: 'Balance the books', d: 'Have $25,000 in clean cash on hand.', chk: () => S.clean >= 25000 },
       {
         t: 'A front',
         d: "Own Jeret's Laundry on Fifth Street. Nothing explains money like quarters.",
@@ -1062,7 +1070,7 @@ const STORY = [
       },
       {
         t: "Somebody's asking",
-        d: 'Teal has news. Go see her.',
+        d: 'Teal has news. Go see him.',
         talk: 'teal',
         lines: [
           "Teal doesn't smile this time.",
@@ -1194,22 +1202,22 @@ const STORY = [
   },
   {
     t: 'Family Ties',
-    intro: "You've got everything. Are you there for any of it?",
+    intro: 'A big house. Your side of the bed is still made.',
     prod: '',
     steps: [
       {
         t: 'The talk',
-        d: "Jenn wants to talk. She's at home.",
+        d: "Jenn wants to talk. She\u2063's at home.",
         talk: 'jenn',
         lines: [
           'Jenn is sitting at the kitchen table with a cup of coffee that went cold an hour ago.',
           '"Nathan asked me if you still live here."',
-          '"I don\'t care about the house. I care that you\'re in it."',
-          '"Show me. Not with money."',
+          '"I said yes. Then I checked your closet to be sure."',
+          '"Put the phone down. Sit."',
         ],
       },
       {
-        t: 'Be there',
+        t: 'Make time for home',
         d: "Do 3 family outings (talk to Jenn for today's plan).",
         chk: () => stt('famOutings') - (S.flags.a2fam0 || 0) >= 3,
         onStart: () => {
@@ -1226,7 +1234,7 @@ const STORY = [
           'Bottom of the sixth. Two outs. Nathan steps up with a bat bigger than his arm.',
           'He looks for you in the stands. You stand up so he can see you.',
           'Line drive over the shortstop. He rounds first screaming.',
-          '"DAD! DID YOU SEE IT?"',
+          '"DAD\u2061! DID YOU SEE IT?"',
         ],
         rw: () => {
           loveUp(15);
@@ -1242,7 +1250,7 @@ const STORY = [
   },
   {
     t: 'Glory',
-    intro: 'One man left between you and the whole county.',
+    intro: 'Nicky Snorlax has heard of you now.',
     prod: '',
     steps: [
       {
@@ -1267,7 +1275,7 @@ const STORY = [
   },
 ];
 const OLD_STEPS = [
-  ['Seed money', 'Patience', 'First hustle', 'Word gets around', 'Big Mo'],
+  ['Plant your seeds', 'Patience', 'Sell 3 bags', 'Do a board job', 'Big Mo'],
   ['Tools of the trade', 'Gone fishing', 'Wash it', 'Off the street', "Mo's connect"],
   ['Meet Dre', 'Vacant lot', 'Meet the Fence', 'Corner of the Flats', 'Dock pass'],
   ['Port authority', 'Deep water', 'Night shipment', 'Clean books', 'The trail'],

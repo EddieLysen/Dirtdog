@@ -27,6 +27,6 @@ You need admin access to the repo for these.
 
 1. Work on `dev` (or a feature branch merged into `dev`), run the tests, rebuild the wiki, push.
 2. Open https://eddielysen.github.io/Dirtdog/dev/ and check the change.
-3. When it all looks right, merge the open release PR ("Release the next version (patch notes)") into `dev`. That ships it: once the tests pass, a workflow merges `dev` into `main`, deploys live and creates the GitHub release, about 5 minutes after the merge (see `releasing.md`).
+3. When it all looks right, merge the open release PR ("Release the next version (patch notes)") into `dev`. That ships it: once the release PR's tests have passed, a workflow merges `dev` into `main`, deploys live and creates the GitHub release, a couple of minutes after the merge (see `releasing.md`).
 
 To redeploy without a new commit, use Actions → Deploy to GitHub Pages → Run workflow.

@@ -768,15 +768,44 @@ function drawProps() {
     g.fill();
   }
   {
-    const x = 31 * T - 8,
-      y = 20 * T - 6;
-    R(x, y, 32, 20, '#5a5a6a');
-    R(x + 1, y + 1, 30, 18, '#8a8a9a');
-    R(x + 3, y + 3, 26, 14, '#3a6a98');
-    R(x + 4, y + 4, 24, 4, '#5a8ac0');
-    R(x + 14, y + 6, 4, 6, '#9a9aaa');
-    R(x + 15, y + 2, 2, 4, '#c0e0ff');
-    addSolid(x, y, 32, 20);
+    // the park fountain: a round two-tier stone fountain in the middle of the plaza
+    const cx = FOUNT.x,
+      cy = FOUNT.y;
+    const E = (x, y, rx, ry, col) => {
+      g.fillStyle = col;
+      g.beginPath();
+      g.ellipse(x, y, rx, ry, 0, 0, 7);
+      g.fill();
+    };
+    E(cx, cy + 6, 25, 15, 'rgba(0,0,0,.22)'); // shadow
+    E(cx, cy + 4, 23, 14, '#4a4a58'); // basin wall
+    E(cx, cy + 3, 23, 14, '#6e6e7e');
+    E(cx, cy, 23, 14, '#9a9aaa'); // rim top
+    E(cx, cy - 1, 22, 13, '#c4c4d0');
+    E(cx, cy, 19, 11, '#8a8a9a'); // inner lip
+    E(cx, cy + 1, 18, 10, '#245a8e'); // deep water
+    E(cx, cy + 2, 16, 8, '#2f72ae');
+    E(cx, cy + 3, 12, 5, '#3f8ac8');
+    // light on the water
+    R(cx - 12, cy - 3, 6, 1, '#7fb8e8');
+    R(cx + 6, cy - 4, 5, 1, '#7fb8e8');
+    R(cx - 5, cy + 7, 9, 1, '#5aa0d8');
+    // pedestal
+    E(cx, cy + 2, 5, 2, '#1c4a78');
+    R(cx - 2, cy - 12, 4, 14, '#8a8a9a');
+    R(cx - 2, cy - 12, 1, 14, '#c4c4d0');
+    R(cx + 1, cy - 12, 1, 14, '#5a5a6a');
+    R(cx - 3, cy - 1, 6, 2, '#9a9aaa');
+    // upper bowl
+    E(cx, cy - 12, 9, 4, '#5a5a6a');
+    E(cx, cy - 13, 9, 3.5, '#b4b4c2');
+    E(cx, cy - 13, 7, 2.2, '#4f93cc');
+    R(cx - 3, cy - 14, 3, 1, '#a8d4f4');
+    // spout
+    R(cx - 1, cy - 19, 2, 6, '#9a9aaa');
+    R(cx - 1, cy - 19, 1, 6, '#d0d0dc');
+    R(cx - 2, cy - 20, 4, 2, '#c4c4d0');
+    addSolid(cx - 22, cy - 10, 44, 26);
   }
   for (const [bx, by] of [
     [23.5, 20.6],

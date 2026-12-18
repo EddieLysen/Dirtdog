@@ -130,7 +130,7 @@ function juniorFight(done) {
           diff: 0.42,
           leave: true,
           run: false,
-          line: '"Let\'s go, old man."',
+          line: '"Let\'s go, old man\u2061."',
         },
         (r) => {
           if (r !== 'win') {
@@ -148,7 +148,7 @@ function juniorFight(done) {
                   addKarma(5);
                   S.flags.juniorPath = 'message';
                   toast(
-                    '"Tell your uncle the Boardwalk is mine." Junior limps out. The Boardwalk pays you now.',
+                    '"Tell your uncle I said hello." Junior limps out. The Boardwalk pays you now.',
                     'lvl',
                   );
                   done();
@@ -263,7 +263,7 @@ function pitLadder() {
     prize = 200 * (r + 1);
   openModal(
     'The Pit',
-    `<p>Bass you can feel in your teeth. A ring of shipping pallets and a crowd waving cash.</p><p>Moose checks his clipboard. "You're rank ${r + 1} of ${PIT.length}. Tonight you get <b>${nm}</b>."</p><p class="k">Entry ${fmt(entry)}, purse ${fmt(prize)}. Win to climb the ladder. ${3 - S.pit.n} fights left tonight. Rank ${PIT.length} means you beat Moose himself.</p>`,
+    `<p>Bass you can feel in your teeth. A ring of shipping pallets and a crowd waving cash.</p><p>Moose checks his clipboard. "You're rank ${r + 1} of ${PIT.length}. Tonight you get <b>${nm}</b>, ${pitCard(r).nick}."</p>${r < PIT.length && pitCard(r).head ? `<p class="k"><b style="color:var(--amber)">Headliner.</b> Fights their own way. Watch for the signature move: <b>${pitCard(r).sig}</b>.</p>` : ''}<p class="k">Entry ${fmt(entry)}, purse ${fmt(prize)}. Win to climb the ladder. ${3 - S.pit.n} fights left tonight. Rank ${PIT.length} means you beat Moose himself.</p>`,
     [
       {
         l: `Fight ${nm} (${fmt(entry)})`,
@@ -275,11 +275,13 @@ function pitLadder() {
           fight(
             {
               name: nm,
-              look: randLook(false),
+              nick: pitCard(r).nick,
+              style: pitCard(r).style,
+              look: pitCard(r).look,
               diff: Math.min(0.62, 0.12 + r * 0.055),
               leave: false,
               run: false,
-              line: pick(['"You\'re gonna remember my name."', '"Ring the bell."', '"Nothing personal."']),
+              line: pitCard(r).line,
             },
             (res) => {
               if (res === 'win') {
@@ -310,7 +312,7 @@ function sitDown(done) {
       dk
         ? '"You took my signet. You took my nephew. And here I am, still eating. That should tell you something."'
         : '"You took my nephew. You took my boardwalk. And here I am, still eating. That should tell you something."',
-      '"This county isn\'t a prize. It\'s a job. A job that never ends."',
+      '"The county is phone calls. I eat every meal cold."',
       '"So. How does this end, kid?"',
     ],
     0,
@@ -375,7 +377,7 @@ const ENDINGS = {
       'Golden Coast Resorts gets a new chairman. The newspapers call you a local success story.',
       "Agent Hollis closes her file. She doesn't look happy about it, but she closes it.",
       'Jenn picks out the curtains for the resort lobby. Nathan gets a job at the snack bar and eats most of the inventory.',
-      'The money is clean. For the first time, so are you.',
+      'You file taxes in April. Jenn frames the receipt.',
     ],
   },
   kingpin: {

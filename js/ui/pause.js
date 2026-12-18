@@ -122,7 +122,9 @@ function pmPage(page, acts) {
       <div class="pm-row"><div><b>Volume</b></div>${volCtlHTML()}</div>
       ${pmSeg(
         'Music',
-        AU.cur && SONGS[AU.cur] ? `Now playing: ${SONGS[AU.cur].n}` : 'Each district has its own theme',
+        AU.on && musicNowName() !== 'nothing'
+          ? `Now playing: ${musicNowName()}`
+          : 'Each district has its own mood',
         [
           [true, 'On'],
           [false, 'Off'],
@@ -151,7 +153,9 @@ function pmPage(page, acts) {
         },
         acts,
       )}
-      <div class="pm-row"><div><b>Effects volume</b></div>${vols('svol')}</div>`;
+      <div class="pm-row"><div><b>Effects volume</b></div>${vols('svol')}</div>
+      <div class="pm-row"><div><b>Ambience volume</b><small>Wind, the city, wildlife, distant sounds</small></div>${vols('avol')}</div>
+      <div class="pm-row"><div><b>Weather volume</b><small>Rain and thunder</small></div>${vols('wvol')}</div>`;
   }
   if (page === 'help') {
     const b = (t, d, f) => {
@@ -189,7 +193,7 @@ function pmPage(page, acts) {
   return `<h3>Day ${S.day} · ${seasonName()} ${seasonDay()}</h3>
     <div class="pm-card"><div class="pm-por"></div><div>
       <b class="pm-big">${RANKS[rankIdx()][1]}</b>
-      <div class="pm-st"><span>Dirty</span><b style="color:var(--red)">${fmt(S.dirty)}</b><span>Clean</span><b style="color:var(--green)">${fmt(S.clean)}</b><span>Completion</span><b>${pct}</b><span>Path</span><b>${karmaName()}</b></div>
+      <div class="pm-st"><span>Dirty</span><b style="color:var(--dirty)">${fmt(S.dirty)}</b><span>Clean</span><b style="color:var(--green)">${fmt(S.clean)}</b><span>Completion</span><b>${pct}</b><span>Path</span><b>${karmaName()}</b></div>
     </div></div>
     ${t ? `<div class="pm-g">Up next</div><div class="pm-row"><div><b>${t.label}</b><small>${t.kind}${t.place ? ' · ' + t.place : ''}</small></div></div>` : ''}
     <p class="k" style="margin-top:14px">Progress saves every time you sleep. Esc closes this menu.</p>`;

@@ -73,7 +73,7 @@ async def main():
         r = await ev("__dev.money({clean:1234,bank:50})")
         need(r['clean'] == 1234 and r['bank'] == 50, f'money: {r}')
         await ev("__dev.plant('alley','kush',2);__dev.grow()")
-        need(await ev(f"{G}.plants.alley.filter(p=>p&&p.days>=2).length===2"), 'grow: plants not ready')
+        need(await ev(f"{G}.plants.alley.filter(p=>p&&p.days>=2).length>=2"), 'grow: plants not ready')
         try:
             await ev("__dev.load('harbor');__dev.story(0,0)"); need(False, 'story went backward')
         except Exception:

@@ -87,6 +87,20 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | `keys`, `scrap`, `pity`, `cfound`, `csets` | number, number, object, object, object | Crates: keys for street crates, Scrap from duplicates, bad-luck counters `{e, l}`, best condition found per crate item (`id: quality + 1`), and which rarity sets have paid out. `crates` also has a `street` count. |
 | `celLog` | array | Journal → Unlocks: the last 60 level-ups and medals, newest first: `{d, k ('lvl'/'ach'), kicker, title, sub, list, next, col, seen}`. |
 | `pin`, `bulk`, `bulkLast` | object or null, object or null, number | Pinned goal `{k ('prop'/'gear'/'car'), id, lv, ready}`; the open big order from a regular `{reg, item, n, pay, due}`; and the day the last one ended. `laundry.up` counts laundry upgrades bought (0–3). |
+| `beats`, `caseFile`, `cst` | object, number, object | Story threads: which one-off scenes have played (`id: day`), the watcher's case file 0–100, and contact stories `{active, st: {key: step}, day}`. |
+| `prom` | object | Promises: `{cur: {id, day, st ('ask'/'seen'/'yes')} or null, last, lastId, kept, broken, mem: {who: {kept, day, used}}}`. |
+| `biz` | object | Late-chapter businesses: `{wash, scanner, stall, stock: {item: n}, fam (name or ''), exp: {item, n, pay, due} or null, expLast}`. |
+| `laborDay` | number | The day you last worked day labor (Errands, once a day). `dlog.led` holds the day's ledger by source for the payday screen, and crew members carry `iou` (unpaid days in a row). |
+| `repCap` | object or null | Rep earned today from off-street sources (`{ day, fish, jobs, home, biz, cook }`), so each has a daily cap. |
+| `jobLog` | array | Board jobs finished or failed today and yesterday (`{ t, st: 'done' or 'failed', why, day }`), shown on the quest board. |
+| `rest` | object or null | How you slept (`{ day, k: 'good' or 'bad' }`), set each morning from the family bond. Crew members also carry `fed` (the day they last got a meal). |
+| `sex` | string | `'m'` or `'f'`: whether you play a man or a woman. |
+| `mate` | object | Who is at home: `{ sex: 'f' wife or 'm' husband, look: husband design 0-2 }`. Story text is written for a man with a wife; gendered words are tagged in the source with invisible characters (`\u2061` player, `\u2063` partner, `\u2062` partner "her" as an object) and swapped by `gx()` in `js/ui/creator.js`. |
+| `popSeen` | number | How many banners and new-item cards you have dismissed. Under 10, alerts wait for Got it. Saves past day 2 without it load as 99. |
+| `flags.drawing` | string | Nathan's drawing from the first dinner: `'kept'` (item `nathan_drawing` in the backpack or a chest; `drawing` is Mia's Drawing, a trinket), then `'framed'` (hung at Hillcrest). Old saves past the first dinner load as `'owed'` and are given it on the next tick. |
+| `fl.warn`, `fl.warnDay` | number | The last of Jenn's three warnings given (0 to 3) and the day it was given. She leaves only after the third, on a later day. |
+| `flags.firstDelivery` | boolean | Set once any board delivery is completed; the $145 first-job bonus is offered only before that. |
+| opening flags | in `flags` | `opPlant` (leftover plant picked), `op1`/`op2` (Rosa's and Dee's scenes, the day they played), `opFront` (day you fronted Dee, 0 once settled, -1 if refused), `opDinner`. New games start with `potsOwned: 3` and a plant with `left: true` in the third alley pot; harvesting it drops back to 2. |
 | `cserv` | object or null | Community service sentence: `{need, done, due, spots}` (trash piles in the Fifth Street park, by tile). |
 
 ### Markets and records
@@ -114,6 +128,7 @@ get no default from `fromSave()`, so code reading them must handle them missing.
 | `tut` | Tutorial progress. |
 | `fishRec`, `fspots`, `fmkt`, `cpots`, `baitSel`, `frenzy` | Fishing records, today's fishing spots and fish market, crab pots, chosen bait, feeding frenzy. |
 | `pit`, `tav`, `tavE`, `lb`, `tickets`, `jp` | Act II pit rank, today's tavern visit and event, arcade leaderboard, arcade tickets, casino jackpot. |
+| `ddl` | Dirt Dog Link slot progressives: `major` and `grand` at max-bet size (a smaller bet pays its share). |
 | `paws`, `petWalk` | Pet events and today's pet walk. |
 | `pp`, `wary`, `taskforce`, `warrant`, `probation`, `heatFloor` | Today's pickpocket target, wary marks, police task force, warrant and probation end days, minimum heat. |
 | `labTier`, `mktEvents`, `restedFor` | Lab tier, today's market events, the day a well-rested bonus applies to. |

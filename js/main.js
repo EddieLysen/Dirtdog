@@ -42,6 +42,7 @@ function frame(now) {
 }
 function begin() {
   $('title').style.display = 'none';
+  guestChip();
   NOTES = []; // a new or loaded game starts with an empty Alerts list
   notesUnseen = 0;
   if (S.car && (!S.garage || !S.garage.length)) S.garage = [S.car.id];
@@ -55,7 +56,8 @@ function begin() {
   seedSeen();
   npcs = [];
   spawnContacts();
-  for (let i = 0; i < 3; i++) spawnCop();
+  // a brand-new game starts with a quiet block: patrols show up after your first sale
+  if (!(S.day === 1 && stt('sold') < 1)) for (let i = 0; i < 3; i++) spawnCop();
   if (S.boardDay !== S.day) genBoard();
   hotSig = '';
   last = performance.now();
@@ -76,14 +78,10 @@ function startNew() {
 function startNew2() {
   begin();
   csPlay('intro', () => setTimeout(tutOffer, 200));
-  setTimeout(
-    () =>
-      toast(
-        'Jenn texts: "Dinner is at 7. Nathan made you a card." Home is at the south end of Fifth Street (press M).',
-        'lvl',
-      ),
-    25000,
-  );
+  // with the tutorial running, Jenn's text waits for the dinner step (tutTick)
+  setTimeout(() => {
+    if (!(S.tut && S.tut.on && S.tut.i < 6)) dinnerText();
+  }, 25000);
 }
 buildWorld();
 buildExpansion();
@@ -120,6 +118,7 @@ $('helpX').onclick = () => {
     if (TB.kind === 'bj') bjClick(X, Y);
     else if (TB.kind === 'cr') crBet(X, Y, false);
     else if (TB.kind === 'sl') slClick(X, Y);
+    else if (TB.kind === 'dl') dlClick(X, Y);
     else rlPlace(X, Y, false);
   });
   c.addEventListener('contextmenu', (e) => {
@@ -156,6 +155,7 @@ $('btnNew').onclick = () => {
   );
 };
 $('btnHow').onclick = guideModal;
+$('btnGuest').onclick = guestStart;
 showVersion();
 addEventListener('keydown', (e) => {
   if (!running && modalOpen && !lockModal && e.key === 'Escape') closeModal();
@@ -168,6 +168,7 @@ function titleButtons() {
     };
   show('btnSignIn', !inn);
   show('btnNew', inn);
+  show('btnGuest', !inn);
   show('btnLoad', inn && saved);
   const a = $('acct');
   a.style.display = CLOUD && Cloud.user ? '' : 'none';
@@ -320,6 +321,8 @@ async function afterSignIn() {
   saved = load();
   titleMsg('');
   titleButtons();
+  GUEST = false;
+  if (guestResume()) return;
   // On live, admins play like everyone else unless the address has ?dev=1 (devWanted, test-hook.js).
   if (Cloud.isAdmin && devWanted(Cloud.env))
     Cloud.isAdmin().then(
@@ -392,7 +395,7 @@ $('btnLoad').onclick = () => {
     setTimeout(
       () =>
         toast(
-          'Jenn texts: "Dinner is at 7. Nathan wants to show you something." Home is at the south end of Fifth Street (press M).',
+          'Jenn texts: "Dinner is at 6. Nathan wants to show you something." Home is at the south end of Fifth Street (press M).',
           'lvl',
         ),
       1800,
@@ -403,7 +406,7 @@ $('btnLoad').onclick = () => {
 // cutscene isn't lost (phones often kill a backgrounded tab). Skipped when nothing changed.
 // If the stored save changed since this page last saved (an import, another tab), it's left alone.
 function saveOnLeave() {
-  if (!running || !S) return;
+  if (!running || !S || GUEST) return;
   const stored = CLOUD ? cloudSave : localStorage.getItem('g2g_save');
   if (stored === lastSaved && JSON.stringify(S) !== stored) save();
 }
@@ -412,3 +415,4 @@ document.addEventListener('visibilitychange', () => {
 });
 addEventListener('pagehide', saveOnLeave);
 requestAnimationFrame(frame);
+titleScene();

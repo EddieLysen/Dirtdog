@@ -3,8 +3,9 @@ name: Release PR
 # Keeps a "Release vX.Y.Z" pull request open against dev while there are
 # changesets waiting (.changeset/*.md). Merging it bumps package.json, writes
 # CHANGELOG.md and rebuilds the patch notes (js/data/patch-notes.js and
-# patch-notes/). Then a dev -> main pull request ships it, and the Pages
-# workflow tags the version and makes the GitHub release.
+# patch-notes/), and ship.yml then ships it once this PR's tests have passed.
+# The PR is opened with the workflow token, which can't start pull_request
+# runs, so this starts Tests on the PR's branch itself.
 # Full flow: docs/releasing.md
 on:
   push:
@@ -21,6 +22,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      actions: write # start Tests on the release PR's branch
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,7 +36,15 @@ jobs:
       - run: npm ci
 
       - uses: changesets/action@v2.2.0
+        id: changesets
         with:
           version-script: npm run release:version
           commit-message: Version the game and update the patch notes
           pr-title: Release the next version (patch notes)
+
+      # The release PR's own test run. ship.yml ships the release once it passes.
+      - name: Test the release PR
+        if: steps.changesets.outputs.pr-number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run tests.yml --ref changeset-release/dev

@@ -1,0 +1,57 @@
+'use strict';
+// ---------- BALANCE ----------
+// Tunable numbers from the December 2026 balance pass, in one place. Strain prices, seed costs and grow
+// days stay in STRAINS (js/data/items.js); everything else that pass touched is here.
+const BAL = {
+  // Kush gives 3 to 5 bags, 4 on average. Other strains keep 3 or 4.
+  kushYield: [3, 4, 4, 5],
+  // Board deliveries: the first one ever is a flat introductory premium; after that they pay street price
+  // plus this much.
+  firstDelivery: { n: 3, pay: 145 },
+  deliveryMult: 1.2,
+  // Lay low pays little: its real reward is the cooler heat.
+  layLow: { cash: 25, rep: 3 },
+  // The casino keeps this share of dirty money you turn into clean through chips. Chips bought with clean
+  // cash are never charged.
+  casinoFee: 0.12,
+  // Jeret's Laundry keeps less than the casino: that is what owning it buys you. [normal, at Player 5]
+  laundryFee: [0.06, 0.03],
+  // Player-facing names for heat. Informational only: the game's own thresholds are unchanged.
+  heatBands: [
+    [90, 'Critical', 'One slip from a raid. Stop selling and lie low.'],
+    [75, 'High Risk', 'Cops are looking for you by name.'],
+    [50, 'Under Suspicion', 'Patrols are asking about you. Every sale is a risk.'],
+    [25, 'Noticeable', 'People have started to notice. Lay low jobs fail above this.'],
+    [0, 'Low Profile', 'Nobody is looking at you.'],
+  ],
+};
+// How a property's price splits: as much dirty as the seller takes (PROPS[id].dirtyShare), the rest clean.
+const propSplit = (id) => {
+  const p = PROPS[id],
+    dirty = Math.min(S.dirty, Math.floor(p.cost * (p.dirtyShare || 0)));
+  return { dirty, clean: p.cost - dirty, ok: S.clean >= p.cost - dirty };
+};
+const laundryFee = () => BAL.laundryFee[lvl('player') >= 5 ? 1 : 0];
+const heatBand = (h = S.heat) => BAL.heatBands.find((b) => h >= b[0]);
+// base bags from one plant, before fertilizer, perks and pets
+const baseYield = (strain) => (strain === 'kush' ? pick(BAL.kushYield) : 3 + (rnd() < 0.5 ? 1 : 0));
+// Say when heat moves into a new band, and name a big jump nothing else explained.
+let heatSeen = null;
+function heatWatch() {
+  if (!S) return;
+  const h = S.heat;
+  if (heatSeen === null || heatSeen.day > S.day) heatSeen = { h, band: heatBand(h)[1], day: S.day };
+  const b = heatBand(h),
+    up = h - heatSeen.h;
+  if (b[1] !== heatSeen.band) {
+    const rising = b[0] > heatBand(heatSeen.h)[0];
+    toast(`Heat: ${b[1]}. ${rising ? b[2] : 'It is cooling off.'}`, rising ? 'bad' : 'good');
+  } else if (up >= 8) {
+    // most sources say why themselves; only speak up when nothing just did
+    const told = NOTES.slice(0, 3).some(
+      (n) => /heat/i.test(n.msg) && n.day === S.day && Math.abs(n.t - Math.floor(S.min)) <= 3,
+    );
+    if (!told) toast(`Heat +${Math.round(up)}. You are ${b[1].toLowerCase()}.`, 'bad');
+  }
+  heatSeen = { h, band: b[1], day: S.day };
+}

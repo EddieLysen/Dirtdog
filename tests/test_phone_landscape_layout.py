@@ -4,7 +4,8 @@ the title screen buttons show without scrolling, menus keep their title bar and
 don't show keyboard hints turned into words. Also: the backpack grid fits the width,
 the journal's tabs sit in a side column with the open tab in view, the stash menu's
 cash controls leave room for the items, and closing a scrolled menu doesn't leave
-the next one scrolled."""
+the next one scrolled. Conversation scenes (story dialogue and selling to a buyer) keep the
+portrait, text and every choice on screen, with the number badge beside the choice text."""
 import asyncio,sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from fonts import setup, GAME
@@ -55,6 +56,21 @@ async def check(p,dev):
     ft=await rect('#foot'); bd=await rect('#body'); on=await rect('#foot button.on')
     assert ft[2]<=bd[0]+1 and bd[3]-bd[1]>=200, (dev,'journal tabs not beside the page',ft,bd)
     assert on[1]>=ft[1]-1 and on[3]<=ft[3]+1, (dev,'open tab scrolled out of view',on,ft)
+    await ev(f"{g}.closeModal()"); await pg.wait_for_timeout(200)
+    # conversation scenes: story dialogue and a buyer's sell menu fit on screen
+    vw=await ev('innerWidth')
+    await ev("dialog('Rosa',['\"Mo sent you? Ha. Look at those sad little Kush plants.\"','b'],0,()=>{})"); await pg.wait_for_timeout(1400)
+    por=await rect('.scn-por'); bd=await rect('#body'); nm=await rect('.scn-nm')
+    assert por[1]>=0 and por[3]<=nm[1], (dev,'portrait off screen or over the text',por,nm)
+    assert bd[3]<=vh and bd[0]>=0, (dev,'dialogue text off screen',bd)
+    await ev(f"{g}.closeModal();addItem('bag_kush',6);buyerMenu({{x:{g}.S.px+30,y:{g}.S.py,want:'kush',price:40}})"); await pg.wait_for_timeout(1400)
+    n=await pg.locator('#foot button').count(); assert n==4, n
+    for i in range(n):
+        cb=await ev(f"(()=>{{const b=document.querySelectorAll('#foot button')[{i}],r=b.getBoundingClientRect(),k=b.querySelector('.scn-k').getBoundingClientRect(),l=b.querySelector('.scn-l').getBoundingClientRect();return [r.left,r.top,r.right,r.bottom,k.right,l.left]}})()")
+        assert cb[0]>=0 and cb[1]>=0 and cb[2]<=vw and cb[3]<=vh, (dev,"sell choice off screen",i,cb)
+        assert cb[5]>=cb[4], (dev,"number badge covers the choice text",i,cb)
+    bd=await rect('#body'); ft=await rect('#foot')
+    assert bd[2]<=ft[0], (dev,'sell text under the choices',bd,ft)
     await ev(f"{g}.closeModal()"); await pg.wait_for_timeout(200)
     # full HUD: goals panel is wide enough to read
     await pg.tap('#tStrip'); await pg.wait_for_timeout(300)
