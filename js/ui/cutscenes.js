@@ -41,7 +41,10 @@ const CUTS = {
       fx: ['rain'],
       pan: [-2, 0],
       actors: [{ L: 'player', x: 3.2, y: 8.6, dir: 'down' }],
-      lines: [['', 'Twenty-four years old. Two seeds, forty dollars, and a cardboard roof.']],
+      lines: [
+        ['', 'You have slept in worse places. Not many.'],
+        ['', 'Forty dollars. Two seeds. A phone with a cracked screen and one photo on it.'],
+      ],
     },
     {
       bg: [5, 8.8],
@@ -54,9 +57,9 @@ const CUTS = {
       lines: [
         [
           '',
-          'Something is watching you from behind the dumpster. Ribs like a washboard. One ear that does not stand up.',
+          'Something behind the dumpster is deciding whether you are worth the trouble. Ribs like a washboard. One ear that does not stand up.',
         ],
-        ['', 'It lies down just out of reach, facing the street, like it has decided to keep watch.'],
+        ['', 'It lies down facing the street. Apparently you are.'],
       ],
     },
     {
@@ -65,8 +68,9 @@ const CUTS = {
       glow: true,
       actors: [{ L: 'jenn', x: 56, y: 38.6, dir: 'down' }],
       lines: [
-        ['', 'At the south end of Fifth Street, a porch light is still on.'],
-        ['Jenn', '"Come home when you\'re ready. Just come home."'],
+        ['', 'Six blocks south, a porch light is on. It has been on every night this month.'],
+        ['Jenn', '"Not tonight, baby. Go brush your teeth."'],
+        ['', 'She\u2063 sets a third plate anyway, then puts it back in the cupboard.'],
       ],
     },
     {
@@ -74,9 +78,9 @@ const CUTS = {
       night: 0.75,
       cars: [{ x: 8, y: 13, to: [33, 13], c: '#1a1a22', t1: 5 }],
       lines: [
-        ['', 'A black car rolls down Fifth Street with its lights off, slowing at every corner.'],
-        ['', 'Everybody on this street pays a man named Nicky Snorlax.'],
-        ['', 'He does not know your name yet.'],
+        ['', 'A black car takes Fifth Street slow with its lights off, like it is counting doors.'],
+        ['', 'Nicky Snorlax owns this street. Everybody on it pays him.'],
+        ['', 'He has never heard of you. Enjoy it while it lasts.'],
       ],
     },
     {
@@ -85,7 +89,10 @@ const CUTS = {
       pan: [1, 0],
       actors: [{ L: 'player', x: 3.2, y: 8.6, to: [8.5, 8.8], dir: 'side', t1: 3 }],
       lines: [
-        ['', 'Morning. The last guy who slept here left a plant in a cracked pot. It looks about ready.'],
+        [
+          '',
+          'Morning. Whoever slept here last left a plant in a cracked pot. It is ready, and he is not coming back for it.',
+        ],
       ],
     },
     { card: ['DIRTDOGS', ''], dur: 2.6 },

@@ -27,6 +27,7 @@ function update(dt) {
       100,
     );
     maybeMugger();
+    bedtimeWarn(Math.floor(S.min / 60));
   }
   if (S.min >= 2 * 60 && S.min < 2 * 60 + 1 && !S._passed) {
     S._passed = true;
@@ -292,4 +293,26 @@ function update(dt) {
   npcs = npcs.filter(
     (n) => !((n.type === 'buyer' || n.type === 'civ' || n.type === 'mugger') && n.life <= 0),
   );
+}
+
+// The day ends at 2am whether you are in bed or not. Say so before it happens: a full explanation the
+// first night, then short reminders at 10pm, midnight and 1am.
+function bedtimeWarn(h) {
+  if (S.scene !== 'town' && h !== 22) return;
+  const lose = fmt(Math.floor(S.dirty * 0.25));
+  if (h === 22 && !S.flags.bedTip) {
+    S.flags.bedTip = true;
+    const quiet = typeof navigator !== 'undefined' && navigator.webdriver && !window.__beatsOn;
+    if (!modalOpen && !quiet)
+      return openModal(
+        'It is getting late',
+        `<p>The day ends at <b>2am</b>. Be in bed before then: your shelter in the alley, or any place you own.</p>
+         <p><b>If you are still on the street at 2am you pass out.</b> Someone goes through your pockets and takes a quarter of your dirty cash (right now that would be ${lose}), and you wake up with half your energy.</p>
+         <p class="k">Sleeping in a bed refills your energy, grows your plants and starts the next day. You will get a reminder at 10pm, midnight and 1am.</p>`,
+        [{ l: 'Got it', f: closeModal }],
+      );
+  }
+  if (h === 22) toast('10pm. The day ends at 2am. Start heading to bed.', '');
+  else if (h === 0) toast('Midnight. Two hours until you pass out on the street.', 'bad');
+  else if (h === 1) toast(`1am. Get to bed now, or you pass out at 2am and lose ${lose}.`, 'bad');
 }

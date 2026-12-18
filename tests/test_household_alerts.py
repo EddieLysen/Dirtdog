@@ -63,6 +63,12 @@ async def main():
         await ev(f"crState();{S}.crates.rare=2;journal('crates')"); await pg.wait_for_timeout(300); t=await pg.inner_text('#modal')
         assert 'Where crates come from' in t and 'ready to open' in t
         await ev("journal('ach')"); await pg.wait_for_timeout(200); assert 'tap one to see' not in await pg.inner_text('#body')
+        # bedtime: a full explanation the first night, then reminders
+        await ev(f"{g}.closeModal();window.__beatsOn=true;{S}.flags.bedTip=false;{S}.dirty=400;bedtimeWarn(22)"); await pg.wait_for_timeout(200)
+        t=await pg.inner_text('#modal'); assert 'The day ends at 2am' in t and '$100' in t and await ev(f"{S}.flags.bedTip"), t
+        await ev(f"{g}.closeModal()")
+        for h,w in [(22,'10pm'),(0,'Midnight'),(1,'lose $100')]:
+            await ev(f"NOTES.length=0;bedtimeWarn({h})"); assert w in await ev("NOTES.map(n=>n.msg).join('|')"), w
         assert errs==[],errs
         print('ok'); await b.close()
 asyncio.run(main())
