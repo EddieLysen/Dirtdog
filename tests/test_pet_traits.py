@@ -13,7 +13,11 @@ async def main():
         await ev(f"{g}.closeModal();document.getElementById('toasts').style.display='none'")
         # every breed of every animal has a trait, and they are all different
         assert await ev("Object.values(PET_TYPES).every(t=>t.coats.every(c=>PET_TRAIT[c[0]]))")
-        assert await ev("new Set(Object.values(PET_TRAIT).map(t=>t.k)).size")==16
+        assert await ev("new Set(Object.values(PET_TRAIT).map(t=>t.k)).size")==17   # 16 breeds plus the retired black lab
+        # the chihuahua replaced the black lab; a lab somebody already owns keeps working
+        assert await ev("PET_TYPES.dog.coats.map(c=>c[0]).includes('Chihuahua')") and not await ev("PET_TYPES.dog.coats.map(c=>c[0]).includes('Black lab')")
+        assert await ev("PET_TRAIT.Chihuahua.k")=='mug' and await ev("petTrait({coat:'Black lab'}).n")=='Retriever'
+        assert await ev("petSprite({kind:'dog',coat:'Chihuahua',c1:'#d9a566',c2:'#f4e2c4'},0).width")>=16
         mk=lambda kind,ci: f"(()=>{{const p=newPet('{kind}',{ci},'T');p.bond=50;p.fed={S}.day;{S}.pets.push(p);return {S}.pets.length-1}})()"
         # the mutt raises prices only while it walks with you
         p0=await ev("priceRaw()"); i=await ev(mk('dog',0)); assert await ev("priceRaw()")==p0

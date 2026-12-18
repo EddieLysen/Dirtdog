@@ -12,7 +12,7 @@ const PET_TYPES = {
       ['Husky', '#8a8a96', '#f2f2f2'],
       ['Pit', '#6a7080', '#e8e0d0'],
       ['Corgi', '#e08a3a', '#fff4e0'],
-      ['Black lab', '#2a2228', '#3a3440'],
+      ['Chihuahua', '#d9a566', '#f4e2c4'],
     ],
   },
   cat: {
@@ -73,6 +73,14 @@ const PET_TRAIT = {
     out: true,
   },
   Corgi: { n: 'Crowd favorite', d: '+1 family bond every day', k: 'bond', v: 1 },
+  Chihuahua: {
+    n: 'Loud for its size',
+    d: 'muggers jump you 40% less often while it walks with you',
+    k: 'mug',
+    v: 0.4,
+    out: true,
+  },
+  // no longer up for adoption; anyone who already has one keeps its trait
   'Black lab': { n: 'Retriever', d: 'fish sell for 8% more', k: 'fish', v: 0.08 },
   'Orange tabby': { n: 'Lucky', d: '+8% Player XP', k: 'xp_player', v: 0.08 },
   Tuxedo: { n: 'Classy', d: '+2 drip', k: 'drip', v: 2 },
@@ -125,7 +133,7 @@ const PET_NAMES = [
 ];
 const petSprCache = new Map();
 function petSprite(p, fr) {
-  const k = p.kind + p.c1 + p.c2 + fr;
+  const k = p.kind + (p.coat || '') + p.c1 + p.c2 + fr;
   let s = petSprCache.get(k);
   if (s) return s;
   const [c, g] = mk(16, 12),
@@ -138,7 +146,31 @@ function petSprite(p, fr) {
     as = shade(a, -0.25),
     al = shade(a, 0.2),
     D = '#1a1210';
-  if (p.kind === 'dog') {
+  if (p.kind === 'dog' && p.coat === 'Chihuahua') {
+    // small body, big ears, bigger attitude
+    const t = fr === 1 ? -1 : 0;
+    R(3, 5 + t, 1, 2, a);
+    R(4, 6, 6, 3, a);
+    R(5, 6, 4, 1, al);
+    R(5, 8, 4, 1, b);
+    R(10, 3, 4, 4, a);
+    R(10, 0, 2, 3, a);
+    R(13, 0, 2, 3, a);
+    R(10, 1, 1, 2, b);
+    R(14, 1, 1, 2, b);
+    R(13, 5, 2, 2, b);
+    R(15, 5, 1, 1, D);
+    R(12, 4, 1, 1, D);
+    if (fr === 2) {
+      R(4, 9, 1, 2, as);
+      R(9, 9, 1, 2, as);
+      R(6, 9, 1, 1, a);
+      R(7, 9, 1, 1, a);
+    } else {
+      R(5, 9, 1, 2, as);
+      R(8, 9, 1, 2, as);
+    }
+  } else if (p.kind === 'dog') {
     const t = fr === 1 ? -1 : 0;
     R(1, 2 + t, 2, 2, a);
     R(2, 3, 1, 1, as);
