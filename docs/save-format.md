@@ -91,6 +91,8 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | `prom` | object | Promises: `{cur: {id, day, st ('ask'/'seen'/'yes')} or null, last, lastId, kept, broken, mem: {who: {kept, day, used}}}`. |
 | `biz` | object | Late-chapter businesses: `{wash, scanner, stall, stock: {item: n}, fam (name or ''), exp: {item, n, pay, due} or null, expLast}`. |
 | `laborDay` | number | The day you last worked day labor (Errands, once a day). `dlog.led` holds the day's ledger by source for the payday screen, and crew members carry `iou` (unpaid days in a row). |
+| `repCap` | object or null | Rep earned today from off-street sources (`{ day, fish, jobs, home, biz, cook }`), so each has a daily cap. |
+| `rest` | object or null | How you slept (`{ day, k: 'good' or 'bad' }`), set each morning from the family bond. Crew members also carry `fed` (the day they last got a meal). |
 | opening flags | in `flags` | `opPlant` (leftover plant picked), `op1`/`op2` (Rosa's and Dee's scenes, the day they played), `opFront` (day you fronted Dee, 0 once settled, -1 if refused), `opDinner`. New games start with `potsOwned: 3` and a plant with `left: true` in the third alley pot; harvesting it drops back to 2. |
 | `cserv` | object or null | Community service sentence: `{need, done, due, spots}` (trash piles in the Fifth Street park, by tile). |
 

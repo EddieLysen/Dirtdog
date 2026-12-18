@@ -120,6 +120,8 @@ function newState() {
     cst: { active: null, st: {} },
     bulkLast: 0,
     laborDay: 0,
+    repCap: null,
+    rest: null,
     runs: { smug: 0, heists: 0, best: 0, last: {} },
     drops: [],
     regText: {},

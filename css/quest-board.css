@@ -244,3 +244,6 @@
   font-size: 17px;
   padding-top: 7px;
 }
+.item.advice {
+  border-left: 4px solid var(--amber);
+}
