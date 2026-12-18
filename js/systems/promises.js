@@ -9,7 +9,7 @@ const PROMS = [
     id: 'dinner',
     who: 'jenn',
     from: 'Jenn',
-    ask: 'Dinner at six tonight. A real one, all three of us at the table. Can I count on you?',
+    ask: 'Dinner at six. Pot roast. I am setting three places. Tell me now if it is two.',
     what: 'Be home for family dinner tonight (5pm to 9pm)',
     kept: (d) => S.home.dinner === d,
   },
@@ -34,7 +34,7 @@ const PROMS = [
 const PROM_LINES = {
   jenn: [
     '"You were home when you said you would be. Do not think I did not notice."',
-    '"You said six o\'clock. I kept your plate warm until nine." She\u2063 is not angry. That is the part that gets you.',
+    '"You said six o\'clock. I kept your plate warm until nine." She\u2063 says it like the weather.',
   ],
   nathan: [
     '"You came when you said. I told Tyler you would. Tyler did not believe me."',
@@ -64,7 +64,7 @@ function promDay(today) {
           : D.who === 'mia'
             ? 'She has not stopped talking about it. Thank you for showing up.'
             : was && was.kept === false
-              ? 'You made it tonight. That counted for more than you know.'
+              ? 'You made it tonight. He stopped checking the window.'
               : 'Thank you for tonight. I mean it.',
         'good',
       );
@@ -79,7 +79,7 @@ function promDay(today) {
           ? 'its ok. mom\u2063 said you were probably busy'
           : D.who === 'mia'
             ? 'She waited at the window until dark. Do not tell her you are coming if you are not.'
-            : 'Nathan asked where you were. I did not have an answer.',
+            : 'Nathan asked where you were. I said traffic.',
         'bad',
       );
     }

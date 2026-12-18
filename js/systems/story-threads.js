@@ -97,7 +97,7 @@ const BEATS = [
         caseFile() >= 40
           ? 'He points down the block. Toward you. She nods like she already knew.'
           : 'He shrugs and keeps walking. She watches him go, then writes for a long time.',
-      'She does not look your way once. Somehow that is worse.',
+      'She never looks your way. Driving off, she waves.',
     ],
   },
   {
@@ -111,7 +111,7 @@ const BEATS = [
       () =>
         caseFile() >= 50
           ? 'Under that, smaller: "It is going to. I have most of it already."'
-          : 'You turn it over twice. Then you put it in your pocket instead of the trash, and you are not sure why.',
+          : 'You turn it over twice. It goes in your jacket. Not the side with the drawing.',
     ],
   },
   {
@@ -122,7 +122,7 @@ const BEATS = [
     pages: [
       'Your phone buzzes. Unknown number. A photo, nothing else.',
       'It is your family on the front steps. Nathan mid-laugh. Taken from across the street, through a windshield.',
-      'A second message: "Beautiful family. Let us keep it that way." Then the number goes dead.',
+      'A second message: "He lost a tooth. Left side." Then the number goes dead.',
     ],
     fx: () => caseAdd(5),
   },
@@ -203,7 +203,7 @@ const BEATS = [
         tone3(
           '"Lots of people know me. I am very popular." He rolls his eyes so hard he almost falls off the chair.',
           '"Small town." He nods, but he is still watching you when you look up.',
-          'Jenn puts her\u2063 fork down. "Which dad, Nathan?" You feel the whole table tilt.',
+          'Jenn puts her\u2063 fork down. "Which dad, Nathan?" Nathan\'s peas stop moving.',
         ),
     ],
   },
@@ -250,7 +250,7 @@ const BEATS = [
       () =>
         tone3(
           'You tell her\u2062 the truth: you have seen it too, and you are handling it. She\u2063 takes your hand and keeps watching.',
-          'You tell her\u2062 she\u2063 is imagining it. She\u2063 lets the curtain fall. She\u2063 does not believe you and you both know it.',
+          'You tell her\u2062 she\u2063 is imagining it. She\u2063 lets the curtain fall, then checks the deadbolt.',
           '"Do not bother. I already wrote down the plate." She\u2063 has. It is on the fridge, under Nathan\'s magnet.',
         ),
     ],
@@ -299,7 +299,7 @@ const BEATS = [
         tone3(
           '"Then I will be the loudest one clapping." He makes you promise. You promise. He sleeps in the glove.',
           '"Everybody strikes out." He asks if you will be there this time. You say yes. He writes it on his hand.',
-          '"I just want you to be there, okay? Even if it is bad." He does not say this time. He does not have to.',
+          '"You can sit in the car if you want. I will wave at the car."',
         ),
     ],
   },
@@ -466,7 +466,7 @@ const CST = {
             ],
             k: 2,
             cost: 800,
-            line: 'She does not thank you. She hands you a tomato the size of a softball, which is more than thanks.',
+            line: 'She does not thank you. She hands you a tomato the size of a softball and goes back to weeding.',
           },
           {
             l: 'Have a word with him yourself',
