@@ -34,6 +34,11 @@
   --rim: #e8b830;
   --bulb: #ff8ad0;
 }
+#tbl[data-k='dl'] {
+  --felt: #6a3a14;
+  --rim: #e8963a;
+  --bulb: #ffd27a;
+}
 /* the table itself, framed in the floor's brass rail */
 #tbl #tblc {
   width: min(96vw, calc((100vh - 140px) * 960 / 510));

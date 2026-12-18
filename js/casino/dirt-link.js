@@ -631,7 +631,7 @@ function dlSym(x, k, cx, cy, s = 1, v = null, bet = 25) {
       circ(a, b, 3.5, O);
     if (v != null) {
       const s2 = dlCoinLabel(v, bet);
-      tText(x, s2, 0, 28, s2.length > 6 ? 15 : 18, '#fff4c0', 'center', 'Pixelify Sans', 700, [O, 5]);
+      tText(x, s2, 0, 28, s2.length > 6 ? 15 : 18, '#fff4c0', 'center', 'Nunito', 900, [O, 5]);
     }
   }
   x.restore();
@@ -646,8 +646,9 @@ function dlCabinet(x, now) {
     x.fill();
   }
   x.globalAlpha = 1;
-  tpx(x, 170, 6, 620, 500, '#140c14');
-  tpx(x, 176, 12, 608, 488, '#2a1a10');
+  tpx(x, 170, 6, 620, 500, '#8a6a24');
+  tpx(x, 174, 10, 612, 492, '#e8c86a');
+  tpx(x, 177, 13, 606, 486, '#2a1a10');
   x.strokeStyle = '#e8963a';
   x.lineWidth = 3;
   x.strokeRect(182, 18, 596, 476);
@@ -663,7 +664,7 @@ function dlCabinet(x, now) {
     tText(x, k.toUpperCase(), X + 68, Y + 11, 12, '#fff', 'center', 'Nunito', 900);
     const flick =
       k === 'grand' || k === 'major' ? (Math.floor(now / 450) % 2 ? '#ffd77a' : '#fff0c0') : '#ffe7b0';
-    tText(x, fmt(dlCoinAmt(k, bet, S.ddl)), X + 68, Y + 32, 18, flick, 'center', 'Pixelify Sans', 700);
+    tText(x, fmt(dlCoinAmt(k, bet, S.ddl)), X + 68, Y + 32, 18, flick, 'center', 'Nunito', 900);
   });
   for (let i = 0; i < 14; i++) {
     x.fillStyle = Math.floor(now / 120 + i) % 4 === 0 ? '#ffd77a' : '#6a3a1a';
@@ -755,7 +756,7 @@ function dlDrawScene(x, now) {
   // feature banners
   const band = (s, col) => {
     tpx(x, 182, DLY + 3 * DCH + 2, 596, 28, col);
-    tText(x, s, TW / 2, DLY + 3 * DCH + 16, 16, '#ffd77a', 'center', 'Pixelify Sans', 700);
+    tText(x, s, TW / 2, DLY + 3 * DCH + 16, 16, '#ffd77a', 'center', 'Nunito', 900);
   };
   if (H) {
     const n = H.cells.filter((c) => c).length;
@@ -778,13 +779,17 @@ function dlDrawScene(x, now) {
       tText(x, `${DL_PAY[k][2] / 10}×`, X + 40, Y, 15, '#ffd77a', 'center', 'Nunito', 900);
     });
   }
+  // the rules line, sized to fit inside the cabinet
+  const rules =
+    '243 ways · 6+ paw coins = HOLD & SPIN · 3 bowls on reels 2–4 = 6 free games · wilds on reels 2–5';
+  x.font = '800 12px Nunito';
   tText(
     x,
-    '243 ways · 6+ paw coins = HOLD & SPIN · 3 bowls on reels 2–4 = 6 free games · wilds on reels 2–5',
+    rules,
     TW / 2,
     TH - 22,
-    10.5,
-    '#e8d0b0',
+    Math.min(12, (12 * 560) / x.measureText(rules).width),
+    '#f0dcc0',
     'center',
     'Nunito',
     800,
@@ -825,13 +830,13 @@ function dlDrawScene(x, now) {
       42,
       '#ffeec0',
       'center',
-      'Pixelify Sans',
-      700,
+      'Nunito',
+      900,
       ['#140c14', 8],
     );
     x.globalAlpha = 1;
   } else if (DL.last && now - DL.last.t0 < 1500)
-    tText(x, `+${fmt(DL.last.win)}`, TW / 2, DLY - 18, 22, '#7ae86a', 'center', 'Pixelify Sans', 700, [
+    tText(x, `+${fmt(DL.last.win)}`, TW / 2, DLY - 18, 22, '#7ae86a', 'center', 'Nunito', 900, [
       '#140c14',
       5,
     ]);
