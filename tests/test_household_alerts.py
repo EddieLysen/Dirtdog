@@ -46,6 +46,13 @@ async def main():
                 await ev("CS&&(csNext(),csNext())")
             assert not await ev("!!CS"), cid
             assert errs==[], (cid,errs)
+        # for a real player nothing moves on by itself: title cards and lines wait for a click
+        await ev("window.__beatsOn=true;CUTS.zw=CUTS.intro;csPlay('zw',null,true)"); await pg.wait_for_timeout(4500)
+        assert await ev("CS.si")==0 and await ev("document.getElementById('csHint').classList.contains('go')")
+        await ev("csNext()"); await pg.wait_for_timeout(6500)
+        assert await ev("CS.si")==1 and await ev("CS.li")==0 and await ev("CS.typed")==await ev("CS.shots[1].lines[0][1].length")
+        await ev("csNext()"); await pg.wait_for_timeout(300); assert await ev("CS.li")==1
+        await ev("csEnd();window.__beatsOn=false")
         await ev(f"{g}.closeModal();modalOpen=false")
         # the HUD comes back after the pause menu
         await ev("pauseMenu()"); await pg.wait_for_timeout(200); assert await ev("document.body.classList.contains('scn-on')")

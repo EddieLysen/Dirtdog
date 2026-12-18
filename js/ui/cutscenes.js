@@ -499,6 +499,9 @@ function csLook(L) {
     };
   return L;
 }
+// Cutscenes wait for you: a line or a title card stays until you click or press Space. (Automated tests
+// still let them run on their own unless they ask for the real behaviour.)
+const csAuto = () => typeof navigator !== 'undefined' && navigator.webdriver && !window.__beatsOn;
 function csFrame(now) {
   if (!CS) return;
   const dt = Math.min(0.05, (now - CS.lt) / 1000);
@@ -511,7 +514,8 @@ function csFrame(now) {
   g.fillStyle = '#000';
   g.fillRect(0, 0, CS_W, CS_H);
   if (sh.card) {
-    if (CS.st > sh.dur) csShot(CS.si + 1);
+    if (csAuto() && CS.st > sh.dur) csShot(CS.si + 1);
+    $('csHint').classList.toggle('go', CS.st > 0.8);
   } else {
     const L = sh.lines[CS.li];
     if (L) {
@@ -520,7 +524,9 @@ function csFrame(now) {
         CS.typed = n;
         $('csTxt').textContent = L[1].slice(0, n);
       }
-      if (CS.typed >= L[1].length && CS.st - CS.lt0 > L[1].length / 38 + 2.8) csNext();
+      const full = CS.typed >= L[1].length;
+      $('csHint').classList.toggle('go', full);
+      if (csAuto() && full && CS.st - CS.lt0 > L[1].length / 38 + 2.8) csNext();
     }
     if (!CS) return;
     const sh2 = CS.shots[CS.si];
