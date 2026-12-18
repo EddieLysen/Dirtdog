@@ -122,6 +122,7 @@ window.__g = {
   celebrate,
   celLevel,
   bulkDay,
+  bsNewDay,
   festTick,
   festNight,
   promDay,

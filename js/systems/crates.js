@@ -92,7 +92,7 @@ function crRollQuality() {
 }
 function crCash(r) {
   if (r === 'common') {
-    const g = 200 + Math.floor(rnd() * 400);
+    const g = crateCash('common');
     S.dirty += g;
     const fert = rnd() < 0.5;
     giveItem(fert ? 'fert' : 'drink', fert ? 3 : 2);
@@ -105,20 +105,21 @@ function crCash(r) {
     };
   }
   if (r === 'rare') {
-    const g = 1000 + Math.floor(rnd() * 2000);
+    const g = crateCash('rare');
     S.dirty += g;
     S.cred += 1;
     return { r, cash: true, name: `${fmt(g)} dirty`, sub: 'and 1 Cred' };
   }
   if (r === 'epic') {
-    const g = 4000 + Math.floor(rnd() * 4000);
+    const g = crateCash('epic');
     S.dirty += g;
     S.cred += 3;
     return { r, cash: true, name: `${fmt(g)} dirty`, sub: 'and 3 Cred' };
   }
-  S.clean += 25000;
+  const g = crateCash('legendary');
+  S.clean += g;
   S.cred += 8;
-  return { r, cash: true, name: `${fmt(25000)} clean`, sub: 'and 8 Cred' };
+  return { r, cash: true, name: `${fmt(g)} clean`, sub: 'and 8 Cred' };
 }
 // Hand over an item: new, a better copy, or a duplicate that becomes scrap.
 function crGrant(id, q) {
@@ -181,7 +182,7 @@ function crFiller(crate) {
   return {
     r,
     cash: true,
-    name: { common: '$ dirty', rare: '$$ dirty', epic: '$$$ dirty', legendary: '$25,000 clean' }[r],
+    name: { common: '$ dirty', rare: '$$ dirty', epic: '$$$ dirty', legendary: '$$$$ clean' }[r],
   };
 }
 const crTile = (t) =>
@@ -401,11 +402,12 @@ function crCheckSets() {
     if (S.csets[r] || !CR_POOL[r].every(crFound)) continue;
     S.csets[r] = true;
     const rw = SET_RW[r];
+    const setCash = niceCash(Math.max(10000, dayIncome() * 6));
     if (rw === 'cash') {
-      S.clean += 50000;
+      S.clean += setCash;
       S.cred += 10;
     } else S.crates[rw]++;
-    out += `<p class="crt-set" style="--c:${RAR[r].c}">Set complete: every ${RAR[r].n} item found! Reward: ${rw === 'cash' ? '$50,000 clean and 10 Cred' : `a ${RAR[rw].n} crate`}.</p>`;
+    out += `<p class="crt-set" style="--c:${RAR[r].c}">Set complete: every ${RAR[r].n} item found! Reward: ${rw === 'cash' ? `${fmt(setCash)} clean and 10 Cred` : `a ${RAR[rw].n} crate`}.</p>`;
     sfx('level');
   }
   return out;

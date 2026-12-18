@@ -1,5 +1,16 @@
 'use strict';
 // ---------- QUESTS ----------
+// Is this kind of job something you're set up to do yet?
+function jobFits(q) {
+  if (q.type === 'bj' || q.type === 'jackpot') return S.day >= 3 && (S.chips || 0) + S.dirty + S.clean >= 300;
+  if (q.type === 'stock') return Object.values(S.shares || {}).some((n) => n > 0) || S.clean >= 300;
+  if (q.type === 'fish' || q.type === 'bringfish') return hasRod();
+  if (q.type === 'water')
+    return (
+      Object.values(S.plants).some((a) => a.some((p) => p)) || SKEYS.some((k) => countItem('seed_' + k) > 0)
+    );
+  return true;
+}
 function genBoard() {
   const ok = SKEYS.filter(strainOK);
   const rk = rankIdx();
@@ -11,8 +22,11 @@ function genBoard() {
   const mkDeliver = () => {
     const ck = pick(pool0),
       c = CONTACTS[ck],
-      st = pick(ok),
-      n = 2 + Math.floor(rnd() * 3) + rk,
+      // only a strain you could actually have that many of today
+      have = ok.filter((k) => canHaveToday(k) >= 1);
+    if (!have.length) return null;
+    const st = pick(have),
+      n = Math.min(2 + Math.floor(rnd() * 3) + rk, canHaveToday(st)),
       dl = 20 + Math.floor(rnd() * 4);
     const rw = Math.round((n * STRAINS[st].base * priceMult() * 1.6 * (cstPerk('mo') ? 1.15 : 1)) / 5) * 5;
     return {
@@ -33,7 +47,9 @@ function genBoard() {
     mkDeliver,
     mkDeliver,
     () => {
-      const n = 5 + Math.floor(rnd() * 6) + rk * 2;
+      const cap = Math.floor(canSellToday() * 0.8);
+      if (cap < 2) return null;
+      const n = Math.min(5 + Math.floor(rnd() * 6) + rk * 2, cap);
       return {
         type: 'sell',
         n,
@@ -44,7 +60,8 @@ function genBoard() {
       };
     },
     () => {
-      const n = 1 + Math.floor(rnd() * 2);
+      if (!readyPlants()) return null;
+      const n = Math.min(1 + Math.floor(rnd() * 2), readyPlants());
       return {
         type: 'harvest',
         n,
@@ -129,6 +146,7 @@ function genBoard() {
   const DAY1 = ['deliver', 'water', 'lowheat'];
   while (out.length < 3 && guard++ < 80) {
     const q = pick(pool)();
+    if (!q || !jobFits(q)) continue;
     if (S.day === 1 && !DAY1.includes(q.type)) continue;
     const key = q.type + (q.who || '');
     if (used.has(key)) continue;
