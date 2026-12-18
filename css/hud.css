@@ -487,3 +487,15 @@
   border-color: #4f8a2a;
   box-shadow: 0 0 0 2px #4f8a2a;
 }
+/* a small marker beside Dirty and Clean, so the two are told apart by more than colour */
+.cdot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: 1px;
+}
+.row .lbl:has(.cdot) + .money {
+  letter-spacing: 0;
+}

@@ -6,6 +6,8 @@
   --pink: #a8307a;
   --cyan: #1f6f8f;
   --red: #b4322a;
+  /* dirty cash has its own colour so it never reads as a warning */
+  --dirty: #8a5a00;
   --green: #2f7a2a;
   --paper: #f6e5bf;
   --paper2: #ecd3a0;

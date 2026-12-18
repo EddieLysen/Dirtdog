@@ -1010,7 +1010,7 @@ body:not(.noir) #goalPin.ok small {
   z-index: 13;
   padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid #ff6f9a;
+  border: 1px solid #f15b64;
   background: #1a0c16ee;
   color: #ffd9e4;
   font: 700 12px var(--ui);
@@ -1038,7 +1038,8 @@ body:not(.noir) #modal.pm {
   --wood: #a397c4;
   --wood2: #efe8ff;
   --amber: #ffcf6a;
-  --red: #ff6f9a;
+  --red: #f15b64;
+  --dirty: #ffc76b;
   --green: #7cf0a0;
   --cyan: #4ad6ff;
   color: #efe8ff;
