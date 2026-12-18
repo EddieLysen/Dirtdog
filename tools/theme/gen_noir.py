@@ -2,7 +2,8 @@
 and scoped to body.noir. Run after changing colors in css/*.css:  python tools/theme/gen_noir.py"""
 import re, colorsys, pathlib
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-FILES = ['base', 'controls', 'hud', 'modal', 'panels', 'overlays', 'touch', 'tables']
+# tables.css (the casino tables) keeps its own colors in both themes, like casino.css and the quest board
+FILES = ['base', 'controls', 'hud', 'modal', 'panels', 'overlays', 'touch']
 HEX = re.compile(r'#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b')
 RGBA = re.compile(r'rgba?\(([^)]*)\)')
 # Minigame parts whose colors are the mechanic (gold zone, marker, hit/miss lights). The recolor would turn

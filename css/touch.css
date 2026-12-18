@@ -367,11 +367,11 @@ body.phone #tbl {
   gap: 8px;
   padding: 6px max(8px, env(safe-area-inset-right)) 6px max(8px, env(safe-area-inset-left));
 }
-body.phone #tblc {
+body.phone #tbl #tblc {
   width: min(calc(100vw - 250px), calc((100vh - 16px) * 960 / 510));
   border-width: 2px;
 }
-body.phone #tblbar {
+body.phone #tbl #tblbar {
   width: 220px;
   flex-wrap: nowrap;
   flex: none;
@@ -383,11 +383,11 @@ body.phone #tblbar {
   padding: 10px 10px 10px;
   font-size: 13px;
 }
-body.phone #tblbar > * {
+body.phone #tbl #tblbar > * {
   flex: none;
 }
-body.phone #tblbar .tl,
-body.phone #tblbar .tr {
+body.phone #tbl #tblbar .tl,
+body.phone #tbl #tblbar .tr {
   min-width: 0;
   align-items: flex-start;
   text-align: left;
@@ -478,41 +478,66 @@ body.phone.t-modal:has(#phone[style*='flex']) #tClose {
 
 /* Casino tables: a narrower control column leaves more room for the table,
    and the title clears the ✕ */
-body.phone #tblc {
+body.phone #tbl #tblc {
   width: min(calc(100vw - 232px), calc((100vh - 16px) * 960 / 510));
 }
-body.phone #tblbar {
+body.phone #tbl #tblbar {
   width: 206px;
 }
-body.phone #tblbar .tl {
+body.phone #tbl #tblbar .tl {
   padding-right: 28px;
 }
-body.phone #tblbar .tt {
+body.phone #tbl #tblbar .tt {
   font-size: 15px;
 }
 
 /* Phones held sideways (up to 430px tall): smaller buttons and text so the whole control
    column, chip count included, fits without scrolling */
 @media (max-height: 430px) {
-  body.phone #tblbar {
+  body.phone #tbl #tblbar {
     gap: 5px;
     padding: 8px;
     font-size: 12px;
   }
-  body.phone #tblbar .tt {
+  body.phone #tbl #tblbar .tt {
     font-size: 14px;
   }
-  body.phone #tblbar .ts {
+  body.phone #tbl #tblbar .ts {
     font-size: 12px;
   }
-  body.phone #tblbar .tm {
+  body.phone #tbl #tblbar .tm {
     gap: 4px;
   }
-  body.phone #tblbar button.tb {
+  body.phone #tbl #tblbar button.tb {
     min-height: 34px;
     padding: 4px 9px;
     font-size: 13px;
   }
+}
+
+/* Casino table bar on phones: smaller chips and chip count, room at the top for the bulbs */
+body.phone #tbl #tblbar {
+  padding-top: 14px;
+  border-width: 3px;
+  border-radius: 10px;
+}
+body.phone #tbl #tblbar::before {
+  top: 3px;
+}
+body.phone #tbl #tblbar .tx {
+  top: 10px;
+}
+body.phone #tbl #tblbar button.tb.tchip {
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+  padding: 0;
+  font-size: 11px;
+}
+body.phone #tbl #tblbar .tr .tt {
+  padding: 1px 8px;
+  border-radius: 8px;
+  font-size: 12px;
 }
 
 /* Stash menu on phones: tighter cards and a smaller cash note */

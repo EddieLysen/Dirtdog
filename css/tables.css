@@ -1,89 +1,389 @@
+/* Table games (js/casino/table.js): the game's canvas sits on the casino carpet inside a brass rail, and the
+   control bar under it is a felt card from the casino floor menu (css/casino.css): marquee bulbs, a gold chip
+   count, real poker chips for the bet sizes and a brass plate for the main action. Like the floor and the quest
+   board it keeps its own colors in both themes, so it is left out of the noir recolor (tools/theme/gen_noir.py)
+   and its rules start with #tbl to win over the themed button styles. Each table's felt matches its floor card
+   (#tbl[data-k], set by tblOpen). */
 #tbl {
   position: fixed;
   inset: 0;
   z-index: 25;
-  background: #06030a;
   display: none;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 12px;
+  --felt: #1f6a3a;
+  --rim: #5a3418;
+  --bulb: #ffe9a0;
+  background:
+    repeating-linear-gradient(45deg, #0000 0 13px, #c8a0401a 13px 14px),
+    repeating-linear-gradient(-45deg, #0000 0 13px, #c8a0401a 13px 14px),
+    radial-gradient(ellipse at 50% 0, #4a1420, #24080e 55%, #12040a);
 }
-#tblc {
-  width: min(96vw, calc((100vh - 130px) * 960 / 510));
+#tbl[data-k='rl'] {
+  --felt: #8a1a2a;
+  --rim: #3a1a0c;
+}
+#tbl[data-k='cr'] {
+  --felt: #1f4a7a;
+  --rim: #3a2a14;
+}
+#tbl[data-k='sl'] {
+  --felt: #4a2a7a;
+  --rim: #e8b830;
+  --bulb: #ff8ad0;
+}
+/* the table itself, framed in the floor's brass rail */
+#tbl #tblc {
+  width: min(96vw, calc((100vh - 140px) * 960 / 510));
   height: auto;
   image-rendering: auto;
-  border: 4px solid #140c14;
-  border-radius: 6px;
-  box-shadow: 0 10px 40px #000;
+  box-sizing: border-box;
+  border: 6px solid #8a6a24;
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 2px #e8c86a,
+    0 0 0 5px #4a3410,
+    0 12px 40px #000c;
   cursor: pointer;
 }
-#tblbar {
+/* the control bar: a felt card with a row of bulbs along the top */
+#tbl #tblbar {
   position: relative;
-  width: min(96vw, calc((100vh - 130px) * 960 / 510));
+  width: min(96vw, calc((100vh - 140px) * 960 / 510));
   box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 10px 46px 10px 16px;
+  padding: 16px 48px 10px 16px;
   flex-wrap: wrap;
+  color: #fff8e8;
+  font: 700 14px/1.35 var(--ui);
+  background: radial-gradient(ellipse at 50% 0, #fff2, #0000 70%), var(--felt);
+  border: 4px solid var(--rim);
+  border-radius: 14px;
+  box-shadow:
+    inset 0 0 0 1px #fff2,
+    inset 0 -10px 18px #0005,
+    0 4px 0 #0008;
 }
-#tblbar .tl,
-#tblbar .tr {
+#tbl #tblbar::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 16px;
+  right: 16px;
+  height: 6px;
+  background: radial-gradient(circle, var(--bulb) 0 2px, #0000 2.6px) 0 0/12px 6px repeat-x;
+  opacity: 0.8;
+  animation: casBulbs 1s steps(2) infinite;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #tbl #tblbar::before {
+    animation: none;
+  }
+}
+#tbl #tblbar .tl,
+#tbl #tblbar .tr {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   min-width: 180px;
   flex: 1;
 }
-#tblbar .tr {
+#tbl #tblbar .tr {
   align-items: flex-end;
   text-align: right;
 }
-#tblbar .tt {
-  font-family: var(--ui);
-  font-weight: 900;
-  font-size: 18px;
-  color: var(--wood2);
+#tbl #tblbar .tt {
+  font: 900 18px/1.2 var(--ui);
+  color: #fff !important;
+  text-shadow: 0 2px 0 #0007;
 }
-#tblbar .ts {
+#tbl #tblbar .ts {
   font-size: 13px;
   font-weight: 700;
-  color: var(--dim);
+  color: #fff8e8cc;
 }
-#tblbar .tm {
+#tbl #tblbar .ts b {
+  color: #ffe27a !important;
+}
+/* the chip count, the wallet pill from the floor menu */
+#tbl #tblbar .tr .tt {
+  padding: 2px 12px;
+  border-radius: 999px;
+  font-size: 15px;
+  color: #ffd24a !important;
+  text-shadow: none;
+  background: #1a120cd8;
+  border: 1px solid #e8b830;
+  box-shadow: 0 0 10px #e8b83033;
+}
+#tbl #tblbar .tm {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
   justify-content: center;
+  align-items: center;
 }
-#tblbar .tmsg {
-  font-weight: 800;
+#tbl #tblbar .tmsg {
+  font-weight: 900;
+  color: #ffe27a;
 }
-#tblbar button.tb {
-  font-size: 14px;
-  padding: 7px 11px;
-  min-height: 40px;
+/* buttons: dark brass-edged plates; the main action is a gold plate */
+#tbl #tblbar button.tb {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font: 800 14px var(--ui);
+  color: #fff3d8;
+  background: linear-gradient(#3a2a18, #1a120c);
+  border: 2px solid #c8a040;
+  box-shadow:
+    inset 0 1px 0 #fff3,
+    0 3px 0 #0009;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
 }
-#tblbar button.tb kbd {
+#tbl #tblbar button.tb:hover:not(:disabled),
+#tbl #tblbar button.tb:focus-visible {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 #fff3,
+    0 5px 0 #0009,
+    0 0 12px #ffd24a55;
+  outline: none;
+}
+#tbl #tblbar button.tb:active:not(:disabled) {
+  transform: translateY(1px);
+}
+#tbl #tblbar button.tb:disabled {
+  cursor: default;
+  filter: saturate(0.35) brightness(0.6);
+}
+#tbl #tblbar button.tb.main {
+  color: #2a1606;
+  background: linear-gradient(#ffe9a0, #e8b830 55%, #b88418);
+  border-color: #fff3c0;
+  box-shadow:
+    inset 0 -2px 0 #8a5a10,
+    0 3px 0 #0009,
+    0 0 12px #ffd24a44;
+}
+#tbl #tblbar button.tb kbd {
   margin: 0;
   font-size: 10px;
   padding: 0 4px;
+  color: inherit;
+  background: #0004;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  opacity: 0.75;
+  box-shadow: none;
 }
-#tblbar button.main {
-  background: linear-gradient(#ffd77a, #e8a040);
-  border-color: #7a4a1a;
+/* bet sizes as poker chips (tblBar marks them .tchip); the chip in hand is lifted with a gold ring */
+#tbl #tblbar button.tb.tchip {
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  font: 900 13px var(--ui);
+  color: var(--chipt, #fff);
+  text-shadow: 0 1px 0 #0009;
+  background:
+    radial-gradient(circle, var(--chip) 0 54%, #fff 55% 58%, #0000 59%),
+    repeating-conic-gradient(#fff 0 14deg, var(--chip) 14deg 45deg);
+  box-shadow:
+    0 0 0 2px #0007,
+    0 4px 0 #0009;
 }
-#tblbar .tx {
+#tbl #tblbar button.tb.tchip.light {
+  text-shadow: none;
+  background:
+    radial-gradient(circle, var(--chip) 0 54%, #7a5a3a 55% 58%, #0000 59%),
+    repeating-conic-gradient(#7a5a3a 0 14deg, var(--chip) 14deg 45deg);
+}
+#tbl #tblbar button.tb.tchip.main {
+  transform: translateY(-3px);
+  box-shadow:
+    0 0 0 2px #0007,
+    0 0 0 4px #ffd24a,
+    0 0 14px #ffd24a,
+    0 6px 0 #0009;
+}
+#tbl #tblbar button.tb.tchip kbd {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  font-size: 9px;
+  padding: 0 3px;
+  color: #fff3d8;
+  background: #1a120c;
+  border-color: #c8a040;
+  opacity: 1;
+}
+/* the leave button: a small round brass knob in the corner */
+#tbl #tblbar .tx {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
   position: absolute;
   right: 8px;
-  top: 8px;
-  min-width: 30px;
+  top: 12px;
+  display: grid;
+  place-items: center;
+  width: 30px;
   height: 30px;
+  border-radius: 50%;
+  font: 900 14px var(--ui);
+  color: #fff3d8;
+  background: linear-gradient(#3a2a18, #1a120c);
+  border: 2px solid #c8a040;
+  box-shadow: 0 3px 0 #0009;
+}
+#tbl #tblbar .tx:hover {
+  color: #2a1606;
+  background: linear-gradient(#ffe9a0, #e8b830);
+}
+
+/* Classic slots (js/casino/classic-slots.js): a cabinet on the carpet with the reels behind glass,
+   the pay table as a brass plate and the coins in play underneath */
+#modal #body .cas-floor.cs-floor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+#modal #body .cs-cab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 12px 12px;
+  position: relative;
+  border-radius: 14px;
+  color: #fff8e8;
+  background: radial-gradient(ellipse at 50% 30%, #fff2, #0000 70%), #1f5a62;
+  border: 4px solid #c8c8d8;
+  box-shadow:
+    inset 0 0 0 1px #fff2,
+    inset 0 -10px 18px #0004,
+    0 4px 0 #0008;
+}
+#modal #body .cs-cab::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 14px;
+  right: 14px;
+  height: 6px;
+  background: radial-gradient(circle, #a8f4ff 0 2px, #0000 2.6px) 0 0/12px 6px repeat-x;
+  animation: casBulbs 1s steps(2) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  #modal #body .cs-cab::before {
+    animation: none;
+  }
+}
+#modal #body .cs-cab .reels {
+  margin: 4px 0;
+  padding: 8px;
+  border-radius: 10px;
+  background: #0008;
+  box-shadow:
+    inset 0 0 0 2px #e8c86a,
+    inset 0 6px 12px #000a;
+}
+#modal #body .cs-cab .reel {
+  background: linear-gradient(#2a1e22, #140c10 45%, #2a1e22);
+  border: 3px solid #8a6a24;
+  box-shadow:
+    inset 0 8px 10px #0008,
+    inset 0 -8px 10px #0008;
+}
+#modal #body .cs-msg {
+  margin: 0;
+  font: 900 16px var(--ui);
+  color: #ffe27a;
+  text-shadow: 0 2px 0 #0007;
+}
+#modal #body .cs-cab .cas-wallet {
+  justify-content: center;
+  margin: 0;
+}
+#modal #body .cs-pay {
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: #fff3d8;
+  background: linear-gradient(#2a2014, #1a120c);
+  border: 3px solid #c8a040;
+  box-shadow:
+    inset 0 0 0 1px #e8c86a55,
+    0 4px 0 #0008;
+}
+#modal #body .cs-pay b {
+  display: block;
+  margin-bottom: 4px;
+  font: 900 13px var(--ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffe27a;
+}
+#modal #body .cs-pay div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 0;
+  font-size: 13px;
+  border-bottom: 1px dotted #c8a04055;
+}
+#modal #body .cs-pay div span:last-child {
+  font-weight: 900;
+  color: #fff;
+}
+#modal #body .cs-pay small {
+  display: block;
+  margin-top: 6px;
+  color: #d8c8a8;
+}
+body.phone #modal #body .cas-floor.cs-floor {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+body.phone #modal #body .cs-cab {
+  padding: 14px 6px 8px;
+  gap: 6px;
+}
+body.phone #modal #body .cs-cab .reels {
+  gap: 6px;
+  padding: 6px;
+}
+body.phone #modal #body .cs-cab .reel {
+  width: 50px;
+  height: 50px;
+}
+body.phone #modal #body .cs-msg {
+  font-size: 13px;
+  text-align: center;
+}
+body.phone #modal #body .cs-pay {
+  padding: 6px 8px;
+}
+body.phone #modal #body .cs-pay div {
+  font-size: 11px;
   padding: 0;
-  font-size: 15px;
 }
