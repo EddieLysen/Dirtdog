@@ -80,6 +80,12 @@ async def main():
         await ev(f"{S}.xp.player=0"); assert await ev("laundryFee()")==0.06 and await ev("laundryFee()<BAL.casinoFee")
         await ev(f"{S}.props.laundry=true;{S}.laundry.dep=1000;{S}.clean=0"); await ev(f"{g}.endDay('shelter')"); await pg.wait_for_timeout(600)
         assert await ev(f"{S}.clean")>=940 and await ev(f"{S}.laundry.dep")==0, await ev(f"{S}.clean")
+        # a slow day (nothing to pick, nothing to sell) is named, with ways to earn, and opens day labor early on
+        await ev(f"{g}.closeModal();{S}.day=4;{S}.story.ch=0;{S}.dirty=900;{S}.clean=0;{S}.inv.forEach((s,i)=>{{if(s&&s.id.startsWith('bag_'))window.__g.S.inv[i]=null}});{S}.plants.alley=[{{strain:'kush',days:0,w:true,f:false}},{{strain:'kush',days:0,w:true,f:false}},null,null,null,null,null,null];{S}.potsOwned=2")
+        assert await ev("slowDay()") and await ev("laborOpen()") and await ev("loopAdvice().t")=='A slow day'
+        assert 'day labor' in await ev("slowDayWays().join('|')")
+        await ev("NOTES.length=0;slowDayNote()"); await pg.wait_for_timeout(4500); assert 'Nothing to pick today' in await ev("NOTES.map(n=>n.msg).join('|')")
+        await ev(f"{g}.addItem('bag_kush',2)"); assert not await ev("slowDay()") and not await ev("laborOpen()")   # $900 and product: no labor
         assert errs==[],errs
         print('ok'); await b.close()
 asyncio.run(main())

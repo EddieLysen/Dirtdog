@@ -34,7 +34,9 @@ const ER_LIST = [
 // Day labor: a way back up when you're nearly broke. Clean pay, half a day, once a day.
 const LABOR_MAX = 600;
 const laborPay = () => 90 + 30 * S.story.ch;
-const laborOpen = () => S.dirty + S.clean + ((S.bank && S.bank.bal) || 0) < LABOR_MAX;
+// Also open on a slow day in the first two chapters: nothing to pick and nothing to sell.
+const laborOpen = () =>
+  S.dirty + S.clean + ((S.bank && S.bank.bal) || 0) < LABOR_MAX || (S.story.ch <= 1 && slowDay());
 function laborMenu() {
   const done = S.laborDay === S.day,
     late = S.min / 60 >= 20 || S.min / 60 < 6;
@@ -65,7 +67,7 @@ function errandsApp() {
     ? [
         [
           'Day labor',
-          `Nearly broke? Four hours of honest work for ${fmt(laborPay())} clean.`,
+          `${slowDay() ? 'Slow day?' : 'Nearly broke?'} Four hours of honest work for ${fmt(laborPay())} clean.`,
           () => laborMenu(),
         ],
         ...ER_LIST,
