@@ -98,3 +98,15 @@
   border-color: #ffd27a;
   outline: none;
 }
+
+/* the line is finished and the scene is waiting for a click */
+#csHint.go {
+  opacity: 1;
+  color: #ffd76b;
+  animation: csGo 1.1s ease-in-out infinite;
+}
+@keyframes csGo {
+  50% {
+    opacity: 0.45;
+  }
+}
