@@ -2,7 +2,13 @@
 // ---------- PINNED GOAL ----------
 // Pin one thing you're saving for. A small bar under the objective shows how close you are,
 // lights up when you can afford it, and celebrates when you own it.
-const goalMoney = (g) => (g.clean ? S.clean : S.clean + S.dirty);
+const goalMoney = (g) => {
+  if (g.k === 'prop' && PROPS[g.id] && PROPS[g.id].dirtyShare) {
+    const sp = propSplit(g.id);
+    return S.clean >= sp.clean ? g.cost : S.clean + sp.dirty;
+  }
+  return g.clean ? S.clean : S.clean + S.dirty;
+};
 function goalTargets() {
   const out = [];
   Object.keys(PROPS).forEach((k) => {
