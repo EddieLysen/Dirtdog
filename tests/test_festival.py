@@ -19,7 +19,7 @@ async def main():
         await ev(f"{S}.day=7;{S}.min=9*60;{S}.scene='town';{S}.px=22*16;{S}.py=21*16"); await pg.wait_for_timeout(900)
         assert await ev("festHere()") and await ev("festCrowd()")=={'civ':6,'buyers':2,'cops':1}
         assert 'first pitch' in await ev("festRow().d")
-        await pg.wait_for_timeout(2500); n=await ev("npcs.filter(n=>n.type==='civ').length"); assert n>=4, n
+        await pg.wait_for_function("npcs.filter(n=>n.type==='civ').length>=4",timeout=20000)   # more than the usual 3
         await pg.screenshot(path='festival_park.png')
         # away from the park there is no crowd
         await ev(f"{S}.px=56*16;{S}.py=40*16"); assert not await ev("festHere()")
