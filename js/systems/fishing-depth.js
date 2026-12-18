@@ -111,7 +111,7 @@ function genSpots() {
   const sw = shoreWater();
   const pick1 = (pool) => {
     const c = sw.filter((o) => o.pool === pool);
-    return c.length ? c[Math.floor(rnd() * c.length)] : null;
+    return c.length ? c[Math.floor(rnd('fishing') * c.length)] : null;
   };
   S.fspots = {
     day: S.day,
@@ -170,16 +170,17 @@ function placeCrabPot(w) {
 function potsOvernight() {
   for (const p of potsHere()) {
     if (!p.bait || p.catch) continue;
-    const r = rnd();
+    const r = rnd('fishing');
     if (p.pool === 'river')
-      p.catch = r < 0.7 ? ['crayfish', 1 + (rnd() < 0.4 ? 1 : 0)] : r < 0.85 ? ['trash_boot', 1] : null;
+      p.catch =
+        r < 0.7 ? ['crayfish', 1 + (rnd('fishing') < 0.4 ? 1 : 0)] : r < 0.85 ? ['trash_boot', 1] : null;
     else {
       const lob = p.pool === 'harbor' ? 0.3 : 0.14;
       p.catch =
         r < lob
           ? ['lobster', 1]
           : r < lob + 0.55
-            ? ['crab', 1 + (rnd() < 0.3 ? 1 : 0)]
+            ? ['crab', 1 + (rnd('fishing') < 0.3 ? 1 : 0)]
             : r < 0.9
               ? ['trash_can', 1]
               : null;
@@ -225,7 +226,7 @@ function drawCrabPots(ox, oy) {
 function fishMarket() {
   if (S.fmkt && S.fmkt.day === S.day) return S.fmkt;
   const ids = FISH.filter((f) => !LEGENDS.includes(f.id)).map((f) => f.id);
-  const sh = ids.sort(() => rnd() - 0.5);
+  const sh = ids.sort(() => rnd('fishing') - 0.5);
   S.fmkt = { day: S.day, hot: [sh[0], sh[1]], glut: [sh[2]] };
   return S.fmkt;
 }

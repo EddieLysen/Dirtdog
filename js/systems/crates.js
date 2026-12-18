@@ -68,7 +68,7 @@ function giveStreetCrate(why) {
 // ----- rolling -----
 function crRollRarity(crate) {
   const o = CRATE_ODDS[crate];
-  let r = rnd() * 100,
+  let r = rnd('loot') * 100,
     out = 'legendary';
   for (let i = 0; i < 4; i++) {
     r -= o[i];
@@ -89,7 +89,7 @@ function crRollRarity(crate) {
   return out;
 }
 function crRollQuality() {
-  let r = rnd() * 100;
+  let r = rnd('loot') * 100;
   for (let i = 0; i < QUAL.length; i++) {
     r -= QUAL[i].w;
     if (r < 0) return i;
@@ -100,7 +100,7 @@ function crCash(r) {
   if (r === 'common') {
     const g = crateCash('common');
     S.dirty += g;
-    const fert = rnd() < 0.5;
+    const fert = rnd('loot') < 0.5;
     giveItem(fert ? 'fert' : 'drink', fert ? 3 : 2);
     return {
       r,
@@ -163,7 +163,7 @@ function crGrant(id, q) {
 function crRollLoot(crate) {
   const r = crRollRarity(crate);
   S.stats.crates = (S.stats.crates || 0) + 1;
-  if (CR_POOL[r].length && rnd() < CR_ITEM_CHANCE[r]) {
+  if (CR_POOL[r].length && rnd('loot') < CR_ITEM_CHANCE[r]) {
     const id = pick(CR_POOL[r]);
     return crGrant(id, WEAR[id] ? crRollQuality() : 0);
   }
@@ -172,7 +172,7 @@ function crRollLoot(crate) {
 // A tile that only flies past on the reel.
 function crFiller(crate) {
   const o = CRATE_ODDS[crate];
-  let x = rnd() * 100,
+  let x = rnd('loot') * 100,
     r = 'legendary';
   for (let i = 0; i < 4; i++) {
     x -= o[i];
@@ -181,7 +181,7 @@ function crFiller(crate) {
       break;
     }
   }
-  if (rnd() < 0.6 && CR_POOL[r].length) {
+  if (rnd('loot') < 0.6 && CR_POOL[r].length) {
     const id = pick(CR_POOL[r]);
     return { r, id, name: ITEMS[id].name };
   }
