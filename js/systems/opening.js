@@ -22,7 +22,8 @@ function leftoverHarvested(arr, i) {
 const OPENING = [
   {
     id: 'op1',
-    ok: () => S.flags.opPlant && S.day <= 3,
+    // Rosa speaks up once she has watched you water, so her first line is about something you did
+    ok: () => S.flags.opPlant && S.flags.opWater && S.day <= 3,
     look: () => CONTACTS.rosa.look,
     name: 'Rosa',
     tag: 'YOUR NEIGHBOR',
@@ -30,11 +31,14 @@ const OPENING = [
     pages: [
       'A woman is watching you from the end of the alley with her arms folded. Gardening gloves. No smile.',
       '"That was Earl\'s plant. Earl has been gone since March, so I suppose it is yours now."',
-      '"You pick like you are angry at it. Here." She hands you a bag of fertilizer. "Put this in the pot before the seed. I am Rosa. Do not waste it."',
+      '"You water the plants like you\'re angry at them. Here." She hands you a bag of fertilizer. "Next time, put this in the pot before the seed. I am Rosa. Do not waste it."',
     ],
     done: () => {
       giveItem('fert', 1);
-      toast('Rosa gave you fertilizer. Use it on an empty pot before planting for 2 extra bags.', 'good');
+      toast(
+        'Rosa gave you fertilizer. Next time you plant, use it on the empty pot first for 2 extra bags.',
+        'good',
+      );
     },
   },
   {

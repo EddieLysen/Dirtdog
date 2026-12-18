@@ -34,7 +34,9 @@ async def main():
         await ev(f"{S}.min=9*60"); assert await ev("strayHere()")
         await ev("strayMenu()"); await pg.wait_for_timeout(200); assert 'half sandwich' in await pg.inner_text('#foot'); await ev(f"{g}.closeModal()")
         # Rosa notices, hands over fertilizer
-        await ev("window.__beatsOn=true"); await pg.wait_for_function("document.body.classList.contains('scn-on')",timeout=8000)
+        await ev("window.__beatsOn=true"); await pg.wait_for_timeout(1500)
+        assert not await ev("document.body.classList.contains('scn-on')")   # she waits until you have watered
+        await ev(f"{S}.flags.opWater=true"); await pg.wait_for_function("document.body.classList.contains('scn-on')",timeout=8000)
         assert "Earl's plant" in await pg.inner_text('#modal'); await pg.screenshot(path='opening_rosa.png')
         f0=await ev("countItem('fert')")
         for i in range(3): await pg.keyboard.press('1'); await pg.wait_for_timeout(250)
