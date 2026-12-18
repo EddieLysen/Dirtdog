@@ -55,6 +55,7 @@ Staging runs on the same origin as the live game, so the workflow renames the de
 - Keep minigames as hard as they are unless asked; smooth them, don't make them easier.
 - Keep the economy grindy and cross-skill gated.
 - Use fictional names for drugs, casinos, brands and cars.
+- Every story step (main story in `js/data/game-data.js`, side stories, contact stories) needs a `need` field saying what it asks of the player, for the playtest bot, e.g. `need: { harvest: ['glue', 1] }` or `need: { talk: 'teal' }`. The game ignores it; `chk` and `talk` still decide when the step is done. The vocabulary is in the comment above `STORY`; use `need: 'manual'` when nothing fits. `test_step_needs` fails if a new step has none. (A hand-in item on a side-story step is `bring`, not `need`.)
 - Players can be a man or a woman with a wife or a husband. Write family text for a man with a wife, then tag every word that depends on either: put `\u2063` right after a partner word (she, her as possessive, Mom), `\u2062` after a partner "her" that means "him", and `\u2061` after a player word (Dad, husband). `gx()` in `js/ui/creator.js` swaps them. `test_household_alerts` checks it.
 
 ## Documentation

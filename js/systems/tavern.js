@@ -53,6 +53,7 @@ Object.assign(SIDE, {
     steps: [
       {
         t: 'Trouble at the bar',
+        need: { talk: 'teal' },
         d: "Teal looks like he hasn't slept. Talk to him at Teal's Tavern.",
         talk: 'teal',
         lines: [
@@ -67,16 +68,18 @@ Object.assign(SIDE, {
       },
       {
         t: 'Collect the tabs',
+        need: 'manual',
         d: 'Three deadbeats owe Teal. They drink on the Boardwalk at night (after 8pm). Collect from all three: talk them into it or knock it out of them.',
         talk: 'teal',
         fn: (done) => tabsStep(done),
       },
       {
         t: 'Anniversary party',
+        need: { carry: ['bag_glue', 10], harvest: ['fish', 5], talk: 'teal' },
         d: "Teal's turns 35 this week. Teal wants a party that brings people back. Bring him 10 bags of Gutter Glue and 5 fish for the fry.",
         talk: 'teal',
-        need: { id: 'bag_glue', n: 10 },
-        needLine: '"Ten bags of Glue and five fish, any kind. That\'s a party."',
+        bring: { id: 'bag_glue', n: 10 },
+        bringLine: '"Ten bags of Glue and five fish, any kind. That\'s a party."',
         fn: (done) => {
           const fc = S.inv.reduce((t, x) => t + (x && x.id.startsWith('fish_') ? x.n : 0), 0);
           if (fc < 5) return dialog('Teal', ['"Five fish for the fry. Any kind. I\'ll wait."'], 0, () => {});
@@ -102,6 +105,7 @@ Object.assign(SIDE, {
       },
       {
         t: 'Darts with Vinnie Vise',
+        need: { talk: 'teal', win: ['darts', 1] },
         d: "Beat Vinnie Vise at darts at Teal's on a Saturday night (8pm to 2am). Score 100 or better in three throws.",
         talk: 'teal',
         when: () => (S.day - 1) % 7 === 5 && (hr() >= 20 || hr() < 2),

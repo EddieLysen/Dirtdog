@@ -385,6 +385,7 @@ const CST = {
     steps: [
       {
         t: 'Something on his mind',
+        need: { talk: 'mo' },
         d: "Big Mo, outside Adel's Exchange, wants a word.",
         lines: [
           'Big Mo is not counting anything today. That alone is strange.',
@@ -394,6 +395,7 @@ const CST = {
       },
       {
         t: "Darnell's debt",
+        need: { cash: 1500, talk: 'mo' },
         d: 'Bring Big Mo $1,500 (any cash).',
         give: { cash: 1500 },
         ask: '"Fifteen hundred. When you have it."',
@@ -404,6 +406,7 @@ const CST = {
       },
       {
         t: 'What happens to Darnell',
+        need: { talk: 'mo', choose: 'darnell' },
         d: 'Talk to Big Mo about his nephew.',
         ask: '"The kid wants to work for you now. Says he owes you. I told him it is your call."',
         pick: [
@@ -436,6 +439,7 @@ const CST = {
     steps: [
       {
         t: 'A notice on the fence',
+        need: { talk: 'rosa' },
         d: 'Rosa, at the end of your alley, is reading something.',
         lines: [
           'Rosa has a paper in one hand and her reading glasses in the other.',
@@ -445,6 +449,7 @@ const CST = {
       },
       {
         t: 'Feed the lot',
+        need: { carry: ['fert', 6], talk: 'rosa' },
         d: 'Bring Rosa 6 fertilizer.',
         give: { id: 'fert', n: 6 },
         ask: '"Six bags. The good kind from Boone\'s."',
@@ -455,6 +460,7 @@ const CST = {
       },
       {
         t: 'The man in the tie',
+        need: { talk: 'rosa', choose: 'lot' },
         d: 'Talk to Rosa about the lot.',
         ask: '"He came. He ate two plates. He still wants the lot, but he will sell it. Twelve hundred. I have four."',
         pick: [
@@ -491,6 +497,7 @@ const CST = {
     steps: [
       {
         t: 'Not about business',
+        need: { talk: 'dre' },
         d: 'Dre, on the corner in the Flats, needs to ask you something.',
         lines: [
           'Dre waits until the corner is empty.',
@@ -500,6 +507,7 @@ const CST = {
       },
       {
         t: 'The deposit',
+        need: { clean: 2000, talk: 'dre' },
         d: 'Bring Dre $2,000 clean.',
         give: { cash: 2000, clean: true },
         ask: '"Two thousand, clean. Due Friday."',
@@ -510,6 +518,7 @@ const CST = {
       },
       {
         t: 'Tasha knows',
+        need: { talk: 'dre', choose: 'tasha' },
         d: 'Talk to Dre.',
         ask: '"She found out where it came from. She says she will give it back unless I walk away from the corner. All the way."',
         pick: [
@@ -542,6 +551,7 @@ const CST = {
     steps: [
       {
         t: 'A face from before',
+        need: { talk: 'sly' },
         d: 'Sly, outside his shop in the Flats, keeps checking the street.',
         lines: [
           'Sly has the shutter half down in the middle of the day.',
@@ -551,6 +561,7 @@ const CST = {
       },
       {
         t: 'Fill the window',
+        need: { carry: ['l_phone', 3], talk: 'sly' },
         d: 'Bring Sly 3 Smartphones (pickpocket locals and tourists).',
         give: { id: 'l_phone', n: 3 },
         ask: '"Three phones. The more cracked the better."',
@@ -561,6 +572,7 @@ const CST = {
       },
       {
         t: 'Whitlock',
+        need: { talk: 'sly', choose: 'whitlock' },
         d: 'Talk to Sly.',
         ask: '"He bought it. He is leaving town Friday with what he thinks is my book. It is a phone directory from 1998. Question is what I do when he finds out."',
         pick: [
@@ -593,6 +605,7 @@ const CST = {
     steps: [
       {
         t: 'An invitation, sort of',
+        need: { talk: 'vic' },
         d: 'Victoria, outside the Boutique in Hillcrest, is in a mood.',
         lines: [
           'Victoria is holding a seating chart and a grudge.',
@@ -602,6 +615,7 @@ const CST = {
       },
       {
         t: 'The after-party',
+        need: { carry: ['bag_violet', 6], talk: 'vic' },
         d: 'Bring Victoria 6 Velvet Violet.',
         give: { id: 'bag_violet', n: 6 },
         ask: '"Six of the Violet. Before Saturday."',
@@ -612,6 +626,7 @@ const CST = {
       },
       {
         t: 'What the gala raised',
+        need: { talk: 'vic', choose: 'gala' },
         d: 'Talk to Victoria.',
         ask: '"We raised ninety thousand for the children. The board would like to thank our anonymous sponsor. That is you, darling. Do you want the plaque or the cash equivalent?"',
         pick: [
