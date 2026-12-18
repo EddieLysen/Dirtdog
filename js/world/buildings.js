@@ -264,7 +264,7 @@ function pawnMenu() {
     id,
     price,
     noHave: true,
-    owned: countItem(id) > 0,
+    owned: countOwned(id) > 0,
     f: () => buyOne(id, price, 0, again),
   });
   const grid = shopGrid(

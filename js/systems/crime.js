@@ -594,7 +594,7 @@ function sellLoot(mult, clean, who) {
   toast(`${who} paid ${fmt(v)} ${clean ? 'clean' : 'dirty'}.`, 'good');
 }
 function buyOne(id, cost, cred, again) {
-  if (countItem(id) > 0) return toast('You already have one.');
+  if (countOwned(id) > 0) return toast('You already have one.');
   if (cred && S.cred < cred) return toast('Not enough Cred.', 'bad');
   if (cost && S.dirty + S.clean < cost) return toast('Not enough cash.', 'bad');
   if (addItem(id, 1) > 0) return toast('Backpack full.', 'bad');

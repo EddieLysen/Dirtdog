@@ -152,13 +152,48 @@ function overnightStocks() {
       setTimeout(() => toast(`Dividends paid: ${fmt(paid)} clean.`, 'good'), 1400);
     }
   }
-  // margin check on shorts
+  // margin check on shorts: once your equity (clean cash + stock you own - what the shorts cost to buy
+  // back) drops under 30% of the shorts, the broker buys them back with your clean cash, then savings
   const shortVal = S.stocks.reduce((a, o) => a + Math.max(0, -(S.shares[o.s] || 0)) * o.p, 0);
-  if (shortVal > 0 && shortVal > (S.clean + Math.max(0, portValue() + shortVal)) * 1.4) {
-    for (const o of S.stocks) if ((S.shares[o.s] || 0) < 0) trade(o, -S.shares[o.s]);
-    setTimeout(() => toast('MARGIN CALL: your broker covered all your short positions.', 'bad'), 1600);
+  if (shortVal > 0 && S.clean + portValue() < shortVal * 0.3) {
+    const left = marginCover();
+    setTimeout(
+      () =>
+        toast(
+          left
+            ? `MARGIN CALL: your broker bought back what your cash could cover. ${left} shares are still short.`
+            : 'MARGIN CALL: your broker covered all your short positions.',
+          'bad',
+        ),
+      1600,
+    );
   }
   S.news = S.news.slice(0, 10);
+}
+// Buy back every short with clean cash, then savings. Returns how many shares stay short
+// (only when you have spent the money the shorts brought in).
+function marginCover() {
+  let left = 0;
+  const view = stkView;
+  stkView = false; // the broker trades even while you're only looking at prices
+
+  for (const o of S.stocks) {
+    const pos = S.shares[o.s] || 0;
+    if (pos >= 0) continue;
+    const bank = S.bank ? Math.floor(S.bank.bal) : 0;
+    const c = Math.min(-pos, Math.floor((S.clean + bank) / o.p));
+    if (c > 0) {
+      const short = Math.max(0, c * o.p - S.clean);
+      if (short) {
+        S.bank.bal -= short;
+        S.clean += short;
+      }
+      trade(o, c);
+    }
+    left += -(S.shares[o.s] || 0);
+  }
+  stkView = view;
+  return left;
 }
 function stockEvent(s, g, why) {
   (S.mktEvents = S.mktEvents || []).push({ s, g, why });
@@ -205,8 +240,8 @@ function netMenu() {
     "Adel's Exchange · Brokerage terminal",
     `<p>Market is <b class="${open ? 'up' : 'down'}">${open ? 'OPEN' : 'CLOSED'}</b> <span class="k">(Mon–Fri 9:30am–4pm). Clean cash only.</span></p>
   <p>Clean ${fmt(S.clean)} · Portfolio ${fmt(portValue())} · Unrealized <b class="${unreal >= 0 ? 'up' : 'down'}">${unreal >= 0 ? '+' : ''}${fmt(Math.round(unreal))}</b> · Realized <b class="${S.stats.stockGain >= 0 ? 'up' : 'down'}">${fmt(Math.round(S.stats.stockGain))}</b>${S.stats.divs ? ` · Dividends ${fmt(S.stats.divs)}` : ''}</p>
-  <p class="k">Your Player level unlocks riskier stocks: Lv 1 blue chips, Lv 2 growth, Lv 3 speculative, Lv 5 crypto and short selling. Dividends pay every Monday. Earnings days move stocks hard.</p>
-  <table><tr><th>Ticker</th><th>Sector</th><th>Price</th><th>Trend</th><th>Earnings</th><th>Own</th><th></th></tr>${rows}</table>
+  <p class="k stk-help">Your Player level unlocks riskier stocks: Lv 1 blue chips, Lv 2 growth, Lv 3 speculative, Lv 5 crypto and short selling. Dividends pay every Monday. Earnings days move stocks hard.</p>
+  <table class="stk"><tr><th>Ticker</th><th>Sector</th><th>Price</th><th>Trend</th><th>Earnings</th><th>Own</th><th></th></tr>${rows}</table>
   <p style="margin-top:12px" class="k">NEWS</p>${S.news.map((n) => `<p style="margin:0 0 4px">· ${n}</p>`).join('')}`,
     [closeBtn],
     acts,
@@ -266,6 +301,15 @@ function trade(o, q) {
   let pos = S.shares[o.s] || 0,
     basis = S.basis[o.s] || 0;
   const p = o.p;
+  // check the whole order before any of it happens, so a cover never goes through without the rest
+  if (q > 0 && S.clean < p * q)
+    return toast(pos < 0 ? 'Not enough clean cash to cover.' : 'Not enough clean cash.', 'bad');
+  if (q < 0 && -q > Math.max(0, pos)) {
+    const n = -q - Math.max(0, pos);
+    if (lvl('player') < 5) return;
+    if (S.clean + p * Math.max(0, pos) < p * n * 0.5)
+      return toast('Shorting needs clean cash for 50% margin.', 'bad');
+  }
   if (q > 0) {
     if (pos < 0) {
       const c = Math.min(q, -pos),

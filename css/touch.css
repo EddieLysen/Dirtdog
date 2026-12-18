@@ -869,3 +869,15 @@ body.phone.scn-on #toasts {
   bottom: auto;
   pointer-events: none;
 }
+
+/* Adel's Exchange on a phone: drop the long help line and the Sector and Earnings columns so the
+   stock list fits without sideways scrolling (the trade screen still shows both) */
+body.phone #modal .stk-help {
+  display: none;
+}
+body.phone #modal table.stk th:nth-child(2),
+body.phone #modal table.stk td:nth-child(2),
+body.phone #modal table.stk th:nth-child(5),
+body.phone #modal table.stk td:nth-child(5) {
+  display: none;
+}

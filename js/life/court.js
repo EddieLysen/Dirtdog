@@ -83,7 +83,10 @@ function lawyerMenu() {
     acts.push(() => {
       const pay = Math.min(D, S.clean);
       if (!pay) return toast('No clean cash to pay with.', 'bad');
-      S.courtDebt -= pay;
+      S.clean -= pay;
+      led('court', -pay);
+      // paying the shown amount clears it, cents included
+      S.courtDebt = pay >= D ? 0 : S.courtDebt - pay;
       toast(`Paid ${fmt(pay)}.`, 'good');
       lawyerMenu();
     });
