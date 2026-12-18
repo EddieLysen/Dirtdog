@@ -228,7 +228,7 @@ const MINIGAMES = { fish, holdGame, lab, outing, pickPocket, pit, bout };
 /**
  * Play a run. Returns { rows, errors, log, state? }.
  * @param {object} o  days, seed, until, stuckDays, persona, scenario, load (state JSON text), save (bool),
- *                    minigames (overrides), onDay(row) callback, noPlanner (bool: the bot alone, no goal layer), teleport (bool: skip walking, like the
+ *                    minigames (overrides), onDay(row) callback, onStart(sim, api) callback, noPlanner (bool: the bot alone, no goal layer), teleport (bool: skip walking, like the
  *                    browser bot; by default the bot walks to every place it goes and the time counts)
  */
 async function play(o = {}) {
@@ -242,7 +242,11 @@ async function play(o = {}) {
   try {
     sim.newGame();
     ev(fs.readFileSync(BOT, 'utf8'));
-    if (!o.noPlanner) ev(fs.readFileSync(PLANNER, 'utf8')); // steer the bot by each step's `need`
+    if (!o.noPlanner) {
+      ev(fs.readFileSync(PLANNER, 'utf8')); // steer the bot by each step's `need`
+      const dir = path.join(__dirname, 'skills');
+      for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.js')).sort()) ev(fs.readFileSync(path.join(dir, f), 'utf8'));
+    }
     // the browser bot advances time with update(0.5) in a loop; route that through the harness so the
     // fake clock (timers, performance.now) keeps pace with the game
     sim.w.__ap.tick = (sec) => sim.advance(sec);
@@ -266,6 +270,7 @@ async function play(o = {}) {
       sim.realtime(400);
     }
     ev(`window.__ap.cfg=window.__ap.PERSONAS[${JSON.stringify(persona)}]`);
+    if (o.onStart) o.onStart(sim, api); // hook for tools that watch a run (instrumentation, diagnostics)
     let same = 0,
       last;
     for (let d = 0; d < days; d++) {
