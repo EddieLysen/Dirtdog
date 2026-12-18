@@ -1238,29 +1238,32 @@ function slDrawScene(x, now) {
   }
   x.globalAlpha = 1;
   // cabinet
-  tpx(x, 170, 14, 620, 490, '#140c14');
-  tpx(x, 176, 20, 608, 478, '#2a0a20');
+  tpx(x, 170, 14, 620, 490, '#8a6a24');
+  tpx(x, 174, 18, 612, 482, '#e8c86a');
+  tpx(x, 177, 21, 606, 476, '#2a0a20');
   x.strokeStyle = '#ff4fd8';
   x.lineWidth = 3;
-  x.strokeRect(182, 26, 596, 466);
+  x.strokeRect(184, 28, 592, 462);
   // topper + jackpot meter
   tText(x, 'TIDEWATER RICHES', TW / 2, 52, 30, '#ffd6f0', 'center', 'Pixelify Sans', 700, ['#ff4fd8', 3]);
-  tpx(x, 300, 72, 360, 52, '#0b060e');
-  x.strokeStyle = '#e8c040';
-  x.lineWidth = 2;
-  x.strokeRect(300, 72, 360, 52);
+  tpx(x, 290, 68, 380, 60, '#8a6a24');
+  tpx(x, 293, 71, 374, 54, '#0b060e');
+  x.strokeStyle = '#ffe27a';
+  x.lineWidth = 1;
+  x.strokeRect(296.5, 74.5, 367, 47);
   const jpShow = Math.floor(S.jp + ((now / 1000) % 1) * 0);
-  tText(x, 'PROGRESSIVE', TW / 2, 84, 11, '#e8c040', 'center', 'Nunito', 900);
+  tText(x, 'PROGRESSIVE JACKPOT', TW / 2, 85, 13, '#ffe27a', 'center', 'Nunito', 900);
   tText(
     x,
     fmt(jpShow),
     TW / 2,
-    106,
-    28,
-    Math.floor(now / 400) % 2 ? '#ffd77a' : '#ffeec0',
+    108,
+    30,
+    Math.floor(now / 400) % 2 ? '#ffd77a' : '#fff3d8',
     'center',
-    'Pixelify Sans',
-    700,
+    'Nunito',
+    900,
+    ['#5a3a0a', 4],
   );
   for (let i = 0; i < 14; i++) {
     const on = Math.floor(now / 120 + i) % 4 === 0;
@@ -1345,11 +1348,11 @@ function slDrawScene(x, now) {
       `FREE SPINS ${SL.fsTot - SL.fs}/${SL.fsTot} · 3X · WON ${fmt(SL.fsWin)}`,
       TW / 2,
       SLY + 3 * SCH + 16,
-      16,
+      17,
       '#ffd77a',
       'center',
-      'Pixelify Sans',
-      700,
+      'Nunito',
+      900,
     );
   }
   // paytable strip
@@ -1360,7 +1363,7 @@ function slDrawScene(x, now) {
     ['bell', '100'],
     ['cherry', '50'],
   ];
-  tText(x, '5 of a kind × line bet', TW / 2, TH - 66, 11, '#e8c0e0', 'center', 'Nunito', 800);
+  tText(x, '5 of a kind × line bet', TW / 2, TH - 68, 13, '#f0d0e8', 'center', 'Nunito', 800);
   pt.forEach(([k, v], i) => {
     const X = 230 + i * 104,
       Y = TH - 46;
@@ -1369,19 +1372,14 @@ function slDrawScene(x, now) {
     x.scale(0.4, 0.4);
     slSym(x, k, -SCW / 2, -SCH / 2);
     x.restore();
-    tText(x, v, X + 38, Y, 15, '#ffd77a', 'center', 'Nunito', 900);
+    tText(x, v, X + 40, Y, 17, '#ffd77a', 'center', 'Nunito', 900);
   });
-  tText(
-    x,
-    '3+ ★ anywhere = 10 free spins at 3x · 3/4/5 crowns anywhere pay 10/100/2000x · 5 crowns at MAX BET = PROGRESSIVE · WILD on reels 2–4',
-    TW / 2,
-    TH - 24,
-    10.5,
-    '#e8c0e0',
-    'center',
-    'Nunito',
-    800,
-  );
+  // the rules line, sized to fit inside the cabinet (12px unless the font runs wide)
+  const rules =
+    '3+ ★ = 10 free spins at 3x · 3/4/5 crowns pay 10/100/2000x · 5 crowns at max bet = progressive · WILD on reels 2–4';
+  x.font = '800 12px Nunito';
+  const rsz = Math.min(12, (12 * 560) / x.measureText(rules).width);
+  tText(x, rules, TW / 2, TH - 24, rsz, '#f0d0e8', 'center', 'Nunito', 800);
   // celebration
   const C = SL.celebrate;
   if (C) {
@@ -1412,11 +1410,11 @@ function slDrawScene(x, now) {
         700,
         ['#140c14', 10],
       );
-      tText(x, fmt(shown), TW / 2, SLY + 160, 42, '#ffeec0', 'center', 'Pixelify Sans', 700, ['#140c14', 8]);
+      tText(x, fmt(shown), TW / 2, SLY + 160, 44, '#ffeec0', 'center', 'Nunito', 900, ['#140c14', 8]);
       x.globalAlpha = 1;
     }
   } else if (SL.last && SL.last.win && now - SL.last.t0 < 1500) {
-    tText(x, `+${fmt(SL.last.win)}`, TW / 2, SLY - 20, 22, '#7ae86a', 'center', 'Pixelify Sans', 700, [
+    tText(x, `+${fmt(SL.last.win)}`, TW / 2, SLY - 20, 24, '#7ae86a', 'center', 'Nunito', 900, [
       '#140c14',
       5,
     ]);
