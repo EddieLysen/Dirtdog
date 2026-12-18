@@ -7,7 +7,34 @@ const potPx = (i) => {
 };
 // The tutorial is the first fifteen minutes: move, meet the dog, pick the plant somebody left,
 // sell it, plant your own, get home for dinner, sleep. Menus and maps wait until day two.
+// Every step asks for one thing in a sentence or two (tests hold each to 30 words) and names the key.
+// Anything that can wait is left to the moment it matters, or to the Journal's Guide tab.
 const TUT_V = 2;
+// While the tutorial runs (days 1 and 2 only) the screen stays quiet: the card, the story objective and
+// the HUD. The big score, its crate, the goal bar, new-item cards and the key hints wait for tutRelease().
+const tutQuiet = () => !!(S && S.tut && S.tut.on && S.day <= 2);
+// One arrow at a time: the tutorial's own arrow wins. The story marker only shows while the tutorial
+// is waiting for dinner time, when the objective on the right is the thing to do.
+const tutNavOff = () => tutQuiet() && (S.tut.i !== 6 || hr() >= 17);
+// Jenn's dinner text arrives with the dinner step (or 25 seconds in, without the tutorial).
+function dinnerText() {
+  if (!S || S.flags.dinTxt || S.day > 1) return;
+  S.flags.dinTxt = true;
+  toast(
+    'Jenn texts: "Dinner is at 6. Nathan made you something." Home is at the south end of Fifth Street.',
+    'lvl',
+  );
+}
+// Hand over what was held back, once the tutorial is finished, skipped or left open past day 2.
+function tutRelease() {
+  if (!S || tutQuiet()) return;
+  if (S.flags.tutCrate) {
+    const r = S.flags.tutCrate;
+    delete S.flags.tutCrate;
+    giveCrate(r, 'Big score done.');
+  }
+  if (typeof newQ !== 'undefined' && newQ.length && !newShowing) nextNewCard();
+}
 const tutBuyer = () => {
   const b = npcs
     .filter((n) => n.type === 'buyer' && !n.done && !n.want.startsWith('hd_'))
@@ -17,18 +44,18 @@ const tutBuyer = () => {
 const TUT = [
   {
     t: 'Look around',
-    d: 'Walk with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or the arrow keys. This alley is home for now.',
+    d: 'Walk with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or the arrow keys.',
     chk: () => S.tut.moved > 40,
   },
   {
     t: 'You have company',
-    d: 'The dog from last night is still here. Walk up to him and press <kbd>E</kbd>.',
+    d: 'Walk up to the dog and press <kbd>E</kbd>.',
     chk: () => S.tut.dog || S.flags.strayDone || !strayHere(),
     tg: () => (strayHere() ? [STRAY.x, STRAY.y - 10] : null),
   },
   {
     t: 'Somebody left you a plant',
-    d: "The plant in the cracked pot is full and bushy. That means it's ready. Walk up and press <kbd>E</kbd> to harvest it.",
+    d: 'The bushy plant in the cracked pot is ready. Walk up to it and press <kbd>E</kbd> to pick it.',
     chk: () => stt('harvested') >= 1 || !S.plants.alley.some((p) => p && p.left),
     tg: () => {
       const i = S.plants.alley.findIndex((p) => p && p.left);
@@ -37,13 +64,13 @@ const TUT = [
   },
   {
     t: 'Make your first sale',
-    d: 'Somebody with a green <b>$</b> bubble wants what you are holding. Follow the arrow, walk up and press <kbd>E</kbd>. Try <b>Haggle</b> for a better price.',
+    d: 'Follow the arrow to the person with a green <b>$</b> bubble and press <kbd>E</kbd> to sell.',
     chk: () => stt('sold') >= 1,
     tg: tutBuyer,
   },
   {
     t: 'Now grow your own',
-    d: 'Press <kbd>2</kbd> to hold your Kush seeds (the hotbar is at the bottom). Walk up to an empty pot and press <kbd>E</kbd>. Plant both.',
+    d: 'Press <kbd>2</kbd> to hold your seeds. Then walk up to each empty pot and press <kbd>E</kbd>.',
     chk: () => stt('planted') >= 2,
     tg: () => {
       const i = [0, 1].find((i) => !S.plants.alley[i]);
@@ -52,7 +79,7 @@ const TUT = [
   },
   {
     t: 'Water them',
-    d: 'Press <kbd>1</kbd> to hold the watering can, stand next to each pot and press <kbd>E</kbd>. Plants only grow on days they get water. Kush takes 3 watered days.',
+    d: 'Press <kbd>1</kbd> to hold the watering can, then press <kbd>E</kbd> at each pot. Plants only grow on days they get water.',
     chk: () => alleyPlants().length > 0 && alleyPlants().every((o) => o.p.w),
     tg: () => {
       const o = alleyPlants().find((o) => !o.p.w);
@@ -61,27 +88,28 @@ const TUT = [
   },
   {
     t: 'Be home for dinner',
-    d: 'Jenn and Nathan are at the south end of Fifth Street. Dinner is between 5pm and 9pm: follow the arrow, go inside and sit down. Until then, sell what you have left or take a job from the board by the park.',
+    d: 'Dinner at home is from 5pm to 9pm, and an arrow will lead you there. Until then, work on the objective on the right.',
     chk: () => (S.home.dinners || 0) >= 1 || S.day >= 2,
+    // the arrow home waits for dinner time; until then the story marker leads (tutNavOff)
     tg: () => {
-      const b = navBuilding('home');
+      const b = hr() >= 17 ? navBuilding('home') : null;
       return b ? [b.x, b.y] : null;
     },
   },
   {
     t: 'Get some rest',
-    d: "Go back to your shelter in the alley and press <kbd>E</kbd> to sleep. Sleeping refills energy and starts a new day. If you're still out at 2am you pass out and someone steals 25% of your dirty cash.",
+    d: 'Go back to your shelter in the alley and press <kbd>E</kbd> to sleep. Be in bed before 2am.',
     chk: () => S.day >= 2,
     tg: () => [HOME.shelter.x * T + 18, HOME.shelter.y * T + 20],
   },
   {
-    t: 'Heat and dirty money',
-    d: "Every sale adds <b>Heat</b> (top left). Cops in blue notice you when it's high. Lie low and sleep to cool off. Your cash is <b>dirty</b>: properties and stocks need <b>clean</b> money, which you get by washing it later on.",
+    t: 'Watch your Heat',
+    d: 'Every sale adds <b>Heat</b> (top left), and at high Heat the cops notice you. Sleeping cools it off.',
     ack: true,
   },
   {
     t: "You're on your own",
-    d: 'Water every morning. Your goals are on the right, the Journal is <kbd>J</kbd> and the map is <kbd>M</kbd>. If you get stuck, the <b>Guide</b> tab in the Journal explains everything.',
+    d: 'Water your plants every morning. If you get stuck, press <kbd>J</kbd> and open the <b>Guide</b> tab.',
     ack: true,
   },
 ];
@@ -99,6 +127,9 @@ let tutSig = '',
   tutLY = null;
 function tutTick() {
   const el = $('tut');
+  const quiet = tutQuiet();
+  if (document.body.classList.contains('tutq') !== quiet) document.body.classList.toggle('tutq', quiet);
+  if (!quiet) tutRelease();
   if (!S.tut || !S.tut.on) {
     if (el.style.display !== 'none') el.style.display = 'none';
     return;
@@ -109,8 +140,10 @@ function tutTick() {
   let st = TUT[S.tut.i];
   while (st && !st.ack && st.chk()) {
     S.tut.i++;
-    toast(`Tutorial: ${st.t} ✓`, 'good');
+    // the card moving on is the message: a chime, not one more toast on the pile
+    sfx('coin');
     st = TUT[S.tut.i];
+    if (S.tut.i === 6) dinnerText();
   }
   if (!st) {
     S.tut.on = false;
@@ -201,7 +234,7 @@ function tutArrow(ox, oy) {
 function tutOffer() {
   openModal(
     'Welcome to Fifth Street',
-    `<p style="font-size:18px">First time playing? The tutorial walks you through your first day: the dog, your first harvest and sale, planting your own, and getting home for dinner.</p><p class="k">It shows up as a small card on the left with an arrow pointing where to go. You can skip it any time.</p>`,
+    `<p style="font-size:18px">First time playing? The tutorial walks you through your first day, one step at a time.</p><p class="k">A card on the left says what to do and an arrow shows where. You can skip it any time.</p>`,
     [
       {
         l: 'Start the tutorial',

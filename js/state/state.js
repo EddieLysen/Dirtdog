@@ -276,7 +276,7 @@ function fromSave(saved) {
         if (s.story.ch === 0 && (saved.mi || 0) >= 5) {
         } else break;
       } else if (!stp.chk()) break;
-      if (stp.rw && stp.t === 'First hustle') s.unlockGlue = true;
+      if (stp.rw && stp.t === 'Sell 3 bags') s.unlockGlue = true;
       s.story.st++;
       if (s.story.st >= c.steps.length) {
         s.story.ch++;

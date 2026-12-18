@@ -623,35 +623,41 @@ const STORY = [
     prod: 'Alley Kush',
     steps: [
       {
-        t: "Somebody's plant",
-        d: "The last guy who slept in this alley left a plant in the cracked pot, and it's ready. Walk up and press E to harvest it.",
+        t: 'Pick the plant',
+        d: 'Walk up to the bushy plant in the cracked pot in your alley and press E to pick it.',
         chk: () => stt('harvested') >= 1 || !S.plants.alley.some((p) => p && p.left),
+        // each Chapter 1 reward is something to use on the next step, and says so
         rw: () => {
-          S.dirty += 20;
-          return 'There was $20 folded under the roots.';
+          giveItem('bag_kush', 1);
+          return '1 more bag of Kush was tucked behind the pot: sell it with the rest.';
         },
       },
       {
-        t: 'First hustle',
-        d: 'Sell 3 bags. Look for a $ bubble near the park and sidewalks. More buyers come out in the evening.',
+        t: 'Sell 3 bags',
+        d: 'Walk up to people with a green $ bubble on Fifth Street and press E to sell them 3 bags.',
         chk: () => stt('sold') >= 3,
         rw: () => {
           S.rep += 5;
-          return '+5 rep.';
+          giveItem('fert', 1);
+          return '+5 rep and 1 fertilizer: carry it when you plant and that pot grows 2 extra bags.';
         },
       },
       {
-        t: 'Seed money',
-        d: 'Now grow your own. Pick your seeds in the hotbar (2), walk to an empty pot in the alley and press E. Plant both, and water them (1) every day.',
+        t: 'Plant your seeds',
+        d: 'Press 2 to hold your seeds and press E at both empty pots in your alley, then water them with the can (1).',
         chk: () => stt('planted') >= 2,
+        rw: () => {
+          giveItem('drink', 1);
+          return '1 energy drink: hold it and press E when your Energy bar runs low.';
+        },
       },
       {
-        t: 'Word gets around',
-        d: 'Finish a job from the quest board by the park fountain.',
+        t: 'Do a board job',
+        d: 'Press E at the quest board by the park fountain, take a job and finish it.',
         chk: () => stt('quests') >= 1,
         rw: () => {
-          S.dirty += 50;
-          return '+$50.';
+          S.dirty += 30;
+          return "+$30: the price of two Kush seeds at Boone's for when you replant.";
         },
       },
       {
@@ -1267,7 +1273,7 @@ const STORY = [
   },
 ];
 const OLD_STEPS = [
-  ['Seed money', 'Patience', 'First hustle', 'Word gets around', 'Big Mo'],
+  ['Plant your seeds', 'Patience', 'Sell 3 bags', 'Do a board job', 'Big Mo'],
   ['Tools of the trade', 'Gone fishing', 'Wash it', 'Off the street', "Mo's connect"],
   ['Meet Dre', 'Vacant lot', 'Meet the Fence', 'Corner of the Flats', 'Dock pass'],
   ['Port authority', 'Deep water', 'Night shipment', 'Clean books', 'The trail'],

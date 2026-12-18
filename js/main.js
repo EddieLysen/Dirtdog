@@ -78,14 +78,10 @@ function startNew() {
 function startNew2() {
   begin();
   csPlay('intro', () => setTimeout(tutOffer, 200));
-  setTimeout(
-    () =>
-      toast(
-        'Jenn texts: "Dinner is at 6. Nathan made you something." Home is at the south end of Fifth Street.',
-        'lvl',
-      ),
-    25000,
-  );
+  // with the tutorial running, Jenn's text waits for the dinner step (tutTick)
+  setTimeout(() => {
+    if (!(S.tut && S.tut.on && S.tut.i < 6)) dinnerText();
+  }, 25000);
 }
 buildWorld();
 buildExpansion();

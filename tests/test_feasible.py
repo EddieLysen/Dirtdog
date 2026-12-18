@@ -15,6 +15,8 @@ async def main():
         assert await ev("readyPlants()")==1 and await ev("canSellToday()")==3
         # day two with nothing in hand and nothing ready: no goal that needs product, a casino, stocks or a rod
         await ev(f"{S}.day=2;{S}.plants.alley=[{{strain:'kush',days:1,w:false,f:false}},{{strain:'kush',days:1,w:false,f:false}},null,null,null,null,null,null];{S}.potsOwned=2")
+        # (the cracked pot is gone, so story step 1 pays out its bag of Kush: hand it back)
+        await ev("storyCheck();removeItem('bag_kush',countItem('bag_kush'))")
         assert await ev("canSellToday()")==0
         kinds=set(); jobs=set()
         for i in range(40):

@@ -297,7 +297,7 @@ function drawHUD() {
           : 'Head right. Stay out of the flashlights. Running is loud.',
       ) + q;
   {
-    const fr = festRow();
+    const fr = tutQuiet() ? null : festRow();
     if (fr) q += row('Festival today', '#ffd56a', fr.t, fr.d);
   }
   {
@@ -309,7 +309,8 @@ function drawHUD() {
     if (sv) q += row(sv.t, '#c03a3a', `${S.cserv.done}/${S.cserv.need} bags`, sv.d);
   }
   {
-    const bs = bigScore();
+    // held back while the tutorial runs (tutQuiet)
+    const bs = tutQuiet() ? null : bigScore();
     if (bs)
       q += row(
         `Today's big score${bs.streak > 1 ? ` · ${bs.streak} day streak` : ''}`,
