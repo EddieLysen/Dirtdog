@@ -125,7 +125,7 @@ function billsMenu() {
       'Send money for the house',
       S.home.sent === S.day
         ? 'Already sent today.'
-        : "Clean money, so she doesn't ask questions. Family bond up a little.",
+        : "Clean money, so she\u2063 doesn't ask questions. Family bond up a little.",
       200,
       () => {
         if (S.clean < 200) return toast('This one has to be clean money.', 'bad');

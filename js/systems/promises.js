@@ -17,7 +17,7 @@ const PROMS = [
     id: 'catch',
     who: 'nathan',
     from: 'Nathan',
-    ask: 'dad can we play catch today?? you said last time. i oiled my glove',
+    ask: 'dad\u2061 can we play catch today?? you said last time. i oiled my glove',
     what: 'Play catch with Nathan at home today (before 8pm)',
     kept: (d) => S.home.play === d,
   },
@@ -34,7 +34,7 @@ const PROMS = [
 const PROM_LINES = {
   jenn: [
     '"You were home when you said you would be. Do not think I did not notice."',
-    '"You said six o\'clock. I kept your plate warm until nine." She is not angry. That is the part that gets you.',
+    '"You said six o\'clock. I kept your plate warm until nine." She\u2063 is not angry. That is the part that gets you.',
   ],
   nathan: [
     '"You came when you said. I told Tyler you would. Tyler did not believe me."',
@@ -76,7 +76,7 @@ function promDay(today) {
       sms(
         D.from,
         D.who === 'nathan'
-          ? 'its ok. mom said you were probably busy'
+          ? 'its ok. mom\u2063 said you were probably busy'
           : D.who === 'mia'
             ? 'She waited at the window until dark. Do not tell her you are coming if you are not.'
             : 'Nathan asked where you were. I did not have an answer.',

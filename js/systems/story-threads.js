@@ -139,7 +139,7 @@ const BEATS = [
         tone3(
           'You tell him it is for pizza Friday. He salutes and puts it on the fridge under his best magnet.',
           'You tell him to put it back. He does, slowly, looking at it the whole way.',
-          'Jenn takes it out of his hand without a word and puts it in her purse. Nobody mentions it at dinner.',
+          'Jenn takes it out of his hand without a word and puts it in her\u2063 pocket. Nobody mentions it at dinner.',
         ),
     ],
   },
@@ -153,9 +153,9 @@ const BEATS = [
       '"This is lot dirt. Flats dirt. What were you doing out by the vacant lots?"',
       () =>
         tone3(
-          'You say you were helping a guy with his garden, which is almost true. She laughs. "You? A garden?" She rinses them anyway.',
-          'You say work. She waits for more. There is not any more. She sets the shoes by the door.',
-          '"Do not answer. I would rather not hear the version you have ready." She leaves them in the sink.',
+          'You say you were helping a guy with his garden, which is almost true. She\u2063 laughs. "You? A garden?" She\u2063 rinses them anyway.',
+          'You say work. She\u2063 waits for more. There is not any more. She\u2063 sets the shoes by the door.',
+          '"Do not answer. I would rather not hear the version you have ready." She\u2063 leaves them in the sink.',
         ),
     ],
   },
@@ -171,7 +171,7 @@ const BEATS = [
         tone3(
           '"The biggest one." He adds a hat to the stick figure so everybody knows who is in charge.',
           '"I mostly carry things." He thinks about it and draws you a box.',
-          'Jenn answers before you can. "Dad does lots of jobs, baby." She does not look at you when she says it.',
+          'Jenn answers before you can. "Dad\u2061 does lots of jobs, baby." She\u2063 does not look at you when she\u2063 says it.',
         ),
     ],
   },
@@ -185,8 +185,8 @@ const BEATS = [
       '"One weekend. A cabin, a fire, no phone. Like normal people."',
       () =>
         tone3(
-          'You say pick the weekend. She circles one before you finish the sentence.',
-          'You say soon. "Soon," she repeats, and folds the brochure in half.',
+          'You say pick the weekend. She\u2063 circles one before you finish the sentence.',
+          'You say soon. "Soon," she\u2063 repeats, and folds the brochure in half.',
           '"Forget it. You would spend the whole time looking at the road." The brochure goes in the junk drawer.',
         ),
     ],
@@ -203,7 +203,7 @@ const BEATS = [
         tone3(
           '"Lots of people know me. I am very popular." He rolls his eyes so hard he almost falls off the chair.',
           '"Small town." He nods, but he is still watching you when you look up.',
-          'Jenn puts her fork down. "Which dad, Nathan?" You feel the whole table tilt.',
+          'Jenn puts her\u2063 fork down. "Which dad, Nathan?" You feel the whole table tilt.',
         ),
     ],
   },
@@ -217,8 +217,8 @@ const BEATS = [
       '"I painted these cabinets when I was pregnant. You held the ladder and complained the whole time."',
       () =>
         tone3(
-          '"I will hold the ladder at the new place too." She smiles. "You will complain there too."',
-          'You say the new place has a bigger kitchen. "I know it does," she says. That is all she says.',
+          '"I will hold the ladder at the new place too." She\u2063 smiles. "You will complain there too."',
+          'You say the new place has a bigger kitchen. "I know it does," she\u2063 says. That is all she\u2063 says.',
           '"I am not sure I want what paid for the next one." The tape measure snaps shut.',
         ),
     ],
@@ -235,7 +235,7 @@ const BEATS = [
         tone3(
           'You carry him back and leave both doors open. In the morning his blanket is on your floor anyway.',
           'You walk him back to bed. He asks you to stay until he falls asleep. You stay most of it.',
-          'Jenn is already there, lifting him up. "I have him." She has had him for a while now.',
+          'Jenn is already there, lifting him up. "I have him." She\u2063 has had him for a while now.',
         ),
     ],
   },
@@ -249,9 +249,9 @@ const BEATS = [
       '"That gray car has been on our street three nights this week. Tell me I am imagining it."',
       () =>
         tone3(
-          'You tell her the truth: you have seen it too, and you are handling it. She takes your hand and keeps watching.',
-          'You tell her she is imagining it. She lets the curtain fall. She does not believe you and you both know it.',
-          '"Do not bother. I already wrote down the plate." She has. It is on the fridge, under Nathan\'s magnet.',
+          'You tell her\u2062 the truth: you have seen it too, and you are handling it. She\u2063 takes your hand and keeps watching.',
+          'You tell her\u2062 she\u2063 is imagining it. She\u2063 lets the curtain fall. She\u2063 does not believe you and you both know it.',
+          '"Do not bother. I already wrote down the plate." She\u2063 has. It is on the fridge, under Nathan\'s magnet.',
         ),
     ],
   },
@@ -267,7 +267,7 @@ const BEATS = [
         tone3(
           '"Because I tip well." At the top he decides he is going to tip well too, when he is big.',
           '"They are just being friendly." He counts the nods on the way back down. Eleven.',
-          'He goes quiet at the top. "Mom says not to ask you stuff like that." The wheel takes a long time to come around.',
+          'He goes quiet at the top. "Mom\u2063 says not to ask you stuff like that." The wheel takes a long time to come around.',
         ),
     ],
   },
@@ -281,9 +281,9 @@ const BEATS = [
       '"First it was the alley. Then the docks. Now you are out there. How far does this go?"',
       () =>
         tone3(
-          '"Until we do not need it." She leans on you. "Then pick the day. I mean an actual day."',
-          '"Not much further." She nods at the water like it said it instead of you.',
-          '"That was not really a question." She goes inside. The lights stay on over there all night.',
+          '"Until we do not need it." She\u2063 leans on you. "Then pick the day. I mean an actual day."',
+          '"Not much further." She\u2063 nods at the water like it said it instead of you.',
+          '"That was not really a question." She\u2063 goes inside. The lights stay on over there all night.',
         ),
     ],
   },

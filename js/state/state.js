@@ -121,6 +121,9 @@ function newState() {
     bulkLast: 0,
     laborDay: 0,
     repCap: null,
+    popSeen: 0,
+    sex: 'm',
+    mate: { sex: 'f', look: 0 },
     rest: null,
     runs: { smug: 0, heists: 0, best: 0, last: {} },
     drops: [],
@@ -214,6 +217,8 @@ function mergeDefaults(d, v) {
 }
 function fromSave(saved) {
   const s = newState();
+  // someone already playing does not get the beginner pacing for alerts
+  if (saved && saved.popSeen === undefined && (saved.day || 1) > 2) saved.popSeen = 99;
   if (saved && !saved.capsV && saved.xp) {
     const L = {};
     for (const k in saved.xp) {

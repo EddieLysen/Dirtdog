@@ -4,6 +4,9 @@ let modalOpen = false,
   panelOpen = false,
   lockModal = false;
 function openModal(title, html, btns = [], acts = [], sc = null) {
+  title = gx(title);
+  html = gx(html);
+  for (const b of btns) if (b && typeof b.l === 'string') b.l = gx(b.l);
   if (phoneOn) return phoneApp(title, html, btns, acts);
   sceneReset();
   $('modal').classList.remove('jr', 'pm', 'chest');
@@ -74,6 +77,7 @@ function noteBadge() {
   if (b) b.classList.toggle('dot', notesUnseen > 0 || (S && S.unread > 0));
 }
 function toast(msg, cls = '', from = '') {
+  msg = gx(msg);
   if (performance.now() < devQuietUntil) return;
   if (cls === 'lvl') sfx('level');
   else if (cls === 'good') sfx('coin');
@@ -108,7 +112,12 @@ function toast(msg, cls = '', from = '') {
     t.style.transform = 'translateY(-6px)';
     setTimeout(() => t.remove(), 300);
   };
-  setTimeout(gone, PHONE ? (cls === 'lvl' ? 4500 : 3000) : cls === 'lvl' ? 5200 : 3800);
+  // While you are new, good news stays until you click it away (or newer alerts push it off).
+  if (S && popLearning() && !PHONE && (cls === 'lvl' || cls === 'good')) {
+    t.classList.add('stay');
+    t.insertAdjacentHTML('beforeend', '<i class="tclose">✕</i>');
+    t.onclick = gone;
+  } else setTimeout(gone, PHONE ? (cls === 'lvl' ? 4500 : 3000) : cls === 'lvl' ? 5200 : 3800);
   while (box.children.length > (PHONE ? 2 : 3)) {
     box.firstChild.remove();
     notesUnseen++;
@@ -202,6 +211,8 @@ function uiSave() {
   } catch (e) {}
 }
 function uiApply() {
+  if (!modalOpen && $('modal').style.display !== 'flex' && document.body.classList.contains('scn-on'))
+    document.body.classList.remove('scn-on');
   const all = !!UI.all;
   const show = (id, v) => {
     const el = $(id);
@@ -268,7 +279,7 @@ function drawHUD() {
     q += row(
       'Family',
       '#c03a3a',
-      "At her mom's",
+      "At her\u2063 mom's",
       `Jenn and Nathan are back Day ${S.fl.away}. Stay out of trouble.`,
     );
   if (RUN)
@@ -305,7 +316,7 @@ function drawHUD() {
         '#c8641e',
         bs.done ? 'Done! Crate earned.' : `${bs.label} (${Math.min(bs.prog, bs.target)}/${bs.target})`,
         bs.done
-          ? 'Open it in Journal → Trophy case.'
+          ? 'Open it in Journal → Crates (J).'
           : `Reward: ${bs.crate} crate. Streaks give better crates.`,
       );
   }

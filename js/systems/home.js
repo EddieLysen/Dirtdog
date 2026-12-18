@@ -71,7 +71,7 @@ function homeLines(who) {
     if (H.love >= 80)
       return pick([
         '"We\'re proud of you. You know that, right?"',
-        '"Nathan told his whole class his dad is the best fisherman in Port Paloma."',
+        '"Nathan told his whole class his dad\u2061 is the best fisherman in Port Paloma."',
         '"Whatever happens out there, this is where you come back to."',
       ]);
     if (H.love >= 40)
@@ -86,10 +86,10 @@ function homeLines(who) {
     ]);
   }
   return pick([
-    '"Dad! Did you catch anything today?"',
+    '"Dad\u2061! Did you catch anything today?"',
     '"Can we go to the pier? Please?"',
     '"I drew you a fish. It\'s a shark. A nice shark."',
-    '"Mom says if I finish my homework we can play catch."',
+    '"Mom\u2063 says if I finish my homework we can play catch."',
     '"Watch this!" Nathan does a very serious cartwheel.',
   ]);
 }
@@ -118,7 +118,7 @@ function familyMenu(who) {
         closeModal();
         openModal(
           'Dinner',
-          `<p style="font-size:18px">${pick(['Spaghetti night. Nathan tells a twenty-minute story about a lizard at recess. Jenn laughs so hard she snorts.', 'Tacos. Nathan builds his into a tower. Jenn pretends not to notice. You pretend not to notice her pretending.', 'Jenn\'s chili. Nathan says it\'s "spicy but in a good way" and drinks three glasses of milk.', 'Breakfast for dinner. Pancakes shaped like fish, by request.'])}</p><p class="k">Energy fully restored. Heat -6. Family bond up.</p>${brought ? `<p>${brought.trim()}</p>` : ''}`,
+          `<p style="font-size:18px">${pick(['Spaghetti night. Nathan tells a twenty-minute story about a lizard at recess. Jenn laughs so hard she\u2063 snorts.', 'Tacos. Nathan builds his into a tower. Jenn pretends not to notice. You pretend not to notice her\u2062 pretending.', 'Jenn\'s chili. Nathan says it\'s "spicy but in a good way" and drinks three glasses of milk.', 'Breakfast for dinner. Pancakes shaped like fish, by request.'])}</p><p class="k">Energy fully restored. Heat -6. Family bond up.</p>${brought ? `<p>${brought.trim()}</p>` : ''}`,
           [{ l: 'Good night', f: closeModal }],
         );
       },
@@ -219,7 +219,7 @@ function familyMenu(who) {
     title: who === 'jenn' ? 'Jenn' : 'Nathan',
     meter:
       who === 'jenn' && S.fl.sus >= 20
-        ? { label: S.fl.knows ? 'How worried she is' : 'How much she suspects', v: S.fl.sus }
+        ? { label: S.fl.knows ? 'How worried she\u2063 is' : 'How much she\u2063 suspects', v: S.fl.sus }
         : { label: 'Family bond', v: H.love },
     text: `<p>${homeLines(who)}</p><p class="k">${who === 'jenn' ? 'Dinner is 5pm-9pm. Coming home often keeps the bond strong.' : 'Catch every day, fishing every other day (you need a rod), little league on Saturdays, the beach on Sundays.'}</p>`,
     choices: btns,

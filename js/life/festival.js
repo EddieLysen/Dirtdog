@@ -121,7 +121,7 @@ function festTick() {
   if (typeof navigator !== 'undefined' && navigator.webdriver && !window.__beatsOn)
     return toast("You made Nathan's first pitch. He saw you. Family bond up.", 'good');
   const pages = [
-    'The bleachers are full. Jenn has saved you a seat with her jacket and a look that says she was not sure she needed to.',
+    'The bleachers are full. Jenn has saved you a seat with her\u2063 jacket and a look that says she\u2063 was not sure she\u2063 needed to.',
     'Nathan is on the mound in a uniform two sizes too big. He finds you in the crowd before he finds the catcher.',
     'The pitch bounces twice and the whole park cheers anyway. He is still pointing at you when the umpire tells him to stop.',
   ];

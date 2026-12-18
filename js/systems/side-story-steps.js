@@ -170,8 +170,8 @@ Object.assign(SIDE, {
         d: "Nathan wants to tell you something. He's at home.",
         talk: 'nathan',
         lines: [
-          '"Dad! The science fair is coming up. I want to do \'How Fish Breathe.\'"',
-          '"Mom says you know about fish now. Can you catch some so I can draw their gills?"',
+          '"Dad\u2061! The science fair is coming up. I want to do \'How Fish Breathe.\'"',
+          '"Mom\u2063 says you know about fish now. Can you catch some so I can draw their gills?"',
           '"Real ones. Not pictures."',
         ],
         onDone: (q) => {
@@ -228,7 +228,7 @@ Object.assign(SIDE, {
         lines: [
           'The gym smells like floor wax and baking soda volcanoes.',
           "Nathan explains gills to a judge for six straight minutes. He doesn't breathe once.",
-          '"SECOND PLACE! Dad, I got SECOND PLACE!"',
+          '"SECOND PLACE! Dad\u2061, I got SECOND PLACE!"',
           'He pins the ribbon on your jacket. "You helped, so you keep it. That\'s the rule."',
         ],
         rw: () => {

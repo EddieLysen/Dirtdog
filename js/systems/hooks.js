@@ -58,7 +58,7 @@ const masteryPrice = () => Math.min(0.3, masteryTotal() * 0.01);
 function giveCrate(r, why) {
   crState();
   S.crates[r]++;
-  toast(`${RAR[r].n} crate! ${why || ''} Open it in Journal → Trophy case.`, 'lvl');
+  toast(`${RAR[r].n} crate! ${why || ''} Open it in Journal → Crates (J).`, 'lvl');
 }
 const CRATE_ODDS = {
   common: [60, 28, 10, 2],
@@ -374,8 +374,7 @@ function achTab() {
         .forEach((b) => (b.onclick = () => crateInfo(b.dataset.crate))),
     0,
   );
-  return `${cratesHtml()}
-   <div class="item"><div><b>Mastery</b> <span class="k">· every 1,500 XP past level 9 earns a star. Each star across all skills adds +1% to sale prices (max +30%). Now: +${Math.round(masteryPrice() * 100)}%</span><div class="msts">${ms}</div></div></div>
+  return `<div class="item"><div><b>Mastery</b> <span class="k">· every 1,500 XP past level 9 earns a star. Each star across all skills adds +1% to sale prices (max +30%). Now: +${Math.round(masteryPrice() * 100)}%</span><div class="msts">${ms}</div></div></div>
    <p class="k">${got} of ${ACH.length * 3} medals. Every medal pays a crate or a trinket. Trinkets go in your 3 wardrobe slots (C).</p>${rows}`;
 }
 // daily big score

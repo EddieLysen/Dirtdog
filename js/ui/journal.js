@@ -11,6 +11,7 @@ const JR_TABS = [
   ['unlk', 'Unlocks', 'You'],
   ['gear', 'Gear', 'You'],
   ['trink', 'Trinkets', 'You'],
+  ['crates', 'Crates', 'Collect'],
   ['ach', 'Achievements', 'Collect'],
   ['coll', 'Collection', 'Collect'],
   ['case', 'Trophy case', 'Collect'],
@@ -39,7 +40,7 @@ function jrBadges() {
     story: { t: `Ch ${S.story.ch + 1}`, k: 'info' },
     unlk: celUnseen() ? { t: celUnseen(), k: 'hot' } : null,
     jobs: S.active.length ? { t: S.active.length, k: 'info' } : null,
-    ach: cr ? { t: cr, k: 'hot' } : null,
+    crates: cr ? { t: cr, k: 'hot' } : null,
     coll: collReady() ? { t: collReady(), k: 'hot' } : null,
   };
 }
@@ -151,6 +152,7 @@ function journal(tab) {
   if (tab === 'side') html = sideTab() + cstTab();
   if (tab === 'coll') html = collTab();
   if (tab === 'ach') html = achTab();
+  if (tab === 'crates') html = cratesTab();
   if (tab === 'case') html = caseTab();
   openModal(
     'Journal',

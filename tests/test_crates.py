@@ -16,7 +16,7 @@ async def main():
         pools=await ev(f"{g}.CR_POOL"); assert all(len(pools[r])>=4 for r in pools), pools
         assert await ev(f"Object.values({g}.CR_POOL).flat().every(id=>ITEMS[id]&&icon(id).length>50)")
         # the journal shows crates; tapping one shows what's inside with odds
-        await ev(f"{S}.crates={{common:3,rare:1,epic:0,legendary:0,street:1}};{g}.journal('ach')"); await pg.wait_for_timeout(150)
+        await ev(f"{S}.crates={{common:3,rare:1,epic:0,legendary:0,street:1}};{g}.journal('crates')"); await pg.wait_for_timeout(150)
         await pg.click("[data-crate='common']"); await pg.wait_for_timeout(150)
         body=await pg.inner_text('#body'); assert '60%' in body and 'Bad-luck protection' in body, body[:200]
         await pg.screenshot(path='crate_info.png')

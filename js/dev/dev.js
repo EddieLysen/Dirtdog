@@ -574,7 +574,7 @@
       },
     },
     crate: {
-      d: 'Get a rare loot crate (open it in Journal → Achievements).',
+      d: 'Get a rare loot crate (open it in Journal → Crates).',
       f: () => g('giveCrate')('rare', 'From the Dev panel.'),
     },
     questBoard: {
