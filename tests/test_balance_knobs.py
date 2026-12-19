@@ -24,13 +24,13 @@ async def main():
         paths = await ev("tuneList().map(r=>r.path)")
         for k in KNOBS:
             need(k in paths, f'{k} not tunable')
-        # defaults match the old hard-coded values
-        need(await ev("PROPS.mansion.cost===90000 && JSON.stringify(RANKS.map(r=>r[0]))==='[0,30,100,250,600,1500]'"), 'defaults changed')
+        # defaults (phase 1 tuning: mansion 60k, Kingpin 1,200 rep, Street Boss for High society)
+        need(await ev("PROPS.mansion.cost===60000 && JSON.stringify(RANKS.map(r=>r[0]))==='[0,30,100,250,600,1200]' && BAL.highSocietyRank===4"), 'defaults changed')
         need('Kingpin' in (await ev("JSON.stringify(RANKS)")), 'RANKS no longer serialises')
         # overrides flow through
-        r = await ev("""(()=>{applyTuning({'BAL.mansionCost':60000,'BAL.rankRep':[0,30,100,250,600,1000],'BAL.repCaps.crew':5,'BAL.runnerRep':0.5});
+        r = await ev("""(()=>{applyTuning({'BAL.mansionCost':70000,'BAL.rankRep':[0,30,100,250,600,1000],'BAL.repCaps.crew':5,'BAL.runnerRep':0.5});
           return {cost:PROPS.mansion.cost, king:RANKS[5][0], refused:Object.keys(TUNE.refused)};})()""")
-        need(r['cost'] == 60000, f'mansion cost did not follow BAL: {r}')
+        need(r['cost'] == 70000, f'mansion cost did not follow BAL: {r}')
         need(r['king'] == 1000, f'rank threshold did not follow BAL: {r}')
         need(not r['refused'], f'refused: {r}')
         # earnRep uses the BAL cap for its source

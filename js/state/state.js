@@ -58,7 +58,7 @@ function newState() {
     unlockGlue: false,
     scene: 'town',
     story: { ch: 0, st: 0 },
-    storyV: 2,
+    storyV: STORY_V,
     capsV: 1,
     demand: {},
     unlock: { harbor: false, canyon: false, hill: false, rail: false, mesa: false, bay: false },
@@ -322,7 +322,14 @@ function fromSave(saved) {
       if (ni >= 0) s.story.st = ni;
     }
   }
-  s.storyV = 2;
+  // story steps added since storyV 2: [storyV that added it, chapter, title]. A save from before keeps its
+  // place: if it was at or past the new step's spot in that chapter, move it up one.
+  for (const [v, ch, t] of STEP_ADDS)
+    if (saved.storyV && saved.storyV < v && s.story.ch === ch) {
+      const i = STORY[ch].steps.findIndex((x) => x.t === t);
+      if (i >= 0 && s.story.st >= i) s.story.st++;
+    }
+  s.storyV = STORY_V;
   if (s.scene === 'run' || (s.scene !== 'town' && !INTERIORS[s.scene])) {
     if (s.scene === 'run') {
       s.px = 178 * T + 8;
