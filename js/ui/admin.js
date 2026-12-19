@@ -9,7 +9,7 @@
 // live preview of what a value means for a player. Keyed by --set path; strain fields by field name.
 // f: unit for the box ('$', 'x', '%', 'days', 'bags', 'pts'). fx(v, cur): the preview for value v, where
 // cur(path) reads another setting as it stands in the boxes (so previews follow each other).
-const chScale = (v, ch) => Math.round((v * (1 + 0.4 * ch)) / 5) * 5;
+const chScale = (v, ch, g = BAL.jobGrowth) => Math.round((v * (1 + g * ch)) / 5) * 5;
 const lastCh = () => (typeof STORY !== 'undefined' ? STORY.length - 1 : 7);
 const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
 const pct = (f) => +(f * 100).toFixed(2) + '%';
@@ -245,7 +245,7 @@ const TUNE_INFO = {
     label: 'Lay low: cash',
     f: '$',
     what: 'Dirty cash for the "Lay low" job: keep heat under 25 until you sleep. The real reward is meant to be the cooler heat.',
-    how: 'Dollars at chapter 1. Like other board jobs it grows 40% per chapter, rounded to $5.',
+    how: 'Dollars at chapter 1. Like other board jobs it grows each chapter (see Board job growth), rounded to $5.',
     fx: (v) =>
       `Pays <b>${money(chScale(v, 0))}</b> in chapter 1, ${money(chScale(v, 2))} in chapter 3, ${money(chScale(v, lastCh()))} in the last chapter.`,
   },
@@ -262,7 +262,7 @@ const TUNE_INFO = {
     label: 'Back-room order: cash per batch',
     f: '$',
     what: 'The "Back-room order" job asks for 1 or 2 lab batches cooked today (only offered when the player carries enough to cook). This is the dirty cash per batch, on top of what the product itself is worth.',
-    how: 'Dollars per batch at chapter 1, then +40% per chapter, rounded to $5.',
+    how: 'Dollars per batch at chapter 1, then grows each chapter (see Board job growth), rounded to $5.',
     fx: (v) =>
       `One batch: <b>${money(chScale(v, 0))}</b> in chapter 1, ${money(chScale(v, lastCh()))} in the last chapter. Two batches: ${money(chScale(2 * v, 0))} / ${money(chScale(2 * v, lastCh()))}.`,
   },
@@ -273,6 +273,24 @@ const TUNE_INFO = {
     what: 'Bonus Chemist skill XP for finishing a Back-room order (cooking already gives its own XP).',
     how: 'XP points, flat.',
     fx: (v) => `<b>+${v} Chemist XP</b> per order.`,
+  },
+  'BAL.jobGrowth': {
+    sec: 'jobs',
+    label: 'Board job growth per chapter',
+    f: 'x',
+    what: 'How fast flat board-job cash (Move product, Fresh crop, Morning routine, Back-room order, Lay low, Day trader, Catch of the day) grows with the story. Deliveries follow street prices instead.',
+    how: 'Share of the chapter-1 pay added each chapter: 0.7 means chapter 6 pays 1 + 0.7 x 5 = 4.5 times chapter 1.',
+    fx: (v) =>
+      `Morning routine ($30 base): <b>${money(chScale(30, 0, v))}</b> in chapter 1, ${money(chScale(30, 5, v))} in chapter 6, ${money(chScale(30, lastCh(), v))} in the last chapter.`,
+  },
+  'BAL.fishGrowth': {
+    sec: 'jobs',
+    label: 'Fish price growth per chapter',
+    f: 'x',
+    what: "How much more fish sell for at Sterling's and the Port Office as the story goes on (also Sterling's pick and trophy photos), so fishing stays worth a player's time.",
+    how: 'Share added per chapter: 0.05 means +5% a chapter, +25% by chapter 6.',
+    fx: (v) =>
+      `A $40 Mackerel sells for <b>${money(40 * (1 + v * 5))}</b> in chapter 6 and ${money(40 * (1 + v * lastCh()))} in the last chapter (before the daily market).`,
   },
   'BAL.casinoFee': {
     sec: 'wash',

@@ -50,7 +50,7 @@ function genBoard() {
     };
   };
   // flat rewards grow with the story so board jobs stay worth taking
-  const chm = (v) => Math.round((v * (1 + 0.4 * S.story.ch)) / 5) * 5;
+  const chm = (v) => jobPay(v);
   const pool = [
     mkDeliver,
     mkDeliver,

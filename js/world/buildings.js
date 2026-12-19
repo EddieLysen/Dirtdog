@@ -309,7 +309,7 @@ function peteMenu() {
     .slice(0, invSize())
     .map((s, i) => (s && (ITEMS[s.id].type === 'fish' || ITEMS[s.id].type === 'trash') ? i : -1))
     .filter((i) => i >= 0);
-  const total = fishInv.reduce((a, i) => a + ITEMS[S.inv[i].id].p * S.inv[i].n, 0);
+  const total = fishInv.reduce((a, i) => a + ITEMS[S.inv[i].id].p * S.inv[i].n * fishMult(S.inv[i].id), 0);
   const q = S.active.find((a) => a.type === 'bringfish');
   const btns = [];
   if (!S.pp || S.pp.day !== S.day) {
@@ -323,7 +323,7 @@ function peteMenu() {
     S.pp = { day: S.day, id: pick(opts).id, done: false };
   }
   const pf = FISH.find((f) => f.id === S.pp.id),
-    ppPay = ITEMS['fish_' + pf.id].p * 3;
+    ppPay = Math.round(ITEMS['fish_' + pf.id].p * 3 * fishChMult());
   if (!S.pp.done)
     btns.push({
       l: `Sterling's pick: ${pf.name} (${fmt(ppPay)} clean)`,
