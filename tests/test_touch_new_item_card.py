@@ -15,7 +15,7 @@ async def main():
             await pg.evaluate("document.getElementById('btnNew').click()"); await pg.wait_for_timeout(600)
             await pg.evaluate("window.__g.csEnd();window.__g.closeModal()"); await pg.wait_for_timeout(400)
             ev=pg.evaluate
-            await ev("window.__devBridge('(()=>{if(S.tut)S.tut.on=false;newQ.push(\"bag_kush\");newShowing=false;nextNewCard()})()')")
+            await ev("window.__devBridge('(()=>{newQ.push(\"bag_kush\");newShowing=false;nextNewCard()})()')")
             await pg.wait_for_timeout(300)
             shown=await ev("getComputedStyle(document.getElementById('newcard')).display")
             assert shown=='block', (dev,'card not showing',shown)

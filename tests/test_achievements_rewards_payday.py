@@ -11,7 +11,7 @@ async def main():
         await setup(pg); await pg.goto(GAME); await pg.wait_for_timeout(900)
         await pg.click('#btnNew'); await pg.wait_for_timeout(500); await pg.evaluate('window.__g.csEnd()'); await pg.wait_for_timeout(400); await pg.evaluate('window.__g.closeModal()')
         g='window.__g'; S=g+'.S'; ev=pg.evaluate
-        await ev(f"document.getElementById('toasts').style.display='none';if({S}.tut){S}.tut.on=false")
+        await ev(f"document.getElementById('toasts').style.display='none'")
         # ----- the list is well formed: one entry per id and per stat name, a reward for every tier -----
         A=await ev("ACH.map(a=>({id:a.id,n:a.n,t:achT(a),rw:a.rw.length,txt:a.rw.map(r=>achRwTxt(r))}))")
         assert len({a['id'] for a in A})==len(A) and len({a['n'] for a in A})==len(A)

@@ -111,7 +111,6 @@ function pmPage(page, acts) {
           UI.hud = false;
           UI.q = false;
           UI.help = false;
-          UI.tut = false;
           uiSave();
           toast('All panels are showing.');
           pauseMenu('settings');
@@ -163,12 +162,11 @@ function pmPage(page, acts) {
       return `<div class="pm-row"><div><b>${t}</b><small>${d}</small></div><button class="mini" data-a="${acts.length - 1}">${t}</button></div>`;
     };
     return `<h3>Help</h3>${b('How to play', 'Controls, the first week, and how everything works', guideModal)}${b('Patch notes', "What's new in each version", () => patchNotes(pauseMenu))}${b(
-      'Restart tutorial',
+      'First-day tips',
       'The first-day tips again, from the top',
       () => {
         closeModal();
-        tutStart();
-        tutSig = '';
+        lessonFirstStart();
       },
     )}`;
   }

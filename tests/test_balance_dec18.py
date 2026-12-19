@@ -10,7 +10,7 @@ async def main():
         await setup(pg); await pg.goto(GAME); await pg.wait_for_timeout(900)
         await pg.click('#btnNew'); await pg.wait_for_timeout(500)
         g='window.__g'; S=g+'.S'; ev=pg.evaluate
-        await ev(f"{g}.closeModal();if({S}.tut){S}.tut.on=false")
+        await ev(f"{g}.closeModal()")
         # Kush: $35, $15 seed, 3 days, 3 to 5 bags averaging 4; other strains still 3 or 4
         assert await ev("[STRAINS.kush.base,STRAINS.kush.seed,STRAINS.kush.days]")==[35,15,3]
         ys=await ev("Array.from({length:4000},()=>baseYield('kush'))"); assert min(ys)==3 and max(ys)==5 and 3.9<sum(ys)/len(ys)<4.1

@@ -41,7 +41,7 @@ function offNight() {
     O.intro = true;
     sms(
       'Rook',
-      'The man who handles my money across the water will take yours. Wire it to him, buy something that trades, sell it, and it comes home clean. Big money, slow money. Errands → Businesses, or the Offshore app.',
+      'The man who handles my money across the water will take yours. Wire it to him, buy something that trades, sell it, and it comes home clean. Big money, slow money. Errands → Businesses, or the Bank app on your phone.',
       'good',
     );
   }

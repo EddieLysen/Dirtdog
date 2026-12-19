@@ -465,11 +465,11 @@ const ACH = [
     t: [20, 45, 70, 100],
     rw: achPays('player'),
   },
-  // one path or the other: these two are left out of the completion percentage
+  // one path or the other: these two are left out of the completion percentage, and never show their number
   {
     id: 'good',
     n: 'Saint of the Streets',
-    d: 'Good path',
+    d: 'Make good choices in the story',
     path: true,
     v: () => Math.max(0, S.karma || 0),
     t: [10, 25, 40],
@@ -478,7 +478,7 @@ const ACH = [
   {
     id: 'bad',
     n: 'Cold Blooded',
-    d: 'Ruthless path',
+    d: 'Make ruthless choices in the story',
     path: true,
     v: () => Math.max(0, -(S.karma || 0)),
     t: [10, 25, 40],
@@ -556,7 +556,7 @@ function achCheck() {
       S.ach[a.id] = have + 1;
       sfx('rare');
       const tier = t.length > 1 ? ` ${ROMAN[have]}` : '',
-        what = `${a.d} (${achNum(a, t[have])})`,
+        what = a.path ? a.d : `${a.d} (${achNum(a, t[have])})`,
         rw = a.rw[have];
       toast(`ACHIEVEMENT · ${a.n}${tier}: ${what}. You got ${achRwTxt(rw)}.`, 'lvl');
       celAch({ n: a.n, d: what }, tier, achCol(have, t.length), achRwTxt(rw));
@@ -592,7 +592,7 @@ function achList() {
           )
           .join('')}</div></details>`
       : '';
-    return `<div class="item"><div style="flex:1"><b>${a.n}</b> ${medals}<br><span class="k">${a.d}: ${achNum(a, v)}${h < t.length ? ` / ${achNum(a, next)} · Reward: ${achRwTxt(a.rw[h], true)}` : ' · <b>Done</b>'}</span>${bar(pct, `linear-gradient(${achCol(Math.min(h, t.length - 1), t.length)},#a8743a)`)}${grid}</div></div>`;
+    return `<div class="item"><div style="flex:1"><b>${a.n}</b> ${medals}<br><span class="k">${a.d}${a.path ? '' : ': ' + achNum(a, v)}${h < t.length ? `${a.path ? '' : ' / ' + achNum(a, next)} · Reward: ${achRwTxt(a.rw[h], true)}` : ' · <b>Done</b>'}</span>${bar(pct, `linear-gradient(${achCol(Math.min(h, t.length - 1), t.length)},#a8743a)`)}${grid}</div></div>`;
   }).join('');
   return `<div class="lbl" style="margin-top:14px">Achievements · ${achDone(true)} of ${achTotal(true)} medals</div><p class="k">Every medal pays out the moment you earn it: crates, clean cash, Cred, XP or a one-of-a-kind item.</p>${rows}`;
 }

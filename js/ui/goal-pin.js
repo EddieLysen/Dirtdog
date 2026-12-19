@@ -44,7 +44,7 @@ function goalCur() {
 function goalSet(t) {
   S.pin = t ? { k: t.k, id: t.id, lv: t.k === 'gear' ? (S.gear[t.id] || 0) + 1 : 0, ready: false } : null;
   // pinned for you during the tutorial: the bar shows up when the tutorial is done
-  if (t && !tutQuiet()) toast(`Pinned: ${t.name}. Watch the bar under your objective.`, 'good');
+  if (t && !lsnQuiet()) toast(`Pinned: ${t.name}. Watch the bar under your objective.`, 'good');
 }
 function goalMenu() {
   const T = goalTargets(),
@@ -65,7 +65,12 @@ function goalMenu() {
     html += `<div class="item"><div style="flex:1"><b>${t.name}</b> <span class="k">· ${fmt(t.cost)}${t.clean ? ' clean' : ''}</span>${bar(pct, 'linear-gradient(#ffd56a,#e0903a)')}</div><button class="mini" data-a="${acts.length - 1}">${on ? 'Unpin' : 'Pin'}</button></div>`;
   });
   if (!T.length) html += '<p>You own everything there is to pin.</p>';
-  openModal('Pin a goal', html, [{ l: 'Back to journal', f: () => journal('prog') }, closeBtn], acts);
+  openModal(
+    'Pin a goal',
+    html,
+    [{ l: 'Back to journal', f: () => journal('skills', 'prog') }, closeBtn],
+    acts,
+  );
 }
 function goalHtml() {
   const g = goalCur();
@@ -90,7 +95,7 @@ function goalFrame(hide) {
         kicker: 'GOAL REACHED',
         title: g.name,
         col: '#7cf0a0',
-        list: ['Yours now. Pin the next thing in Journal → Progress.'],
+        list: ['Yours now. Pin the next thing in Journal → Skills.'],
         listHead: 'PINNED GOAL',
         sound: 'rare',
       });

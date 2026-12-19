@@ -656,7 +656,7 @@ const STRAY_P = { kind: 'dog', coat: 'Mutt', c1: '#b07a44', c2: '#e8d0a8', seed:
 const strayHere = () =>
   !S.flags.strayDone && S.day >= 1 && hr() >= 7 && hr() < 20 && !(S.pets || []).some((p) => p.kind === 'dog');
 function strayMenu() {
-  if (S.tut) S.tut.dog = true;
+  S.learn.dog = true; // the first-day step about the dog is done
   // your first days: half a gas-station sandwich in your pocket is enough
   const scrap = S.day <= 2;
   const food =

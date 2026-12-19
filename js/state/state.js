@@ -248,11 +248,11 @@ function fromSave(saved) {
   migrateRewards(saved);
   // one bond meter, one family, one rested state (js/systems/family-life.js)
   migrateHome(saved);
+  // the tutorial became first-day lessons (js/systems/lessons.js)
+  migrateMenus(saved);
   mergeDefaults(s, saved);
   // only brand-new games get the leftover plant and its cracked third pot
   if (saved && saved.potsOwned == null) s.potsOwned = 2;
-  // the tutorial was rebuilt: anyone part-way through the old one is past the basics
-  if (s.tut && s.tut.on && s.tut.v !== 2) s.tut.on = false;
   if (!saved.inv) {
     // migrate v2 save
     s.inv = emptyInv(36);

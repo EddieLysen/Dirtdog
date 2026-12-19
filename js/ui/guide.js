@@ -3,7 +3,7 @@
 const GUIDE = [
   [
     'Controls',
-    `<table class="keys"><tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td>Move (arrow keys work too)</td></tr><tr><td><kbd>Shift</kbd></td><td>Hold to run. Uses a little energy; you can't run below 15 energy</td></tr><tr><td><kbd>E</kbd> / click</td><td>Interact with whatever the prompt says</td></tr><tr><td><kbd>P</kbd></td><td>Phone (texts, bank, crew, cars, lawyer, calendar)</td></tr><tr><td><kbd>V</kbd></td><td>Get in or out of your car</td></tr><tr><td><kbd>1</kbd>–<kbd>0</kbd> <kbd>-</kbd> <kbd>=</kbd></td><td>Pick a hotbar slot (or scroll / click)</td></tr><tr><td><kbd>I</kbd></td><td>Backpack</td></tr><tr><td><kbd>C</kbd></td><td>Wardrobe and trinkets</td></tr><tr><td><kbd>J</kbd></td><td>Journal: story, side stories, progress, skills, guide</td></tr><tr><td><kbd>M</kbd></td><td>Map</td></tr><tr><td><kbd>Esc</kbd></td><td>Close a window / pause menu</td></tr></table><p class="k">In menus, number keys press the matching button.</p>`,
+    `<table class="keys"><tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td>Move (arrow keys work too)</td></tr><tr><td><kbd>Shift</kbd></td><td>Hold to run. Uses a little energy; you can't run below 15 energy</td></tr><tr><td><kbd>E</kbd> / click</td><td>Interact with whatever the prompt says</td></tr><tr><td><kbd>P</kbd></td><td>Phone (messages, bank, crew, cars, lawyer, calendar, this guide)</td></tr><tr><td><kbd>V</kbd></td><td>Get in or out of your car</td></tr><tr><td><kbd>1</kbd>–<kbd>0</kbd> <kbd>-</kbd> <kbd>=</kbd></td><td>Pick a hotbar slot (or scroll / click)</td></tr><tr><td><kbd>I</kbd></td><td>Backpack</td></tr><tr><td><kbd>C</kbd></td><td>Wardrobe and trinkets</td></tr><tr><td><kbd>J</kbd></td><td>Journal: story, jobs, skills, property, family, rewards</td></tr><tr><td><kbd>M</kbd></td><td>Map</td></tr><tr><td><kbd>Esc</kbd></td><td>Close a window / pause menu (Help has this guide)</td></tr></table><p class="k">In menus, number keys press the matching button.</p>`,
   ],
   [
     'Your first week',
@@ -27,7 +27,7 @@ const GUIDE = [
   ],
   [
     'Dirty and clean money',
-    `<p>Everything you make on the street is <b>dirty</b>. Shops take either, but properties, stocks and some gear need <b>clean</b> money.</p><p><b>Wash it</b> at the Tidewater Casino: buy chips with dirty cash, play a bit, and cash out at the cage as clean (there's a daily limit). Or buy Jeret\'s Laundry and wash cash overnight for a small fee. From Chapter 11, an <b>offshore account</b> washes big money through stocks: wire dirty cash out, buy shares, sell, and send it home clean, up to a weekly cap.</p>`,
+    `<p>Everything you make on the street is <b>dirty</b>. Shops take either, but properties, stocks and some gear need <b>clean</b> money.</p><p><b>Wash it</b> at the Tidewater Casino: buy chips with dirty cash, play a bit, and cash out at the cage as clean (there's a daily limit). Or buy Jeret\'s Laundry and wash cash overnight for a small fee. From Chapter 11, an <b>offshore account</b> (in the Bank app) washes big money through stocks: wire dirty cash out, buy shares, sell, and send it home clean, up to a weekly cap.</p>`,
   ],
   [
     'Energy and time',
@@ -51,7 +51,7 @@ const GUIDE = [
   ],
   [
     'Phone',
-    `<p>Press <kbd>P</kbd> (P or Esc again to put it away). <b>Memories</b> replays the cutscenes you've unlocked. Texts, map, calendar, cars and your lawyer work on any phone. A <b>Burner phone</b> (Logan's) adds the <b>Bank</b> (clean savings, 0.1% interest a day, safe from busts) and <b>Crew</b>. An <b>Encrypted phone</b> adds <b>DropBox</b> next-day delivery (25% fee) and, at Player Lv 3, trading stocks from anywhere.</p>`,
+    `<p>Press <kbd>P</kbd> (P or Esc again to put it away). <b>Memories</b> replays the cutscenes you've unlocked. <b>Messages</b> holds your texts and your alerts. Messages, map, calendar, cars and your lawyer work on any phone. A <b>Burner phone</b> (Logan's) adds the <b>Bank</b> (clean savings, 0.1% interest a day, safe from busts) and <b>Crew</b>. An <b>Encrypted phone</b> adds <b>DropBox</b> next-day delivery (25% fee) and, at Player Lv 3, trading stocks from anywhere. From Chapter 11 the offshore account is in the Bank app too. The Journal is not on the phone: press <kbd>J</kbd>.</p>`,
   ],
   [
     'Seasons',
@@ -83,7 +83,7 @@ const GUIDE = [
   ],
   [
     'Getting stronger',
-    `<p><b>Skills</b> level up as you do things: Grower, Hustler, Player (casino) and Angler. Each level unlocks perks. See Journal → Skills.</p><p><b>Achievements</b> (Journal → Rewards) pay crates, clean cash, XP, items and <b>Cred</b> the moment you earn a medal. Finding one of everything in a set (every fish, every outfit) is an achievement too.</p><p><b>Crates</b> come in four rarities. Open one for an item or cash. An item you already have pays Cred instead. The quest board's <b>featured job</b> pays a crate every day.</p><p>Spend <b>Cred</b> at Sly's on trinkets, tools and the crate items you are missing.</p><p><b>Side stories</b>, achievements, the things you have found and properties all count toward your <b>Completion %</b>.</p>`,
+    `<p><b>Skills</b> level up as you do things: Grower, Hustler, Player (casino) and Angler. Each level unlocks perks. Journal → Skills has your progress, perks, unlocks, gear and trinkets on one page.</p><p><b>Achievements</b> (Journal → Rewards) pay crates, clean cash, XP, items and <b>Cred</b> the moment you earn a medal. Finding one of everything in a set (every fish, every outfit) is an achievement too.</p><p><b>Crates</b> come in four rarities. Open one for an item or cash. An item you already have pays Cred instead. The quest board's <b>featured job</b> pays a crate every day.</p><p>Spend <b>Cred</b> at Sly's on trinkets, tools and the crate items you are missing.</p><p><b>Side stories</b> (Journal → Story), achievements, the things you have found and properties all count toward your <b>Completion %</b>.</p>`,
   ],
   [
     'Tips',

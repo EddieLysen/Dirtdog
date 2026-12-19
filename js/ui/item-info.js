@@ -253,10 +253,10 @@ function itemInfoText(id, n) {
 let newQ = [],
   newShowing = false;
 function newItemCard(id) {
-  if (!ITEMS[id] || (S.tut && S.tut.on && S.tut.i < 3)) return;
+  if (!ITEMS[id] || lsnFirstBefore(3)) return;
   newQ.push(id);
-  // cards queue up while the tutorial runs; tutRelease() shows them afterwards
-  if (!newShowing && !tutQuiet()) nextNewCard();
+  // cards queue up on the quiet first day; lsnRelease() shows them afterwards
+  if (!newShowing && !lsnQuiet()) nextNewCard();
 }
 function nextNewCard() {
   const id = newQ.shift();

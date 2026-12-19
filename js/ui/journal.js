@@ -1,20 +1,27 @@
 'use strict';
 // ---------- JOURNAL ----------
-// Tabs in sidebar order, grouped. The sidebar is the modal's own button row, restyled (css/nav.css).
+// Tabs in sidebar order. The sidebar is the modal's own button row, restyled (css/nav.css).
 const JR_TABS = [
-  ['story', 'Story', 'Goals'],
-  ['side', 'Side', 'Goals'],
-  ['jobs', 'Quests', 'Goals'],
-  ['prog', 'Progress', 'You'],
-  ['skills', 'Skills', 'You'],
-  ['unlk', 'Unlocks', 'You'],
-  ['gear', 'Gear', 'You'],
-  ['trink', 'Trinkets', 'You'],
-  ['rewards', 'Rewards', 'Collect'],
-  ['family', 'Family', 'Collect'],
-  ['props', 'Property', 'Collect'],
-  ['guide', 'Guide', 'Help'],
+  ['story', 'Story'],
+  ['jobs', 'Jobs'],
+  ['skills', 'Skills'],
+  ['props', 'Property'],
+  ['family', 'Family'],
+  ['rewards', 'Rewards'],
 ];
+// A page made of sections: a row of jump buttons, then each section under its heading.
+// journal(tab, sec) opens the page scrolled to one of them.
+function jrSecs(secs) {
+  return (
+    `<div class="jr-jump">${secs.map(([id, t]) => `<button class="mini" data-jr="${id}">${t}</button>`).join('')}</div>` +
+    secs.map(([id, t, h]) => `<h3 class="jr-sec" id="jr-${id}">${t}</h3>${h}`).join('')
+  );
+}
+function jrGo(sec) {
+  const el = $('jr-' + sec),
+    box = $('body');
+  if (el) box.scrollTop += el.getBoundingClientRect().top - box.getBoundingClientRect().top - 46;
+}
 // Every level-up and medal, newest first, so nothing you unlocked gets lost.
 function unlocksTab() {
   const L = S.celLog || [];
@@ -32,27 +39,22 @@ function jrBadges() {
   const cr = cratesOpenable();
   return {
     story: { t: `Ch ${S.story.ch + 1}`, k: 'info' },
-    unlk: celUnseen() ? { t: celUnseen(), k: 'hot' } : null,
+    skills: celUnseen() ? { t: celUnseen(), k: 'hot' } : null,
     jobs: S.active.length ? { t: S.active.length, k: 'info' } : null,
     rewards: cr ? { t: cr, k: 'hot' } : null,
   };
 }
-function jrSidebar(tab) {
+function jrSidebar() {
   const M = $('modal'),
     f = $('foot');
   M.classList.add('jr');
   const bd = jrBadges();
-  let grp = '';
   [...f.querySelectorAll('button')].forEach((b, i) => {
     const T = JR_TABS[i];
     b.textContent = b.textContent.replace(/^\d\. /, '');
     if (!T) {
       b.classList.add('jr-close');
       return;
-    }
-    if (T[2] !== grp) {
-      grp = T[2];
-      b.insertAdjacentHTML('beforebegin', `<div class="jr-g">${grp}</div>`);
     }
     const x = bd[T[0]];
     if (x) b.insertAdjacentHTML('beforeend', `<span class="jr-b ${x.k}">${x.t}</span>`);
@@ -65,12 +67,12 @@ function jrSidebar(tab) {
     if (t < f.scrollTop || t + on.offsetHeight > f.scrollTop + h) f.scrollTop = t - (h - on.offsetHeight) / 2;
   }
 }
-function journal(tab) {
-  if (S.tut) S.tut.j = true;
+function journal(tab, sec) {
+  if (!JR_TABS.some((t) => t[0] === tab)) tab = 'story';
   const tabs = JR_TABS;
   let html = '';
-  if (tab === 'story')
-    html =
+  if (tab === 'story') {
+    const main =
       karmaLine() +
       STORY.map((c, ci) => {
         const done = ci < S.story.ch,
@@ -78,6 +80,12 @@ function journal(tab) {
           locked = ci > S.story.ch;
         return `<div class="item" style="${locked ? 'opacity:.5' : ''}"><div><b style="color:${cur ? 'var(--amber)' : 'var(--wood2)'}">Chapter ${ci + 1} · ${c.t}</b>${c.prod && !locked ? ` <span class="k">· ${c.prod}</span>` : ''} ${done ? '<span class="up">DONE</span>' : ''}<br><span class="k">${locked ? 'Locked.' : c.intro}</span>${cur ? '<div style="margin-top:6px">' + c.steps.map((s, si) => `<div style="padding:2px 0;${si < S.story.st ? 'text-decoration:line-through;opacity:.6' : si === S.story.st ? 'font-weight:700' : ''}">${si < S.story.st ? '✓' : si === S.story.st ? '▶' : '·'} ${s.t}${si === S.story.st ? ` <span class="k" style="font-weight:400">· ${s.d}</span>` : ''}</div>`).join('') + '</div>' : ''}</div></div>`;
       }).join('');
+    html = jrSecs([
+      ['main', 'Main story', main],
+      ['side', 'Side stories', sideTab()],
+      ['cst', 'Contact stories', cstTab()],
+    ]);
+  }
   if (tab === 'family') {
     const H = S.home;
     html = `<p><b>Jenn and Nathan</b> <span class="k">· ${S.flags.movedIn ? 'living with you in the Hillcrest Mansion' : 'home, at the south end of Fifth Street'}</span></p><div class="lbl">Family bond</div>${bar(H.love, 'linear-gradient(#ffd27a,#e0903a)')}<p>Family dinners: ${H.dinners || 0}<br><span class="k">Dinner 5pm-9pm, catch every day, fishing every other day, little league Saturdays, beach Sundays. Staying away lowers the bond a little each day, and getting busted hurts it. Let it run low and Jenn warns you three times, days apart, before she\u2063 takes Nathan to her\u2063 mom's. Keepsakes at 50, 75 and 95: ${KEEPSAKES.map(([th, id]) => `${ITEMS[id].name}${H.got[id] ? ' ✓' : ''}`).join(', ')}.</span></p>${restLine() ? `<p>${restLine()}</p>` : ''}`;
@@ -91,11 +99,9 @@ function journal(tab) {
           return `<div class="item"><div><b>${q.title}</b> ${g > 1 ? `(${Math.min(p, g)}/${g})` : ''}<br>${q.short}<br><span class="k">${rewardStr(q.rw)}</span></div></div>`;
         })
         .join('') || '<p>None. Visit the quest board by the fountain.</p>');
-  if (tab === 'skills') html = skillsTab();
-  if (tab === 'unlk') html = unlocksTab();
-  if (tab === 'gear') {
+  if (tab === 'skills') {
     const ids = [...new Set(GEAR.map((g) => g.id))];
-    html =
+    const gear =
       ids
         .map((id) => {
           const tiers = GEAR.filter((g) => g.id === id),
@@ -104,9 +110,7 @@ function journal(tab) {
         })
         .join('') +
       `<div class="item"><div>${RODS.map((r, i) => `<div style="${(S.gear.rod || 0) >= i ? '' : 'opacity:.55'}"><b>${(S.gear.rod || 0) >= i ? '✓' : '·'} ${r.name}</b> <span class="k">${i === 0 ? 'From Sterling, $25' : r.src || `${fmt(r.cost)} from ${r.who} · Angler Lv${r.req}`}</span></div>`).join('')}</div></div><p class="k">Tool upgrades are at Logan's Pawn. Rods from Sterling and Captain Ines.</p>`;
-  }
-  if (tab === 'trink')
-    html =
+    const trink =
       `<p class="k">Wear up to 3 trinkets (wardrobe, C). Cred: <b style="color:var(--cyan)">${S.cred}</b></p>` +
       Object.keys(TRINKETS)
         .map((k) => {
@@ -115,6 +119,14 @@ function journal(tab) {
           return `<div class="item" style="${own ? '' : 'opacity:.6'}"><img class="ic" src="${icon(k)}" alt=""><div><b>${t.name}</b> ${hasT(k) ? '<span class="up">EQUIPPED</span>' : own ? '<span class="up">OWNED</span>' : ''}<br><span class="k">${t.d} · ${t.rar ? `<b style="color:${RAR[t.rar].c}">${t.src}</b>` : t.src}</span></div></div>`;
         })
         .join('');
+    html = jrSecs([
+      ['prog', 'Progress', progTab()],
+      ['skills', 'Skills', skillsTab()],
+      ['unlk', 'Unlocks', unlocksTab()],
+      ['gear', 'Gear', gear],
+      ['trink', 'Trinkets', trink],
+    ]);
+  }
   if (tab === 'props')
     html =
       Object.keys(PROPS)
@@ -124,15 +136,16 @@ function journal(tab) {
         )
         .join('') +
       `<div class="item"><div><b>Seaview Motel room</b> ${S.room ? '<span class="up">RENTING</span>' : '<span class="k">$400 clean</span>'}<br><span class="k">Bed and a chest. ${fmt(motelRent())} rent each Monday (goes up with your rank).</span></div></div>`;
-  if (tab === 'prog') html = progTab();
-  if (tab === 'guide') html = guideHTML();
-  if (tab === 'side') html = sideTab() + cstTab();
   if (tab === 'rewards') html = cratesHtml() + achList() + lootList();
   openModal(
     'Journal',
     html,
     tabs.map(([k, l]) => ({ l, on: k === tab, f: () => journal(k) })).concat([{ l: 'Close', f: closeModal }]),
   );
-  jrSidebar(tab);
+  jrSidebar();
+  $('body')
+    .querySelectorAll('[data-jr]')
+    .forEach((b) => (b.onclick = () => jrGo(b.dataset.jr)));
+  if (sec) jrGo(sec);
   panelOpen = true;
 }

@@ -12,7 +12,7 @@ async def main():
         g='window.__g'; S=g+'.S'; ev=pg.evaluate
         await ev(f"{g}.closeModal();document.getElementById('toasts').style.display='none'")
         # pin a goal from the journal: the chip tracks it
-        await ev("journal('prog')"); await pg.wait_for_timeout(200)
+        await ev("journal('skills','prog')"); await pg.wait_for_timeout(200)
         await pg.click('#goalPick'); await pg.wait_for_timeout(200)
         assert "Michael's Apartments" in await pg.inner_text('#body')
         await ev(f"{S}.clean=1000;goalSet(goalTargets().find(t=>t.id==='apt'));{g}.closeModal()"); await pg.wait_for_function("document.getElementById('goalPin')&&document.getElementById('goalPin').innerText.includes('to go')",timeout=15000)

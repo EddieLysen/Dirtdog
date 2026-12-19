@@ -22,7 +22,7 @@ async def main():
         print('after intro modal',await pg.inner_text('#mt'))
         await ev(f"{W}.closeModal();{G}.gear.phone=2;{G}.texts=[{{from:'Jenn',msg:'Dinner at 7.',day:1,t:400}},{{from:'Tino',msg:'On my way boss',day:1,t:420}}];{G}.unread=2;{G}.clean=900000;{G}.dirty=90000")
         await pg.keyboard.press('p'); await pg.wait_for_timeout(300); await pg.screenshot(path='p_home.png')
-        await ev("document.querySelector('[data-app=Texts]').click()"); await pg.wait_for_timeout(200); await pg.screenshot(path='p_texts.png')
+        await ev("document.querySelector('[data-app=Messages]').click()"); await pg.wait_for_timeout(200); await pg.screenshot(path='p_texts.png')
         await ev("document.querySelector('.ph-thr').click()"); await pg.wait_for_timeout(200); await pg.screenshot(path='p_thread.png')
         await ev("document.querySelector('.ph-back').click()");await ev("document.querySelector('.ph-back').click()")
         await ev("document.querySelector('[data-app=Garage]').click()"); await pg.wait_for_timeout(200); await pg.screenshot(path='p_garage.png')

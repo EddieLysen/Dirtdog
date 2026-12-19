@@ -214,7 +214,6 @@ function wmPlate(g, txt, x, y, bg, fg, px = 11) {
 }
 
 function worldMap() {
-  if (S.tut) S.tut.m = true;
   // Short screens (phones held sideways): the key sits in a column beside the map, so both fit
   const side = innerHeight < 500,
     W = Math.round(

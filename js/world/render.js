@@ -852,7 +852,6 @@ function render() {
       }
     }
   }
-  if (S.scene === 'town') tutArrow(ox, oy);
   // (on a phone this hint is in the bottom banner instead, clear of the meter)
   if (fishing && fishing.phase === 'game' && !TOUCH) {
     ctx.font = `900 ${5 * SCALE + 3}px Nunito, sans-serif`;

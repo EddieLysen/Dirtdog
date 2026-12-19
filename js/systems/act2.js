@@ -26,7 +26,8 @@ function storyTalk(who) {
 }
 function addKarma(n) {
   S.karma = clamp((S.karma || 0) + n, -100, 100);
-  if (n) toast(n > 0 ? `Good +${n}` : `Ruthless ${n}`, n > 0 ? 'good' : 'bad');
+  // the number stays hidden: only the direction, and the path's name in the Journal
+  if (n) toast(n > 0 ? 'Your path leans good.' : 'Your path leans ruthless.', n > 0 ? 'good' : 'bad');
 }
 const karmaName = () => {
   const k = S.karma || 0;

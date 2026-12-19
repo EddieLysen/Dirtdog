@@ -142,15 +142,6 @@ body.noir #newcard .tiph img:not(#phone *):not(.scn, .scn *) {
   background: #171026;
   border: 2px solid #34284f;
 }
-body.noir #tut .tmin:not(#phone *):not(.scn, .scn *) {
-  background: linear-gradient(#171026, #171026);
-}
-body.noir #tut .tdots i:not(#phone *):not(.scn, .scn *) {
-  background: #171026;
-}
-body.noir #tut .tdots i.cur:not(#phone *):not(.scn, .scn *) {
-  background: #241a3a;
-}
 body.noir .guide details:not(#phone *):not(.scn, .scn *) {
   border-bottom: 2px dotted #34284f;
 }
@@ -367,8 +358,7 @@ body.noir #help {
 /* Text that the parchment look colored with the dark wood brown */
 body.noir [style*='color:var(--wood2)']:not(#phone *),
 body.noir [style*='color: var(--wood2)']:not(#phone *),
-body.noir .guide summary,
-body.noir #tut .tt {
+body.noir .guide summary {
   color: #fff !important;
 }
 body.noir [style*='color:var(--wood)']:not(#phone *),

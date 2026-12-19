@@ -120,8 +120,7 @@ body.noir #help {
 /* Text that the parchment look colored with the dark wood brown */
 body.noir [style*='color:var(--wood2)']:not(#phone *),
 body.noir [style*='color: var(--wood2)']:not(#phone *),
-body.noir .guide summary,
-body.noir #tut .tt {
+body.noir .guide summary {
   color: #fff !important;
 }
 body.noir [style*='color:var(--wood)']:not(#phone *),
