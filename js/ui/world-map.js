@@ -218,7 +218,7 @@ function worldMap() {
   // Short screens (phones held sideways): the key sits in a column beside the map, so both fit
   const side = innerHeight < 500,
     W = Math.round(
-      side ? Math.min(1100, innerWidth - 260) : Math.min(1120, Math.min(1180, innerWidth * 0.97) - 56),
+      side ? Math.min(1100, innerWidth - 300) : Math.min(1120, Math.min(1180, innerWidth * 0.97) - 56),
     ),
     sc = W / WW,
     H = Math.round(WH * sc);

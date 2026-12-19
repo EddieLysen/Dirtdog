@@ -457,8 +457,41 @@ kbd {
   flex-direction: row;
   align-items: flex-start;
 }
+.wm-top.side .wm-side {
+  flex: 1;
+  gap: 6px;
+}
+.wm-top.side .wm-goal {
+  padding: 4px 8px;
+}
+.wm-top.side .wm-goal b {
+  font-size: 13px;
+}
+.wm-top.side .wm-goal span,
+.wm-top.side .wm-goal small {
+  font-size: 10.5px;
+}
 .wm-top.side .wm-key {
-  flex-direction: column;
-  flex-wrap: nowrap;
-  gap: 4px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+}
+.wm-top.side .wm-chip {
+  min-width: 0;
+  gap: 3px;
+  padding: 1px 5px 1px 2px;
+  font-size: 11px;
+}
+.wm-top.side .wm-chip img {
+  width: 16px;
+  height: 16px;
+}
+.wm-top.side .wm-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wm-top.side .wm-chip i {
+  padding: 0 4px;
+  font-size: 10px;
 }
