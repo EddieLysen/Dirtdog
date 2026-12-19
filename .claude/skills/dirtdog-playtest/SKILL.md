@@ -1,6 +1,6 @@
 ---
 name: dirtdog-playtest
-description: Use to playtest Dirtdogs with the bot in tools/playbot - find stuck story steps, check pacing, money and heat, add a bot handler for a new step, or extend the bot to more chapters.
+description: Use to playtest Dirtdogs with the bot (tools/sim headless harness, or tools/playbot in a browser) - find stuck story steps, check pacing, money and heat, add a bot handler for a new step, or extend the bot to more chapters.
 ---
 
 # Playtesting Dirtdogs with the bot
@@ -28,21 +28,28 @@ python tools/playbot/playbot.py --json /tmp/run.json      # keep the rows
 
 Add `--ui` (and `--phone` for the 844x390 touch layout) to scan the main screens at each new step; flagged screens are saved to `tests/shots/playbot_*.png`. Open those images before calling anything a bug.
 
+Late chapters: a run from day 1 rarely gets past the money gates, so start from a dev save with `--scenario harbor|pinewood|hillcrest|kingpin|act2|boardwalk|finale` (both tools) and say in the report that it wasn't a natural run.
+
+Runs repeat exactly for a seed: the sim calls the game's `seedRng(n)`, which gives each system its own random stream (`rnd(k)` with keys weather, buyers, cops, loot, market, fishing, crime; see `js/core/helpers.js`). Live play is unseeded and unchanged.
+
 Run two or three seeds before drawing a conclusion; one run is one sample. A page error makes it exit 1. `STUCK` means one step took more than `--stuck-days` days.
 
 ## Reading the result
 
 - Days per step and money per day show pacing. Compare against the economy rules in `CLAUDE.md` (grindy, cross-skill gated).
 - A STUCK step is either a missing bot handler or a real dead end. Check by doing the step by hand with `__dev.load(...)` (see the `dirtdog-admin` skill) before calling it a game bug.
+- A day's row shows only the step current at bedtime, so steps that finish the same day look skipped. Check `S.story` and the step flags in the `--save` state before calling a step skipped.
+- `exp` includes overnight charges (crew wages, court debt, rent) as `night`. Court fines, shop and seed purchases (`pay()`) and the casino fee never reach the game's ledger, so compare day-to-day cash with `rev - exp` to find money leaving off the books.
+- Bot causes found so far (2026-12-18 playtest, [findings doc](https://claude.ai/artifact/2EgQXqDmht6Rerm5GBegfb)): idle runners eating wages, a stashed fishing rod, too little selling under a low heat limit. Rule these out before blaming the game. Log real game findings in that doc.
 - Report findings only unless asked to fix. Say which results come from the bot's own limits (it teleports, and launders through a shortcut).
 
 ## Add or extend a handler
 
-1. Find the step in `STORY` (`js/data/game-data.js`): its `t` is the title, `chk` the check, `talk` the contact to speak to.
+1. Find the step in `STORY` (`js/data/game-data.js`): its `t` is the title, `chk` the check, `talk` the contact to speak to, and `need` what a bot should aim for (vocabulary in the comment above `STORY`: talk, harvest, make, sell, cash, clean, own, visit, win, level, choose...). Steps marked `need: 'manual'` get a hand-written handler; `tests/test_step_needs.py` fails if a step has no `need`.
 2. In `tools/playbot/playbot.js`, add a branch to `A.hooks` (`else if (st === 'Step name') r = ...`). Use the game's real functions (`interact()`, a menu function, `A.talk('id')`). Keep it free of dev shortcuts except where README lists one.
-3. Run `python tools/playbot/playbot.py --until "<next step>"` and confirm the step passes. Minigames that need key holds go in `playbot.py` (see `fish`).
+3. Run `node tools/sim/run.js --until "<next step>"` (or `--scenario` to start near it) and confirm the step passes. Minigames that need key holds go in `tools/sim/play.js` and `playbot.py` (see `fish`): change both until `playbot.py` is retired, since the sim has its own port and only `playbot.js` is shared.
 4. Update the shortcuts list in `tools/playbot/README.md`.
 
 ## After a change to the bot
 
-Run `python tests/run_all.py playbot` (`test_playbot_smoke`). Follow the usual branch and PR rules in `CLAUDE.md`; a bot change needs no changeset because players don't see it.
+Run `python tests/run_all.py playbot sim_harness` (`test_playbot_smoke`, `test_sim_harness`). Follow the usual branch and PR rules in `CLAUDE.md`; a bot change needs no changeset because players don't see it.

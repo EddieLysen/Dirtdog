@@ -26,6 +26,7 @@ node tools/sim/run.js --seeds 1-16 --persona all --days 200 -j 8 --out runs/toda
 - `play.js`: the day loop and minigame players, ported from `playbot.py` (fishing, the lab hold bar, pickpocketing, fights at The Pit, family outings). `play({days, seed, persona, minigames})`; pass `minigames` to swap in other players.
 - `run.js`: the command line, and many-run fan-out.
 - `selftest.js`: quick checks of the harness and the action API (run by the test).
+- `metrics/` and `report/`: the metrics recorder (NDJSON events, a row per day, stall dumps) and the baseline report (one HTML page plus CSVs from many runs). See `metrics/README.md`.
 
 ## What is faked
 
@@ -38,6 +39,6 @@ node tools/sim/run.js --seeds 1-16 --persona all --days 200 -j 8 --out runs/toda
 
 ## Limits
 
-The bot walks everywhere here (its `A.tp` calls go through `goto`); `--teleport` restores the browser bot's jumps for comparison. Expect slower progress per game day than the browser bot: in early runs it spent about 7 to 12 game hours a day walking, because it visits buyers all over town. Its other shortcuts and gaps are as in `tools/playbot/README.md` (it launders through a shortcut and needs a handler per story step). Each day row has `walkMin` (game minutes walked so far) and `noPath`. Fixing those is the next stage of the plan: an action API, minigame agents with skill levels, story-step goals and a planner. Treat a STUCK as the bot's until a person checks the step by hand.
+The bot walks everywhere here (its `A.tp` calls go through `goto`); `--teleport` restores the browser bot's jumps for comparison. Expect slower progress per game day than the browser bot: with the planner (which only walks to beds that need work and sells to the nearest buyers first) it walks about 3 to 4 game hours a day; the bot alone walked 7 to 12. Its other shortcuts and gaps are as in `tools/playbot/README.md` (it launders through a shortcut and needs a handler per story step). Each day row has `walkMin` (game minutes walked so far) and `noPath`. Treat a STUCK as the bot's until a person checks the step by hand.
 
 `tests/test_sim_harness.py` plays 6 days twice and checks for page errors, story progress and the same run hash.
