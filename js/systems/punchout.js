@@ -157,18 +157,6 @@ function poStyleFor(en) {
   if (/nicky|sly|rat/.test(n)) return 'dirty';
   return ['swinger', 'dirty', 'slasher', 'bruiser', 'boxer'][Math.min(4, Math.floor(en.diff * 8))];
 }
-// Bosses and named fighters get a style and extra knockdowns; everyone else is picked by how tough they are.
-function poStyleFor(en) {
-  if (en.style && PO_STYLES[en.style]) return en.style;
-  const n = (en.name || '').toLowerCase();
-  if (n.includes('snorlax') && !n.includes('guard')) return 'nicky';
-  if (/mugger|benny|drunk/.test(n)) return 'swinger';
-  if (/viper|kane|knife/.test(n)) return 'slasher';
-  if (/swat|guard|security|moose|lou|bouncer/.test(n)) return 'bruiser';
-  if (/junior|champ|rex|kid/.test(n)) return 'boxer';
-  if (/nicky|sly|rat/.test(n)) return 'dirty';
-  return ['swinger', 'dirty', 'slasher', 'bruiser', 'boxer'][Math.min(4, Math.floor(en.diff * 8))];
-}
 // How each style holds his guard while he's set: hi = share of the time it sits high (the rest low),
 // shift = seconds between moves of the guard. Nicky's belly turns body shots away unless he's open.
 const PO_GUARD = {
