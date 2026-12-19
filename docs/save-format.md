@@ -1,11 +1,14 @@
 # Save format
 
-A save is the whole game state `S` written as one JSON string: `JSON.stringify(S)`. Where it
+A save is the whole game state `S` written as one JSON string by `stateText()` in
+`js/state/state.js` (`JSON.stringify(S)` plus the current story step's id). Where it
 is stored (Firestore or localStorage) is in [firebase-setup.md](firebase-setup.md); this page
 is about what is inside it.
 
-- A fresh save is about 7 KB. A busy late-game save is about 27 KB. Firestore rules cap a save
-  at 900 KB.
+- Sizes, measured December 2026: a fresh save is about 8.5 KB. A played save around day 60 (from the
+  headless bot, `node tools/sim/run.js --save`) is about 39 KB, most of it `celLog` (11 KB), `regs`
+  (8 KB), `texts` (5 KB) and `stocks` (3 KB). The dev tools' `postgame` scenario is about 12.5 KB (it
+  sets the state directly, so its logs are short). Firestore rules cap a save at 900 KB.
 - `newState()` in `js/state/state.js` builds a new game and is the list of defaults.
 - `fromSave(saved)` loads a save: it runs `migrate(saved)`, starts from `newState()` and copies the
   save over it with `mergeDefaults()`, then runs `migrateLoaded(s, saved)`. Plain objects are merged at every depth, so a field added to `newState()`
