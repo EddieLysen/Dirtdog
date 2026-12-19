@@ -7,7 +7,7 @@ from fonts import setup, GAME
 from playwright.async_api import async_playwright
 
 FAKE = """
-(()=>{let user=null,admin=true;const cfg={dev:%s,live:{overrides:{},rev:0}},log={dev:[],live:[]};
+(()=>{let user=null,admin=!window.__notAdmin;const cfg={dev:%s,live:{overrides:{},rev:0}},log={dev:[],live:[]};
 window.__cfg=cfg;window.__log=log;
 window.Cloud={enabled:true,env:'dev',config:null,get user(){return user;},locked:false,slot:'main',
  init:async()=>{window.Cloud.config=JSON.parse(JSON.stringify(cfg.dev));return null;},
@@ -62,21 +62,24 @@ async def main():
         need(await ev("BAL.layLow.cash===25 && BAL.missedDinner===2 && STRAINS.kush.name==='Alley Kush'"), 'refused key changed a value')
         need(await ev("tuneDefault('BAL.casinoFee')===0.12"), 'defaults snapshot was overridden')
 
-        # The Balance tab: shows the doc, saves a new rev with a log entry, rolls back.
+        # The title screen's Admin page: shows the doc, saves a new rev with a log entry, rolls back.
+        need(await ev("$('btnAdmin').style.display==='none'"), 'Admin button shown before sign-in')
         await pg.click('#btnSignIn'); await pg.mouse.move(5, 5); await pg.wait_for_timeout(500)
-        await ev("devTools()"); await pg.wait_for_timeout(800)
-        await ev("__dev.panel.tab('Balance')"); await pg.wait_for_timeout(300)
-        need(await ev("document.querySelector('[data-p=\"BAL.casinoFee\"]').value") == '0.2', 'tab did not show override')
-        need('Not in this build' in await ev("document.querySelector('#dBalRows').textContent"), 'stale keys not flagged')
-        need(await ev("document.querySelector('[data-p=\"BAL.missedDinner\"]').style.borderColor") != '', 'bad stored value not marked')
+        need(await ev("$('btnAdmin').style.display===''"), 'admin has no Admin button')
+        await pg.click('#btnAdmin'); await pg.wait_for_timeout(300)
+        A = '#adminPage '
+        need(await ev("document.querySelector('[data-p=\"BAL.casinoFee\"]').value") == '0.2', 'page did not show override')
+        need('Not in this build' in await ev("document.querySelector('#adminPage .adm-head').textContent"), 'stale keys not flagged')
+        need(await ev("document.querySelector('[data-p=\"BAL.missedDinner\"]').classList.contains('bad')"), 'bad stored value not marked')
         # A known key with a bad stored value must be fixed (here: cleared) before saving.
         await pg.fill('[data-p="BAL.layLow.cash"]', '')
         await pg.fill('[data-p="BAL.missedDinner"]', '')
         await pg.fill('[data-p="BAL.casinoFee"]', '0.15')
         await pg.fill('[data-p="STRAINS.kush.base"]', '')
         await pg.fill('[data-p="BAL.deliveryMult"]', '1.3')
-        await pg.fill('#dBalNote', 'test change')
-        await pg.click('[data-x="balSave"]'); await pg.wait_for_timeout(300)
+        await pg.fill(A + '.adm-note', 'test change')
+        x0 = await ev("window.__g.S ? window.__g.S.px : null")
+        await pg.click(A + '[data-a="save"]'); await pg.wait_for_timeout(300)
         doc = await ev("__cfg.dev")
         need(doc['rev'] == 4, f'rev not bumped: {doc}')
         ov = doc['overrides']
@@ -88,23 +91,40 @@ async def main():
         need(await ev("BAL.casinoFee===0.2"), 'save changed the running game (should wait for reload)')
         # A bad value is refused before anything is written.
         await pg.fill('[data-p="BAL.casinoFee"]', 'abc')
-        await pg.click('[data-x="balSave"]'); await pg.wait_for_timeout(200)
+        await pg.click(A + '[data-a="save"]'); await pg.wait_for_timeout(200)
         need(await ev("__cfg.dev.rev") == 4, 'bad value was saved')
-        need('needs a number' in await ev("document.querySelector('#devPanel footer').textContent"), 'bad value not explained')
+        need('needs a number' in await ev("document.querySelector('#adminPage .adm-say').textContent"), 'bad value not explained')
         # Roll back: load the log entry into the boxes, then save.
         await ev("__log.dev.push({overrides:{'BAL.casinoFee':0.1},rev:1,by:'x',changed:['BAL.casinoFee']})")
-        await ev("__dev.panel.tab('Balance')"); await pg.wait_for_timeout(300)
-        await pg.click('[data-x="balRev:1"]'); await pg.wait_for_timeout(100)
-        await pg.click('[data-x="balSave"]'); await pg.wait_for_timeout(300)
+        await pg.select_option(A + '.adm-env', 'dev'); await ev("document.querySelector('#adminPage .adm-env').dispatchEvent(new Event('change'))"); await pg.wait_for_timeout(300)
+        await pg.click(A + '[data-a="rev:1"]'); await pg.wait_for_timeout(100)
+        await pg.click(A + '[data-a="save"]'); await pg.wait_for_timeout(300)
         doc = await ev("__cfg.dev")
         need(doc['rev'] == 5 and doc['overrides'].get('BAL.casinoFee') == 0.1 and 'BAL.deliveryMult' not in doc['overrides'], f'rollback: {doc}')
         need('Roll back to rev 1' in (doc.get('note') or ''), 'rollback note missing')
-        # Live: opening config/live and filling it from dev.
-        await pg.select_option('#dBalEnv', 'live'); await pg.click('[data-x="balEnv"]'); await pg.wait_for_timeout(300)
-        await pg.click('[data-x="balCopy"]'); await pg.wait_for_timeout(200)
-        await pg.click('[data-x="balSave"]'); await pg.wait_for_timeout(300)
+        # Live: switch to config/live, fill it from dev, save.
+        await pg.select_option(A + '.adm-env', 'live'); await pg.wait_for_timeout(300)
+        await pg.click(A + '[data-a="copy"]'); await pg.wait_for_timeout(200)
+        await pg.screenshot(path='admin_page.png')
+        await pg.click(A + '[data-a="save"]'); await pg.wait_for_timeout(300)
         need(await ev("__cfg.live.rev===1 && __cfg.live.overrides['BAL.casinoFee']===0.1"), 'fill from dev + save to live failed')
-        await pg.screenshot(path='dev_balance.png')
+        await pg.click('#adminPage [data-close]')
+        need(await ev("!document.getElementById('adminPage')"), 'Close did not close the page')
+        # The Dev panel's Balance tab shows the same editor.
+        await ev("devTools()"); await pg.wait_for_timeout(800)
+        await ev("__dev.panel.tab('Balance')"); await pg.wait_for_timeout(300)
+        need(await ev("document.querySelector('#devPanel [data-p=\"BAL.casinoFee\"]').value") == '0.1', 'panel Balance tab broken')
+        await pg.close()
+
+        # A player who isn't an admin never sees the Admin button.
+        pg = await b.new_page()
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        await pg.add_init_script("window.__notAdmin=true")
+        await pg.add_init_script(FAKE % json.dumps(START))
+        await setup(pg)
+        await pg.goto(GAME); await pg.wait_for_timeout(400)
+        await pg.click('#btnSignIn'); await pg.wait_for_timeout(500)
+        need(await pg.evaluate("$('btnAdmin').style.display==='none'"), 'non-admin sees the Admin button')
         await pg.close()
 
         print('problems', bad)
