@@ -119,6 +119,7 @@ function newState() {
     beats: {},
     prom: { cur: null, last: 0, kept: 0, broken: 0, mem: {} },
     biz: { wash: false, scanner: false, stall: false, stock: {}, fam: '', exp: null, expLast: 0 },
+    off: { wires: [], cash: 0, clean: 0, sh: {}, basis: {}, held: {}, wk: -1, out: 0, intro: false },
     caseFile: 0,
     cst: { active: null, st: {} },
     bulkLast: 0,

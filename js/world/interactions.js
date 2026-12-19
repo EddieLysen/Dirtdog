@@ -942,6 +942,7 @@ function endDay(where) {
   slowDayNote();
   festNight(hadOpener, wasAtOpener);
   bizDay();
+  offNight();
   familyDay();
   homeDay();
   pestNight();

@@ -27,7 +27,7 @@ const GUIDE = [
   ],
   [
     'Dirty and clean money',
-    `<p>Everything you make on the street is <b>dirty</b>. Shops take either, but properties, stocks and some gear need <b>clean</b> money.</p><p><b>Wash it</b> at the Tidewater Casino: buy chips with dirty cash, play a bit, and cash out at the cage as clean (there's a daily limit). Or buy Jeret\'s Laundry and wash cash overnight for a small fee.</p>`,
+    `<p>Everything you make on the street is <b>dirty</b>. Shops take either, but properties, stocks and some gear need <b>clean</b> money.</p><p><b>Wash it</b> at the Tidewater Casino: buy chips with dirty cash, play a bit, and cash out at the cage as clean (there's a daily limit). Or buy Jeret\'s Laundry and wash cash overnight for a small fee. From Chapter 11, an <b>offshore account</b> washes big money through stocks: wire dirty cash out, buy shares, sell, and send it home clean, up to a weekly cap.</p>`,
   ],
   [
     'Energy and time',

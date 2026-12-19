@@ -94,6 +94,18 @@ const APPS = {
       stkView = !ok;
     },
   },
+  Offshore: {
+    bg: 'linear-gradient(#2ac8b0,#0a5a6a)',
+    svg: () =>
+      SV(
+        '<circle cx="12" cy="12" r="8.5" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M3.5 12h17M12 3.5c-3 3.2-3 13.8 0 17M12 3.5c3 3.2 3 13.8 0 17" fill="none" stroke="#fff" stroke-width="1.4"/><text x="12" y="15.4" text-anchor="middle" font-size="9" font-weight="900" font-family="Nunito,sans-serif" fill="#f5c66a">$</text>',
+      ),
+    f: () => {
+      phoneExit();
+      offMenu();
+    },
+    show: () => offOpen(),
+  },
   Memories: {
     bg: 'linear-gradient(135deg,#ffcf5a,#ff5a8a 55%,#7a5aff)',
     svg: () =>
@@ -149,6 +161,7 @@ const PH_GRID = [
     'Garage',
     'Lawyer',
     'DropBox',
+    'Offshore',
     'Paws',
     'Memories',
     'Errands',
@@ -194,7 +207,9 @@ function phoneMenu() {
         : `<div class="ph-wid"><b>${fmt(Math.floor(S.dirty))} dirty · ${fmt(Math.floor(S.clean))} clean</b><span>${S.bank && S.bank.bal >= 1 ? 'Savings ' + fmt(Math.floor(S.bank.bal)) + ' · ' : ''}Heat ${Math.round(S.heat)}%</span></div>`;
   $('phScreen').innerHTML = `<div class="ph-home" style="background:${PH_WALL[seasonI()]}">${phoneStatus()}
     <div class="ph-clock">${clockStr().replace(/(am|pm)/, '<small>$1</small>')}</div><div class="ph-date">${DAYS[(S.day - 1) % 7]} · ${seasonName()} ${seasonDay()}</div>${widget}
-    <div class="ph-grid">${PH_GRID.map((n) => phoneIcon(n)).join('')}</div>
+    <div class="ph-grid">${PH_GRID.filter((n) => !APPS[n].show || APPS[n].show())
+      .map((n) => phoneIcon(n))
+      .join('')}</div>
     <div class="ph-dock">${PH_DOCK.map((n) => phoneIcon(n, true)).join('')}</div></div>`;
   $('phScreen')
     .querySelectorAll('[data-app]')
