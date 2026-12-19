@@ -220,7 +220,7 @@ const FL_EVENTS = [
   {
     id: 'cops',
     kind: 'home',
-    cond: () => S.heat >= 40,
+    cond: () => S.heat >= BAL.heatAt.family,
     title: 'Cops on the street',
     text: () =>
       '<p>Jenn meets you at the door. "Two detectives came by. Mrs. Alvarez said they had your picture."</p>',
@@ -717,7 +717,7 @@ const FL_CONFRONT = {
   title: 'Jenn is waiting up',
   text: () => {
     const why = [];
-    if (S.heat >= 40) why.push('cops asking around the neighborhood');
+    if (S.heat >= BAL.heatAt.family) why.push('cops asking around the neighborhood');
     if (S.fl.nightsOut >= 2) why.push("all the nights you didn't come home");
     if (flHomeStash()) why.push('the smell in the closet');
     if (S.fl.busted) why.push('the call from the county jail');
@@ -868,7 +868,7 @@ function flNight(where) {
       F.nightsOut = 0;
       if (!H_dinner()) flSus(BAL.missedDinner);
     }
-    if (S.heat > 40) flSus(Math.round((S.heat - 40) / 10));
+    if (S.heat > BAL.heatAt.family) flSus(Math.round((S.heat - BAL.heatAt.family) / 10));
     const st = flHomeStash();
     if (st) flSus(F.flags.pledge ? 25 : 6);
     if (st && F.flags.pledge) {

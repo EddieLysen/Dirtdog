@@ -132,7 +132,7 @@ function emptyPots() {
 function loopAdvice() {
   const cash = S.dirty + S.clean,
     rk = rankIdx();
-  if (S.heat >= 60)
+  if (S.heat >= BAL.heatAt.homeHot)
     return {
       t: 'Heat is holding you back',
       d: 'Every sale now is a risk. Lie low until it drops, sell in a different district, or put a lookout on your crew.',
