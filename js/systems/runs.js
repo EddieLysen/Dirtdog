@@ -456,7 +456,7 @@ function runDraw(ents, ox, oy) {
         drawEnt(gd.look, gd.x - ox, gd.y - oy, dir, Math.cos(gd.ang) < 0 ? -1 : 1, gd.wait <= 0, RUN.t * 40);
         if (gd.sus > 0.05) {
           const x = gd.x - ox,
-            y = gd.y - oy - 30;
+            y = gd.y - oy - 36;
           vx.fillStyle = '#1a1020';
           vx.fillRect(x - 6, y - 9, 12, 12);
           vx.fillStyle = gd.sus > 0.6 ? '#ff5a4a' : '#ffcf6a';

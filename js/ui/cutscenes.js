@@ -549,7 +549,7 @@ function csFrame(now) {
           g.ellipse(Math.round(x - ox), Math.round(y - oy + 5), 6, 2, 0, 0, 7);
           g.fill();
           g.save();
-          g.translate(Math.round(x - ox), Math.round(y - oy - 21 + bob));
+          g.translate(Math.round(x - ox), Math.round(y - oy - CHAR_TOP + bob));
           if (a.dir === 'side' && (a.face || 1) < 0) g.scale(-1, 1);
           g.drawImage(spr, -9, 0);
           g.restore();

@@ -464,7 +464,7 @@ function bjDrawScene(x, now) {
   };
   const sp = charSprite(D, 'down', 0);
   const dsc = 7;
-  x.drawImage(sp, TW / 2 - 8 * dsc, 40, 16 * dsc, 26 * dsc);
+  x.drawImage(sp, TW / 2 - (sp.width * dsc) / 2, 40, sp.width * dsc, sp.height * dsc);
   // table
   tpx(x, 0, 232, TW, TH - 232, '#3a2010');
   tpx(x, 0, 240, TW, 14, '#7a4a24');

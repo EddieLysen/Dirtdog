@@ -55,7 +55,7 @@ function drawCopSuspicion(ox, oy) {
   for (const n of npcs) {
     if (n.type !== 'cop' || n.chase || !(n.sus > 0.05)) continue;
     const x = Math.round(n.x - ox),
-      y = Math.round(n.y - oy - 42);
+      y = Math.round(n.y - oy - 48);
     vx.fillStyle = '#140c14';
     vx.fillRect(x - 6, y - 2, 12, 14);
     vx.fillStyle = '#3a2a2a';

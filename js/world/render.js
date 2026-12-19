@@ -10,7 +10,7 @@ function drawEnt(L, x, y, dir, face, moving, wd = 0, sc = 1) {
   vx.ellipse(Math.round(x), Math.round(y + 5), 6, 2, 0, 0, 7);
   vx.fill();
   vx.save();
-  vx.translate(Math.round(x), Math.round(y - 21 * sc + bob));
+  vx.translate(Math.round(x), Math.round(y - CHAR_TOP * sc + bob));
   if (sc !== 1) vx.scale(sc, sc);
   if (dir === 'side' && face < 0) vx.scale(-1, 1);
   vx.drawImage(spr, -9, 0);
@@ -29,7 +29,7 @@ function drawHeldItem(x, y) {
   const im = heldImg[s.id];
   if (!im.complete) return;
   const hx = Math.round(x + (S.dir === 'side' ? S.face * 5 : 5)) - 4,
-    hy = Math.round(y - 9);
+    hy = Math.round(y - 12);
   vx.drawImage(im, hx, hy, 8, 8);
 }
 const heldImg = {};
@@ -640,7 +640,7 @@ function renderTown(dark) {
   drawCopSuspicion(ox, oy);
   for (const n of npcs) {
     const x = n.x - ox,
-      y = n.y - oy - 34 + Math.round(Math.sin(anim * 3 + n.x) * 1);
+      y = n.y - oy - 40 + Math.round(Math.sin(anim * 3 + n.x) * 1);
     if (n.type === 'buyer' && !n.done)
       bubble(
         x,
