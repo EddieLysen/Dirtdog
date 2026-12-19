@@ -1,4 +1,4 @@
-"""Bust cap (BAL.bustCapDays, off by default): a bust takes its usual share of carried dirty cash, but no more
+"""Bust cap (BAL.bustCapDays, 1 day by default): a bust takes its usual share of carried dirty cash, but no more
 than a few days of recent dirty income (S.earnLog, the last 7 days of street and crew sales), never below
 BAL.bustCapMin. Also checks that the day rollover fills S.earnLog, that the bust screen reports the whole
 amount taken (hard-product extra included), and that the arrest knobs are on the Admin page."""
@@ -21,8 +21,9 @@ async def main():
         await pg.click('#btnNew'); await pg.wait_for_timeout(500)
         ev = pg.evaluate
         await ev("closeModal();if(S.tut)S.tut.on=false")
-        # off by default: 60%, 30% with the vest, +30% of the rest with hard product
-        need(await ev("BAL.bustCapDays") == 0, 'cap should be off by default')
+        # off: 60%, 30% with the vest, +30% of the rest with hard product
+        need(await ev("BAL.bustCapDays") == 1, 'default cap should be 1 day')
+        await ev("BAL.bustCapDays=0")
         need(await ev("bustTakeOf(10000,false,false)") == 6000, 'plain take changed')
         need(await ev("bustTakeOf(10000,true,false)") == 3000, 'vest take changed')
         need(await ev("bustTakeOf(10000,false,true)") == 7200, 'hard-product take changed')

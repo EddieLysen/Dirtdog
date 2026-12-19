@@ -19,7 +19,7 @@ const GUIDE = [
   ],
   [
     'Heat and cops',
-    `<p><b>Heat</b> (top left) rises when you sell, steal or fight. Cops in blue walk the streets. The higher your heat, the more likely they notice you.</p><p>Sometimes a cop stops you and asks questions. Pick the calm answer. Other times they chase you, so run. Better shoes help.</p><p><b>Busted:</b> you lose product, some dirty cash, stolen goods and illegal weapons, and spend the night in holding.</p><p>Heat cools over time and when you sleep. Lie low after a big day.</p>`,
+    `<p><b>Heat</b> (top left) rises when you sell, steal or fight. Cops in blue walk the streets. The higher your heat, the more likely they notice you.</p><p>Sometimes a cop stops you and asks questions. Pick the calm answer. Other times they chase you, so run. Better shoes help.</p><p><b>Busted:</b> you lose product, some of the dirty cash you carry (never much more than a day of your recent sales), stolen goods and illegal weapons, and spend the night in holding.</p><p>Heat cools over time and when you sleep. Lie low after a big day.</p>`,
   ],
   [
     'Fights',

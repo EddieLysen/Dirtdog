@@ -33,8 +33,9 @@ const BAL = {
   bustTake: [0.6, 0.3],
   bustHardExtra: 0.3,
   // Cap on what one bust takes, in days of your recent dirty income (street and crew sales, averaged over
-  // the last 7 days), never below bustCapMin. 0 = no cap.
-  bustCapDays: 0,
+  // the last 7 days), never below bustCapMin. 0 = no cap. 1 picked from a sweep (Dec 2026): aggressive play
+  // lost about half as much to busts, careful play about the same.
+  bustCapDays: 1,
   bustCapMin: 500,
   // Court: fine and lawyer fee per point of severity (1 to 7), and how many priors count toward it.
   finePerSev: 300,
