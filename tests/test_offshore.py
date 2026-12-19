@@ -41,8 +41,10 @@ async def main():
         await ev(f"{S}.min=20*60"); assert await ev("offTrade('PPX',1)") is False
         # weekly cap: 50k + 10k per Player level
         cap=await ev("offCap()"); assert cap==50000+10000*await ev("lvl('player')")
-        await ev(f"{S}.off.clean=200000")
-        assert await ev("offHome(1e9)") and await ev(f"{S}.clean")==cap and await ev("offLeft()")==0
+        await ev(f"{S}.off.clean=200000"); c0=await ev(f"{S}.clean")
+        # compare against the cash before the wire: the clock can pay a little in between on a slow machine
+        ok=await ev("offHome(1e9)"); got=await ev(f"{S}.clean")-c0; left=await ev("offLeft()")
+        assert ok and got==cap and left==0, (ok, got, cap, left, c0)
         assert await ev("offHome(1000)") is False
         await ev(f"{S}.day=8"); assert await ev("offLeft()")==cap   # new week
         # the menus render, in the hub and on their own
