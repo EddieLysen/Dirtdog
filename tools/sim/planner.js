@@ -168,6 +168,34 @@
     }
   };
 
+  // ---------- talk windows ----------
+  // A talk step with a `when` (Nathan's championship: Saturday 9am-2pm) only works inside its window. The
+  // bot's routine runs the story hooks at set times, so it can spend the whole window selling. While the
+  // window is open, do the talk before anything else.
+  const windowOpen = () => {
+    const s = curStep();
+    return !!(s && s.talk && typeof s.when === 'function' && s.when());
+  };
+  const talkFirst = () => {
+    if (!windowOpen() || A.windowTried === S.min) return false;
+    A.windowTried = S.min;
+    const before = curStep();
+    try {
+      A.hooks();
+    } catch (e) {
+      L('window talk error ' + e.message);
+    }
+    if (curStep() !== before) L('talked in the window: ' + before.t);
+    return true;
+  };
+  for (const k of ['sell', 'board', 'tend']) {
+    const f = A[k];
+    A[k] = function () {
+      if (talkFirst() && windowOpen()) return k === 'sell' ? 0 : undefined; // still waiting on the talk
+      return f.apply(this, arguments);
+    };
+  }
+
   // ---------- daily hook ----------
   const morning0 = A.morning;
   A.morning = () => {
