@@ -118,7 +118,9 @@
       return 'teleport';
     }
     stats.walks++;
-    p.push([x, y]);
+    // the last step goes to the spot itself only if a player can stand there; a spot in the water or a wall
+    // (the end of the pier) is reached by snapping the last few pixels, not by walking into the edge
+    if (boxFree(x, y)) p.push([x, y]);
     let i = 0,
       lastMove = performance.now(),
       lx = S.px,
@@ -162,7 +164,7 @@
         }
         const np = path(S.px, S.py, x, y);
         if (!np) break;
-        p = np.concat([[x, y]]);
+        p = boxFree(x, y) ? np.concat([[x, y]]) : np;
         i = 0;
       }
     }
