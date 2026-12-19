@@ -104,6 +104,23 @@ const TUNE_INFO = {
         ? `10 bags sold by runners give <b>${Math.min(Math.round(10 * v), cur('BAL.repCaps.crew'))} rep</b> (capped at ${cur('BAL.repCaps.crew')} a day).`
         : 'Runners earn <b>no rep</b>.',
   },
+  'BAL.repLate.ch': {
+    sec: 'rank',
+    label: 'Late-game side rep: from chapter',
+    f: 'ch',
+    what: 'From this chapter on, fishing, board jobs, home, business and cooking give more rep (the multiplier below), so a day off the corner still moves the rank. Runners are not included.',
+    how: 'Chapter number, 1 for the first chapter. Chapter 6 is Kingpin.',
+    fx: (v) => `From chapter <b>${v}</b> on.`,
+  },
+  'BAL.repLate.mult': {
+    sec: 'rank',
+    label: 'Late-game side rep: multiplier',
+    f: 'x',
+    what: 'From the chapter above, each side-path reward and its daily cap are multiplied by this and rounded (so a 1-rep reward becomes 2 at 1.5). 1 changes nothing.',
+    how: 'A multiplier. 2 doubles both the rep per action and the daily cap.',
+    fx: (v, cur) =>
+      `Fishing cap ${cur('BAL.repCaps.fish')} becomes <b>${Math.round(cur('BAL.repCaps.fish') * v)}</b> a day; a 1-rep job gives <b>${Math.round(v)}</b>.`,
+  },
   'BAL.bustTake': {
     sec: 'law',
     label: 'Bust: share of dirty cash taken',

@@ -29,6 +29,11 @@ const BAL = {
   // sweep): runners make about 17% of Kingpin-chapter rep and hand-selling about 78%.
   repCaps: { home: 4, jobs: 4, fish: 6, biz: 4, cook: 3, crew: 6 },
   runnerRep: 0.5,
+  // From chapter repLate.ch on (1 = the first chapter), the side paths (every repCaps source but crew) give
+  // repLate.mult times the rep, up to repLate.mult times their cap, so a day spent fishing, on board jobs or
+  // at home still moves the rank in the long late chapters. 1.5 (PR 2.2 sweep, 15 paired games): side rep a
+  // day in Kingpin 0.9 -> 1.5, hand-selling still about 75% of that chapter's rep, chapter lengths unchanged.
+  repLate: { ch: 6, mult: 1.5 },
   // A bust: share of dirty cash taken [normal, with the vest], and the extra share when holding hard product.
   bustTake: [0.6, 0.3],
   bustHardExtra: 0.3,
