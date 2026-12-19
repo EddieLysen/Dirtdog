@@ -14,7 +14,7 @@ async def main():
         buy=lambda t: pg.locator('#body .item', has_text=t).locator('button').click()
         # early on everything is locked and nothing happens overnight
         await ev("bizMenu()"); await pg.wait_for_timeout(150)
-        assert (await pg.inner_text('#body')).count('Opens in Chapter')==6 and await pg.locator('#body button').count()==0
+        assert (await pg.inner_text('#body')).count('Opens in Chapter')==7 and await pg.locator('#body button').count()==0
         d0=await ev(f"{S}.dirty"); await ev("bizDay()"); assert await ev(f"{S}.dirty")==d0
         # every late chapter advertises its unlock on the payout screen
         assert await ev("[7,8,9,10,11,12].every(i=>STORY[i].perk)")

@@ -14,7 +14,7 @@ const BIZ_CH = {
   7: 'New: buy a car wash that cleans cash every night',
   8: 'New: a police scanner so cops notice you slower',
   9: 'New: a Boardwalk stall that sells for you overnight',
-  10: 'New: export contracts with Rook, paid in clean money',
+  10: 'New: export contracts with Rook, and an offshore account to wash big money through stocks',
   11: 'New: open a family business and let Nathan name it',
   12: "New: the city's cut, a daily take from every district",
 };
@@ -224,6 +224,14 @@ function bizMenu() {
           sound: 'rare',
         });
       },
+    ) +
+    row(
+      10,
+      'Offshore account',
+      `Rook's banker across the water. Wire dirty cash out, buy stock with it, sell, and it comes home clean: up to ${fmt(offCap())} a week. Slow, and the market can bite.`,
+      'Open',
+      false,
+      offMenu,
     ) +
     row(
       11,
