@@ -204,13 +204,10 @@
     fishedAt = slot;
     const pool = Object.keys(SPOTS).sort((a, b) => catchable(b) - catchable(a))[0];
     if (!catchable(pool)) return 'no new species to catch here at this hour';
-    if (!A.total('rod') && S.dirty + S.clean >= 60) {
-      // a rod from Logan's (the bot's usual shortcut for the shop trip)
-      pay(25);
-      addItem('rod', 1);
-    }
+    // a rod and bait the bot's usual way (A.buy: pays the shop price without the walk to Logan's)
+    if (!A.total('rod') && S.dirty + S.clean >= 60) A.buy('rod', 25);
     if (A.fetch('rod') < 1) return 'no rod';
-    if (countItem('bait') < 4 && S.dirty + S.clean >= 40) A.buy('bait', ITEMS.bait.p * 4) && addItem('bait', 3);
+    for (let i = 0; i < 4 && countItem('bait') < 4 && S.dirty + S.clean >= 40; i++) A.buy('bait', ITEMS.bait.p);
     const [x, y] = SPOTS[pool];
     leave();
     A.tp(x * T + 8, y * T + 8);
@@ -394,8 +391,10 @@
       cur = curStep();
     let r = null;
     try {
-      if (cur && cur.need === 'manual' && MAIN_DO[st]) r = MAIN_DO[st]();
-      if (r) L(st + ': ' + r);
+      r = service();
+      if (r) L(r);
+      else if (cur && cur.need === 'manual' && MAIN_DO[st]) r = MAIN_DO[st]();
+      if (r && !/^community/.test(r)) L(st + ': ' + r);
       if (!r && !A.wantFight)
         for (const [k, t] of sideManual()) {
           r = SIDE_DO[t](S.side[k]);
@@ -412,19 +411,48 @@
     return hooks0();
   };
 
-  // Lay low: a guilty plea means 7 days with heat held at 20, which no cool day can beat. When losing a trial
-  // only means county time (severity 4+, no heat floor), go to trial instead.
+  // Lay low: a guilty plea means 7 days with heat held at 20, which no cool day can beat. Go to trial when losing
+  // only means county time (severity 4+, no heat floor), and otherwise ask for community service (the floor is
+  // 15 for 5 days, and the bags get done below).
   const court0 = A.court;
   A.court = () => {
-    const c = A.cfg;
-    const trial = A.step() === 'Lay low' && S.case && !S.case.heard && S.case.sev >= 4 && c.heatStop < 70;
+    const c = A.cfg,
+      btn0 = A.btn,
+      C = S.case;
+    const ll = A.step() === 'Lay low' && C && !C.heard && S.day >= C.day;
+    const trial = ll && C.sev >= 4 && c.heatStop < 70;
     if (trial) A.cfg = Object.assign({}, c, { heatStop: 70 }); // the bot's own court code goes to trial at 70+
+    else if (ll) A.btn = (re) => (/Plead guilty/.test(re.source) && btn0(/ask for community service/)) || btn0(re);
     try {
       court0();
     } finally {
       A.cfg = c;
+      A.btn = btn0;
     }
-    if (trial && A.did && A.did.court) L('Lay low: went to trial instead of probation (' + A.did.court + ')');
+    if (ll && A.did && A.did.court) L('Lay low: ' + (trial ? 'went to trial' : 'asked for community service') + ' (' + A.did.court + ')');
+  };
+  // community service: bag the trash in the Fifth Street park before it is due (skipping it means a warrant and
+  // a week of heat at 40 or more)
+  const service = () => {
+    const c = S.cserv,
+      h = hr();
+    if (!c || h < 8 || h >= 19 || S.energy < 12) return null;
+    let n = 0;
+    c.spots.forEach((p, i) => {
+      if (!p || !S.cserv || S.energy < 6) return;
+      leave();
+      A.tp(p[0] * T + 8, p[1] * T + 12);
+      close();
+      let act = null;
+      serviceInteract((x, y, label, fn) => {
+        if (Math.hypot(x - (p[0] * T + 8), y - (p[1] * T + 10)) < 2) act = fn;
+      });
+      if (act) {
+        act();
+        n++;
+      }
+    });
+    return n ? 'community service: bagged ' + n + (S.cserv ? ', ' + S.cserv.done + '/' + S.cserv.need : ', done') : null;
   };
 
   // family outings: walk home to the front door before asking Jenn for today's plan
