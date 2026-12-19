@@ -6,7 +6,7 @@ The game is `index.html` (markup only) plus the styles in `css/` and the scripts
 
 - `css/`: one file per part of the screen (base, hud, modal, phone, tables, cutscene, title...).
 - `js/`: plain scripts, not ES modules, loaded in the order listed in `index.html`. They share one global scope, so a name defined in one file can be used in any other. There is no build step, and the game still runs straight from disk.
-  - `core/` cloud saves (`cloud.js`, loads first), canvas setup, helpers, time, actions (every player command, shared by keyboard and touch), input, audio (`audio.js` mixer and effects, `audio-scape.js` ambience, footsteps and recorded music; files in `audio/`) · `data/` map, items, wardrobe and other tables (`balance.js` holds the tunable numbers from the balance pass: yields, delivery pay, casino fee, heat band names; `tuning.js` lets admins override them and `STRAINS` from Firestore, see `docs/firebase-setup.md`) · `state/` save state, migrations, inventory, skills, perks
+  - `core/` cloud saves (`cloud.js`, loads first), canvas setup, helpers, time, actions (every player command, shared by keyboard and touch), input, audio (`audio.js` mixer and effects, `audio-scape.js` ambience, footsteps and recorded music; files in `audio/`) · `data/` map, items, wardrobe and other tables (`balance.js` holds the tunable numbers from the balance pass: yields, delivery pay, casino fee, heat band names; `tuning.js` lets admins override them and `STRAINS` from Firestore, see `docs/firebase-setup.md`) · `state/` save state (`state.js`), old-save fixes (`migrate.js`), inventory, skills, perks
   - `art/` all art, drawn in code (there are no image files); `fighter.js` draws the neon comic-noir boxers for fights · `world/` entities, interactions, buildings, update, render
   - `systems/` quests, fishing, crime, stocks, side stories and other gameplay · `life/` phone-era systems: seasons, cooking, crew, cars, court, the rival boss, pets
   - `casino/` the casino, its full-screen tables and classic slots · `ui/` menus, journal, tutorial, guide, phone UI, cutscenes, character creator, the admins-only Admin page (`admin.js`, balance settings), touch controls (`touch.js`, styles in `css/touch.css`; add `?touch=1` to the address to try them on a desktop)
@@ -51,7 +51,7 @@ Staging runs on the same origin as the live game, so the workflow renames the de
 
 ## Standing rules
 
-- Never break existing saves: `fromSave()` merges old saves into `newState()` at every depth, so add new state fields to `newState()` and migrate anything that changes shape. Keep `docs/save-format.md` up to date when you add or change a top-level save field.
+- Never break existing saves: `fromSave()` merges old saves into `newState()` at every depth, so add new state fields to `newState()` (every saved field has its default there; never create one on first use with `S.x = S.x || ...`) and migrate anything that changes shape. Old-save fixes all live in `js/state/migrate.js`: add yours at the end of `migrate()` (raw save) or `migrateLoaded()` (after defaults), guarded by its own condition. Values that only matter while the page is open (animation, per-frame flags) stay off `S`. Keep `docs/save-format.md` up to date when you add or change a top-level save field.
 - Don't rename places or people Eddie has named (Boone's, Michael's, Logan's, Jeret's Laundry, Adel's Exchange, Megan's, Sterling).
 - Keep minigames as hard as they are unless asked; smooth them, don't make them easier.
 - Keep the economy grindy and cross-skill gated.

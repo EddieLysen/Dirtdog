@@ -7,8 +7,8 @@ is about what is inside it.
 - A fresh save is about 7 KB. A busy late-game save is about 27 KB. Firestore rules cap a save
   at 900 KB.
 - `newState()` in `js/state/state.js` builds a new game and is the list of defaults.
-- `fromSave(saved)` loads a save: it starts from `newState()` and copies the save over it with
-  `mergeDefaults()`. Plain objects are merged at every depth, so a field added to `newState()`
+- `fromSave(saved)` loads a save: it runs `migrate(saved)`, starts from `newState()` and copies the
+  save over it with `mergeDefaults()`, then runs `migrateLoaded(s, saved)`. Plain objects are merged at every depth, so a field added to `newState()`
   anywhere gets its default in older saves. Arrays, `null` and other values come from the save
   as they are.
 - `tests/test_save_round_trip.py` checks that a save from the current build loads back unchanged and that
@@ -21,12 +21,25 @@ is about what is inside it.
 - **Runtime-only values** (animation, per-frame flags) don't go on `S` at all: keep them in a
   module variable or `MV`.
 - **Changed shape** (a field changes type, an array changes length, a key is renamed): add a fix
-  to `fromSave()` that converts the old shape. Old saves must keep loading.
-- **Removed field:** old saves keep carrying it, which does no harm. Delete it in `fromSave()`
+  to `js/state/migrate.js` that converts the old shape. Old saves must keep loading.
+- **Removed field:** old saves keep carrying it, which does no harm. Delete it in `migrate()`
   only if it gets in the way.
 - **Bounded lists:** anything that grows each day needs a cap (see `texts`, `news`, stock
   history below), or saves grow forever.
 - Update this page when you add or change a top-level field.
+
+## Old-save fixes
+
+All of them are in `js/state/migrate.js`, in the order they run:
+
+- `migrate(saved)` works on the raw save before the defaults are merged: the small one-off fixes,
+  then one call per system (`migrateLawMoney`, `migrateRewards`, `migrateHome`; each lives in its
+  system's file). New calls go at the end.
+- `migrateLoaded(s, saved)` works on the merged state: the very old inventory format, story
+  position, skills, side stories, cars and court cases.
+
+Each fix checks its own condition and does nothing to a save that is already fine. There is no
+version ladder; `v` is stamped at the end.
 
 ## Top-level fields
 
@@ -36,7 +49,7 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 
 | Field | Type | What it is |
 | --- | --- | --- |
-| `v` | number | Format number, 3. Not read by anything. |
+| `v` | number | Format number (`SAVE_V` in `js/state/migrate.js`, now 4), set on every load. For information only: no fix is skipped because of it. |
 | `day`, `min` | number | Game day (from 1) and minute of the day (7:00 = 420). `day` is also stored next to the save in Firestore. |
 | `dirty`, `clean`, `chips` | number | Dirty cash, clean cash, casino chips. |
 | `stashCash` | number | Cash hidden in the stash. |
@@ -72,7 +85,7 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | Field | Type | What it is |
 | --- | --- | --- |
 | `story` | object | Main story position: chapter `ch`, step `st`. |
-| `storyV`, `capsV` | number | Markers that old-save fixes in `fromSave()` have run. `storyV` 3 adds the "Down payment" step and 4 the "Cold case" step (`STEP_ADDS` in `js/data/game-data.js`); older saves keep their place. |
+| `storyV`, `capsV` | number | Markers that old-save fixes in `js/state/migrate.js` have run. `storyV` 3 adds the "Down payment" step and 4 the "Cold case" step (`STEP_ADDS` in `js/data/game-data.js`); older saves keep their place. |
 | `side` | object | Side stories by key, each with step `st` (-1 = not started) and its own fields. |
 | `flags` | object | One-off story and tutorial flags. |
 | `cs` | object | Cutscenes already seen. |

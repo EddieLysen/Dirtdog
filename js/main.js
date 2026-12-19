@@ -49,13 +49,6 @@ function begin() {
   guestChip();
   NOTES = []; // a new or loaded game starts with an empty Alerts list
   notesUnseen = 0;
-  if (S.car && (!S.garage || !S.garage.length)) S.garage = [S.car.id];
-  if (S.car && !carDef(S.car.id)) S.car = null;
-  if (S.case && !S.case.parts) {
-    S.case.raw = S.case.sev;
-    S.case.sev = Math.min(7, S.case.sev);
-    S.case.parts = [['Charges from your arrest', S.case.raw]];
-  }
   running = true;
   MV.passed = false;
   seedSeen();
