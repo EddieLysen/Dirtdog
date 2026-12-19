@@ -113,7 +113,7 @@ async function runOne({ seed, persona, start, days, out, stall, skill, noAgents 
     if (!rec) throw new Error('no day was played');
     const last = res.rows[res.rows.length - 1] || {};
     const how = last.ending ? 'ending' : dumped || last.stuck ? 'stall' : 'days';
-    return await rec.close(how, { pageErrors: res.errors.length });
+    return await rec.close(how, { pageErrors: res.errors.length, lastRow: { d: last.d, step1: last.step1, ending: last.ending, pause: last.pause }, rows: res.rows.length });
   } catch (e) {
     if (rec) {
       try {
