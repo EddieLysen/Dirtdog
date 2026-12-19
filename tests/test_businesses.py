@@ -30,12 +30,12 @@ async def main():
         # chapter 9: scanner slows suspicion
         await ev(f"{S}.story.ch={ch('scannerCh')};{S}.dirty=4000;bizMenu()"); await pg.wait_for_timeout(150); await buy('scanner'); await pg.wait_for_timeout(150)
         assert await ev("scannerOn()") and await ev(f"{S}.dirty")==0
-        # chapter 10: the stall sells what you stock, 8 a night
+        # chapter 10: the stall sells what you stock, stallPerDay a night
         await ev(f"{S}.story.ch={ch('stallCh')};{S}.dirty={Z['stallCost']};bizMenu()"); await pg.wait_for_timeout(150); await buy('stall'); await pg.wait_for_timeout(150)
         await ev(f"{g}.addItem('bag_kush',10);bizMenu()"); await pg.wait_for_timeout(150); await buy('stall'); await pg.wait_for_timeout(150)
         assert await ev(f"{S}.biz.stock.bag_kush")==10 and await ev("countItem('bag_kush')")==0
         await ev(f"{S}.biz.wash=false;{S}.dirty=0;bizDay()")
-        assert await ev(f"{S}.biz.stock.bag_kush")==2 and await ev(f"{S}.dirty")>8*30*0.85
+        assert await ev(f"{S}.biz.stock.bag_kush")==10-Z['stallPerDay'] and await ev(f"{S}.dirty")>Z['stallPerDay']*30*Z['stallCut']
         # chapter 11: an export contract arrives and pays clean at the airfield
         await ev(f"{S}.story.ch={max(ch('exportCh'),ch('stallCh'))};{S}.biz.expLast=-9;{S}.biz.stock={{}};bizDay()")
         E=await ev(f"{S}.biz.exp"); assert E and E['n']>=20 and E['pay']>0, E

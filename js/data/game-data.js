@@ -1282,9 +1282,9 @@ const STORY = [
       },
       {
         t: 'Boardwalk business',
-        need: { sell: ['any', 30], in: 'board' },
-        d: 'Sell 30 product on the Boardwalk.',
-        chk: () => sIn('soldIn', 'board') - (S.flags.a2board0 || 0) >= 30,
+        need: { sell: ['any', 20], in: 'board' },
+        d: 'Sell 20 product on the Boardwalk.',
+        chk: () => sIn('soldIn', 'board') - (S.flags.a2board0 || 0) >= 20,
         onStart: () => {
           S.flags.a2board0 = sIn('soldIn', 'board');
         },
@@ -1337,9 +1337,9 @@ const STORY = [
       },
       {
         t: 'Paper trail',
-        need: { clean: 100000 },
-        d: 'Have $100,000 in clean cash on hand.',
-        chk: () => S.clean >= 100000,
+        need: { clean: 175000 },
+        d: 'Have $175,000 in clean cash on hand.',
+        chk: () => S.clean >= 175000,
       },
     ],
   },

@@ -29,8 +29,9 @@ const BAL = {
   // cap is the wait and the market risk, not the fee.
   offshoreFee: 0.05,
   // Kingpin: what the Hillcrest Mansion costs (PROPS.mansion.cost reads this). Was 90000; the bot spent
-  // about a third of the game on this one step (tuning plan phase 1).
-  mansionCost: 60000,
+  // about a third of the game on this one step (tuning plan phase 1). 60000 made the chapter ~30 days in the
+  // final baseline, under its 35-55 band, so 70000.
+  mansionCost: 70000,
   // Rep needed for each rank, Nobody to Kingpin (RANKS reads this; names stay in game-data.js).
   rankRep: [0, 30, 100, 250, 600, 1200],
   // Rank the "High society" step also asks for (index into RANKS; 0 = none), so rep builds while the
@@ -65,6 +66,8 @@ const BAL = {
   // The family business opens in Chapter 7 (Home) for $25,000 clean and pays $400 a day (was Chapter 12,
   // $40,000, $500): a 30-seed sim sweep put businesses at about 7% of income in Chapter 8 (was 0%) with
   // chapter lengths and the ending day unchanged. Opening the stall in Chapter 8 instead gave about 32%.
+  // Dec 19 final baseline: with the stall at 8 a night and 85%, businesses made 55-75% of all money from the
+  // Boardwalk on and the last chapters cleared in 1-2 days, so the stall sells 5 a night at 70%.
   biz: {
     washCh: 8,
     washCost: 30000,
@@ -74,12 +77,12 @@ const BAL = {
     scannerCost: 4000,
     stallCh: 10,
     stallCost: 15000,
-    stallPerDay: 8,
-    stallCut: 0.85,
+    stallPerDay: 5,
+    stallCut: 0.7,
     exportCh: 11,
     famCh: 7,
     famCost: 25000,
-    famPay: 400,
+    famPay: 300,
     cutCh: 13,
     cutPerDistrict: 400,
   },
