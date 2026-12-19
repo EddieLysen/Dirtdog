@@ -24,7 +24,7 @@ git checkout -b <short-topic> origin/dev     # Claude cloud sessions use the cla
 
 Then follow "After every code change" in `CLAUDE.md`: Prettier, `python tests/run_all.py`,
 rebuild the wiki if game data changed, and add a test for any new system. If players will
-notice the change, add a changeset (step 3).
+notice the change, add a changeset (step 4).
 
 ## 2. PR into dev, merge, check staging
 
