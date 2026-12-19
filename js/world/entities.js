@@ -108,16 +108,6 @@ function spawnBuyer() {
   });
   regAssign(npcs[npcs.length - 1]);
 }
-const MIA = {
-  id: 'mia',
-  skin: '#d8a07a',
-  hair: '#3a1a12',
-  style: 'bun',
-  top: '#f0a0c8',
-  ts: 'tee',
-  pants: '#e8c040',
-  shoes: '#e86a8a',
-};
 function spawnContacts() {
   for (const k in CONTACTS) {
     const c = CONTACTS[k];
@@ -135,15 +125,4 @@ function spawnContacts() {
       dir: 'down',
     });
   }
-  npcs.push({
-    type: 'kid',
-    x: 56.5 * T + 8,
-    y: 10 * T + 8,
-    tx: 56.5 * T + 8,
-    ty: 10 * T + 8,
-    spd: 0,
-    look: MIA,
-    face: -1,
-    dir: 'down',
-  });
 }

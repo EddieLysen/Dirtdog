@@ -333,13 +333,6 @@ function drawHUD() {
         "They head home at 9pm. No business while they're with you.",
       );
   }
-  if (S.family.owed > 0)
-    q += row(
-      'Child support',
-      'var(--red)',
-      `${fmt(S.family.owed)} due Day ${S.family.due}`,
-      'Pay Jess on Fifth Street or she calls the police.',
-    );
   for (const a of S.active) {
     const [p, goal] = qProg(a);
     q += row(

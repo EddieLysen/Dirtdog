@@ -524,7 +524,6 @@ const LED = [
   ['fish', 'Fish sales'],
   ['biz', 'Businesses'],
   ['crew', 'Crew'],
-  ['family', 'Family'],
   ['rent', 'Rent'],
   ['court', 'Court'],
   ['wash', 'Laundering fees'],
@@ -582,7 +581,6 @@ function paydayModal(x) {
       `<b style="color:var(--red)">Court on Day ${S.case.day}</b>${S.case.day === S.day ? ' (today, 9am to 4pm)' : ''}`,
     );
   if (S.courtDebt > 0) ahead.push(`Court debt: ${fmt(Math.round(S.courtDebt))}`);
-  if (S.family && S.family.owed > 0) ahead.push(`Support due Day ${S.family.due}: ${fmt(S.family.owed)}`);
   if (S.bulk) ahead.push(`Big order due ${S.bulk.due === S.day ? 'today' : 'tomorrow'}`);
   const f = typeof festToday === 'function' && festToday();
   if (f) ahead.push(`<b style="color:var(--amber)">Today: ${f.n}</b>`);

@@ -181,7 +181,6 @@ function icon(id) {
       t_crown: ['#ffd24a', 'trophy'],
       t_paw: ['#ffb0c8', 'locket'],
       t_wings: ['#c0c8d8', 'watch'],
-      drawing: ['#fffaf0', 'drawing'],
     }[id] || ['#f5c66a', 'coin'];
     const c = ic[0],
       k = ic[1];
@@ -309,15 +308,6 @@ function icon(id) {
       R(5, 7, 6, 7, '#2a2228');
       R(6, 8, 4, 5, c);
       R(7, 9, 2, 2, '#e86a8a');
-    } else if (k === 'drawing') {
-      R(2, 3, 12, 11, '#2a2228');
-      R(3, 4, 10, 9, '#fffaf0');
-      R(5, 6, 2, 2, '#e0703a');
-      R(5, 8, 2, 3, '#3a6ac0');
-      R(9, 7, 2, 2, '#e8c040');
-      R(9, 9, 2, 2, '#e86aa8');
-      R(3, 12, 10, 1, '#5aa848');
-      R(11, 4, 2, 2, '#f0c040');
     } else {
       R(4, 5, 8, 8, '#2a2228');
       R(5, 6, 6, 6, c);

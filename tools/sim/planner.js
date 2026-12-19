@@ -151,7 +151,7 @@
   const runnerKeys = () => new Set((S.crew || []).filter((c) => c.role === 'runner').map((c) => (S.chests[c.where] ? c.where : 'alley')));
   const stashKey = () => {
     const run = runnerKeys();
-    // never the family home: product stashed there makes Jenn suspicious (flHomeStash in family-life.js)
+    // never the family home: product stashed there costs family bond every night (flHomeStash in family-life.js)
     for (const k of ['trap', 'wh', 'apt', 'cabin', 'mansion', 'alley'])
       if (S.chests[k] && !run.has(k) && (S.props[k] || k === 'alley') && !(k === 'mansion' && S.flags.movedIn)) return k;
     return 'alley';

@@ -33,8 +33,8 @@ async def main():
         m=await ev("""(()=>{const d={a:1,o:{x:1,deep:{y:2,z:3}},arr:[1,2],n:{q:1}};
           mergeDefaults(d,{o:{deep:{y:9}},arr:[7],n:null,extra:5});return d;})()""")
         assert m=={'a':1,'o':{'x':1,'deep':{'y':9,'z':3}},'arr':[7],'n':None,'extra':5},m
-        f=await ev("""(()=>{const o=JSON.parse(JSON.stringify(window.__g.S));delete o.side.heist.k;delete o.home.got;delete o.family.paid;
-          const s=fromSave(o);return [s.side.heist.k,s.home.got,s.family.paid,s.side.vipers.beat,s.stats.species.tuna];})()""")
+        f=await ev("""(()=>{const o=JSON.parse(JSON.stringify(window.__g.S));delete o.side.heist.k;delete o.home.got;delete o.home.dinners;
+          const s=fromSave(o);return [s.side.heist.k,s.home.got,s.home.dinners,s.side.vipers.beat,s.stats.species.tuna];})()""")
         assert f==[0,{},0,['a','b'],4],f
         # 3. Leaving the page saves; nothing is written when nothing changed.
         await ev("window.__g.S.day=91")

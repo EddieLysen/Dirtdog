@@ -55,9 +55,8 @@ const WATCHER = {
   shoes: '#6a4a2a',
 };
 const famTone = () => {
-  const love = S.home ? S.home.love : 50,
-    sus = S.fl ? S.fl.sus : 0;
-  return love < 35 || sus >= 60 ? 'cold' : love >= 60 && sus < 40 ? 'warm' : 'mid';
+  const love = S.home ? S.home.love : 50;
+  return love < 35 ? 'cold' : love >= 60 ? 'warm' : 'mid';
 };
 // tone lines: [warm, mid, cold]
 const tone3 = (w, m, c) => ({ warm: w, mid: m, cold: c })[famTone()];

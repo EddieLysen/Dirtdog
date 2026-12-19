@@ -155,11 +155,7 @@ function update(dt) {
     festCrowd().cops;
   npcs = npcs.filter(
     (n) =>
-      n.type === 'contact' ||
-      n.type === 'kid' ||
-      n.type === 'side' ||
-      n.chase ||
-      Math.hypot(n.x - S.px, n.y - S.py) < 40 * T,
+      n.type === 'contact' || n.type === 'side' || n.chase || Math.hypot(n.x - S.px, n.y - S.py) < 40 * T,
   );
   const copCap = S.day === 1 ? (stt('sold') < 1 ? 0 : 1) : 99;
   if (
@@ -180,11 +176,6 @@ function update(dt) {
   )
     spawnCiv();
   for (const n of npcs) {
-    if (n.type === 'kid') {
-      n.face = S.px < n.x ? -1 : 1;
-      n.bob = Math.sin(anim * 4);
-      continue;
-    }
     if (n.type === 'side') {
       n.dir = 'down';
       n.face = S.px < n.x ? -1 : 1;

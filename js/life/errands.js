@@ -11,7 +11,7 @@ const ER_LIST = [
     'Seeds, groceries, bait and more to your door. 25% fee, arrives tomorrow morning.',
     () => deliveryMenu(),
   ],
-  ['Pay bills', "Jess's support, court costs, and money for the house.", () => billsMenu()],
+  ['Pay bills', 'Court costs, and money for the house.', () => billsMenu()],
   [
     'Contacts',
     'Your regulars and how much they trust you. Text a 3-star regular to meet up.',
@@ -98,8 +98,7 @@ function errandsList(ER_LIST) {
 const erBack = { l: 'Back', f: () => errandsApp() };
 // ----- bills -----
 function billsMenu() {
-  const F = S.family,
-    acts = [],
+  const acts = [],
     rows = [];
   const line = (t, d, amt, f, dis) => {
     acts.push(f);
@@ -107,22 +106,6 @@ function billsMenu() {
       `<div class="item"><div><b>${t}</b><br><span class="k">${d}</span></div><button class="mini" data-a="${acts.length - 1}" ${dis || S.dirty + S.clean < amt ? 'disabled' : ''}>Pay ${fmt(amt)}</button></div>`,
     );
   };
-  if (F && F.owed > 0)
-    line(
-      "Mia's support (Jess)",
-      `Due Day ${F.due}${S.day >= F.due ? ', today or late' : ''}.`,
-      F.owed,
-      () => {
-        const late = S.day >= F.due;
-        if (!pay(F.owed)) return;
-        F.owed = 0;
-        F.paid = (F.paid || 0) + 1;
-        F.rel = Math.min(100, F.rel + (late ? 5 : 10));
-        sms('Jess', 'Got it. Thanks.');
-        checkDrawing();
-        billsMenu();
-      },
-    );
   if (S.courtDebt > 0)
     line('Court costs', 'Unpaid fines from the county.', S.courtDebt, () => {
       if (!pay(S.courtDebt)) return;

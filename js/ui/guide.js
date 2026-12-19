@@ -39,7 +39,7 @@ const GUIDE = [
   ],
   [
     'Family',
-    `<p><b>Jenn and Nathan</b> live at the south end of Fifth Street. Dinner (5 to 9pm), hugs, playing catch, fishing trips, little league on Saturdays and the beach on Sundays all raise your family bond. Neglect lowers it.</p><p><b>Jess</b> is the mother of your daughter, Mia. She expects child support every few days. Pay her on Fifth Street, or she calls the police and your heat jumps.</p>`,
+    `<p><b>Jenn and Nathan</b> live at the south end of Fifth Street. Dinner (5 to 9pm), hugs, playing catch, fishing trips, little league on Saturdays and the beach on Sundays all raise your family bond. Neglect lowers it.</p>`,
   ],
   [
     'Casino',

@@ -595,17 +595,7 @@ function renderTown(dark) {
   if (sky) skyFill(sky.pre);
   const ents = npcs.map((n) => ({
     y: n.y,
-    f: () =>
-      drawEnt(
-        n.look,
-        n.x - ox,
-        n.y - oy + (n.type === 'kid' ? Math.round(n.bob || 0) : 0),
-        n.dir || 'down',
-        n.face,
-        n.moving,
-        n.wd || 0,
-        n.type === 'kid' ? 0.72 : 1,
-      ),
+    f: () => drawEnt(n.look, n.x - ox, n.y - oy, n.dir || 'down', n.face, n.moving, n.wd || 0),
   }));
   if (S.driving && myCar())
     ents.push({
@@ -650,8 +640,7 @@ function renderTown(dark) {
         '$',
         n.undercover && lvl('hustle') >= 8 ? '#d0302a' : n.want.startsWith('hd_') ? '#a83a8a' : '#3a9a3a',
       );
-    if (n.type === 'contact' && n.id === 'jess' && S.family.owed > 0) bubble(x, y, '$', '#c03a3a');
-    else if (n.type === 'civ' && !n.done && Math.hypot(n.x - S.px, n.y - S.py) < 56) {
+    if (n.type === 'civ' && !n.done && Math.hypot(n.x - S.px, n.y - S.py) < 56) {
       const M = MARKS[n.mark || 'local'];
       vx.drawImage(maskBubble(M.col), Math.round(x) - 10, Math.round(y) - 7);
       if (!n.moving) {

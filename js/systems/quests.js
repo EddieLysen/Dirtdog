@@ -426,7 +426,6 @@ function contactMenu(n) {
     });
     return;
   }
-  if (n.id === 'jess') return jessMenu();
   if (n.id === 'pete') return peteMenu();
   if (n.id === 'sly') return slyMenu();
   if (n.id === 'ines') return inesMenu();

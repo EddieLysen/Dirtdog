@@ -27,11 +27,11 @@ async def main():
         assert await ev(f"qProg({S}.active[0])[0]")==0
         await ev(f"{S}.stats.batches=({S}.stats.batches||0)+{S}.active[0].n"); assert await ev(f"(()=>{{const p=qProg({S}.active[0]);return p[0]>=p[1]}})()")
         assert 'batches' in await ev("holdGame.toString()+labMenu.toString()"), 'the bench counts batches'
-        # a missed dinner (no bed at home yet) is 2 suspicion, was 3
+        # a missed dinner (no bed at home yet) is BAL.missedDinner 2, which costs half that in family bond
         assert await ev("BAL.missedDinner")==2
-        await ev(f"{S}.flags.metFamily=true;{S}.fl.sus=10;{S}.heat=0;{S}.fl.flags.layLow=0;{S}.home.dinner=0")
+        await ev(f"{S}.flags.metFamily=true;{S}.home.love=50;{S}.heat=0;{S}.fl.flags.layLow=0;{S}.home.dinner=0")
         if not await ev("H_dinner()"):
-            await ev("flNight('shelter')"); assert await ev(f"{S}.fl.sus")==12, await ev(f"{S}.fl.sus")
+            await ev("flNight('shelter')"); assert await ev(f"{S}.home.love")==49, await ev(f"{S}.home.love")
         assert not errs, errs
         await b.close(); print('ok lab job and home')
 asyncio.run(main())

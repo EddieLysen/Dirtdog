@@ -427,7 +427,6 @@ function wmCollect() {
   const tg = [];
   const stp = curStep();
   if (stp && stp.talk) tg.push(stp.talk);
-  if (S.family.owed > 0) tg.push('jess');
   for (const q of S.active)
     if (q.type === 'deliver') tg.push(q.who);
     else if (q.type === 'bringfish') tg.push('pete');

@@ -28,11 +28,17 @@ async def main():
         await ev(f"{g}.addItem('fish_herring',6);sellFish('Sterling')"); assert await ev(f"{S}.repCap.fish")>1
         assert 'fishing +' in await ev(f"repLine({S}.dlog.rep)")
         # 3. home changes tomorrow
-        await ev(f"{S}.home.love=70;{S}.heat=20;homeRest()"); assert await ev("restK()")=='good' and await ev(f"{S}.heat")==16
+        # one rested state: your own bed, and a good bond or a comfortable place; a low bond or passing out is a rough night
+        await ev(f"{S}.flags.metFamily=true;{S}.home.love=70;{S}.heat=20;restNight('home')"); assert await ev("restK()")=='good' and await ev(f"{S}.heat")==20
+        x0=await ev(f"{S}.xp.fish||0"); await ev("gainXP('fish',100)"); assert await ev(f"{S}.xp.fish")-x0==110   # +10% XP
         await ev(f"{S}.energy=100;useEnergy(10)"); assert abs(await ev(f"{S}.energy")-91.5)<0.01
-        await ev(f"{S}.home.love=10;homeRest()"); assert await ev("restK()")=='bad'
+        await ev("restNight('shelter')"); assert await ev("restK()") is None   # not your own bed
+        await ev(f"{S}.home.love=10;restNight('home')"); assert await ev("restK()")=='bad'
         await ev(f"{S}.energy=100;useEnergy(10)"); assert abs(await ev(f"{S}.energy")-88.5)<0.01
-        await ev(f"{S}.home.love=40;homeRest()"); assert await ev("restK()") is None
+        await ev(f"{S}.home.love=40;restNight('home')"); assert await ev("restK()") is None
+        await ev("restNight('passout')"); assert await ev("restK()")=='bad'
+        await ev(f"{S}.decor.home=[{{id:'f_table',x:1,y:1}},{{id:'f_table',x:4,y:1}},{{id:'f_table',x:7,y:1}},{{id:'f_table',x:1,y:4}}];restNight('home')"); assert await ev("comfortOf('home')")==12 and await ev("restK()")=='good'
+        assert 'Rested' in await ev("restLine()"); await ev(f"{S}.decor.home=[];restNight('home')"); assert await ev("restLine()")==''
         # 4. a meal for the crew: loyalty up, a fed runner moves 2 more
         await ev(f"{S}.crew=[{{name:'T',role:'runner',wage:80,loyal:50,where:'alley'}}];{g}.addItem('meal_grill',3)")
         await ev(f"feedCrew({S}.crew[0])"); assert await ev(f"{S}.crew[0].loyal")==58 and await ev("countItem('meal_grill')")==2

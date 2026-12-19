@@ -78,7 +78,6 @@ function newState() {
       beach: 0,
       got: {},
     },
-    family: { rel: 50, owed: 0, due: 0, next: 3, strikes: 0, visitDay: 0, drawing: false, paid: 0 },
     lab: false,
     wear: { top: 'top_red_hoodie', pants: 'pants_jeans', shoes: 'shoes_white', hat: null, acc: null },
     hood: true,
@@ -89,7 +88,6 @@ function newState() {
     looked: false,
     regs: {},
     fl: {
-      sus: 0,
       warn: 0,
       warnDay: 0,
       knows: false,
@@ -117,7 +115,7 @@ function newState() {
     pin: null,
     bulk: null,
     beats: {},
-    prom: { cur: null, last: 0, kept: 0, broken: 0, mem: {} },
+    prom: { cur: null, last: 0, mem: {} },
     biz: { wash: false, scanner: false, stall: false, stock: {}, fam: '', exp: null, expLast: 0 },
     off: { wires: [], cash: 0, clean: 0, sh: {}, basis: {}, held: {}, wk: -1, out: 0, intro: false },
     caseFile: 0,
@@ -228,25 +226,11 @@ function fromSave(saved) {
   const s = newState();
   // players who already sat down to the first dinner get Nathan's drawing as well
   if (saved && saved.flags && saved.flags.opDinner && !saved.flags.drawing) saved.flags.drawing = 'owed';
-  // For a day on staging Nathan's drawing shared the id of Mia's Drawing. Give Nathan's back under its own
-  // id, and take away a "drawing" that was really his (you only own Mia's if she has given you one).
+  // For a day on staging Nathan's drawing was handed out under another item's id (`drawing`, since removed;
+  // migrateHome() takes that item away). Give Nathan's back under its own id.
   if (saved && saved.flags && saved.flags.drawing === 'kept') {
     const all = (saved.inv || []).concat(...Object.values(saved.chests || {}).map((c) => c || []));
-    if (!all.some((x) => x && x.id === 'nathan_drawing')) {
-      saved.flags.drawing = 'owed';
-      const mias = saved.family && saved.family.drawing ? 1 : 0;
-      let seen = 0;
-      const fix = (arr) =>
-        (arr || []).forEach((x, i) => {
-          if (!x || x.id !== 'drawing') return;
-          const keep = Math.max(0, Math.min(x.n, mias - seen));
-          seen += keep;
-          if (keep) x.n = keep;
-          else arr[i] = null;
-        });
-      fix(saved.inv);
-      for (const k in saved.chests || {}) fix(saved.chests[k]);
-    }
+    if (!all.some((x) => x && x.id === 'nathan_drawing')) saved.flags.drawing = 'owed';
   }
   // someone already playing does not get the beginner pacing for alerts
   if (saved && saved.popSeen === undefined && (saved.day || 1) > 2) saved.popSeen = 99;
@@ -263,6 +247,8 @@ function fromSave(saved) {
     saved.legacyLv = L;
     saved.capsV = 1;
   }
+  // one bond meter, one family, one rested state (js/systems/family-life.js)
+  migrateHome(saved);
   mergeDefaults(s, saved);
   // only brand-new games get the leftover plant and its cracked third pot
   if (saved && saved.potsOwned == null) s.potsOwned = 2;

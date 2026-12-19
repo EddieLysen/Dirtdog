@@ -436,13 +436,13 @@ const TUNE_INFO = {
   },
   'BAL.missedDinner': {
     sec: 'home',
-    label: 'Missed dinner suspicion',
+    label: 'Missed dinner bond loss',
     f: 'pts',
-    what: 'Before the player has a bed at home, each night they skip family dinner raises their partner’s suspicion by this much. Suspicion runs 0 to 100: at 50 there is a confrontation, at 85 (after warnings) the family leaves.',
-    how: 'Suspicion points per missed dinner. Halved (rounded up) once the family knows what the player does.',
+    what: 'Before the player has a bed at home, each night they skip family dinner lowers the family bond by half this much. The bond runs 0 to 100: under 25 there is a confrontation, and at 5 or lower (after three warnings at 30, 20 and 10, each at least 6 days apart) the family leaves.',
+    how: 'Points per missed dinner; the bond drops by half of it. Halved again once the family knows what the player does.',
     fx: (v) =>
       v > 0
-        ? `About <b>${Math.ceil(50 / v)} missed dinners</b> to reach a confrontation (50), ${Math.ceil(85 / v)} to the leaving point (85), if nothing else adds or calms it.`
+        ? `From a starting bond of 40, missed dinners alone take <b>${Math.ceil(30 / v)} nights</b> to reach a confrontation (under 25) and ${Math.ceil(70 / v)} to the leaving point (5). Not coming home at all costs 2 more a night.`
         : 'Missing dinner costs nothing.',
   },
   'BAL.heatAt.lotRaid': {
@@ -457,7 +457,7 @@ const TUNE_INFO = {
     sec: 'heat',
     label: 'Family worry',
     f: 'pts',
-    what: 'From this heat, detectives come by the house (a family moment) and every night Jenn’s suspicion rises by 1 for each 10 heat above it.',
+    what: 'From this heat, detectives come by the house (a family moment) and every night the family bond drops by half a point for each 10 heat above it.',
     how: 'Heat, 0 to 100. Higher means players can run hotter before this kicks in.',
     fx: (v) => `Starts at heat <b>${v}</b>: the <b>${heatBand(v)[1]}</b> tier.`,
   },
