@@ -173,8 +173,8 @@ A.hooks=()=>{
       if(opt&&pay(WEAR[opt].p)){S.wear[slot]=opt;A.did.buy.push(WEAR[opt].name);r='bought '+WEAR[opt].name+', drip '+drip();}}}
     else if(S.unlock.bay){pay(15);yachtMenu();closeModal();r='seated: '+!!S.flags.yachtIn;}}
   else if(st==='Sunset'&&S.unlock.bay&&hr()>=17.1&&hr()<20.5&&S.clean>=615){S.clean-=15;yachtMenu();const b=A.btn(/Sunset cruise/);if(b&&!b.disabled){b.click();r='sunset cruise';}A.dialog();}
-  else if(st==='The sit-down'&&S.unlock.bay&&(hr()>=20||hr()<1)){if(vis())closeModal();resortMenu();A.adv(/Walk away|Take the crown|go legit/);
-    const want=A.cfg.heatStop>=70?[/Take the crown/]:[/Walk away with/,/go legit/,/Take the crown/];let b=null;for(const w of want){const x=A.btn(w);if(x&&!x.disabled){b=x;break;}}
+  else if(st==='The sit-down'&&S.unlock.bay&&(hr()>=20||hr()<1)){A.sitFrom=A.sitFrom||S.day;A.sitDays=S.day-A.sitFrom;if(vis())closeModal();resortMenu();A.adv(/Walk away|Take the crown|go legit/);
+    const want=A.cfg.heatStop>=70?[/Take the crown/]:A.cfg.support<1?(S.clean>=250000||A.sitDays>150?[/go legit/,/Walk away with/,/Take the crown/]:[/go legit/]):[/Walk away with/,/go legit/,/Take the crown/];let b=null;for(const w of want){const x=A.btn(w);if(x&&!x.disabled){b=x;break;}}
     if(b){r='ending: '+b.innerText.slice(0,28);A.endPick=b.innerText;const fi=/crown/.test(b.innerText);b.click();if(fi)A.wantFight=true;}}
   else if((st==='Make time for home'||(st==='Be there'&&S.home.love<80))&&A.outDay!==S.day){r=A.outing();}
   if(!r){const stp=curStep();if(stp&&stp.talk&&!['The rat','Junior','The sit-down'].includes(stp.t)&&!(stp.talk==='teal'&&hr()<11)&&!(stp.when&&!stp.when())){if(npcs.some(n=>n.type==='contact'&&n.id===stp.talk))r=A.talk(stp.talk);else{if(vis())closeModal();storyTalk(stp.talk);let n=0;while(vis()&&!document.getElementById('hgz')&&n++<14){const b=A.btn(/Got it|Next|Continue|OK|Close|Leave|Done|Back/i)||[...document.querySelectorAll('#foot button')].find(b=>!b.disabled);if(!b)break;b.click();}r='story talk with '+stp.talk;}}}

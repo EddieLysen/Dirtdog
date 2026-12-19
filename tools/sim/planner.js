@@ -27,6 +27,8 @@
     if (n.clean) return { clean: n.clean };
     if (n.own && typeof PROPS !== 'undefined' && PROPS[n.own] && !S.props[n.own]) return { clean: PROPS[n.own].cost };
     if (n.cash) return { cash: n.cash };
+    // the go-legit ending costs $250,000 clean; the casual persona saves for it (see the sit-down in playbot.js)
+    if (n.choose === 'ending' && A.cfg.support < 1 && A.cfg.heatStop < 70) return { clean: 250000 };
     return null;
   };
   A.shortfall = () => {
