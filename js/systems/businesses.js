@@ -1,27 +1,30 @@
 'use strict';
-// ---------- BUSINESSES: one new thing to run per late chapter ----------
-// Chapters 8 to 13 each open something in Errands → Businesses, so the second half of the story
-// keeps handing you new toys the way the first half hands you products.
+// ---------- BUSINESSES: something new to run as the story goes on ----------
+// Each business opens in its own chapter (BAL.biz in js/data/balance.js: washCh, stallCh, famCh...), so
+// the story keeps handing you new toys the way its first chapters hand you products. Prices, unlock chapters
+// and pay are read from BAL.biz each time, so admin tuning and the sim's --set take effect at once.
 // Save: S.biz { wash, scanner, stall, stock: {id: n}, fam (name), exp: {item, n, pay, due}, expLast }.
-const BIZ_WASH = { cost: 30000, cap: 3000, fee: 0.12 },
-  BIZ_SCANNER = 4000,
-  BIZ_STALL = { cost: 15000, perDay: 8, cut: 0.85 },
-  BIZ_FAM = { cost: 40000, pay: 500 },
-  BIZ_TAKE = 400;
+const BZ = () => BAL.biz;
 const BIZ_FAM_NAMES = ["Nathan's Bait & Tackle", "Jenn & Nate's Ice Cream", 'Home Plate Batting Cages'];
-// What each late chapter unlocks (shown on the chapter payout screen and in the hub).
-const BIZ_CH = {
-  7: 'New: buy a car wash that cleans cash every night',
-  8: 'New: a police scanner so cops notice you slower',
-  9: 'New: a Boardwalk stall that sells for you overnight',
-  10: 'New: export contracts with Rook, paid in clean money',
-  11: 'New: open a family business and let Nathan name it',
-  12: "New: the city's cut, a daily take from every district",
+// What each business is called on the chapter payout screen, keyed by its BAL.biz chapter setting.
+const BIZ_UNLOCKS = [
+  ['washCh', 'buy a car wash that cleans cash every night'],
+  ['scannerCh', 'a police scanner so cops notice you slower'],
+  ['stallCh', 'a Boardwalk stall that sells for you overnight'],
+  ['exportCh', 'export contracts with Rook, paid in clean money'],
+  ['famCh', 'open a family business and let Nathan name it'],
+  ['cutCh', "the city's cut, a daily take from every district"],
+];
+// The unlock line for a chapter (0-based index into STORY, as S.story.ch), or '' if nothing opens there.
+const bizPerk = (i) => {
+  const l = BIZ_UNLOCKS.filter(([k]) => BZ()[k] === i + 1).map(([, t]) => t);
+  return l.length ? 'New: ' + l.join('; ') : '';
 };
-for (const k in BIZ_CH) if (STORY[k]) STORY[k].perk = BIZ_CH[k];
+// ch is the 1-based chapter players see (BAL.biz values); S.story.ch is 0-based.
+const bizOpen = (ch) => S.story.ch + 1 >= ch;
+const bizFirst = () => Math.min(...BIZ_UNLOCKS.map(([k]) => BZ()[k]));
 const biz = () =>
   S.biz || (S.biz = { wash: false, scanner: false, stall: false, stock: {}, fam: '', exp: null, expLast: 0 });
-const bizOpen = (ch) => S.story.ch >= ch;
 const scannerOn = () => !!(S && S.biz && S.biz.scanner);
 const bizUnit = (id) => (id.startsWith('hd_') ? HARD[id.slice(3)].base : STRAINS[id.slice(4)].base);
 // product, and anything you've cooked: the stall has a second shelf and a first one
@@ -48,21 +51,21 @@ function expNew() {
 }
 // Every night. Returns nothing; tells you what came in.
 function bizDay() {
-  if (!S.biz && S.story.ch < 7) return;
+  if (!S.biz && !bizOpen(bizFirst())) return;
   const B = biz(),
     out = [];
   if (B.wash && S.dirty > 0) {
-    const a = Math.min(S.dirty, BIZ_WASH.cap),
-      net = Math.round(a * (1 - BIZ_WASH.fee));
+    const a = Math.min(S.dirty, BZ().washCap),
+      net = Math.round(a * (1 - BZ().washFee));
     S.dirty -= a;
     S.clean += net;
-    led('biz', net - a);
+    led('wash', net - a); // the fee is a laundering cost, not business income
     S.stats.laundered = (S.stats.laundered || 0) + a;
     out.push(`car wash cleaned ${fmt(a)} (+${fmt(net)} clean)`);
     earnRep('biz', 1, 4);
   }
   if (B.stall && stallCount()) {
-    let left = BIZ_STALL.perDay,
+    let left = BZ().stallPerDay,
       cash = 0,
       sold = 0;
     // cooked food sells over the counter for clean money, up to 4 plates a night
@@ -92,7 +95,7 @@ function bizDay() {
       if (!B.stock[id]) delete B.stock[id];
       left -= q;
       sold += q;
-      cash += Math.round(q * bizUnit(id) * priceMult() * DIST.board.buy * BIZ_STALL.cut);
+      cash += Math.round(q * bizUnit(id) * priceMult() * DIST.board.buy * BZ().stallCut);
     }
     S.dirty += cash;
     led('biz', cash);
@@ -101,19 +104,19 @@ function bizDay() {
     if (sold) earnRep('biz', 1, 4);
   }
   if (B.fam) {
-    S.clean += BIZ_FAM.pay;
-    led('biz', BIZ_FAM.pay);
+    S.clean += BZ().famPay;
+    led('biz', BZ().famPay);
     if (!flAway()) loveUp(1);
-    out.push(`${B.fam} made ${fmt(BIZ_FAM.pay)} clean`);
+    out.push(`${B.fam} made ${fmt(BZ().famPay)} clean`);
     earnRep('biz', 2, 4);
   }
-  if (bizOpen(12)) {
-    const t = BIZ_TAKE * districtsOpen();
+  if (bizOpen(BZ().cutCh)) {
+    const t = BZ().cutPerDistrict * districtsOpen();
     S.dirty += t;
     led('biz', t);
     out.push(`the city's cut came to ${fmt(t)}`);
   }
-  if (bizOpen(10)) {
+  if (bizOpen(BZ().exportCh)) {
     if (B.exp && S.day > B.exp.due) {
       B.exp = null;
       sms('Rook', 'Buyer walked. I will call when there is another.', 'bad');
@@ -126,7 +129,7 @@ function bizMenu() {
     acts = [];
   const row = (ch, title, body, btn, dis, f) => {
     if (!bizOpen(ch))
-      return `<div class="item" style="opacity:.5"><div><b>${title}</b><br><span class="k">Opens in Chapter ${ch + 1}.</span></div></div>`;
+      return `<div class="item" style="opacity:.5"><div><b>${title}</b><br><span class="k">Opens in Chapter ${ch}.</span></div></div>`;
     let b = '';
     if (btn) {
       acts.push(f);
@@ -145,39 +148,39 @@ function bizMenu() {
     atMesa = S.scene === 'town' && districtAt(S.px, S.py).id === 'mesa';
   const html =
     row(
-      7,
+      BZ().washCh,
       'Suds & Shine Car Wash',
       B.wash
-        ? `Yours. Every night it cleans up to ${fmt(BIZ_WASH.cap)} of the dirty cash on you for a ${BIZ_WASH.fee * 100}% fee. Nothing to do.`
-        : `Teal knows a seller. Cleans up to ${fmt(BIZ_WASH.cap)} of your dirty cash every night for a ${BIZ_WASH.fee * 100}% fee, on top of the laundry and the casino.`,
-      B.wash ? '' : `Buy · ${fmt(BIZ_WASH.cost)} clean`,
-      S.clean < BIZ_WASH.cost,
-      buy(BIZ_WASH.cost, true, () => {
+        ? `Yours. Every night it cleans up to ${fmt(BZ().washCap)} of the dirty cash on you for a ${Math.round(BZ().washFee * 100)}% fee. Nothing to do.`
+        : `Teal knows a seller. Cleans up to ${fmt(BZ().washCap)} of your dirty cash every night for a ${Math.round(BZ().washFee * 100)}% fee, on top of the laundry and the casino.`,
+      B.wash ? '' : `Buy · ${fmt(BZ().washCost)} clean`,
+      S.clean < BZ().washCost,
+      buy(BZ().washCost, true, () => {
         B.wash = true;
         toast('The car wash is yours. It starts tonight.', 'lvl');
       }),
     ) +
     row(
-      8,
+      BZ().scannerCh,
       'Police scanner',
       B.scanner
         ? 'Clipped to your belt. Cops take about a third longer to get suspicious of you.'
         : 'Sly can get one. You hear patrols coming, so cops take about a third longer to get suspicious of you.',
-      B.scanner ? '' : `Buy · ${fmt(BIZ_SCANNER)}`,
-      S.clean + S.dirty < BIZ_SCANNER,
-      buy(BIZ_SCANNER, false, () => {
+      B.scanner ? '' : `Buy · ${fmt(BZ().scannerCost)}`,
+      S.clean + S.dirty < BZ().scannerCost,
+      buy(BZ().scannerCost, false, () => {
         B.scanner = true;
         toast('Scanner on. You can hear them coming now.', 'lvl');
       }),
     ) +
     row(
-      9,
+      BZ().stallCh,
       'Boardwalk stall',
       B.stall
-        ? `Stocked with ${stallCount()}. Sells up to ${BIZ_STALL.perDay} a night at ${BIZ_STALL.cut * 100}% of Boardwalk prices, plus up to 4 plates of anything you cooked for clean money. No heat, no flooding.`
-        : `A souvenir stand with a second shelf. Stock it with product and it sells up to ${BIZ_STALL.perDay} a night at ${BIZ_STALL.cut * 100}% of Boardwalk prices, with no heat.`,
-      B.stall ? (bizSellable().length ? 'Stock everything you carry' : '') : `Buy · ${fmt(BIZ_STALL.cost)}`,
-      B.stall ? false : S.clean + S.dirty < BIZ_STALL.cost,
+        ? `Stocked with ${stallCount()}. Sells up to ${BZ().stallPerDay} a night at ${Math.round(BZ().stallCut * 100)}% of Boardwalk prices, plus up to 4 plates of anything you cooked for clean money. No heat, no flooding.`
+        : `A souvenir stand with a second shelf. Stock it with product and it sells up to ${BZ().stallPerDay} a night at ${Math.round(BZ().stallCut * 100)}% of Boardwalk prices, with no heat.`,
+      B.stall ? (bizSellable().length ? 'Stock everything you carry' : '') : `Buy · ${fmt(BZ().stallCost)}`,
+      B.stall ? false : S.clean + S.dirty < BZ().stallCost,
       B.stall
         ? () => {
             let n = 0;
@@ -190,13 +193,13 @@ function bizMenu() {
             toast(`${n} put on the shelf. The stall holds ${stallCount()}.`, 'good');
             bizMenu();
           }
-        : buy(BIZ_STALL.cost, false, () => {
+        : buy(BZ().stallCost, false, () => {
             B.stall = true;
             toast('The stall is yours. Stock it from this menu.', 'lvl');
           }),
     ) +
     row(
-      10,
+      BZ().exportCh,
       'Export contract',
       ex
         ? `Rook wants <b>${ex.n} ${ITEMS[ex.item].name}</b> at Mesa Airfield by Day ${ex.due}. Pays <b>${fmt(ex.pay)} clean</b>. You carry ${countItem(ex.item)}.${atMesa ? '' : ' Get to the airfield to hand it over.'}`
@@ -226,26 +229,21 @@ function bizMenu() {
       },
     ) +
     row(
-      11,
+      BZ().famCh,
       B.fam || 'A family business',
       B.fam
-        ? `Open for business. Brings in ${fmt(BIZ_FAM.pay)} clean a day and a little family bond. Nathan picked the name.`
-        : `Something real, with your name nowhere near anything else. ${fmt(BIZ_FAM.pay)} clean a day and family bond. Nathan gets to name it.`,
-      B.fam ? '' : `Open one · ${fmt(BIZ_FAM.cost)} clean`,
-      S.clean < BIZ_FAM.cost || flAway(),
+        ? `Open for business. Brings in ${fmt(BZ().famPay)} clean a day and a little family bond. Nathan picked the name.`
+        : `Something real, with your name nowhere near anything else. ${fmt(BZ().famPay)} clean a day and family bond. Nathan gets to name it.`,
+      B.fam ? '' : `Open one · ${fmt(BZ().famCost)} clean`,
+      S.clean < BZ().famCost || flAway(),
       () => bizName(),
     ) +
     row(
-      12,
+      BZ().cutCh,
       "The city's cut",
-      `Every district you've opened pays ${fmt(BIZ_TAKE)} a day, dirty. Right now: ${fmt(BIZ_TAKE * districtsOpen())} a night from ${districtsOpen()} districts.`,
+      `Every district you've opened pays ${fmt(BZ().cutPerDistrict)} a day, dirty. Right now: ${fmt(BZ().cutPerDistrict * districtsOpen())} a night from ${districtsOpen()} districts.`,
     );
-  openModal(
-    'Businesses',
-    `<p class="k">The second half of the story opens one of these each chapter.</p>${html}`,
-    [erBack],
-    acts,
-  );
+  openModal('Businesses', `<p class="k">More of these open as the story goes on.</p>${html}`, [erBack], acts);
 }
 function bizName() {
   talk({
@@ -259,7 +257,7 @@ function bizName() {
       l: nm,
       fx: [['Bond +8', 'up']],
       f: () => {
-        S.clean -= BIZ_FAM.cost;
+        S.clean -= BZ().famCost;
         biz().fam = nm;
         loveUp(8);
         closeModal();
@@ -269,7 +267,7 @@ function bizName() {
           title: nm,
           col: '#ffd56a',
           listHead: 'YOU GOT',
-          list: [`${fmt(BIZ_FAM.pay)} clean every day`, 'Family bond every day'],
+          list: [`${fmt(BZ().famPay)} clean every day`, 'Family bond every day'],
           sound: 'rare',
         });
       },
