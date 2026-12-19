@@ -43,6 +43,8 @@ async def main():
         paths = await ev("tuneList().map(r=>r.path)")
         for want in ['BAL.casinoFee', 'BAL.deliveryMult', 'BAL.kushYield', 'BAL.layLow.cash', 'STRAINS.kush.base', 'STRAINS.glue.seed']:
             need(want in paths, f'{want} not tunable')
+        need('STRAINS.coca.base' not in paths and await ev("tuneProblem('STRAINS.coca.base', 50)!==''"), 'hard crop street price is tunable')
+        need(await ev("tuneList().every(r=>tuneInfo(r.path) && tuneInfo(r.path).what)"), 'a setting has no help text')
         need('BAL.heatBands' not in paths and 'STRAINS.kush.name' not in paths, 'non-number settings listed')
         await pg.close()
 
@@ -69,6 +71,13 @@ async def main():
         await pg.click('#btnAdmin'); await pg.wait_for_timeout(300)
         A = '#adminPage '
         need(await ev("document.querySelector('[data-p=\"BAL.casinoFee\"]').value") == '0.2', 'page did not show override')
+        # Every setting explains itself, and previews follow the boxes as you type.
+        fx = "document.querySelector('[data-fx=\"BAL.casinoFee\"]').textContent"
+        need('$800 clean' in await ev(fx), 'casino fee preview wrong: ' + await ev(fx))
+        await pg.fill('[data-p="BAL.casinoFee"]', '0.25'); await pg.wait_for_timeout(50)
+        need('$750 clean' in await ev(fx), 'preview did not follow the box')
+        need('casinoFee 0.2 → 0.25' in await ev("document.querySelector('#adminPage .adm-sum').textContent"), 'unsaved changes not listed')
+        await pg.fill('[data-p="BAL.casinoFee"]', '0.2')
         need('Not in this build' in await ev("document.querySelector('#adminPage .adm-head').textContent"), 'stale keys not flagged')
         need(await ev("document.querySelector('[data-p=\"BAL.missedDinner\"]').classList.contains('bad')"), 'bad stored value not marked')
         # A known key with a bad stored value must be fixed (here: cleared) before saving.
