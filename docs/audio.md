@@ -24,6 +24,12 @@ All of the game's recorded sound lives in `audio/`. The code that plays it is `j
   the canyon, the evening and the night. One song plays at a time for a couple of passes, then
   the next one crossfades in, and every few songs the music rests on a soft pad. Days stay
   relaxed everywhere; only the night turns dark.
+- **Music tone.** Every song is levelled to the same loudness (`gain`, plus a per-take `trim`
+  in `files` when one take came out louder than the others). A song's optional `eq` is
+  `[low shelf dB at 140 Hz, high shelf dB at 5.5 kHz]`, used to take the boom and sizzle off
+  the busier recordings so they all sit warm and soft under one 4.2 kHz top cut. Night
+  playlists lean on the jazzy songs (Midnight drift, Golden hour, the lounge); the synth and
+  trap songs only come around some of the time.
 - **Fallback.** Recordings load only over http(s). Opened straight from disk, or before a file
   arrives, the game falls back to its synthesized sounds and music.
 
