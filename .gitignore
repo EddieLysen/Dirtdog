@@ -4,3 +4,5 @@ __pycache__/
 claude
 /*.png
 node_modules/
+sim-out/
+runs/

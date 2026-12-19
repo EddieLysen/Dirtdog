@@ -30,14 +30,14 @@ function copStop(n) {
     return;
   }
   const qs = COPQ.slice()
-    .sort(() => rnd() - 0.5)
+    .sort(() => rnd('cops') - 0.5)
     .slice(0, 3);
   let calm = 0,
     i = 0;
   const need = lvl('hustle') >= 6 ? 1 : 2;
   const ask = () => {
     const [q, ans] = qs[i];
-    const order = [0, 1, 2].sort(() => rnd() - 0.5);
+    const order = [0, 1, 2].sort(() => rnd('cops') - 0.5);
     talk({
       style: 'scene',
       look: n.look,

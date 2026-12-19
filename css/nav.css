@@ -1191,3 +1191,131 @@ body #body .crtile b {
 .crtile.none img {
   opacity: 0.55;
 }
+
+/* ---------- showing you the ropes (js/systems/lessons.js) ---------- */
+#lsn {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+#lsnHole {
+  position: fixed;
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 4px #ffd56a,
+    0 0 0 4px rgba(255, 213, 106, 0),
+    0 0 0 200vmax rgba(8, 6, 20, 0.66);
+  pointer-events: none;
+  animation: lsnPulse 1.4s ease-in-out infinite;
+}
+@keyframes lsnPulse {
+  50% {
+    box-shadow:
+      0 0 0 4px #ffd56a,
+      0 0 0 10px rgba(255, 213, 106, 0.35),
+      0 0 0 200vmax rgba(8, 6, 20, 0.66);
+  }
+}
+#lsnArrow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#lsnLine {
+  stroke: #ffd56a;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+#lsnTip {
+  fill: #ffd56a;
+}
+#lsnCard {
+  position: fixed;
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 3px solid #ffd56a;
+  box-sizing: border-box;
+}
+#lsnPor {
+  flex: 0 0 64px;
+}
+#lsnPor .por {
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.lsn-ini {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #7a4a2a;
+  color: #fff;
+  font-size: 30px;
+}
+#lsnTxt {
+  flex: 1;
+  min-width: 0;
+}
+#lsnWho {
+  color: #ffd56a;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+#lsnSay {
+  margin: 4px 0 10px;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.lsn-key {
+  float: right;
+  margin: 0 0 6px 10px;
+  min-width: 34px;
+  padding: 4px 8px;
+  border: 2px solid #5ff2ff;
+  border-radius: 8px;
+  color: #5ff2ff;
+  font-weight: 700;
+  font-size: 20px;
+  text-align: center;
+}
+.lsn-how {
+  color: #5ff2ff;
+  font-style: normal;
+  white-space: nowrap;
+}
+#lsnFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+#lsnOk {
+  margin-left: auto;
+  padding: 6px 18px;
+  border-radius: 999px;
+  border: 2px solid #ffd56a;
+  background: #ffd56a;
+  color: #20140a;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+#lsnSkip {
+  border: 0;
+  background: none;
+  color: inherit;
+  opacity: 0.6;
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}

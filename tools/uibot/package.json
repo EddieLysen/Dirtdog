@@ -1,0 +1,16 @@
+{
+  "name": "dirtdogs-uibot",
+  "private": true,
+  "description": "Full-UI playtest bot: plays the real game in Chromium at real speed through real keys and clicks. See README.md.",
+  "scripts": {
+    "play": "node run.js",
+    "selftest": "node selftest.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "acorn": "8.15.0",
+    "playwright": "1.63.0"
+  }
+}

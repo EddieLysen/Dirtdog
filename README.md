@@ -64,6 +64,7 @@ audio/                recorded music, ambience and sound effects, listed in audi
 wiki/index.html       the player wiki
 tools/wiki/           wiki generator (export_data.py, gen.py, tpl.html)
 tools/playbot/        playtest bot that plays the game fast (README.md)
+tools/sim/            headless harness: the game in Node, a day in about 0.2 s, many seeds at once (README.md)
 tests/                browser tests (see tests/README.md)
 ```
 

@@ -11,6 +11,7 @@ loop with the screen idle, so a day takes seconds instead of minutes. Steps it h
 reported as STUCK (add a handler in playbot.js). Known shortcuts are listed in README.md.
 """
 import os, sys, json, argparse, asyncio
+CWD = os.getcwd()  # tests/fonts.py changes the folder on import, so output paths are resolved against this
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tests'))
 from fonts import setup, GAME
 from playwright.async_api import async_playwright
@@ -20,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 async def fish(pg, ev, x=10, y=41, done="stt('fished')"):
     """Catch one fish with real casts: hold the rod at the pier, wait for a bite, keep the fish in the bar."""
-    await ev("(()=>{if(!countItem('rod')&&!S.gear.rod){pay(25);addItem('rod',1);}addItem('bait',3);S.hot=S.inv.findIndex(s=>s&&s.id==='rod');S.scene='town';S.px=%d*16+8;S.py=%d*16+8;})()" % (x, y))
+    await ev("(()=>{if(!countItem('rod'))window.__ap.fetch('rod');if(!countItem('rod')){if(!S.gear.rod)pay(25);addItem('rod',1);}addItem('bait',3);S.hot=S.inv.findIndex(s=>s&&s.id==='rod');S.scene='town';S.px=%d*16+8;S.py=%d*16+8;})()" % (x, y))
     n0 = await ev(done)
     await pg.wait_for_timeout(300)
     for _ in range(8):
@@ -269,6 +270,8 @@ def main():
     ap.add_argument('--save', help='write the final game state to this file')
     ap.add_argument('--persona', choices=['conservative', 'aggressive', 'casual'], default='aggressive', help='how the bot plays')
     a = ap.parse_args()
+    for k in ('json', 'save', 'load'):
+        if getattr(a, k): setattr(a, k, os.path.join(CWD, getattr(a, k)))
     rows, errs, log = asyncio.run(play(a.days, a.seed, a.until, a.stuck_days, (844, 390) if a.phone else (1280, 760), a.ui, a.phone, a.persona, a.load, a.save, a.json, a.scenario))
     print('day  step reached                    dirty  clean    net   rev   exp  heat  rep  love sold')
     prev = None

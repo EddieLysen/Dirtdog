@@ -1,10 +1,30 @@
 'use strict';
 // Generated from CHANGELOG.md by tools/release/sync.mjs. Don't edit by hand:
 // add a changeset (npx changeset) and the release workflow rebuilds this file.
-const GAME_VERSION = "0.5.0";
+const GAME_VERSION = "0.6.0";
 // The deploy replaces __BUILD__ with the commit it published.
 const GAME_BUILD = '__BUILD__'.startsWith('__') ? 'local' : '__BUILD__';
 const PATCH_NOTES = [
+ {
+  "v": "0.6.0",
+  "date": "2026-12-19",
+  "sections": [
+   {
+    "t": "New",
+    "items": [
+     "<b>People show you the ropes.</b> In your first few days the people you meet explain the game as it comes up, instead of leaving you to stumble on it."
+    ]
+   },
+   {
+    "t": "Fixes and tweaks",
+    "items": [
+     "Fixes from the playtest bot.",
+     "- <b>New board job: Back-room order.</b> When you are carrying enough to cook, the board can ask for a batch or two at a lab bench. It pays cash and bonus Chemist XP, so the climb to Black Tar earns while you make it.<br>- <b>Home is a little more forgiving.</b> A missed dinner builds less suspicion than before. Money is as hard as ever.",
+     "Music sits warmer and more even: every song plays at the same level, the boomy bass and sharp hi-hats in the busier songs are softened, and nights lean on the jazzy songs instead of synth and trap. City sounds, foghorns, sirens, rain and echoes are quieter under the music, and level-up chimes no longer pull the music down as far."
+    ]
+   }
+  ]
+ },
  {
   "v": "0.5.0",
   "date": "2026-12-18",

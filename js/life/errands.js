@@ -35,20 +35,28 @@ const ER_LIST = [
 const LABOR_MAX = 600;
 const laborPay = () => 90 + 30 * S.story.ch;
 // Also open on a slow day in the first two chapters: nothing to pick and nothing to sell.
-const laborOpen = () =>
-  S.dirty + S.clean + ((S.bank && S.bank.bal) || 0) < LABOR_MAX || (S.story.ch <= 1 && slowDay());
+// Slow-day shifts are capped at three a week; being nearly broke always opens it.
+const LABOR_WEEK = 3;
+const laborBroke = () => S.dirty + S.clean + ((S.bank && S.bank.bal) || 0) < LABOR_MAX;
+const laborWk = () => {
+  const wk = Math.floor((S.day - 1) / 7);
+  if (!S.laborWk || S.laborWk.wk !== wk) S.laborWk = { wk, n: 0 };
+  return S.laborWk;
+};
+const laborOpen = () => laborBroke() || (S.story.ch <= 1 && slowDay() && laborWk().n < LABOR_WEEK);
 function laborMenu() {
   const done = S.laborDay === S.day,
     late = S.min / 60 >= 20 || S.min / 60 < 6;
   openModal(
     'Day labor',
-    `<p>A guy with a truck picks up whoever is standing outside Boone's. Loading, hauling, no questions.</p><p>Pays <b style="color:var(--green)">${fmt(laborPay())} clean</b> for 4 hours and 30 energy. Once a day, daytime only.</p><p class="k">This only shows up when you have less than ${fmt(LABOR_MAX)} to your name. It is a way back up, not a career.</p>`,
+    `<p>A guy with a truck picks up whoever is standing outside Boone's. Loading, hauling, no questions.</p><p>Pays <b style="color:var(--green)">${fmt(laborPay())} clean</b> for 4 hours and 30 energy. Once a day, daytime only.</p><p class="k">${laborBroke() ? `This shows up when you have less than ${fmt(LABOR_MAX)} to your name. It is a way back up, not a career.` : `A slow day: nothing to pick and nothing to sell. Slow-day shifts this week: ${laborWk().n} of ${LABOR_WEEK}.`}</p>`,
     [
       {
         l: done ? 'Already worked today' : late ? 'The truck is gone for the night' : 'Work the shift',
         dis: done || late || S.energy < 30,
         f: () => {
           S.laborDay = S.day;
+          if (!laborBroke()) laborWk().n++;
           S.energy -= 30;
           S.min += 240;
           S.clean += laborPay();
