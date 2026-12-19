@@ -315,19 +315,27 @@ function drawLights(ox, oy, dark) {
   vx.save();
   vx.globalCompositeOperation = 'lighter';
   const A = Math.min(1, dark * 1.25);
-  vx.globalAlpha = A;
   vx.globalAlpha = A * 0.72;
+  const m = Math.floor(S.min);
   for (const w of windows) {
     const x = w.x - ox,
       y = w.y - oy;
-    if (!w.lit || x < -30 || y < -30 || x > VW + 10 || y > VH + 10) continue;
+    if (x < -30 || y < -30 || x > VW + 10 || y > VH + 10 || !windowLit(w, m)) continue;
     vx.fillStyle = w.col;
     vx.fillRect(x, y, w.w, w.h);
-    if (w.shop) {
-      vx.globalAlpha = A * 0.2;
-      vx.fillRect(x - 2, y + w.h, w.w + 4, 5);
-      vx.globalAlpha = A * 0.72;
-    }
+    vx.globalAlpha = A * 0.16;
+    if (w.shop) vx.fillRect(x - 2, y + w.h, w.w + 4, 5);
+    else vx.fillRect(x - 1, y - 1, w.w + 2, w.h + 3);
+    vx.globalAlpha = A * 0.72;
+  }
+  // warm pools on the pavement in front of lit shops
+  vx.globalAlpha = A * 0.8;
+  for (const p of lightPools) {
+    const x = p.x - ox,
+      y = p.y - oy;
+    if (x < -50 || y < -30 || x > VW + 50 || y > VH + 30) continue;
+    const sp = glowSprite('#ffc878', p.big ? 46 : 30, p.big ? 18 : 12, 0.4);
+    vx.drawImage(sp, Math.round(x - sp.width / 2), Math.round(y - sp.height / 2));
   }
   const vis = signs.filter((s) => {
     const x = s.x - ox,
@@ -341,14 +349,9 @@ function drawLights(ox, oy, dark) {
       y = s.y - oy,
       fl = flick(s);
     vx.globalAlpha = A * fl * 0.6;
-    const r = s.big ? 78 : Math.max(24, s.w * 0.75),
-      cx = x + s.w / 2,
-      cy = y + s.h / 2;
-    const g = vx.createRadialGradient(cx, cy, s.h / 2, cx, cy, r);
-    g.addColorStop(0, s.col + '55');
-    g.addColorStop(1, s.col + '00');
-    vx.fillStyle = g;
-    vx.fillRect(cx - r, cy - r, r * 2, r * 2);
+    const r = Math.round(s.big ? 78 : Math.max(24, s.w * 0.75)),
+      sp = glowSprite(s.col, r, r, 0.33);
+    vx.drawImage(sp, Math.round(x + s.w / 2 - r), Math.round(y + s.h / 2 - r));
   }
   vx.globalCompositeOperation = 'source-over';
   for (const s of vis) {
@@ -391,11 +394,11 @@ function drawLights(ox, oy, dark) {
     const x = lx * T + 9 - ox,
       y = ly * T - 12 - oy;
     if (x < -60 || y < -60 || x > VW + 60 || y > VH + 80) continue;
-    const g = vx.createRadialGradient(x + 3, y + 24, 2, x + 3, y + 24, 34);
-    g.addColorStop(0, '#ffd99070');
-    g.addColorStop(1, '#ffd99000');
-    vx.fillStyle = g;
-    vx.fillRect(x - 34, y - 10, 74, 70);
+    // a soft cone of light under the head and a warm pool on the ground
+    const cone = glowSprite('#ffd990', 20, 26, 0.3),
+      pool = glowSprite('#ffd990', 36, 16, 0.5);
+    vx.drawImage(cone, x - 17, y - 2);
+    vx.drawImage(pool, x - 33, y + 8);
     vx.fillStyle = '#fff2c0';
     vx.fillRect(x + 2, y + 1, 3, 2);
     if (ly >= 40) {
@@ -417,11 +420,7 @@ function drawLights(ox, oy, dark) {
   vx.globalAlpha = A;
   const px = S.px - ox,
     py = S.py - oy;
-  const g = vx.createRadialGradient(px, py - 6, 1, px, py - 6, 28);
-  g.addColorStop(0, '#ffb07028');
-  g.addColorStop(1, '#ffb07000');
-  vx.fillStyle = g;
-  vx.fillRect(px - 28, py - 34, 56, 56);
+  vx.drawImage(glowSprite('#ffb070', 28, 28, 0.16), Math.round(px - 28), Math.round(py - 34));
   vx.restore();
 }
 function drawLampPosts(ox, oy, dark) {
@@ -491,6 +490,8 @@ function renderTown(dark) {
   drawHome(ox, oy);
   runTownDraw(ox, oy);
   drawLampPosts(ox, oy, dark);
+  const sky = skyGrade();
+  if (sky) skyFill(sky.pre);
   const ents = npcs.map((n) => ({
     y: n.y,
     f: () =>
@@ -534,7 +535,7 @@ function renderTown(dark) {
   drawCopCones(ox, oy);
   ents.sort((a, b) => a.y - b.y).forEach((e) => e.f());
   fountainFx(vx, ox, oy, VW, VH);
-  vx.drawImage(canopy, ox, oy, VW, VH, 0, 0, VW, VH);
+  drawCanopy(ox, oy, sky);
   drawFestival(ox, oy);
   drawSeasonFX();
   drawCopSuspicion(ox, oy);
@@ -581,10 +582,7 @@ function renderTown(dark) {
     if (S.boardDay === S.day && S.board.length && S.active.length < 3) bubble(x, y, '!', '#e0a020');
   }
   if (fishing) drawFishing(ox, oy);
-  if (dark > 0) {
-    vx.fillStyle = `rgba(12,8,32,${dark * 0.85})`;
-    vx.fillRect(0, 0, VW, VH);
-  }
+  if (sky) skyFill(sky.all);
   drawLights(ox, oy, dark);
   if (fishing && fishing.phase === 'game') drawFishing(ox, oy);
   if (S.rain && dark > 0.2) {

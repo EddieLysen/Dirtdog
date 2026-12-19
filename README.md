@@ -68,7 +68,9 @@ tools/sim/            headless harness: the game in Node, a day in about 0.2 s, 
 tests/                browser tests (see tests/README.md)
 ```
 
-There are no image files: all art is drawn in code (`js/art/`). Sound is recorded (`audio/`, see
+There are no image files: all art is drawn in code (`js/art/`). The town is drawn once at load
+(`js/art/world-prerender.js`, street detail and shadows in `js/art/world-scenery.js`); the
+time-of-day colour and night lights are in `js/world/lighting.js`. Sound is recorded (`audio/`, see
 `docs/audio.md`), with synthesized fallbacks when the game is opened straight from disk.
 
 Code style is Prettier (`.prettierrc.json`): `npx prettier --write "css/**/*.css" "js/**/*.js"`.
