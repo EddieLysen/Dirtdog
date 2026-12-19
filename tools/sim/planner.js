@@ -128,6 +128,24 @@
     return n + sell0(Math.max(0, max - n), want);
   };
 
+  // ---------- don't grow what can't be sold ----------
+  // Selling, not growing, limits income by mid game: in a 130-day run the bot bought $46,000 of Violet seed
+  // while bags piled up unsold. Plant money crops only while unsold bags are under about four days of sales.
+  const sales = [];
+  A.bagsOwned = () => Object.keys(STRAINS).reduce((a, k) => a + A.total('bag_' + k), 0);
+  A.salesPerDay = () => (sales.length ? sales.reduce((a, b) => a + b, 0) / sales.length : 6);
+  const nextCrop0 = A.nextCrop;
+  A.nextCrop = () => {
+    const story = A.needs();
+    for (const k in story) if (strainOK(k) && A.growing(k) < story[k]) return nextCrop0(); // the story needs a crop
+    const runners = (S.crew || []).filter((c) => c.role === 'runner').length;
+    const cap = Math.max(12, 4 * (A.salesPerDay() * 3 + runners * 6)); // bags, plants give about 3 to 5 each
+    if (A.bagsOwned() + 4 * A.growingAll() > cap) return null;
+    return nextCrop0();
+  };
+  A.growingAll = () =>
+    Object.values(S.plants || {}).reduce((a, arr) => a + (arr || []).filter((p) => p && STRAINS[p.strain] && !STRAINS[p.strain].hard).length, 0);
+
   // ---------- tending ----------
   // The bot tends every bed about every 48 game minutes all day. Free when it teleported; walking, that is
   // most of its day. Only walk to a bed when one of its pots needs something.
@@ -208,6 +226,8 @@
     const rec = day0(resume);
     if (rec && !rec.pause) {
       worth.push(S.dirty + S.clean);
+      sales.push(rec.sold || 0);
+      if (sales.length > 7) sales.shift();
       if (worth.length > 8) worth.shift();
       // after selling all day: wash tonight's dirty money too
       try {
