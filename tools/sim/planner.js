@@ -119,9 +119,17 @@
   };
   // sell what the step asks for first, to buyers who want it, nearest buyers first: walking costs game time,
   // and the bot otherwise visits buyers in spawn order all over town
+  // Rank (rep) gates: Kingpin wants rank 5 as well as the mansion. Rep comes from selling in person (1 to 4
+  // a bag, hard product most); runners' sales give none. While a step is short of rank, sell more in person.
+  A.rankShort = () => {
+    const st = curStep(),
+      m = st && /rankIdx\(\)\s*>=\s*(\d+)/.exec(String(st.chk));
+    return !!m && rankIdx() < +m[1];
+  };
   const sell0 = A.sell;
   A.sell = (max = 6, want) => {
     let n = 0;
+    if (A.rankShort()) max = Math.max(max, 6);
     npcs = npcs.slice().sort((a, b) => Math.hypot(a.x - S.px, a.y - S.py) - Math.hypot(b.x - S.px, b.y - S.py));
     for (const [p] of wantedProducts()) {
       const w = String(p).startsWith('hd_') ? p : String(p).replace(/^bag_/, '');
@@ -189,7 +197,7 @@
   A.stockRunners = () => {
     const runners = (S.crew || []).filter((c) => c.role === 'runner');
     const rk = [...runnerKeys()][0];
-    if (!runners.length || !rk) return;
+    if (!runners.length || !rk || A.rankShort()) return;
     const ch = S.chests[rk];
     const ok = (id) => id.startsWith('bag_') || (id.startsWith('hd_') && lvl('hustle') >= 6);
     const keep = new Set(wantedProducts().map(([p]) => (String(p).startsWith('hd_') ? p : 'bag_' + String(p).replace(/^bag_/, ''))));

@@ -30,7 +30,10 @@
 
   function flee(dt) {
     const cs = chasers();
-    if (!cs.length) return (A.street._fleeing = false);
+    if (!cs.length) {
+      A.street._path = null;
+      return (A.street._fleeing = false);
+    }
     if (!A.street._fleeing) A.street.flees++;
     A.street._fleeing = true;
     if (modalOpen && !lockModal) closeModal();
@@ -38,24 +41,74 @@
     const run = S.energy >= 15;
     const v = 62 * (S.energy < 15 ? 0.6 : 1) * [1, 1.25, 1.45][S.gear.shoes || 0] * (run ? 1.6 : 1) * runSpeed();
     const far = (x, y) => Math.min(...cs.map((c) => Math.hypot(c.x - x, c.y - y)));
-    // a few small moves per step, each in the open direction that gets furthest from the nearest chaser
-    const n = 2,
-      d = (v * dt) / n;
-    for (let k = 0; k < n; k++) {
-      let best = null,
-        bestD = far(S.px, S.py);
-      for (let a = 0; a < 16; a++) {
-        const x = S.px + Math.cos((a * Math.PI) / 8) * d,
-          y = S.py + Math.sin((a * Math.PI) / 8) * d;
-        if (!boxFree(x, y)) continue;
-        const fd = far(x, y);
-        if (fd > bestD) (bestD = fd), (best = [x, y]);
+    // Chasing cops cut through anything, so run along open tiles to the spot that ends furthest from them,
+    // counting the ground they make up while the bot follows a bent path. Re-plan twice a second.
+    A.street._replan = (A.street._replan || 0) - dt;
+    if (!A.street._path || !A.street._path.length || A.street._replan <= 0) {
+      A.street._path = fleePath(far, 44 / v);
+      A.street._replan = 0.5;
+    }
+    let left = v * dt;
+    const p = A.street._path;
+    while (left > 0 && p.length) {
+      const [tx, ty] = p[0],
+        d = Math.hypot(tx - S.px, ty - S.py);
+      if (d <= left) {
+        S.px = tx;
+        S.py = ty;
+        left -= d;
+        p.shift();
+      } else {
+        S.px += ((tx - S.px) / d) * left;
+        S.py += ((ty - S.py) / d) * left;
+        left = 0;
       }
-      if (!best) break;
-      S.px = best[0];
-      S.py = best[1];
     }
     if (run) S.energy = Math.max(0, S.energy - restCost(dt * 0.5) * (1 - petFx('run')) * (1 - wearFx('run')));
+  }
+
+  // breadth-first over open tiles (up to 24 steps out); score = distance from the cops at the end, less the
+  // ground they gain while the bot walks there (k = cop speed / bot speed)
+  function fleePath(far, k) {
+    const T = 16,
+      R = 24;
+    const free = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH && boxFree(x * T + 8, y * T + 10);
+    let sx = Math.floor(S.px / T),
+      sy = Math.floor(S.py / T);
+    if (!free(sx, sy)) {
+      let best = null;
+      for (let r = 1; r < 3 && !best; r++)
+        for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (!best && free(sx + dx, sy + dy)) best = [sx + dx, sy + dy];
+      if (!best) return [];
+      [sx, sy] = best;
+    }
+    const key = (x, y) => y * MW + x;
+    const prev = new Map([[key(sx, sy), -1]]),
+      depth = new Map([[key(sx, sy), 0]]);
+    const q = [[sx, sy]];
+    let bestK = key(sx, sy),
+      bestS = -1e9;
+    while (q.length) {
+      const [x, y] = q.shift(),
+        kk = key(x, y),
+        dd = depth.get(kk);
+      const sc = far(x * T + 8, y * T + 10) - k * dd * T;
+      if (sc > bestS) (bestS = sc), (bestK = kk);
+      if (dd >= R) continue;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+        const nx = x + dx,
+          ny = y + dy,
+          nk = key(nx, ny);
+        if (prev.has(nk) || !free(nx, ny)) continue;
+        if (dx && dy && !(free(x + dx, y) && free(x, y + dy))) continue;
+        prev.set(nk, kk);
+        depth.set(nk, dd + 1);
+        q.push([nx, ny]);
+      }
+    }
+    const out = [];
+    for (let c = bestK; c !== -1; c = prev.get(c)) out.unshift([(c % MW) * T + 8, Math.floor(c / MW) * T + 10]);
+    return out;
   }
 
   window.__simStep = (dt) => {
