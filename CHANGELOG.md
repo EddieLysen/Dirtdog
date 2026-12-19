@@ -1,5 +1,28 @@
 # dirtdogs
 
+## 0.6.0 - 2026-12-19
+
+### Minor Changes
+
+- **People show you the ropes.** In your first few days the people you meet explain the game as it comes up, instead of leaving you to stumble on it.
+  
+  - Rosa, Lil Dee and Big Mo each point at one part of the screen the first time it matters: your hotbar, dirty and clean money, Heat, Energy, the clock, your objective, your phone, journal, backpack and map. The screen dims, the thing they mean stays lit, and one click or key moves on.
+  - They send you on short errands to see Fifth Street: Boone's, Sterling's pier, the Tidewater, Megan's and Logan's. An arrow leads you there.
+  - The first time you reach a door, the owner tells you in a line what the place is for.
+  - One at a time, never in the middle of a sale or a scene, and "Skip the tips" turns them off for good. Saves already past day 3 do not get them.
+
+### Patch Changes
+
+- Fixes from the playtest bot.
+  
+  - **Family plans rotate again.** Once Pinewood opened, Jenn's plan for the day was a Grocery run every day. All seven outings now take turns.
+  - **Court reminders.** The clerk texts you the day before a hearing, and on the day you are warned at noon and at 3pm. Missing court costs the same as before.
+  - **"Sharpen up" says what is in the way.** A skill stops at 4 until every other skill is at least level 1, and the objective now names the skills still at 0.
+  - **Day labor on slow days** is limited to three shifts a week. If you are nearly broke it is always there.
+- - **New board job: Back-room order.** When you are carrying enough to cook, the board can ask for a batch or two at a lab bench. It pays cash and bonus Chemist XP, so the climb to Black Tar earns while you make it.
+  - **Home is a little more forgiving.** A missed dinner builds less suspicion than before. Money is as hard as ever.
+- Music sits warmer and more even: every song plays at the same level, the boomy bass and sharp hi-hats in the busier songs are softened, and nights lean on the jazzy songs instead of synth and trap. City sounds, foghorns, sirens, rain and echoes are quieter under the music, and level-up chimes no longer pull the music down as far.
+
 ## 0.5.0 - 2026-12-18
 
 ### Minor Changes
