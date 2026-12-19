@@ -30,6 +30,19 @@ Add `--ui` (and `--phone` for the 844x390 touch layout) to scan the main screens
 
 Run two or three seeds before drawing a conclusion; one run is one sample. A page error makes it exit 1. `STUCK` means one step took more than `--stuck-days` days.
 
+## Full-UI bot (real speed, real input)
+
+`tools/uibot/` plays the real page in Chromium like a person: the same bot brain, but it walks with held arrow keys, presses E, clicks menu buttons with the mouse and plays every minigame with key presses (the `tools/sim/agents` agents, unchanged). About 6-8 real minutes per game day, so use it for overnight chapter runs, to see how the UI holds up, and to check a sim finding in the real game, not for tuning sweeps. Prefer Rusty's Windows PC (plain Node, headless by default; it runs fine in the cloud container but slower). Read `tools/uibot/README.md`.
+
+```bash
+npm ci --prefix tools/uibot && npx --prefix tools/uibot playwright install chromium   # once
+node tools/uibot/run.js --days 3                          # new game, headless
+node tools/uibot/run.js --chapter 4 --days 10 --video     # from chapter 4 (snapshot, else the dev scenario)
+node tools/uibot/run.js --load state.json --headed --ui   # watch it, scan screens at each new step
+```
+
+It writes `rows.ndjson` (the sim's day rows plus `realSec`, `walkSec`, `stuckWalks`, `clickMiss`), `run.json`, a screenshot per new story step, and a video or per-day traces if asked. High `stuckWalks` or `clickMiss` point at map or UI problems worth a look.
+
 ## Reading the result
 
 - Days per step and money per day show pacing. Compare against the economy rules in `CLAUDE.md` (grindy, cross-skill gated).

@@ -22,7 +22,8 @@ const HELP = `Usage: node tools/uibot/run.js [options]
   --persona P       aggressive | conservative | casual (default aggressive)
   --skill S         minigame skill band: weak | median | strong (default median)
   --load FILE       start from a saved state (tools/sim run.js --save, or a stall snapshot)
-  --chapter N       start from the snapshot for chapter N in --snapshots (ch<N>*.json)
+  --chapter N       start from the snapshot for chapter N in --snapshots (ch<N>*.json), else the dev
+                    panel's scenario for that chapter (1, 3-8, 10, 13)
   --snapshots DIR   where --chapter looks (default tools/uibot/snapshots)
   --scenario NAME   start from a dev panel scenario (__dev.load)
   --until STEP      stop once this story step is reached
@@ -71,12 +72,16 @@ function parseArgs(argv) {
   return a;
 }
 
-/** The snapshot file for a chapter: ch4.json, ch04.json, ch4-anything.json ... */
-function chapterFile(dir, n) {
+// The dev panel's scenario for each chapter start (js/dev/dev.js), used by --chapter when there is no snapshot
+const CHAPTER_SCENARIO = { 1: 'fresh', 3: 'flats', 4: 'harbor', 5: 'pinewood', 6: 'hillcrest', 7: 'kingpin', 8: 'act2', 10: 'boardwalk', 13: 'finale' };
+
+/** Where chapter N starts: a snapshot file (ch4.json, ch04.json, ch4-anything.json ...) or a dev scenario. */
+function chapterStart(dir, n) {
   const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.json')) : [];
   const f = files.find((f) => new RegExp(`^ch0*${n}(\\D|$)`).test(f));
-  if (!f) throw new Error(`no snapshot for chapter ${n} in ${dir} (have: ${files.join(', ') || 'none'})`);
-  return path.join(dir, f);
+  if (f) return { load: path.join(dir, f) };
+  if (CHAPTER_SCENARIO[n]) return { scenario: CHAPTER_SCENARIO[n] };
+  throw new Error(`no snapshot for chapter ${n} in ${dir} (have: ${files.join(', ') || 'none'}) and no dev scenario for it`);
 }
 
 const SCREENS = [
@@ -98,7 +103,7 @@ const SKIP_INTRO =
 
 async function main() {
   const a = parseArgs(process.argv.slice(2));
-  if (a.chapter != null) a.load = chapterFile(a.snapshots || path.join(__dirname, 'snapshots'), a.chapter);
+  if (a.chapter != null) Object.assign(a, chapterStart(a.snapshots || path.join(__dirname, 'snapshots'), a.chapter));
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
   const out = path.resolve(a.out || path.join(__dirname, 'out', `${a.persona}-seed${a.seed}-${stamp}`));
   const shots = path.join(out, 'shots');
@@ -449,4 +454,4 @@ if (require.main === module)
     },
   );
 
-module.exports = { parseArgs, chapterFile };
+module.exports = { parseArgs, chapterStart };

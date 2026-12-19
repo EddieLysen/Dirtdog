@@ -24,8 +24,8 @@ node tools/uibot/run.js --chapter 4 --days 10 --video   # chapter 4 from its sna
 node tools/uibot/run.js --load state.json --until "Clean books" --ui
 ```
 
-`--help` lists every option. `--chapter N` loads `tools/uibot/snapshots/ch<N>*.json` (or `--snapshots DIR`);
-make one with the sim (`node tools/sim/run.js --days 40 --save --json x.json`, which writes the state) or take
+`--help` lists every option. `--chapter N` loads `tools/uibot/snapshots/ch<N>*.json` (or `--snapshots DIR`),
+or else the dev panel's scenario for that chapter start (chapters 1, 3-8, 10 and 13). Make a snapshot with the sim (`node tools/sim/run.js --days 40 --save --json x.json`, which writes the state) or take
 a stall snapshot from the metrics run. `--skill weak|median|strong` picks the minigame agents' skill band.
 
 ## Output (in `--out`, default `tools/uibot/out/<persona>-seed<N>-<time>/`)
@@ -37,7 +37,7 @@ a stall snapshot from the metrics run. `--skill weak|median|strong` picks the mi
   plus `realSecPerDay`).
 - `shots/d<day>-<step>.png`: a screenshot each time a new story step starts; `shots/ui-*` with `--ui`: screens
   the overflow scan flagged (the scan from `playbot.py --ui`).
-- `video/*.webm` with `--video`, `trace-d<N>.zip` per day with `--trace` (open with
+- `video/*.webm` with `--video` (about 10 MB per real minute, so 5 GB a night), `trace-d<N>.zip` per day with `--trace` (open with
   `npx playwright show-trace`).
 - `state.json` with `--save`: the state after each day, to carry on from with `--load`.
 
