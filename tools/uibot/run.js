@@ -357,7 +357,8 @@ async function main() {
   fs.writeFileSync(ndjson, '');
   const t0 = Date.now();
   let same = 0,
-    last;
+    last,
+    prevSt = { walkedSec: 0, walks: 0, noPath: 0, stuck: 0, clickMiss: 0 };
   console.log(`playing ${a.days} day(s), ${a.persona}, seed ${a.seed}, ${a.skill} minigames -> ${out}`);
   try {
     for (let d = 0; d < a.days; d++) {
@@ -406,11 +407,13 @@ async function main() {
       if (a.ui && (r.step1 !== r.step0 || rows.length === 0)) r.ui = await uiPass(`d${r.d}`);
       const st = await ev('window.__uib.stats');
       r.realSec = Math.round((Date.now() - td) / 1000);
-      r.walkSec = Math.round(st.walkedSec);
-      r.walks = st.walks;
-      r.noPath = st.noPath;
-      r.stuckWalks = st.stuck;
-      r.clickMiss = st.clickMiss;
+      // this day's share of the walking and clicking counters
+      r.walkSec = Math.round(st.walkedSec - prevSt.walkedSec);
+      r.walks = st.walks - prevSt.walks;
+      r.noPath = st.noPath - prevSt.noPath;
+      r.stuckWalks = st.stuck - prevSt.stuck;
+      r.clickMiss = st.clickMiss - prevSt.clickMiss;
+      prevSt = st;
       rows.push(r);
       fs.appendFileSync(ndjson, JSON.stringify(r) + '\n');
       if (a.trace) await context.tracing.stopChunk({ path: path.join(out, `trace-d${r.d}.zip`) });
