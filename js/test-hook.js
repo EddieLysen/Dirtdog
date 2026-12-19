@@ -255,7 +255,6 @@ window.__g = {
   resortMenu,
   yachtMenu,
   pitMenu,
-  hangarMenu,
   prizeMenu,
   poolGame,
   dartGame,

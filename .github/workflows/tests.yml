@@ -39,6 +39,10 @@ jobs:
       - name: Install the headless harness
         run: npm ci --prefix tools/sim --no-audit --no-fund
 
+      # ESLint for test_lint (npm run lint)
+      - name: Install the lint tools
+        run: npm ci --no-audit --no-fund
+
       - name: Install Playwright
         run: pip install -r tests/requirements.txt
 
