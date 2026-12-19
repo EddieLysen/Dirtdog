@@ -29,7 +29,9 @@ All of the game's recorded sound lives in `audio/`. The code that plays it is `j
   `[low shelf dB at 140 Hz, high shelf dB at 5.5 kHz]`, used to take the boom and sizzle off
   the busier recordings so they all sit warm and soft under one 4.2 kHz top cut. Night
   playlists lean on the jazzy songs (Midnight drift, Golden hour, the lounge); the synth and
-  trap songs only come around some of the time.
+  trap songs only come around some of the time. The jazz songs: Smoke and rain (noir, city and
+  harbor nights), Easy street (cozy, days and home) and Who did it (detective, evenings and the
+  rough side at night).
 - **Fallback.** Recordings load only over http(s). Opened straight from disk, or before a file
   arrives, the game falls back to its synthesized sounds and music.
 
@@ -55,6 +57,10 @@ encoded as MP3. To add or redo a sound:
    file's length in `len`. Bump `rev`.
 4. Add it where it plays (a bed in `BEDS`/`bedTargets`, an event in `EVENTS`, a song in
    `songList`, or `sfx('<name>')` for `sfx_<name>`), and run the tests.
+
+Three jazz songs (`song_noir`, `song_cozyjazz`, `song_detective`) were made with the music model
+(`eleven_music_v2_5`, on the paid Creator plan), then cut into whole-bar loops with a 1.5 s
+equal-power crossfade; their `model` field says so.
 
 Keep the license in mind: use the sound effects model on a paid plan, which allows commercial
 use. Don't add music made with a plan that doesn't allow it in a game.

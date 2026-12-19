@@ -22,6 +22,9 @@ const slot=id=>S.inv.findIndex(s=>s&&s.id===id);
 const tick=(sec)=>{for(let i=0;i<sec/0.5;i++)update(0.5);};
 A.tick=tick;A.btn=btn;
 A.step=()=>{ const s=curStep(); return s?s.t:null; };
+// Shortcut for a wash: bet the amount the cage asks for at a table and get back what a careful player
+// gets on average (blackjack basic strategy, about 97% payback; see the casino sweep), not nothing.
+A.play=(n)=>{wager(n);S.chips+=Math.round(n*0.97);};
 A.dialog=()=>{let n=0;while(vis()&&n++<12){const b=btn(/Got it|Next|Continue|OK|Close|Leave|Done|Back/i);if(!b){break;}b.click();}if(vis())closeModal();};
 A.tp=(x,y)=>{S.scene='town';S.px=x;S.py=y;};
 A.talk=(id)=>{const n=npcs.find(n=>n.type==='contact'&&n.id===id);if(!n)return null;A.tp(n.x-8,n.y+4);if(vis())closeModal();interact();const t=document.getElementById('modal').innerText.slice(0,60);A.dialog();return t;};
@@ -116,7 +119,7 @@ A.morning=()=>{
   try{A.expand();}catch(e){L('expand error '+e.message);}
   // child support: pay Jess in person, through the game's own menu, if this persona does
   if(S.family.owed>0&&wealth()>=S.family.owed+250&&Math.random()<A.cfg.support){const n=npcs.find(n=>n.type==='contact'&&n.id==='jess');if(n)A.tp(n.x-8,n.y+4);jessMenu();const b=A.btn(/Pay \$/);if(b){b.click();L('paid support');A.did.buy.push('support');}closeModal();}
-  if(stt('laundered')>=300&&S.dirty>=600){const amt=Math.min(cageLimit(),Math.floor((S.dirty-200)/100)*100);if(amt>=300){buyChips(amt);wager(Math.ceil(amt*0.35));cashOut();closeModal();L('laundered '+amt+' at the cage (shortcut)');}}
+  if(stt('laundered')>=300&&S.dirty>=600){const amt=Math.min(cageLimit(),Math.floor((S.dirty-200)/100)*100);if(amt>=300){buyChips(amt);A.play(Math.ceil(amt*washReq()));cashOut();closeModal();L('laundered '+amt+' at the cage (shortcut)');}}
   if(!S.props.laundry&&S.story.ch>=2&&S.clean>=PROPS.laundry.cost+1500){S.clean-=PROPS.laundry.cost;S.props.laundry=true;A.did.buy.push("Jeret's Laundry");L('bought the laundry');}
   if(S.props.laundry){const nu=LAUNDRY_UP[S.laundry.up||0];if(nu&&S.dirty>=nu[1]+2000){S.dirty-=nu[1];S.laundry.up=(S.laundry.up||0)+1;A.did.buy.push('laundry upgrade');}
     const a=Math.min(S.dirty-100,laundryCap()-S.laundry.dep);if(a>0){S.dirty-=a;S.laundry.dep+=a;}}
@@ -170,8 +173,8 @@ A.hooks=()=>{
       if(opt&&pay(WEAR[opt].p)){S.wear[slot]=opt;A.did.buy.push(WEAR[opt].name);r='bought '+WEAR[opt].name+', drip '+drip();}}}
     else if(S.unlock.bay){pay(15);yachtMenu();closeModal();r='seated: '+!!S.flags.yachtIn;}}
   else if(st==='Sunset'&&S.unlock.bay&&hr()>=17.1&&hr()<20.5&&S.clean>=615){S.clean-=15;yachtMenu();const b=A.btn(/Sunset cruise/);if(b&&!b.disabled){b.click();r='sunset cruise';}A.dialog();}
-  else if(st==='The sit-down'&&S.unlock.bay&&(hr()>=20||hr()<1)){if(vis())closeModal();resortMenu();A.adv(/Walk away|Take the crown|go legit/);
-    const want=A.cfg.heatStop>=70?[/Take the crown/]:[/Walk away with/,/go legit/,/Take the crown/];let b=null;for(const w of want){const x=A.btn(w);if(x&&!x.disabled){b=x;break;}}
+  else if(st==='The sit-down'&&S.unlock.bay&&(hr()>=20||hr()<1)){A.sitFrom=A.sitFrom||S.day;A.sitDays=S.day-A.sitFrom;if(vis())closeModal();resortMenu();A.adv(/Walk away|Take the crown|go legit/);
+    const want=A.cfg.heatStop>=70?[/Take the crown/]:A.cfg.support<1?(S.clean>=250000||A.sitDays>150?[/go legit/,/Walk away with/,/Take the crown/]:[/go legit/]):[/Walk away with/,/go legit/,/Take the crown/];let b=null;for(const w of want){const x=A.btn(w);if(x&&!x.disabled){b=x;break;}}
     if(b){r='ending: '+b.innerText.slice(0,28);A.endPick=b.innerText;const fi=/crown/.test(b.innerText);b.click();if(fi)A.wantFight=true;}}
   else if((st==='Make time for home'||(st==='Be there'&&S.home.love<80))&&A.outDay!==S.day){r=A.outing();}
   if(!r){const stp=curStep();if(stp&&stp.talk&&!['The rat','Junior','The sit-down'].includes(stp.t)&&!(stp.talk==='teal'&&hr()<11)&&!(stp.when&&!stp.when())){if(npcs.some(n=>n.type==='contact'&&n.id===stp.talk))r=A.talk(stp.talk);else{if(vis())closeModal();storyTalk(stp.talk);let n=0;while(vis()&&!document.getElementById('hgz')&&n++<14){const b=A.btn(/Got it|Next|Continue|OK|Close|Leave|Done|Back/i)||[...document.querySelectorAll('#foot button')].find(b=>!b.disabled);if(!b)break;b.click();}r='story talk with '+stp.talk;}}}

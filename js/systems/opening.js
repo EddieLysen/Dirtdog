@@ -14,10 +14,7 @@ function leftoverHarvested(arr, i) {
   }
   S.potsOwned = Math.max(2, S.potsOwned - 1);
   S.flags.opPlant = true;
-  setTimeout(
-    () => toast("The old pot comes apart in your hands. Whoever left this isn't coming back for it."),
-    400,
-  );
+  setTimeout(() => toast('The old pot cracks apart in your hands.'), 400);
 }
 const OPENING = [
   {
@@ -29,9 +26,9 @@ const OPENING = [
     tag: 'YOUR NEIGHBOR',
     title: "Earl's plant",
     pages: [
-      'A woman stands at the end of the alley, arms crossed, still wearing her gardening gloves.',
-      "\"That was Earl's. Haven't seen him since March, so I guess it's yours now.\"",
-      '"You water the plants like you\'re angry at them. Here." She hands you a bag of fertilizer. "Next time, put this in the pot before the seed. I\'m Rosa, by the way. Don\'t kill it."',
+      'A woman in gardening gloves watches from the end of the alley.',
+      "\"That was Earl's. Haven't seen him since March. I suppose it's yours now.\"",
+      '"I\'m Rosa. Here, try this next time." She hands you fertilizer. "Before the seed goes in. And don\'t drown it."',
     ],
     done: () => {
       giveItem('fert', 1);
@@ -49,8 +46,8 @@ const OPENING = [
     tag: 'A DECISION',
     title: 'On credit',
     pages: [
-      'A kid about sixteen walks up alongside you.',
-      '"Yo, I\'m Dee. Saw you back there. I got somebody who wants two bags. Front me and I\'ll pay you double tomorrow."',
+      'A kid, maybe sixteen, walks up beside you.',
+      '"I\'m Dee. Look, I got a favor to ask. Two bags on credit. I\'ll pay you double tomorrow."',
     ],
     pick: [
       {
@@ -63,7 +60,7 @@ const OPENING = [
         f: () => {
           removeItem('bag_kush', 2);
           S.flags.opFront = S.day;
-          return '"Bet. Same spot tomorrow." He\'s already halfway down the block.';
+          return '"Seriously? Alright. Tomorrow then." He takes off.';
         },
       },
       {
@@ -72,7 +69,7 @@ const OPENING = [
         f: () => {
           S.flags.opFront = -1;
           addRep(2);
-          return '"Damn, alright." He laughs. "Had to ask." Word gets around that you do not get played.';
+          return '"Alright, damn. Had to ask." He grins and walks off. Word gets around.';
         },
       },
     ],
@@ -132,11 +129,7 @@ function openingDay() {
   S.dirty += pay;
   led('sales', pay);
   addRep(3);
-  sms(
-    'Lil Dee',
-    `Told you. ${fmt(pay)} under your tarp, double like I said. My cousins want to meet you.`,
-    'good',
-  );
+  sms('Lil Dee', `told you lol. ${fmt(pay)} under your tarp. my cousins wanna meet you`, 'good');
 }
 // The first dinner at home plays a scene (not during automated tests unless asked).
 function openingDinner() {
@@ -148,7 +141,7 @@ function openingDinner() {
     () =>
       sms(
         'Unknown number',
-        "Saw you picked Earl's plant. Earl grew on that corner two years and never paid Nicky a dime. Ask Rosa what happened to Earl.",
+        'that was earls corner for 2 years. never paid nicky. ask rosa about him sometime',
         'bad',
       ),
     navigator.webdriver ? 0 : 9000,
@@ -163,7 +156,7 @@ function drawingGive() {
   if (S.flags.drawing) return;
   S.flags.drawing = 'kept';
   giveItem('nathan_drawing', 1);
-  setTimeout(() => toast("Nathan's drawing is in your backpack. It is yours to keep.", 'lvl'), 2500);
+  setTimeout(() => toast("Nathan's drawing is in your backpack.", 'lvl'), 2500);
 }
 const drawingCanHang = () => S.scene === 'mansion' && S.flags.drawing === 'kept';
 function drawingHang() {
@@ -179,12 +172,12 @@ function drawingHang() {
     name: 'Nathan',
     tag: 'THE HOUSE ON THE HILL',
     title: 'Over the fireplace',
-    text: `<p>The fold lines never came out. You frame it anyway and hang it over the fireplace.</p><p>Nathan checks it against the real house from the doorway. "I got the dog right." A pause. "We still need the pool."</p><p class="k">Family bond up.</p>`,
+    text: `<p>You frame the drawing and hang it over the fireplace.</p><p>Nathan looks up at it. "Okay, now we gotta get the pool."</p><p class="k">Family bond up.</p>`,
     choices: [{ l: 'Get him a pool someday', f: closeModal }],
   });
 }
 function drawingLook() {
-  toast("Nathan's drawing. Three of you, a dog, a huge house. He was right about most of it.");
+  toast("Nathan's drawing of the family, the dog and the house on the hill.");
 }
 // the frame on the wall (interior pixels)
 function drawingFrame(g, ox, oy) {

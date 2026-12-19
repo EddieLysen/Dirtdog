@@ -514,3 +514,119 @@ body.scn-on #prompt {
     animation: none;
   }
 }
+
+/* ----- continue prompt: a line with one way forward (Next, Got it) ----- */
+#modal[data-cont] #foot button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 8px 18px;
+  border-radius: 999px;
+  border-color: var(--cy);
+  background: linear-gradient(#1c2848, #141b33);
+  font-size: 15px;
+  letter-spacing: 0.3px;
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.45),
+    0 0 0 3px rgba(74, 214, 255, 0.08);
+}
+#modal[data-cont] #foot button:hover:not(:disabled),
+#modal[data-cont] #foot button:focus-visible {
+  transform: translateX(2px);
+  background: linear-gradient(#24386a, #18234a);
+}
+#modal[data-cont] #foot button::after {
+  content: '';
+  width: 0;
+  height: 0;
+  border-left: 7px solid var(--cy);
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  margin-left: 2px;
+  animation: scnNudge 1.1s ease-in-out infinite;
+}
+#modal[data-cont] .scn-k {
+  position: static;
+  width: auto;
+  height: auto;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--sd);
+  background: #2a2042;
+  border: 1px solid #3d3160;
+  border-bottom-width: 2px;
+}
+#modal[data-cont] #foot button:hover .scn-k {
+  background: #2a2042;
+  color: var(--cy);
+}
+@keyframes scnNudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+}
+/* story scene: the prompt sits under the words, right-aligned, and the text box is clickable */
+#modal[data-cont].scn-scene #box {
+  grid-template-rows: auto auto 1fr auto auto;
+}
+#modal[data-cont].scn-scene #foot {
+  grid-column: 1;
+  grid-row: 5;
+  align-self: start;
+  justify-self: end;
+  flex-direction: row;
+  margin-top: 12px;
+}
+#modal[data-cont] #body {
+  cursor: pointer;
+}
+/* a small blinking caret in the text box's corner once the line has finished typing */
+#modal[data-cont].scn-scene #body::after {
+  content: '';
+  position: absolute;
+  right: 16px;
+  bottom: 12px;
+  border-top: 8px solid var(--pk);
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  animation: scnBob 0.9s ease-in-out infinite;
+}
+#modal[data-typing][data-cont] #body::after {
+  display: none;
+}
+@keyframes scnBob {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(3px);
+    opacity: 0.55;
+  }
+}
+#modal[data-cont].scn-bubble #foot button {
+  padding: 6px 8px 6px 14px;
+  font-size: 14px;
+}
+#modal[data-cont].scn-chat #foot button {
+  align-self: flex-end;
+}
+@media (max-width: 760px) {
+  #modal[data-cont].scn-scene #foot {
+    grid-row: 5;
+    justify-self: stretch;
+  }
+  #modal[data-cont].scn-scene #foot button {
+    width: 100%;
+    justify-content: center;
+  }
+}

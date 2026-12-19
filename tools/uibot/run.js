@@ -368,6 +368,7 @@ async function main() {
   fs.writeFileSync(ndjson, '');
   const t0 = Date.now();
   let same = 0,
+    logN = 0,
     last,
     prevSt = { walkedSec: 0, walks: 0, noPath: 0, stuck: 0, clickMiss: 0 };
   console.log(`playing ${a.days} day(s), ${a.persona}, seed ${a.seed}, ${a.skill} minigames -> ${out}`);
@@ -434,6 +435,10 @@ async function main() {
       prevSt = st;
       rows.push(r);
       fs.appendFileSync(ndjson, JSON.stringify(r) + '\n');
+      // the bot's own log for the day (what it tried and why), as it goes
+      const lines = await ev(`window.__ap.log.slice(${logN})`);
+      logN += lines.length;
+      fs.appendFileSync(path.join(out, 'bot.log'), lines.map((l) => l + '\n').join(''));
       if (a.trace) await context.tracing.stopChunk({ path: path.join(out, `trace-d${r.d}.zip`) });
       if (a.save) fs.writeFileSync(path.join(out, 'state.json'), await page.evaluate(() => window.__dev.exportState()));
       console.log(

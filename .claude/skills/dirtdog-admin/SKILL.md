@@ -41,7 +41,7 @@ Eddie and Rusty are admins.
    mugging, overdose, rival hit, court today, payday, loot crate, quest board, next morning, and
    replay any cutscene; each sets up what it needs first), **State** (inspect and
    edit `S`, run `check()`), **Snapshots** (shared with every admin), **Players** (load a
-   player's save by email or uid into your sandbox, read-only), **Balance** (override
+   player's save by email or uid into your sandbox, read-only), **Balance** (the same editor as the title screen's Admin button, which admins see on live and /dev/ without `?dev=1`: override
    `BAL.*` / `STRAINS.*` numbers in Firestore `config/dev` or `config/live` without a deploy,
    with a change log and rollback; players get it on their next load; details in
    `docs/firebase-setup.md`).

@@ -629,7 +629,7 @@ const stt = (k) => S.stats[k] || 0,
 const STORY = [
   {
     t: 'The Gutter',
-    intro: "You're 25 and your address is a dumpster on Fifth Street.",
+    intro: "You're 25, sleeping behind a dumpster on Fifth Street.",
     prod: 'Alley Kush',
     steps: [
       {
@@ -680,16 +680,16 @@ const STORY = [
         d: "Big Mo wants a word. He's outside Adel's Exchange.",
         talk: 'mo',
         lines: [
-          '"You selling out of that alley on Fifth?"',
-          '"Heard you moved everything by noon. Not bad."',
-          '"Go talk to Rosa. She used to grow for my brother. Knows more than half the people in this town."',
+          '"You\'re the guy on Fifth?"',
+          '"Heard you cleared out by noon. Good."',
+          '"Go see Rosa. She used to work with my brother. Listen to her."',
         ],
       },
     ],
   },
   {
     t: 'Corner Kid',
-    intro: 'On Fifth Street, a man you never met nods first.',
+    intro: 'A stranger on Fifth Street gives you a nod.',
     prod: 'Gutter Glue',
     steps: [
       {
@@ -698,10 +698,10 @@ const STORY = [
         d: 'Talk to Rosa at the end of your alley.',
         talk: 'rosa',
         lines: [
-          '"Mo sent you? Ha. Look at those sad little Kush plants."',
-          '"Gutter Glue. Sticky, heavy, and buyers pay double for it. Takes a day longer and it drinks more water."',
-          '"Boone\'s carries the seeds. Tell him Rosa said so."',
-          '"And kid. Watch your leaves. Bugs get in, the whole plant stops. Boone sells spray."',
+          '"Mo sent you? Let me see what you\'re working with."',
+          '"Gutter Glue. Buyers pay double. Takes another day and a little more water."',
+          '"Boone\'s got what you need. Tell him I sent you."',
+          '"Check those leaves. Bugs will ruin the whole thing. Boone has spray."',
         ],
         rw: () => "Gutter Glue seeds are now at Boone's.",
       },
@@ -763,16 +763,16 @@ const STORY = [
         d: "Go see Big Mo outside Adel's Exchange.",
         talk: 'mo',
         lines: [
-          '"Look at you. Got a door that locks and everything."',
-          '"Downtown\'s getting hot. Too many eyes, and the same buyers get tired of the same bag."',
-          '"East of here is the Flats. Man named Dre runs the corner. Tell him Mo sent you."',
+          '"Got yourself a room, huh? Good."',
+          '"People on Fifth are starting to notice you."',
+          '"Go see Dre in the Flats. Tell him I sent you."',
         ],
       },
     ],
   },
   {
     t: 'The Flats',
-    intro: 'Boarded windows, empty lots, one working streetlight.',
+    intro: 'Boarded windows. Music coming from a garage. Kids playing in the street.',
     prod: 'Snow Leaf · White Line',
     steps: [
       {
@@ -781,9 +781,9 @@ const STORY = [
         d: 'Head east to the Flats and find Dre on the corner.',
         talk: 'dre',
         lines: [
-          '"Mo sent you? Then you\'re alright with me."',
-          '"See that fenced lot? Nobody owns it. Plant there. Just know the cops raid it when the heat gets high."',
-          '"And go see Sly. He doesn\'t take cash. You\'ll see."',
+          '"Mo\'s guy? Yeah, he mentioned you."',
+          '"See that fenced lot? Nobody owns it. You can use it. The cops raid it when heat gets high."',
+          '"Go introduce yourself to Sly. Don\'t take it personally if he\'s rude."',
         ],
       },
       {
@@ -798,10 +798,10 @@ const STORY = [
         d: 'Talk to Sly outside his shop in the Flats.',
         talk: 'sly',
         lines: [
-          '"I don\'t take cash, friend. I take Cred. You earn it by making a name."',
-          '"But you want to play bigger? Snow Leaf. Grows slow, six days. The leaves are worthless until they go through a bench."',
-          '"I\'ll rent you my back room bench. I keep a cut. Get your own bench later if you buy a place."',
-          '"One more thing. This stuff is not weed. People stop breathing. You understand me?"',
+          '"It\'s Sly. I work on Cred, not cash."',
+          '"Snow Leaf is the next unlock. Six days. Check the processing requirements in the bench menu."',
+          '"You can use my bench. I take a cut. Get your own when you\'ve got the space."',
+          '"And don\'t pretend this is harmless. People get hurt."',
         ],
         rw: () => "Snow Leaf seeds and Sly's back-room bench unlocked.",
       },
@@ -836,9 +836,9 @@ const STORY = [
         d: 'Go back to Dre.',
         talk: 'dre',
         lines: [
-          '"You sold out and nobody bled. Good week."',
-          '"Captain Ines runs the Harbor. Ships come in, things come off them. Here\'s a dock pass."',
-          "\"Don't lose it. And don't tell her I'm the one who gave it to you.\"",
+          '"Good work. Nobody had to come looking for you."',
+          '"Captain Ines runs the Harbor. Here\'s your dock pass."',
+          '"Try not to make me regret giving you that."',
         ],
         rw: () => {
           S.unlock.harbor = true;
@@ -849,7 +849,7 @@ const STORY = [
   },
   {
     t: 'The Harbor',
-    intro: 'Cranes, containers, diesel. The gulls here are fat.',
+    intro: 'Diesel engines, gulls and dockworkers finishing a shift.',
     prod: 'Red Poppy · Black Tar',
     steps: [
       {
@@ -858,9 +858,9 @@ const STORY = [
         d: 'Find Captain Ines at the Port Office in the Harbor.',
         talk: 'ines',
         lines: [
-          '"Dre\'s pass. Of course."',
-          '"I run a clean port, mostly. I have a crate that needs to not be in my yard."',
-          '"First, show me you can handle the water. Catch something off my docks."',
+          '"Dre gave you this?"',
+          '"Fine. I have a job for you."',
+          '"First things first. Catch me something off the dock."',
         ],
       },
       {
@@ -909,9 +909,9 @@ const STORY = [
         d: 'Report back to Captain Ines.',
         talk: 'ines',
         lines: [
-          '"Sly got his crate. You\'re reliable. That\'s rare."',
-          '"There\'s a ranger up in Pinewood Canyon, Cole. Owes me a favor. I\'ve had the trail cleared for you."',
-          '"My father\'s compass. Reads a hair east."',
+          '"Sly called. Good work."',
+          '"Cole\'s expecting you up at Pinewood Canyon. The trail\'s open."',
+          '"Take this. My dad\'s compass. Still works."',
         ],
         rw: () => {
           S.unlock.canyon = true;
@@ -923,7 +923,7 @@ const STORY = [
   },
   {
     t: 'Pinewood',
-    intro: 'Pine trees, a cold river, no streetlights. Phone shows one bar.',
+    intro: 'The road gives way to pine trees and a cold river. One bar of reception.',
     prod: 'Blue Glass',
     steps: [
       {
@@ -932,9 +932,9 @@ const STORY = [
         d: 'Meet Ranger Cole at the Ranger Station in Pinewood Canyon (east past the Harbor).',
         talk: 'cole',
         lines: [
-          '"Ines said you\'d come. My eyes aren\'t what they were."',
-          '"There\'s a clearing across the north bridge. Good sun, good soil, no visitors."',
-          '"River fish are the best eating in the county, too."',
+          '"Ines told me to expect somebody. You must be him."',
+          '"There\'s a clearing across the north bridge. Have a look."',
+          '"Nice river, too. You fish?"',
         ],
       },
       {
@@ -955,9 +955,9 @@ const STORY = [
         d: 'Sly sent word he has something new. Go see him in the Flats.',
         talk: 'sly',
         lines: [
-          '"Lab kits. Came in from up north."',
-          '"Blue Glass. No plants, no waiting, just the kit and a steady hand on the heat."',
-          '"The fumes stink for blocks. Cops smell it, you\'re done. Cook it far from people, or pay for the risk."',
+          '"New kits are in."',
+          '"Blue Glass is available now. Look at the requirements in the menu."',
+          '"It\'s dangerous work. Think about what you\'re getting into."',
         ],
         rw: () => "Lab kits are now sold at Sly's.",
       },
@@ -989,9 +989,9 @@ const STORY = [
         d: 'Talk to Ranger Cole again.',
         talk: 'cole',
         lines: [
-          '"A woman from Hillcrest came by asking about you. Victoria."',
-          '"Old money. Very particular. The guards won\'t let you through the gate looking like that."',
-          '"Get some drip on you, then go see her outside the Boutique."',
+          '"Victoria came by asking for you. Woman from up the hill."',
+          '"You\'ll need to dress a little better than that."',
+          '"She\'s usually outside the Boutique."',
         ],
         rw: () => {
           S.unlock.hill = true;
@@ -1002,7 +1002,7 @@ const STORY = [
   },
   {
     t: 'Hillcrest',
-    intro: 'Gated lawns, heated pools. Nobody up here asks the price.',
+    intro: 'Sprinklers run across perfectly cut lawns. The houses overlook the city.',
     prod: 'Velvet Violet · Pink Lace',
     steps: [
       {
@@ -1017,9 +1017,9 @@ const STORY = [
         d: 'Meet Victoria outside the Boutique in Hillcrest.',
         talk: 'vic',
         lines: [
-          '"So you\'re the one Cole can\'t describe. You clean up nicely."',
-          '"My friends want the very best. Velvet Violet, nothing else. Boone will sell you the seeds if you mention my name."',
-          '"Keep us supplied and the gate guard learns your name."',
+          '"Oh, you\'re Cole\'s friend. He made you sound considerably older."',
+          '"My circle prefers Velvet Violet. Tell Boone I sent you."',
+          '"Make a good impression and I\'ll introduce you around."',
         ],
         rw: () => "Velvet Violet seeds are now at Boone's.",
       },
@@ -1041,10 +1041,10 @@ const STORY = [
         d: 'Victoria wants to talk again.',
         talk: 'vic',
         lines: [
-          '"My friends are bored, darling. Bored people are dangerous."',
-          '"There\'s a pink powder going around the yacht club. Pink Lace. They say it\'s like nothing else."',
-          "\"I'm told it takes poppy and one of those little kits. I'm told it's also how the Ashby boy ended up in the hospital.\"",
-          '"Make it or don\'t. Somebody will."',
+          '"My friends have found something new. Of course they have."',
+          '"Pink Lace. They\'re talking about it at the yacht club."',
+          '"Check the Pink Lace recipe if you\'re interested. The Ashby boy ended up in the hospital, by the way."',
+          '"You\'re under no obligation. I thought I\'d mention it."',
         ],
         rw: () => 'Pink Lace can now be made on a bench (poppy pods + lab kit).',
       },
@@ -1096,9 +1096,9 @@ const STORY = [
         d: 'Go home (south end of Fifth Street) and tell Jenn about the house in Hillcrest.',
         talk: 'jenn',
         lines: [
-          '"Wait. A house? In Hillcrest? You\'re serious."',
-          '"Marble floors. Who do you think mops those?"',
-          '"...But Nathan would lose his mind over a real yard."',
+          '"Hold on. You bought a house?"',
+          '"In Hillcrest? How?"',
+          '"Nathan\'s going to lose his mind when he sees the yard."',
         ],
       },
       {
@@ -1113,9 +1113,9 @@ const STORY = [
         d: 'Go home and talk to Nathan.',
         talk: 'nathan',
         lines: [
-          '"Is it true? I get my own room?"',
-          '"Can we still go fishing at Sterling\'s pier?"',
-          '"Okay. I\'m packing my fish drawings first. All of them."',
+          '"That\'s MY room?!"',
+          '"Wait. We can still go fishing, right?"',
+          '"Okay. I need another box for my fish stuff."',
         ],
         rw: () => {
           S.flags.movedIn = true;
@@ -1127,7 +1127,7 @@ const STORY = [
   },
   {
     t: 'New Money',
-    intro: 'The house is on the hill. The money still smells like the street.',
+    intro: 'The new neighbors are introducing themselves. They keep asking what you do.',
     prod: '',
     steps: [
       {
@@ -1136,10 +1136,10 @@ const STORY = [
         d: "Everybody on the Boardwalk says Teal knows everything. Find him behind the bar at Teal's Tavern (east along the coast highway, 11am to 3am).",
         talk: 'teal',
         lines: [
-          'A man with teal hair and a goatee slides a glass down the bar without being asked.',
-          '"You\'re the one who bought the Hillcrest place. Cash, I heard. Everybody heard."',
-          '"That\'s your problem. Money that big needs a story. A business, a front, something with a receipt."',
-          '"Get your books clean and I\'ll tell you who\'s asking about you."',
+          'The bartender slides a glass toward you.',
+          '"You\'re the guy who bought the house on the hill. Nice. I own a stool."',
+          '"Everyone knows, by the way. This town\'s only hobby is everybody else\'s business."',
+          '"Get your books in order. Then come see me. I\'ve heard something."',
         ],
       },
       {
@@ -1169,17 +1169,17 @@ const STORY = [
         d: 'Teal has news. Go see him.',
         talk: 'teal',
         lines: [
-          "Teal doesn't smile this time.",
-          '"A woman came in yesterday. Nice suit, cheap shoes. Ordered water. Asked about you by name."',
-          '"Agent Hollis. Federal. She\'s putting a task force together, and she already knows things she shouldn\'t."',
-          '"Somebody close to you is talking."',
+          "Teal sets the glass down. For once, he isn't joking.",
+          '"Woman came in yesterday. Ordered water. Asked about you. Horrible customer."',
+          '"Agent Hollis. Federal. She\'s putting a team together."',
+          '"She knows names she shouldn\'t. Somebody\'s talking."',
         ],
       },
     ],
   },
   {
     t: 'The Task Force',
-    intro: 'Agent Hollis has a corkboard with your picture in the middle of it.',
+    intro: "A photo of you goes up on Hollis's case board.",
     prod: '',
     steps: [
       {
@@ -1203,9 +1203,9 @@ const STORY = [
         d: 'Dutch at the Chop Shop in the Rail Yards hears everything that rolls through. Ask him.',
         talk: 'dutch',
         lines: [
-          'Dutch keeps cutting. Sparks fly between you.',
-          '"Your guy Benny. Little Benny, drives for you. He\'s been riding around in a Fed\'s back seat."',
-          "\"I'm not saying what you should do. I'm saying I'd want to know.\"",
+          'Dutch switches off his grinder.',
+          '"I\'ve seen Benny with one of the feds. More than once."',
+          '"Could be nothing. Could be something. Figured you\'d want to know."',
         ],
       },
       {
@@ -1221,16 +1221,16 @@ const STORY = [
         d: "Tell Teal it's handled.",
         talk: 'teal',
         lines: [
-          '"It\'s handled? Good. Don\'t tell me how."',
-          "\"Different problem. There's a kid running the boardwalk now. Calls himself Junior. Says he's Nicky Snorlax's nephew.\"",
-          '"Moose runs fights at The Pit in the Rail Yards. Moose knows everybody Junior\'s hurt."',
+          '"It\'s handled? Great. That concludes my interest in the details."',
+          "\"Junior's taking over the Boardwalk. Says he's Nicky Snorlax's nephew. Apparently having an uncle is a qualification now.\"",
+          '"Go find Moose at The Pit in the Rail Yards. He\'s got a few opinions."',
         ],
       },
     ],
   },
   {
     t: 'The Boardwalk',
-    intro: 'Neon, saltwater, and a kid with a famous uncle.',
+    intro: 'The Boardwalk is busy. Some of the shutters are already down.',
     prod: '',
     steps: [
       {
@@ -1239,11 +1239,11 @@ const STORY = [
         d: 'Find Moose at The Pit in the Rail Yards after 9pm.',
         talk: 'moose',
         when: () => hr() >= 21 || hr() < 3,
-        notNow: '"Fights are at night, man. Nine o\'clock."',
+        notNow: '"Nine tonight. If you\'re early, you can help set up."',
         lines: [
-          "Moose is six and a half feet of tattoos, and he's eating a cup of yogurt.",
-          '"Junior sends his boys to collect from every stand on the Boardwalk. Bait shack, the arcade, even Teal."',
-          '"You want the Boardwalk to listen to you? Win here first. People bet on winners."',
+          'Moose puts down his yogurt and wipes his hands.',
+          '"Junior\'s collecting from everybody. Even the guy who sells bait."',
+          '"You want people to take you seriously? Get in the ring."',
         ],
       },
       {
@@ -1277,7 +1277,7 @@ const STORY = [
   },
   {
     t: 'Across the Bay',
-    intro: "Nicky Snorlax's real money isn't on the street. It's on a boat.",
+    intro: 'Golden Coast Resorts. The name is on half the buildings across the bay.',
     prod: '',
     steps: [
       {
@@ -1286,9 +1286,9 @@ const STORY = [
         d: 'Teal has a lead.',
         talk: 'teal',
         lines: [
-          '"Junior was the loud part. The quiet part is on Bayside Island."',
-          '"Snorlax parks his money with the yacht club crowd. Investors. Golden Coast Resorts."',
-          '"Get in that room. Dress like you belong there."',
+          '"Junior\'s a headache. His uncle\'s the actual problem."',
+          '"Nicky Snorlax\'s people are on Bayside. Yacht club, Golden Coast Resorts, the whole lot."',
+          '"Go meet them. Wear something that hasn\'t been through my bar."',
         ],
       },
       {
@@ -1320,7 +1320,7 @@ const STORY = [
   },
   {
     t: 'Family Ties',
-    intro: 'A big house. Your side of the bed is still made.',
+    intro: 'Your side of the bed is untouched.',
     prod: '',
     steps: [
       {
@@ -1329,10 +1329,10 @@ const STORY = [
         d: "Jenn wants to talk. She\u2063's at home.",
         talk: 'jenn',
         lines: [
-          'Jenn is sitting at the kitchen table with a cup of coffee that went cold an hour ago.',
-          '"Nathan asked me if you still live here."',
-          '"I said yes. Then I checked your closet to be sure."',
-          '"Put the phone down. Sit."',
+          'Jenn is waiting at the kitchen table.',
+          '"Nathan asked if you were coming home tonight."',
+          '"I didn\'t know what to tell him."',
+          '"Put your phone down for a minute."',
         ],
       },
       {
@@ -1350,12 +1350,12 @@ const STORY = [
         d: "Nathan's championship game is Saturday, 9am to 2pm. Be home and talk to him.",
         talk: 'nathan',
         when: () => (S.day - 1) % 7 === 5 && hr() >= 9 && hr() < 14,
-        notNow: '"The game\'s Saturday morning! You promised."',
+        notNow: '"Saturday morning, Dad\u2061. Don\'t forget!"',
         lines: [
-          'Bottom of the sixth. Two outs. Nathan steps up with a bat bigger than his arm.',
-          'He looks for you in the stands. You stand up so he can see you.',
-          'Line drive over the shortstop. He rounds first screaming.',
-          '"DAD\u2061! DID YOU SEE IT?"',
+          'Bottom of the sixth. Two outs. Nathan steps up to the plate.',
+          'He spots you in the stands.',
+          'The ball sails past shortstop. Nathan takes off.',
+          '"DAD\u2061! DID YOU SEE THAT?!"',
         ],
         rw: () => {
           loveUp(15);
@@ -1372,7 +1372,7 @@ const STORY = [
   },
   {
     t: 'Glory',
-    intro: 'Nicky Snorlax has heard of you now.',
+    intro: 'Nicky Snorlax wants a meeting.',
     prod: '',
     steps: [
       {
@@ -1381,9 +1381,9 @@ const STORY = [
         d: 'Teal has a message for you.',
         talk: 'teal',
         lines: [
-          'Teal slides a cocktail napkin across the bar. Gold ink, perfect handwriting.',
-          '<i>"Dinner. Tonight. Paloma Resort. Just the two of us. N.S."</i>',
-          '"He doesn\'t get up for anybody," Teal says. "He\'s getting up for you. Think about that."',
+          'Teal slides a napkin across the bar.',
+          '<i>"Dinner tonight. Eight. Paloma Resort. N.S."</i>',
+          '"He wants dinner with you. I wouldn\'t order dessert."',
         ],
       },
       {

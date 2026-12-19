@@ -23,7 +23,7 @@ async def main():
         l0=await ev(f"{S}.home.love"); await ev(f"{S}.day=3;promDay(3)")
         assert await ev(f"{S}.home.love")==l0-7 and await ev(f"{S}.prom.broken")==1 and await ev(f"{S}.prom.mem.jenn.kept")is False
         await ev("beatPlay(BEATS.find(b=>b.id==='f2'))"); await pg.wait_for_timeout(250)
-        assert 'kept your plate warm' in await pg.inner_text('#modal'); await pg.screenshot(path='promise_memory.png')
+        assert 'You said six. Next time, call me.' in await pg.inner_text('#modal'); await pg.screenshot(path='promise_memory.png')
         for i in range(4): await pg.keyboard.press('1'); await pg.wait_for_timeout(220)
         assert await ev("promMemory('jenn')") is None   # said once
         # keeping the next one with her makes it right (+8 instead of +5)

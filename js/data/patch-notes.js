@@ -1,10 +1,25 @@
 'use strict';
 // Generated from CHANGELOG.md by tools/release/sync.mjs. Don't edit by hand:
 // add a changeset (npx changeset) and the release workflow rebuilds this file.
-const GAME_VERSION = "0.6.0";
+const GAME_VERSION = "0.6.1";
 // The deploy replaces __BUILD__ with the commit it published.
 const GAME_BUILD = '__BUILD__'.startsWith('__') ? 'local' : '__BUILD__';
 const PATCH_NOTES = [
+ {
+  "v": "0.6.1",
+  "date": "2026-12-19",
+  "sections": [
+   {
+    "t": "Fixes and tweaks",
+    "items": [
+     "<b>Talking to people flows.</b> When Rosa, Lil Dee or anyone else is talking, press Space, Enter or E (or click the text) to finish the line and move on. You no longer have to press 1 for Next.",
+     "Rewrote about 550 lines of dialogue across the story, family scenes, side stories and texts: shorter, plainer, and every character sounds more like themselves.",
+     "Three new jazz songs: Smoke and rain, a smoky noir tune for city and harbor nights; Easy street, a cozy sax-and-keys tune for days and home; and Who did it, a sneaky detective tune for evenings and the rough side of town at night.",
+     "- <b>The guided opening now works on phones and tablets.</b> The lessons point at the top strip and the Menu, Phone and Bag buttons, and say &quot;tap&quot; instead of naming keys. Before this, the money, Heat, Energy, clock and objective lessons never appeared on a touch screen.<br>- <b>Shop owners have faces.</b> Boone, Megan, Logan, Adel, Jeret, Michael and the casino cashier each have a portrait when they tell you what their place is for."
+    ]
+   }
+  ]
+ },
  {
   "v": "0.6.0",
   "date": "2026-12-19",

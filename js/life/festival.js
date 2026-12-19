@@ -121,9 +121,9 @@ function festTick() {
   if (typeof navigator !== 'undefined' && navigator.webdriver && !window.__beatsOn)
     return toast("You made Nathan's first pitch. He saw you. Family bond up.", 'good');
   const pages = [
-    'The bleachers are full. Jenn has saved you a seat with her\u2063 jacket and a look that says she\u2063 was not sure she\u2063 needed to.',
-    'Nathan is on the mound in a uniform two sizes too big. He finds you in the crowd before he finds the catcher.',
-    'The pitch bounces twice and the whole park cheers anyway. He is still pointing at you when the umpire tells him to stop.',
+    'Jenn moves her\u2063 jacket off the bleacher beside her\u2062. "Hey. You made it."',
+    'Nathan spots you in the stands and nearly forgets to pitch.',
+    'The ball bounces twice. Nathan beams when you cheer.',
   ];
   const go = (i) =>
     talk({
@@ -151,7 +151,7 @@ function festNight(yesterdayHadOpener, wasThere) {
     loveUp(-5);
     prom().mem.nathan = { kept: false, day: S.day - 1, used: false };
     prom().broken++;
-    sms('Nathan', 'i looked for you the whole first inning', 'bad');
+    sms('Nathan', 'i kept looking for you :(', 'bad');
   }
   const t = FEST.find((f) => f.s === Math.floor(S.day / 20) % 4 && f.d === (S.day % 20) + 1);
   if (t)

@@ -365,148 +365,9 @@ body.touch #devPanel nav button{padding:6px 9px;font-size:13px}
         { pl: (w) => run(() => D.player(val('dWho'), w)) },
       ];
     },
-    // Balance overrides (js/data/tuning.js): edit config/{dev|live} in Firestore. Defaults stay in code;
-    // a blank box means the default. Players pick up a saved change the next time they load the game.
+    // Balance overrides (js/data/tuning.js): the same editor as the title screen's Admin page (js/ui/admin.js).
     Balance() {
-      const C = window.Cloud,
-        cloud = !!(C && C.enabled && C.user && C.dev && C.dev.configGet);
-      if (!cloud)
-        return [
-          '<p class="k">Sign in with an admin Google account (on the live site or /dev/) to tune balance values.</p>',
-          {},
-        ];
-      if (!bal.env) bal.env = C.env === 'live' ? 'live' : 'dev';
-      const list = g('tuneList')(),
-        T = g('TUNE');
-      const read = () => {
-        const out = {},
-          errs = [];
-        for (const r of list) {
-          const el = P.querySelector(`[data-p="${r.path}"]`);
-          const t = el ? el.value.trim() : '';
-          if (t === '') continue;
-          let v;
-          try {
-            v = JSON.parse(t);
-          } catch (e) {
-            v = t;
-          }
-          const why = g('tuneProblem')(r.path, v);
-          if (why) errs.push(`${r.path}: ${why}`);
-          else if (JSON.stringify(v) !== JSON.stringify(r.def)) out[r.path] = v;
-        }
-        if (errs.length) throw new Error(errs.join('\n'));
-        return out;
-      };
-      const fill = (ov) => {
-        for (const el of P.querySelectorAll('[data-p]')) {
-          const v = ov[el.dataset.p];
-          el.value = v === undefined ? '' : JSON.stringify(v);
-          el.closest('.row').style.background = v === undefined ? '' : '#2a2410';
-          el.style.borderColor = v !== undefined && g('tuneProblem')(el.dataset.p, v) ? '#ff5a5a' : '';
-        }
-      };
-      const load = async () => {
-        const box = P.querySelector('#dBalRows');
-        if (!box) return;
-        bal.doc = await C.dev.configGet(bal.env);
-        const ov = bal.doc.overrides || {};
-        const known = new Set(list.map((r) => r.path));
-        const stale = Object.keys(ov).filter((k) => !known.has(k));
-        let grp = '';
-        box.innerHTML =
-          `<p class="k">config/${bal.env}: rev ${bal.doc.rev || 0}${bal.doc.by ? ' by ' + esc(bal.doc.by) : ''}${bal.doc.note ? ' · ' + esc(bal.doc.note) : ''}</p>` +
-          (stale.length
-            ? `<p class="k" style="color:#ff8a8a">Not in this build (kept, but ignored): ${esc(stale.join(', '))}</p>`
-            : '') +
-          list
-            .map((r) => {
-              const h = r.group !== grp ? `<h4>${esc((grp = r.group))}</h4>` : '';
-              const name = r.path
-                .split('.')
-                .slice(r.group === 'Balance' ? 1 : 2)
-                .join('.');
-              return `${h}<div class="row"><label style="min-width:110px" title="${esc(r.path)}">${esc(name)}</label><input data-p="${esc(r.path)}" style="width:110px" placeholder="${esc(JSON.stringify(r.def))}"><span class="k">default ${esc(JSON.stringify(r.def))}</span></div>`;
-            })
-            .join('');
-        fill(ov);
-        bal.stale = Object.fromEntries(stale.map((k) => [k, ov[k]]));
-        C.dev.configLog(bal.env).then(
-          (l) => {
-            bal.log = l;
-            const lb = P.querySelector('#dBalLog');
-            if (lb)
-              lb.innerHTML = l.length
-                ? l
-                    .map(
-                      (x, i) =>
-                        `<div class="row"><span style="flex:1"><b>rev ${x.rev}</b> ${esc(x.by || '')}${x.note ? ': ' + esc(x.note) : ''}<br><span class="k">${esc((x.changed || []).join(', ') || 'no changes listed')}</span></span><button class="go" data-x="balRev:${i}">Load</button></div>`,
-                    )
-                    .join('')
-                : 'No changes yet.';
-          },
-          (e) => {
-            const lb = P.querySelector('#dBalLog');
-            if (lb) lb.textContent = e.message;
-          },
-        );
-      };
-      const applied = Object.keys(T.applied || {}).length;
-      return [
-        `<p class="k">Overrides for the game's balance numbers, stored in Firestore. Defaults stay in code; leave a box blank for the default. Paths match the sim's --set (hover a name). Players get a change the next time they load the game.</p>
-    <p class="k">This page loaded rev ${T.rev || 0} of config/${esc(C.env)} with ${applied} override${applied === 1 ? '' : 's'}${Object.keys(T.refused || {}).length ? ', refused: ' + esc(Object.keys(T.refused).join(', ')) : ''}.</p>
-    <div class="row"><label>Edit</label><select id="dBalEnv">${opts(
-      [
-        ['dev', 'config/dev (staging)'],
-        ['live', 'config/live (players!)'],
-      ],
-      bal.env,
-    )}</select><button class="go" data-x="balEnv">Open</button>${bal.env === 'live' ? '<button class="go" data-x="balCopy">Fill from dev</button>' : ''}</div>
-    <div id="dBalRows" class="k">Loading…</div>
-    <h4>Save</h4>
-    <div class="row"><input id="dBalNote" placeholder="what and why, e.g. kush 35 to 40 per sim sweep" style="width:100%"></div>
-    <div class="row"><button class="go${bal.env === 'live' ? ' bad' : ''}" data-x="balSave">Save to config/${bal.env}</button><button class="go" data-x="balClear">Clear all boxes</button></div>
-    <h4>History</h4><p class="k">Load an old revision into the boxes, then Save to roll back to it.</p><div id="dBalLog" class="k">Loading…</div>`,
-        {
-          balEnv: () => {
-            bal.env = val('dBalEnv');
-            paint();
-          },
-          balClear: () => (fill({}), show('Cleared. Save to go back to the defaults.')),
-          balCopy: () =>
-            run(async () => {
-              const d = await C.dev.configGet('dev');
-              fill(d.overrides || {});
-              return `Filled with config/dev rev ${d.rev || 0}. Check it, then Save to push it to live.`;
-            }),
-          balRev: (i) =>
-            run(() => {
-              const x = bal.log[+i];
-              fill(x.overrides || {});
-              P.querySelector('#dBalNote').value = 'Roll back to rev ' + x.rev;
-              return `Loaded rev ${x.rev} into the boxes. Save to make it current.`;
-            }),
-          balSave: () =>
-            run(async () => {
-              const ov = { ...bal.stale, ...read() },
-                old = (bal.doc && bal.doc.overrides) || {};
-              const changed = [...new Set([...Object.keys(ov), ...Object.keys(old)])].filter(
-                (k) => JSON.stringify(ov[k]) !== JSON.stringify(old[k]),
-              );
-              if (!changed.length) return 'Nothing changed.';
-              const rev = ((bal.doc && bal.doc.rev) || 0) + 1;
-              await C.dev.configPut(bal.env, ov, rev, val('dBalNote'), changed);
-              P.querySelector('#dBalNote').value = '';
-              await load();
-              return `Saved config/${bal.env} rev ${rev}: ${changed.join(', ')}. Reload to play with it.`;
-            }),
-        },
-        () =>
-          load().catch((e) => {
-            const box = P.querySelector('#dBalRows');
-            if (box) box.textContent = e.message;
-          }),
-      ];
+      return ['<div id="dBal"></div>', {}, (el) => g('balanceEditor')(el.querySelector('#dBal'), show)];
     },
   };
   function at(path) {
@@ -518,7 +379,6 @@ body.touch #devPanel nav button{padding:6px 9px;font-size:13px}
 
   let tab = 'Start',
     acts = {};
-  const bal = { env: '', doc: null, log: [], stale: {} };
   function paint() {
     const [html, a, after] = TABS[tab]();
     acts = a;

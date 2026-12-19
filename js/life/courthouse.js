@@ -121,23 +121,23 @@ function judgeOpening(C) {
     k = S.karma || 0;
   const first =
     r === 0
-      ? '"First time in my courtroom. Let\'s make it the last."'
+      ? '"First time before me? Alright. Let\'s begin."'
       : r < 3
-        ? '"I recognize you. I was hoping I wouldn\'t."'
+        ? '"Mr. Clerk, we\'ve seen this defendant before."'
         : r < 6
           ? `"${r} priors. You\'re starting to feel like furniture in here."`
-          : '"You again. At this point I should charge you rent."';
+          : '"We\'re seeing rather a lot of you lately."';
   const mood =
     k >= 25
-      ? '"I\'ve had letters from people on Fifth Street. They say you\'ve done right by them. I read every one."'
+      ? '"I\'ve read the letters submitted on your behalf."'
       : k <= -25
-        ? '"I\'ve heard things about you. None of it is evidence. All of it is noted."'
+        ? '"I will decide this case on the evidence before me."'
         : C.sev >= 5
           ? '"This is serious, and I need you to treat it that way."'
           : '"Let\'s not waste each other\'s morning."';
   const law = C.lawyer
-    ? '"Ms. Marisol. Of course. Your client is lucky to have you."'
-    : '"Your public defender has had your file for six minutes. That\'s a record."';
+    ? '"Good morning, Ms. Marisol."'
+    : '"Counsel, have you had a chance to review the file?"';
   return [
     'Judge Margaret Holloway looks at you over half-moon glasses. The courtroom smells like floor wax and old coffee.',
     first,

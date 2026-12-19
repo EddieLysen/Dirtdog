@@ -125,7 +125,7 @@ function cookMenu() {
           S.stats.cooked = (S.stats.cooked || 0) + 1;
           openModal(
             'You cooked dinner',
-            `<p class="cgq">${starStr(st)}</p><p style="font-size:18px">${sc >= 0.5 ? 'Jenn takes one bite and points her\u2063 fork at you. "Okay. Who are you and what did you do with my husband\u2061?"' : "It's a little burnt. Nathan says it's the best thing he's ever eaten anyway."}</p><p class="k">Family bond up a lot. Energy full.</p>`,
+            `<p class="cgq">${starStr(st)}</p><p style="font-size:18px">${sc >= 0.5 ? 'Jenn takes a bite. "Okay, who\'s been teaching you to cook?"' : "It's a little burnt. Nathan says it's the best thing he's ever eaten anyway."}</p><p class="k">Family bond up a lot. Energy full.</p>`,
             [closeBtn],
           );
         }
