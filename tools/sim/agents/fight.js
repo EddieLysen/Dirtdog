@@ -1,7 +1,7 @@
 'use strict';
 // Fights (brawl in js/systems/punchout.js). The other boxer winds up (a "tell") and the cue says what beats
-// it: slip left (A), slip right (D) or duck (S). Dodge it and he is open for a counter: jab (J), hook (K) or a
-// star punch (Space) once you have stars. Ported from fightAgent in tools/playbot/playbot.js, which dodged
+// it: dodge left (A), dodge right (D) or duck (S). Dodge it and he is open for a counter: left hand (J), right
+// hand (K) or a star punch (Space) once you have stars. Its punches go to the body (no W held). Ported from fightAgent in tools/playbot/playbot.js, which dodged
 // 0.26 s before the punch landed and countered whenever he was open.
 // The agent notices a tell after its reaction time, so a fast tell can beat a slow agent. It aims the dodge
 // for 0.26 s before impact, off by its jitter, and with chance err picks the wrong way. Counters start once

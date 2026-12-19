@@ -230,7 +230,7 @@ const PIT_CARD = [
     style: 'pit_mama',
     head: true,
     sig: 'Bear Hug',
-    look: PL('#8a5a3a', '#3a2a22', 'bun', '#a84a6a', { id: 'pit7', fx: { gloves: '#e8a0b8' } }),
+    look: PL('#8a5a3a', '#3a2a22', 'bun', '#a84a6a', { id: 'pit7', fx: { gloves: '#e8a0b8', fem: true } }),
     line: '"I\'ve got five boys at home. This is my night off."',
   },
   {
