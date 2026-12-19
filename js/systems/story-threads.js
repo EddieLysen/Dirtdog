@@ -37,7 +37,7 @@ function caseLine() {
 // Each night: sloppy days add pages, quiet days remove one.
 function caseDay() {
   if (S.story.ch < 2) return;
-  if (S.heat >= 70) caseAdd(4);
+  if (S.heat >= BAL.heatAt.caseUp) caseAdd(4);
   else if (S.heat < 25) caseAdd(-1);
   S.heat = Math.max(S.heat, caseFloor());
 }

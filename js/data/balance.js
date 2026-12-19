@@ -49,15 +49,22 @@ const BAL = {
   // lost about half as much to busts, careful play about the same.
   bustCapDays: 1,
   bustCapMin: 500,
-  // Court: fine and lawyer fee per point of severity (1 to 7), and how many priors count toward it.
-  finePerSev: 300,
+  // Court: fine and lawyer fee per point of severity (1 to 7), and how many priors count toward it. The fine
+  // was $300 until the Dec 2026 sweep: at $200 aggressive play pays about $23k in fines a run instead of $41k.
+  finePerSev: 200,
   lawyerPerSev: 400,
   priorsCap: 3,
-  // Player-facing names for heat. Informational only: the game's own thresholds are unchanged.
+  // Heat levels where things start to happen (0 to 100). heatBands below names the tiers players see.
+  //   lotRaid: cops may raid the vacant lot overnight; family: detectives visit and Jenn's suspicion grows
+  //   each night; patrol: a sale with no cop in sight still calls a patrol over; homeHot: dinner calms less
+  //   and the loop advice says heat is the problem; caseUp: the task force's case file grows each night.
+  // Lined up with the named tiers below (Dec 2026; were 40, 40, 55, 60 and 70).
+  heatAt: { lotRaid: 50, family: 50, patrol: 50, homeHot: 50, caseUp: 75 },
+  // Player-facing names for heat: [from, name, what it means].
   heatBands: [
     [90, 'Critical', 'One slip from a raid. Stop selling and lie low.'],
-    [75, 'High Risk', 'Cops are looking for you by name.'],
-    [50, 'Under Suspicion', 'Patrols are asking about you. Every sale is a risk.'],
+    [75, 'High Risk', 'Cops are looking for you by name. The task force adds to its case file every night.'],
+    [50, 'Under Suspicion', 'Every sale brings a patrol, cops raid the vacant lot, and it follows you home.'],
     [25, 'Noticeable', 'People have started to notice. Lay low jobs fail above this.'],
     [0, 'Low Profile', 'Nobody is looking at you.'],
   ],

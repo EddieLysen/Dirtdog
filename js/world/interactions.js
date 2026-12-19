@@ -870,7 +870,7 @@ function endDay(where) {
           p.days++;
         p.w = false;
       }
-  if (S.heat > 40 && lvl('grow') < 5 && rnd() < 0.35) {
+  if (S.heat > BAL.heatAt.lotRaid && lvl('grow') < 5 && rnd() < 0.35) {
     const ps = S.plants.lot.map((p, i) => (p ? i : -1)).filter((i) => i >= 0);
     if (ps.length) {
       const k = pick(ps);
