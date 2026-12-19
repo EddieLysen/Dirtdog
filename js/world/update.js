@@ -36,14 +36,14 @@ function update(dt) {
   // 2am ends the day. Anything between 2am and 6am counts, so a ride or a cook that jumps
   // the clock past 2:00 can't skip it. Only a bed of your own (or the family home) is a real
   // night; anywhere else you pass out and wake in the alley with lighter pockets.
-  if (S.min >= 2 * 60 && S.min < 6 * 60 && !S._passed) {
-    S._passed = true;
+  if (S.min >= 2 * 60 && S.min < 6 * 60 && !MV.passed) {
+    MV.passed = true;
     closeModal();
     const d = INTERIORS[S.scene];
     endDay(S.scene !== 'town' && d && (d.bed || S.scene === 'home') ? S.scene : 'passout');
     return;
   }
-  if (S.min >= 6 * 60) S._passed = false;
+  if (S.min >= 6 * 60) MV.passed = false;
   S.heat = Math.max(S.heat, heatFloor());
   checkAcc += dt;
   if (checkAcc > 0.5) {
@@ -68,7 +68,7 @@ function update(dt) {
   }
   if (fishing) {
     updateFishing(dt);
-    S.moving = false;
+    MV.moving = false;
   } else {
     const mv = moveInput();
     let dx = mv.x,
@@ -112,9 +112,9 @@ function update(dt) {
         } else S.dir = dirOf(dx, dy);
       }
       const mv = Math.hypot(S.px - ox0, S.py - oy0);
-      S.wd = (S.wd || 0) + mv * (MV.run ? 0.8 : 1);
-      S.moving = mv > 0.01;
-      if (MV.run && S.moving) {
+      MV.wd += mv * (MV.run ? 0.8 : 1);
+      MV.moving = mv > 0.01;
+      if (MV.run && MV.moving) {
         S.energy = Math.max(0, S.energy - restCost(dt * 0.5) * (1 - petFx('run')) * (1 - wearFx('run')));
         MV.dust -= dt;
         if (MV.dust <= 0) {
@@ -122,14 +122,14 @@ function update(dt) {
           MV.puffs.push({ x: S.px - (S.face || 1) * 4 + (rnd() - 0.5) * 4, y: S.py + 5, t: 0, sc: S.scene });
         }
       }
-      if (S.moving && !driving) {
+      if (MV.moving && !driving) {
         MV.step += mv;
         if (MV.step > (MV.run ? 22 : 18)) {
           MV.step = 0;
           typeof sfx === 'function' && sfx('step');
         }
       }
-    } else S.moving = false;
+    } else MV.moving = false;
     if (S.scene !== 'town') {
       const d = INTERIORS[S.scene];
       if (S.py > d.h * T + 1) {

@@ -547,7 +547,6 @@ function achGive(list) {
 }
 // Pays one tier a tick, so two medals never land on top of each other.
 function achCheck() {
-  S.ach = S.ach || {};
   for (const a of ACH) {
     const t = achT(a),
       have = S.ach[a.id] || 0;
@@ -570,7 +569,6 @@ const achDone = (path) =>
 const achTotal = (path) => ACH.reduce((s, a) => s + (a.path && !path ? 0 : achT(a).length), 0);
 // Journal → Rewards: the achievements list. A collection also shows what you have found so far.
 function achList() {
-  S.ach = S.ach || {};
   const rows = ACH.map((a) => {
     const t = achT(a),
       h = Math.min(S.ach[a.id] || 0, t.length),

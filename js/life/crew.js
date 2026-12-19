@@ -54,7 +54,6 @@ const chestLocs = () => [
     .map((k) => [k, PROPS[k] ? PROPS[k].name : 'Motel room']),
 ];
 function crewMenu() {
-  S.crew = S.crew || [];
   const acts = [];
   const cur =
     S.crew

@@ -231,7 +231,6 @@ function carPic(c) {
   return carPics[c.id];
 }
 function carMenu() {
-  S.garage = S.garage || [];
   const acts = [];
   const mc = myCar();
   const own =

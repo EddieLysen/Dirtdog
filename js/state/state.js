@@ -105,9 +105,9 @@ function newState() {
       found: false,
     },
     cserv: null,
-    pack: null,
     ach: {},
     cfound: {},
+    crates: { common: 0, rare: 0, epic: 0, legendary: 0 },
     // rewards were merged into one list (migrateRewards in js/systems/hooks.js); 1 = this save is converted
     rwV: 1,
     celLog: [],
@@ -206,6 +206,35 @@ function newState() {
     basis: {},
     news: ['Markets open Monday 9:30.'],
     dev: null,
+    // --- fields that used to be created on first use. `null` means "not yet" (or "not today"):
+    // the code that owns each one fills it in. ---
+    dlog: null, // the day's log for payday (hookTick starts a new one each morning)
+    tut: null, // tutorial progress, once the tutorial is offered
+    legacyLv: null, // skill levels an old save already had before level caps (see migrate())
+    fishRec: {}, // heaviest catch per fish
+    fspots: null, // today's fishing spots
+    fmkt: null, // today's fish market
+    cpots: [], // crab pots in the water
+    baitSel: 'bait',
+    frenzy: null, // feeding frenzy { d, until }
+    pit: { rank: 0, day: 0, n: 0 },
+    tav: null, // today's tavern visit
+    tavE: null, // today's tavern event
+    tav2: { dep: 0 }, // cash in the tavern's register
+    lb: {}, // arcade leaderboards
+    tickets: 0,
+    jp: 25000, // Tidewater slots jackpot
+    paws: null, // today's pet events
+    petWalk: null, // today's pet walk
+    pp: null, // today's catch-of-the-day fish at Sterling's
+    wary: null, // marks who are wary of you today
+    taskforce: 0, // the last day of a police task force
+    warrant: 0, // the day a warrant runs out
+    probation: 0, // the day probation ends
+    heatFloor: null, // { min, until }: see heatFloor() in js/life/court.js
+    labTier: 0,
+    mktEvents: [],
+    _dist: null, // the district last announced on screen, so loading a save doesn't announce it again
   };
 }
 // Copy a save over the defaults from newState(). Plain objects are merged at every depth, so a
@@ -219,6 +248,10 @@ function mergeDefaults(d, v) {
   }
   return d;
 }
+const NEVER_NULL =
+  'cs prom biz regs demand ach cfound crates beats cst decor orders bank garage texts crew pets buffs regText drops fishRec cpots pit tav2 lb jp tickets record mktEvents'.split(
+    ' ',
+  );
 function fromSave(saved) {
   const s = newState();
   // players who already sat down to the first dinner get Nathan's drawing as well
@@ -244,11 +277,19 @@ function fromSave(saved) {
     saved.legacyLv = L;
     saved.capsV = 1;
   }
+  // values old builds wrote into the save that are not state: the removed stash-packing game, and
+  // per-frame movement values that now live in MV (js/core/time.js)
+  if (saved) for (const k of ['pack', '_passed', 'moving', 'wd']) delete saved[k];
   migrateLawMoney(saved);
   migrateRewards(saved);
   // one bond meter, one family, one rested state (js/systems/family-life.js)
   migrateHome(saved);
   mergeDefaults(s, saved);
+  // these used to be created on first use, so an old save may hold null or nothing: give it the default
+  {
+    const d = newState();
+    for (const k of NEVER_NULL) if (s[k] == null || Array.isArray(s[k]) !== Array.isArray(d[k])) s[k] = d[k];
+  }
   // only brand-new games get the leftover plant and its cracked third pot
   if (saved && saved.potsOwned == null) s.potsOwned = 2;
   // the tutorial was rebuilt: anyone part-way through the old one is past the basics
@@ -354,7 +395,7 @@ function save() {
     guestNag();
     return Promise.resolve(false);
   }
-  const t = JSON.stringify(S);
+  const t = stateText();
   lastSaved = t;
   if (CLOUD) {
     cloudSave = t;
@@ -379,8 +420,14 @@ function storeBackup(t) {
   } catch (e) {}
   return Promise.resolve();
 }
+// The game being played right now as save text. Everything that writes a save, a backup or the
+// guest's game goes through here, so there is one place that decides what a save holds.
+function stateText() {
+  return JSON.stringify(S);
+}
+// The stored save (what Load would open), or the game in play if nothing is stored yet.
 function saveText() {
-  return (CLOUD ? cloudSave : localStorage.getItem('g2g_save')) || (S ? JSON.stringify(S) : null);
+  return (CLOUD ? cloudSave : localStorage.getItem('g2g_save')) || (S ? stateText() : null);
 }
 function load() {
   try {

@@ -174,7 +174,7 @@ function regMeet(id) {
   n.dist = r.dist;
   n.life = 600;
   n.price = Math.round(n.price * (1 + 0.04 * regTrust(r)));
-  (S.regText = S.regText || {})[id] = S.day;
+  S.regText[id] = S.day;
   closeModal();
   if (phoneOn) phoneExit();
   sms(r.name, pick(['omw', 'be there in 5', 'same spot?', 'coming now, have it ready']));
@@ -231,7 +231,6 @@ const bagValue = (id) => {
   return Math.round((hard ? HARD[k].price || 200 : STRAINS[k].base) * priceMult());
 };
 function crewJobs() {
-  S.crew = S.crew || [];
   const acts = [];
   const held = PRODUCT_IDS.reduce((a, id) => a + countItem(id), 0);
   const rows = S.crew
@@ -268,7 +267,7 @@ function crewDrop(c) {
   const n = DROP_MAX - left;
   if (!n) return toast("You're not carrying anything to drop.", 'bad');
   c.job = S.day;
-  (S.drops = S.drops || []).push({ name: c.name, bags, day: S.day });
+  S.drops.push({ name: c.name, bags, day: S.day });
   sms(c.name, `Got ${n}. I'll hit you tomorrow.`);
   crewJobs();
 }

@@ -45,7 +45,7 @@ function guestMenu() {
 // The guest game rides along in this tab's session storage so it can be picked back up.
 function guestStash() {
   try {
-    sessionStorage.setItem(GUEST_KEY, JSON.stringify(S));
+    sessionStorage.setItem(GUEST_KEY, stateText());
   } catch (e) {}
 }
 function guestStashed() {
@@ -106,7 +106,7 @@ function guestAdopt(existing) {
         l: `Load my saved game (Day ${o.day})`,
         f: () => {
           lockModal = false;
-          Cloud.backup(JSON.stringify(S), S.day);
+          Cloud.backup(stateText(), S.day);
           location.reload();
         },
       },

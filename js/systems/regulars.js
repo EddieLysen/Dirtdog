@@ -18,7 +18,6 @@ const regTrust = (r) => Math.min(REG_MAX_TRUST, Math.floor(r.deals / 3));
 function regPick(dist) {
   const names = REG_NAMES[dist];
   if (!names) return null;
-  S.regs = S.regs || {};
   const onMap = new Set(npcs.filter((n) => n.reg).map((n) => n.reg));
   const ids = names.map((_, i) => dist + '_' + i).filter((id) => !onMap.has(id));
   if (!ids.length) return null;

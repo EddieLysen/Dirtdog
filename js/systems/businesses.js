@@ -23,8 +23,7 @@ const bizPerk = (i) => {
 // ch is the 1-based chapter players see (BAL.biz values); S.story.ch is 0-based.
 const bizOpen = (ch) => S.story.ch + 1 >= ch;
 const bizFirst = () => Math.min(...BIZ_UNLOCKS.map(([k]) => BZ()[k]));
-const biz = () =>
-  S.biz || (S.biz = { wash: false, scanner: false, stall: false, stock: {}, fam: '', exp: null, expLast: 0 });
+const biz = () => S.biz;
 const scannerOn = () => !!(S && S.biz && S.biz.scanner);
 const bizUnit = (id) => (id.startsWith('hd_') ? HARD[id.slice(3)].base : STRAINS[id.slice(4)].base);
 // product, and anything you've cooked: the stall has a second shelf and a first one

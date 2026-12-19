@@ -1,7 +1,7 @@
 'use strict';
 // ---------- bank ----------
 function bankMenu() {
-  const B = S.bank || (S.bank = { bal: 0, earned: 0 });
+  const B = S.bank;
   openModal(
     'Westbank Mobile',
     `<p style="font-size:22px;font-weight:900">Savings: ${fmt(Math.floor(B.bal))}</p><p class="k">Clean money only. Earns 0.1% interest every day and can't be seized in a bust. Interest earned so far: ${fmt(Math.floor(B.earned))}.</p><p>Clean cash on hand: ${fmt(S.clean)}</p>`,

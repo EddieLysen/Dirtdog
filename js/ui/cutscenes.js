@@ -355,7 +355,6 @@ const CS_STORY = (id) => id === 'intro' || id === 'dinner1' || id === 'end' || /
 const csMode = () => (AU.set.cutscenes === 'story' || AU.set.cutscenes === 'off' ? AU.set.cutscenes : 'all');
 const csAllowed = (id) => csMode() === 'all' || (csMode() === 'story' && CS_STORY(id));
 function csWant(id) {
-  S.cs = S.cs || {};
   if (S.cs[id] || !CUTS[id]) return;
   if (!csAllowed(id)) {
     S.cs[id] = true;
@@ -369,11 +368,10 @@ function csTick() {
 }
 function csPlay(id, done, replay) {
   if (!CUTS[id] || (!replay && !csAllowed(id))) {
-    if (CUTS[id]) (S.cs = S.cs || {})[id] = true;
+    if (CUTS[id]) S.cs[id] = true;
     if (done) done();
     return;
   }
-  S.cs = S.cs || {};
   S.cs[id] = true;
   CS = {
     id,

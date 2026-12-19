@@ -676,7 +676,6 @@ function strayMenu() {
         f: () => {
           if (food !== 'scrap') removeItem(food, 1);
           S.flags.strayDone = true;
-          S.pets = S.pets || [];
           const p = newPet('dog', 0);
           p.c1 = STRAY_P.c1;
           p.c2 = STRAY_P.c2;
@@ -709,7 +708,6 @@ function strayMenu() {
 // adoption (phone app)
 function pawsApp() {
   const acts = [];
-  S.pets = S.pets || [];
   if (!S.paws || S.paws.day !== S.day) {
     const ks = Object.keys(PET_TYPES);
     S.paws = {

@@ -343,10 +343,10 @@ function runTick(dt) {
     RUN.alarm += dt * 0.9 * (RUN.role('lookout') ? 0.75 : 1);
     if (RUN.alarm >= 100) return runSirens();
   }
-  const noisy = MV.run && S.moving;
+  const noisy = MV.run && MV.moving;
   const loud = noisy
     ? (RUN.load > 20 ? 6 : 4) * T
-    : RUN.kind === 'smug' && RUN.load > 20 && S.moving
+    : RUN.kind === 'smug' && RUN.load > 20 && MV.moving
       ? 1.6 * T
       : 0;
   for (const gd of RUN.guards) {

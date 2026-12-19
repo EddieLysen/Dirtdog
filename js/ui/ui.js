@@ -348,7 +348,7 @@ function startOverMenu() {
         l: 'Start a new game',
         f: () => {
           closeModal();
-          storeBackup(JSON.stringify(S));
+          storeBackup(stateText());
           startNew();
         },
       },

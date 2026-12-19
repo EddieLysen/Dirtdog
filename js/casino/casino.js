@@ -58,7 +58,7 @@ function casinoMenu() {
       id: 'sl',
       name: 'Tidewater Riches',
       desc: '5 reels, 20 lines, free spins.',
-      stake: `Jackpot ${fmt(Math.floor(S.jp || 25000))}`,
+      stake: `Jackpot ${fmt(Math.floor(S.jp))}`,
       f: play('sl'),
     },
     {

@@ -277,7 +277,6 @@ function viseDarts(done) {
 }
 function tavRegister() {
   const cap = 1500 + lvl('player') * 400;
-  S.tav2 = S.tav2 || { dep: 0 };
   openModal(
     "Teal's register",
     `<p>Bar sales cover a lot of cash. Put dirty money in the register and it comes out clean tomorrow morning (85%), on top of your nightly share.</p><p class="k">In the register: ${fmt(S.tav2.dep)} of ${fmt(cap)} max. Your share of the bar: about ${fmt(250 + Math.round(S.rep * 2))} clean a night.</p>`,

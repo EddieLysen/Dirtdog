@@ -606,7 +606,7 @@ function renderTown(dark) {
     ents.push({
       y: S.py,
       f: () => {
-        drawEnt(playerLook(), S.px - ox, S.py - oy, S.dir || 'down', S.face || 1, S.moving, S.wd || 0);
+        drawEnt(playerLook(), S.px - ox, S.py - oy, S.dir || 'down', S.face || 1, MV.moving, MV.wd);
         drawRod(S.px - ox, S.py - oy);
         drawHeldItem(S.px - ox, S.py - oy);
       },
@@ -767,7 +767,7 @@ function renderInterior(dark) {
   ents.push({
     y: S.py,
     f: () => {
-      drawEnt(playerLook(), S.px - ox, S.py - oy, S.dir || 'down', S.face || 1, S.moving, S.wd || 0);
+      drawEnt(playerLook(), S.px - ox, S.py - oy, S.dir || 'down', S.face || 1, MV.moving, MV.wd);
       drawHeldItem(S.px - ox, S.py - oy);
     },
   });

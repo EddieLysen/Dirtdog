@@ -27,7 +27,7 @@ const PROM_LINES = {
   jenn: ['"I\'m glad you made it."', '"You said six. Next time, call me."'],
   nathan: ['"Told Tyler you\'d come!"', '"You promised, Dad\u2061."'],
 };
-const prom = () => S.prom || (S.prom = { cur: null, last: 0, mem: {} });
+const prom = () => S.prom;
 const promDef = (id) => PROMS.find((p) => p.id === id);
 const promLook = (who) => (who === 'nathan' ? NATHAN : JENN);
 // Night: settle today's promise, then maybe set up tomorrow's ask.

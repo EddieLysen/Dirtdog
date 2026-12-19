@@ -308,7 +308,6 @@ function haggle(n, base) {
 const dmKey = (d, w) => d + ':' + w;
 const demand = (d, w) => (S.demand && S.demand[dmKey(d, w)]) || 1;
 function demandHit(d, w, q) {
-  S.demand = S.demand || {};
   S.demand[dmKey(d, w)] = Math.max(0.5, demand(d, w) - 0.035 * q);
 }
 function demandDay() {

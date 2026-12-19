@@ -16,8 +16,10 @@ is about what is inside it.
 
 ## Changing the save
 
-- **New field:** add it to `newState()`. Old saves pick up the default on load. Prefer this over
-  creating the field on first use (`S.x = S.x || ...`), so the default lives in one place.
+- **New field:** add it to `newState()`. Old saves pick up the default on load. Never create a
+  saved field on first use (`S.x = S.x || ...`): every field `S` has is listed in `newState()`.
+- **Runtime-only values** (animation, per-frame flags) don't go on `S` at all: keep them in a
+  module variable or `MV`.
 - **Changed shape** (a field changes type, an array changes length, a key is renamed): add a fix
   to `fromSave()` that converts the old shape. Old saves must keep loading.
 - **Removed field:** old saves keep carrying it, which does no harm. Delete it in `fromSave()`
@@ -83,7 +85,6 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | `earnLog` | array | Dirty income (street and crew sales) for each of the last 7 days, newest last. Read by the bust cap (`BAL.bustCapDays`). |
 | `regs` | object | Regular buyers by id (`<district>_<n>`): `{name, dist, look, deals, burned, gone, met, last}`. |
 | `fl` | object | Family life: `warn` (0 to 3, how many of Jenn's warnings have been said) and `warnDay`, `knows`, `away` (day they return from her mom's), `left`, the queued moment `pend`, `seen` counts per moment, choice `flags`, `lies`, `nightsOut`. |
-| `pack` | object or null | Unused. Left over from the removed stash-packing game; old saves may still carry it. |
 | `drops`, `regText` | array, object | Crew drops out overnight (`{name, bags, day}`), and the day each regular was last texted to meet. |
 | `runs` | object | The Tunnels: `smug` runs delivered, `heists` pulled, `best` heist cut, `last` day each route or target was last done. A save made mid-run loads in town (`scene` `run` is never kept). |
 | `ach`, `cfound`, `rwV` | object, object, number | Achievements: tiers already paid, by id (`ACH` in `js/systems/hooks.js`; old challenges and collections are in this list, collections as `c_<set>`). Crate items found (`id: 1`). `rwV: 1` marks a save already converted by `migrateRewards()`: older saves had `chal`, `collect`, `bs`, `bsBest`, `keys`, `scrap`, `pity`, `csets` and `crates.street`, which it folds into `ach`, `stats.featured`, `cred` (4 Scrap = 1 Cred) and `crates.common`. |
@@ -122,22 +123,31 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | `seen`, `hit` | object | Items seen (what the collection achievements count), and one-time hit markers. |
 | `dev` | object or `null` | Set by the admin dev tools: marks a save they changed. |
 
-### Created on first use
+### Daily and occasional fields
 
-These aren't in `newState()`: the code that uses each one creates it when it first runs. They
-get no default from `fromSave()`, so code reading them must handle them missing.
+These used to be created on first use. They now have defaults in `newState()` like everything
+else; `null` means "not yet" or "not today", and the code that owns the field fills it in.
 
 | Field | What it is |
 | --- | --- |
 | `crates`, `dlog` | Loot crates by rarity (`common`, `rare`, `epic`, `legendary`), the day's log for payday (a new one starts each morning). |
-| `tut` | Tutorial progress. |
+| `tut` | Tutorial progress (`null` until the tutorial is offered). |
+| `legacyLv` | Skill levels a very old save already had when level caps were added (`null` otherwise). |
 | `fishRec`, `fspots`, `fmkt`, `cpots`, `baitSel`, `frenzy` | Fishing records, today's fishing spots and fish market, crab pots, chosen bait, feeding frenzy. |
-| `pit`, `tav`, `tavE`, `lb`, `tickets`, `jp` | Act II pit rank, today's tavern visit and event, arcade leaderboard, arcade tickets, casino jackpot. |
+| `pit`, `tav`, `tavE`, `tav2`, `lb`, `tickets`, `jp` | Act II pit rank, today's tavern visit and event, cash in the tavern register, arcade leaderboard, arcade tickets, casino jackpot. |
 | `ddl` | Dirt Dog Link slot progressives: `major` and `grand` at max-bet size (a smaller bet pays its share). |
 | `paws`, `petWalk` | Pet events and today's pet walk. |
-| `pp`, `wary`, `taskforce`, `warrant`, `probation`, `heatFloor` | Today's pickpocket target, wary marks, police task force, warrant and probation end days, and a temporary heat floor `{min, until}` from a warrant, probation or an overdose death (the record's floor is on top, see `record`). |
+| `pp`, `wary`, `taskforce`, `warrant`, `probation`, `heatFloor` | Today's catch of the day at Sterling's, wary marks, police task force, warrant and probation end days (0 for none), and a temporary heat floor `{min, until}` from a warrant, probation or an overdose death (the record's floor is on top, see `record`). |
 | `labTier`, `mktEvents` | Lab tier, today's market events. |
-| `wd`, `moving`, `_dist`, `_passed` | Distance walked and movement state used by the world update. |
+| `_dist` | The district last announced on screen, so loading a save doesn't announce it again. |
+
+### Not in the save
+
+Values that only matter while the page is open live outside `S`, so they are never written:
+`MV` in `js/core/time.js` holds movement (`moving`, `wd` for the walk cycle, `passed` for "tonight's
+day end already ran"). Old saves that carry `moving`, `wd`, `_passed` or `pack` (the removed
+stash-packing game) have them deleted on load. Everything that writes a save goes through
+`stateText()` in `js/state/state.js`.
 
 ## Outside the save
 

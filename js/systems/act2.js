@@ -245,7 +245,6 @@ const PIT = [
   'Moose',
 ];
 function pitLadder() {
-  S.pit = S.pit || { rank: 0, day: 0, n: 0 };
   if (S.pit.day !== S.day) {
     S.pit.day = S.day;
     S.pit.n = 0;

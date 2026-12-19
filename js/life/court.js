@@ -20,7 +20,6 @@ function heatWhy() {
     : `Record: heat won't drop below ${f}`;
 }
 function courtCase(hard, weap) {
-  S.record = S.record || 0;
   const prev = S.case;
   const parts = [['Base charge', 1]];
   if (hard) parts.push(['Hard product', 2]);

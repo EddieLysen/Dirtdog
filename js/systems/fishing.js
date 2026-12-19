@@ -247,7 +247,6 @@ function updateFishing(dt) {
         (0.55 + tier * 0.32 + rnd('fishing') * 0.25) *
         (leg ? 6 : 1)
       ).toFixed(1);
-      S.fishRec = S.fishRec || {};
       const rec = !S.fishRec[f.id] || wt > S.fishRec[f.id];
       if (rec) S.fishRec[f.id] = wt;
       let xp =

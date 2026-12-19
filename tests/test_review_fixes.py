@@ -65,15 +65,15 @@ async def main():
         # ----- the 2am pass-out can't be jumped over -----
         await ev("S.scene='town'; S.px=4*16+8; S.py=9*16+8")
         d0=await ev("S.day")
-        await ev("S._passed=false; S.min=90; S.min+=RIDE_MIN; update(0.016)")
+        await ev("MV.passed=false; S.min=90; S.min+=RIDE_MIN; update(0.016)")
         assert await ev("S.day")==d0+1, 'a ride from 1:30 to 2:15 still ends the day'
         # passing out in a building with no bed of yours is the street rules: wake in the alley, cash lifted
         # (other overnight events can move cash, so check the energy a pass-out leaves you with)
-        await ev("closeModal(); S.energy=40; S._passed=false; S.scene='tavern'; S.min=2*60; update(0.016)")
+        await ev("closeModal(); S.energy=40; MV.passed=false; S.scene='tavern'; S.min=2*60; update(0.016)")
         r=await ev("[S.day, S.scene, S.energy]"); print('tavern pass-out',r)
         assert r==[d0+2,'town',50], r
         # in your own bed it's a normal night
-        await ev("closeModal(); S.props.apt=true; S.scene='apt'; S.energy=40; S._passed=false; S.min=2*60+30; update(0.016)")
+        await ev("closeModal(); S.props.apt=true; S.scene='apt'; S.energy=40; MV.passed=false; S.min=2*60+30; update(0.016)")
         r=await ev("[S.day, S.scene, S.energy]"); print('apartment',r)
         assert r==[d0+3,'apt',100], r
         await ev("closeModal(); S.scene='town'")

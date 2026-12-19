@@ -274,7 +274,6 @@ const beatWho = (b) =>
       ? { look: NATHAN, name: 'Nathan', tag: 'FAMILY' }
       : { look: JENN, name: 'Jenn', tag: 'FAMILY' };
 function beatDue() {
-  S.beats = S.beats || {};
   // one a day at most, the day after a chapter starts at the earliest
   if (Object.values(S.beats).includes(S.day)) return null;
   return (
@@ -608,7 +607,7 @@ const CST = {
   },
 };
 const CST_KEYS = Object.keys(CST);
-const cst = () => S.cst || (S.cst = { active: null, st: {} });
+const cst = () => S.cst;
 const cstStep = (k) => cst().st[k] || 0;
 const cstDone = (k) => cstStep(k) >= CST[k].steps.length;
 const cstPerk = (k) => !!(S && S.cst && cstDone(k));

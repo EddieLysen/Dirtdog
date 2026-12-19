@@ -133,7 +133,6 @@ function slInit() {
       last: null,
       winsShow: [],
     };
-  if (!S.jp) S.jp = 25000;
   SL.spin = null;
 }
 const slLine = () => SL_BETS[SL.li],

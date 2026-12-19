@@ -85,7 +85,7 @@ function overnightStocks() {
       `Day ${S.day}: ${sec}: ${pick(SEC_NEWS[sec][up ? 0 : 1])} (${up ? '+' : ''}${(secHit.g * 100).toFixed(0)}% sector move)`,
     );
   }
-  const ev = S.mktEvents || [];
+  const ev = S.mktEvents;
   S.mktEvents = [];
   S.stocks.forEach((o) => {
     const d = SDEF(o.s);
@@ -133,7 +133,7 @@ function overnightStocks() {
   S.news = S.news.slice(0, 10);
 }
 function stockEvent(s, g, why) {
-  (S.mktEvents = S.mktEvents || []).push({ s, g, why });
+  S.mktEvents.push({ s, g, why });
 }
 const portValue = () => (S.stocks || []).reduce((a, o) => a + (S.shares[o.s] || 0) * o.p, 0);
 const stockTier = () => Math.min(4, [0, 1, 2, 3, 3, 4, 4, 4, 4, 4, 4][lvl('player')]);

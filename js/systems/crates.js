@@ -23,15 +23,11 @@ const crFxTxt = (id, hl) => {
 const crRar = (id) => (WEAR[id] ? WEAR[id].crate : NEWT[id] && NEWT[id].rar);
 const crFound = (id) => !!(S.cfound && S.cfound[id]);
 const crState = () => {
-  S.crates = S.crates || {};
-  for (const k of CR_KS) S.crates[k] = S.crates[k] || 0;
-  S.cfound = S.cfound || {};
   // trinkets earned some other way still count as found
   for (const k in NEWT) if (!S.cfound[k] && (hasT(k) || countItem(k) > 0)) S.cfound[k] = 1;
 };
 // Crates you could open right now.
 function cratesOpenable() {
-  if (!S.crates) return 0;
   return CR_KS.reduce((a, k) => a + (S.crates[k] || 0), 0);
 }
 // ----- rolling -----

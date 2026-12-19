@@ -57,6 +57,7 @@ function begin() {
     S.case.parts = [['Charges from your arrest', S.case.raw]];
   }
   running = true;
+  MV.passed = false;
   seedSeen();
   npcs = [];
   spawnContacts();
@@ -421,7 +422,7 @@ $('btnLoad').onclick = () => {
 function saveOnLeave() {
   if (!running || !S || GUEST) return;
   const stored = CLOUD ? cloudSave : localStorage.getItem('g2g_save');
-  if (stored === lastSaved && JSON.stringify(S) !== stored) save();
+  if (stored === lastSaved && stateText() !== stored) save();
 }
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') saveOnLeave();
