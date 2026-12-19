@@ -1246,6 +1246,7 @@ body #body .crtile b {
 #lsnPor .por {
   width: 64px;
   height: 64px;
+  object-fit: contain;
   image-rendering: pixelated;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.08);
