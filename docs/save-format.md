@@ -91,6 +91,7 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | `prom` | object | Promises: `{cur: {id, day, st ('ask'/'seen'/'yes')} or null, last, lastId, kept, broken, mem: {who: {kept, day, used}}}`. |
 | `biz` | object | Late-chapter businesses: `{wash, scanner, stall, stock: {item: n}, fam (name or ''), exp: {item, n, pay, due} or null, expLast}`. |
 | `laborDay` | number | The day you last worked day labor (Errands, once a day). `dlog.led` holds the day's ledger by source for the payday screen, and crew members carry `iou` (unpaid days in a row). |
+| `learn` | object | Showing you the ropes (`js/systems/lessons.js`): `seen` maps lesson id to the day it was given, `done` is true once the player skips the tips (or for saves already past day 3 when the lessons were added), `go`/`goDay` hold today's errand so its route arrow survives a reload, `day`/`n` count today's lessons for the daily cap. |
 | `laborWk` | object | `{wk, n}`: slow-day labor shifts worked this week (capped at 3). Reset when the week number changes. `case.remDay/remNoon/rem3` mark which court reminders have been sent. |
 | `repCap` | object or null | Rep earned today from off-street sources (`{ day, fish, jobs, home, biz, cook }`), so each has a daily cap. |
 | `jobLog` | array | Board jobs finished or failed today and yesterday (`{ t, st: 'done' or 'failed', why, day }`), shown on the quest board. |
