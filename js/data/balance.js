@@ -46,8 +46,9 @@ const BAL = {
   // lost about half as much to busts, careful play about the same.
   bustCapDays: 1,
   bustCapMin: 500,
-  // Court: fine and lawyer fee per point of severity (1 to 7), and how many priors count toward it.
-  finePerSev: 300,
+  // Court: fine and lawyer fee per point of severity (1 to 7), and how many priors count toward it. The fine
+  // was $300 until the Dec 2026 sweep: at $200 aggressive play pays about $23k in fines a run instead of $41k.
+  finePerSev: 200,
   lawyerPerSev: 400,
   priorsCap: 3,
   // Player-facing names for heat. Informational only: the game's own thresholds are unchanged.

@@ -47,6 +47,10 @@ async def main():
         want = '$720' if hard else '$600'
         need(want in txt, f'bust screen should say {want}: {txt[:200]}')
         need(await ev("S.dirty") == (280 if hard else 400), 'wrong cash left after the bust')
+        # court fines: $200 a point of severity (was $300), shown in the Lawyer app
+        await ev("closeModal();S.case={day:S.day+3,sev:3,parts:[['Base charge',3]],raw:3,lawyer:false};lawyerMenu()"); await pg.wait_for_timeout(200)
+        need('$600 fine' in await pg.inner_text('#modal'), 'Lawyer app should show a $600 fine at severity 3')
+        await ev("closeModal()")
         # Admin page lists and explains the arrest knobs
         paths = await ev("tuneList().map(r=>r.path)")
         for k in ['BAL.bustCapDays', 'BAL.bustCapMin', 'BAL.finePerSev', 'BAL.priorsCap']:
