@@ -27,6 +27,8 @@
     if (n.clean) return { clean: n.clean };
     if (n.own && typeof PROPS !== 'undefined' && PROPS[n.own] && !S.props[n.own]) return { clean: PROPS[n.own].cost };
     if (n.cash) return { cash: n.cash };
+    // the go-legit ending costs $250,000 clean; the casual persona saves for it (see the sit-down in playbot.js)
+    if (n.choose === 'ending' && A.cfg.support < 1 && A.cfg.heatStop < 70) return { clean: 250000 };
     return null;
   };
   A.shortfall = () => {
@@ -52,7 +54,7 @@
     const amt = Math.min(cageLimit(), Math.floor((S.dirty - 150) / 100) * 100);
     if (amt < 300) return;
     buyChips(amt);
-    wager(Math.ceil(amt * 0.35));
+    A.play(Math.ceil(amt * washReq()));
     cashOut();
     closeModal();
     L('washed ' + amt + ' toward $' + g.clean + ' clean (cage shortcut)');
@@ -103,7 +105,9 @@
       if (ok) return k;
     }
     const k = wantLab0();
-    if (k) return k;
+    // the bot's own lab habit cooks whatever it can; stop once a couple of weeks of it sit unsold
+    // (one run had 40 White and 31 Tar in a chest at Kingpin while short of money)
+    if (k && A.total('hd_' + k) < 15) return k;
     // still short of the Chemist level a wanted product needs: cook what you can to practice
     for (const [p] of wantedProducts()) {
       const want = labKey(p);
@@ -117,9 +121,17 @@
   };
   // sell what the step asks for first, to buyers who want it, nearest buyers first: walking costs game time,
   // and the bot otherwise visits buyers in spawn order all over town
+  // Rank (rep) gates: Kingpin wants rank 5 as well as the mansion. Rep comes from selling in person (1 to 4
+  // a bag, hard product most); runners' sales give none. While a step is short of rank, sell more in person.
+  A.rankShort = () => {
+    const st = curStep(),
+      m = st && /rankIdx\(\)\s*>=\s*(\d+)/.exec(String(st.chk));
+    return !!m && rankIdx() < +m[1];
+  };
   const sell0 = A.sell;
   A.sell = (max = 6, want) => {
     let n = 0;
+    if (A.rankShort()) max = Math.max(max, 6);
     npcs = npcs.slice().sort((a, b) => Math.hypot(a.x - S.px, a.y - S.py) - Math.hypot(b.x - S.px, b.y - S.py));
     for (const [p] of wantedProducts()) {
       const w = String(p).startsWith('hd_') ? p : String(p).replace(/^bag_/, '');
@@ -127,6 +139,103 @@
     }
     return n + sell0(Math.max(0, max - n), want);
   };
+
+  // ---------- carry only a day's selling ----------
+  // A bust takes everything in the backpack. The bot used to carry its whole stock (96 bags at once in one
+  // run, all lost to one arrest); a player keeps a day's selling on them and the rest at home. Anything over
+  // A.CARRY goes to the runners' chest until they have a couple of days of stock, then to a stash chest.
+  // Moving it is instant (a shortcut: no walk home). The street skill calls A.carry() as the bot moves.
+  A.CARRY = 20;
+  const isProd = (id) => /^(bag_|hd_)/.test(id);
+  const runnerKeys = () => new Set((S.crew || []).filter((c) => c.role === 'runner').map((c) => (S.chests[c.where] ? c.where : 'alley')));
+  const stashKey = () => {
+    const run = runnerKeys();
+    // never the family home: product stashed there makes Jenn suspicious (flHomeStash in family-life.js)
+    for (const k of ['trap', 'wh', 'apt', 'cabin', 'mansion', 'alley'])
+      if (S.chests[k] && !run.has(k) && (S.props[k] || k === 'alley') && !(k === 'mansion' && S.flags.movedIn)) return k;
+    return 'alley';
+  };
+  A.carry = () => {
+    const N = invSize();
+    let over = productTotal() - A.CARRY;
+    if (over <= 0) return;
+    const keep = new Set(wantedProducts().map(([p]) => (String(p).startsWith('hd_') ? p : 'bag_' + String(p).replace(/^bag_/, ''))));
+    for (const [p] of list((need() || {}).carry)) keep.add(p);
+    const runners = (S.crew || []).filter((c) => c.role === 'runner').length;
+    const rk = [...runnerKeys()][0];
+    const slots = S.inv
+      .slice(0, N)
+      .filter((q) => q && isProd(q.id))
+      .sort((a, b) => (keep.has(a.id) ? 1 : 0) - (keep.has(b.id) ? 1 : 0)); // stash what the story doesn't want first
+    // keep a mix: buyers each want one product, so carry a few of every kind rather than 20 of one
+    const kinds = new Set(slots.map((q) => q.id)).size;
+    const per = Math.max(4, Math.floor(A.CARRY / Math.max(1, kinds)));
+    const held = {};
+    for (const q of slots) held[q.id] = (held[q.id] || 0) + q.n;
+    for (const q of slots) {
+      if (over <= 0) break;
+      const id = q.id,
+        n = Math.min(q.n, over, keep.has(id) ? over : Math.max(0, held[id] - per));
+      if (n <= 0) continue;
+      held[id] -= n;
+      let left = n;
+      if (rk && id.startsWith('bag_')) {
+        const ch = S.chests[rk];
+        const have = ch.reduce((a, x) => a + (x && x.id.startsWith('bag_') ? x.n : 0), 0);
+        const room = Math.max(0, runners * 12 - have);
+        if (room > 0) left = left - Math.min(left, room) + addItem(id, Math.min(left, room), ch, 36);
+      }
+      if (left > 0) left = addItem(id, left, S.chests[stashKey()], 36);
+      const moved = n - left;
+      if (moved > 0) {
+        removeItem(id, moved);
+        over -= moved;
+      }
+    }
+  };
+
+  // Runners sell 6 to 8 a day each from their chest, and hard product too from Hustler 6. Top their chest up
+  // each morning from the stash and the backpack (story products stay out), or they go idle and get fired.
+  A.stockRunners = () => {
+    const runners = (S.crew || []).filter((c) => c.role === 'runner');
+    const rk = [...runnerKeys()][0];
+    if (!runners.length || !rk || A.rankShort()) return;
+    const ch = S.chests[rk];
+    const ok = (id) => id.startsWith('bag_') || (id.startsWith('hd_') && lvl('hustle') >= 6);
+    const keep = new Set(wantedProducts().map(([p]) => (String(p).startsWith('hd_') ? p : 'bag_' + String(p).replace(/^bag_/, ''))));
+    let room = runners.length * 16 - ch.reduce((a, x) => a + (x && ok(x.id) ? x.n : 0), 0);
+    for (const src of [S.chests[stashKey()], S.inv])
+      for (const q of src.slice()) {
+        if (room <= 0) return;
+        if (!q || !ok(q.id) || keep.has(q.id)) continue;
+        const n = Math.min(q.n, room),
+          moved = n - addItem(q.id, n, ch, 36);
+        if (moved > 0) {
+          removeItem(q.id, moved, src, src === S.inv ? invSize() : 36);
+          room -= moved;
+        }
+      }
+  };
+
+  // ---------- don't grow what can't be sold ----------
+  // Selling, not growing, limits income by mid game: in a 130-day run the bot bought $46,000 of Violet seed
+  // while bags piled up unsold. Plant money crops only while unsold bags are under about four days of sales.
+  const sales = [];
+  A.bagsOwned = () => Object.keys(STRAINS).reduce((a, k) => a + A.total('bag_' + k), 0);
+  A.salesPerDay = () => (sales.length ? sales.reduce((a, b) => a + b, 0) / sales.length : 6);
+  const nextCrop0 = A.nextCrop;
+  A.nextCrop = () => {
+    const story = A.needs();
+    for (const k in story) if (strainOK(k) && A.growing(k) < story[k]) return nextCrop0(); // the story needs a crop
+    const runners = (S.crew || []).filter((c) => c.role === 'runner').length;
+    // bags, plants give about 3 to 5 each. The floor keeps a slow week from starving itself: low sales
+    // because there was nothing to sell must not mean planting less (that spiral fired the runners).
+    const cap = Math.max(40, 4 * (A.salesPerDay() * 3 + runners * 6));
+    if (A.bagsOwned() + 4 * A.growingAll() > cap) return null;
+    return nextCrop0();
+  };
+  A.growingAll = () =>
+    Object.values(S.plants || {}).reduce((a, arr) => a + (arr || []).filter((p) => p && STRAINS[p.strain] && !STRAINS[p.strain].hard).length, 0);
 
   // ---------- tending ----------
   // The bot tends every bed about every 48 game minutes all day. Free when it teleported; walking, that is
@@ -201,13 +310,24 @@
   A.morning = () => {
     const r = morning0();
     wash();
+    A.stockRunners();
     return r;
   };
+  // A step that asks for family bond: whatever the persona, eat dinner at home and keep heat low (dinner
+  // counts for less above heat 60, and arrests cost bond), as a player who wants the next chapter would.
+  let persona = null,
+    famCfg = null; // the persona is set by play.js after this file loads, so read it on each day
   const day0 = A.day;
   A.day = (resume) => {
+    if (A.cfg !== famCfg) persona = A.cfg;
+    const st = curStep();
+    famCfg = st && /family bond/i.test(st.d || '') ? Object.assign({}, persona, { dinner: 1, heatStop: Math.min(persona.heatStop, 30) }) : null;
+    A.cfg = famCfg || persona;
     const rec = day0(resume);
     if (rec && !rec.pause) {
       worth.push(S.dirty + S.clean);
+      sales.push(rec.sold || 0);
+      if (sales.length > 7) sales.shift();
       if (worth.length > 8) worth.shift();
       // after selling all day: wash tonight's dirty money too
       try {

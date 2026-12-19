@@ -275,7 +275,7 @@ async function play(o = {}) {
       last;
     for (let d = 0; d < days; d++) {
       let r = ev('window.__ap.day()');
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 20; i++) {
         const why = r.pause;
         if (!why) break;
         let done;
@@ -293,6 +293,8 @@ async function play(o = {}) {
         r = ev('window.__ap.day(1)');
         Object.assign(r, done);
       }
+      // still paused after 20 minigames: leave the rest of the day, but don't read the missing step as the end
+      if (r.pause && r.step1 === undefined) r.step1 = ev('window.__ap.step()');
       r = JSON.parse(JSON.stringify(r)); // out of the page's realm
       r.errors = sim.errors.length;
       r.walkMin = Math.round(api.stats.walkedSec / 0.35); // game minutes spent walking so far
