@@ -25,6 +25,9 @@ const BAL = {
   casinoFee: 0.12,
   // Jeret's Laundry keeps less than the casino: that is what owning it buys you. [normal, at Player 5]
   laundryFee: [0.06, 0.03],
+  // The offshore bank (Chapter 11) keeps this share of every dirty wire. The trade-off for the big weekly
+  // cap is the wait and the market risk, not the fee.
+  offshoreFee: 0.05,
   // Kingpin: what the Hillcrest Mansion costs (PROPS.mansion.cost reads this). Was 90000; the bot spent
   // about a third of the game on this one step (tuning plan phase 1).
   mansionCost: 60000,

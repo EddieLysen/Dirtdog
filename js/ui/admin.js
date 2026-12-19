@@ -415,6 +415,15 @@ const TUNE_INFO = {
     how: 'Dollars a day per district.',
     fx: (v) => `<b>${money(v)}</b> a night per district: ${money(v * 5)} with five open.`,
   },
+  'BAL.offshoreFee': {
+    sec: 'wash',
+    label: 'Offshore wire fee',
+    f: '%',
+    frac: true,
+    what: 'From Chapter 11, dirty cash wired to the offshore account lands two nights later minus this share. It has to ride the stock market before it comes home clean, up to a weekly cap.',
+    how: 'A fraction: 0.05 is 5%.',
+    fx: (v) => `$10,000 wired lands as <b>${money(10000 - Math.round(10000 * v))}</b> to invest.`,
+  },
   'BAL.missedDinner': {
     sec: 'home',
     label: 'Missed dinner suspicion',

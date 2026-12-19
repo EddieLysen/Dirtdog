@@ -11,7 +11,7 @@ const BIZ_UNLOCKS = [
   ['washCh', 'buy a car wash that cleans cash every night'],
   ['scannerCh', 'a police scanner so cops notice you slower'],
   ['stallCh', 'a Boardwalk stall that sells for you overnight'],
-  ['exportCh', 'export contracts with Rook, paid in clean money'],
+  ['exportCh', 'export contracts with Rook, and an offshore account to wash big money through stocks'],
   ['famCh', 'open a family business and let Nathan name it'],
   ['cutCh', "the city's cut, a daily take from every district"],
 ];
@@ -227,6 +227,14 @@ function bizMenu() {
           sound: 'rare',
         });
       },
+    ) +
+    row(
+      BZ().exportCh,
+      'Offshore account',
+      `Rook's banker across the water. Wire dirty cash out, buy stock with it, sell, and it comes home clean: up to ${fmt(offCap())} a week. Slow, and the market can bite.`,
+      'Open',
+      false,
+      offMenu,
     ) +
     row(
       BZ().famCh,
