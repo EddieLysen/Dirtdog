@@ -41,7 +41,7 @@ async def main():
                 await ev(f"{S}.board=[];{g}.genBoard()")
                 out+=await ev(f"{S}.board.filter(q=>q.type==='water').map(q=>q.rw.dirty)")
             return set(out)
-        assert await flat(0)<={30}; late=await flat(6); assert late<={100} , late
+        assert await flat(0)<={30}; late=await flat(6); want=round(30*(1+6*await ev('BAL.jobGrowth'))/5)*5; assert late<={want} , (late,want)
         assert errs==[],errs
         print('ok'); await b.close()
 asyncio.run(main())

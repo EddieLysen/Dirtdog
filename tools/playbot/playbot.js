@@ -225,6 +225,8 @@ A.day=(resume)=>{
       const led0=Object.assign({},led);endDay(bed());
       // wages, court debt and rent are charged inside endDay, before the new day's ledger replaces this one
       const led1=(S.dlog&&S.dlog.led)||{};rec.night=0;for(const k in led1){const d=(led1[k]||0)-(led0[k]||0);if(d<0)rec.night-=d;}rec.exp+=rec.night;
+      // money in by ledger key (sales, jobs, fish, biz, crew...), the night's businesses and crew included
+      rec.inc={};for(const k in led1)if(led1[k]>0)rec.inc[k]=led1[k];
       break;}
   }
   rec.step1=A.step();rec.dirty=Math.round(S.dirty);rec.clean=Math.round(S.clean);rec.sold=sold;rec.heat=Math.round(S.heat);rec.rep=S.rep;rec.e=Math.round(S.energy);

@@ -50,7 +50,7 @@ function genBoard() {
     };
   };
   // flat rewards grow with the story so board jobs stay worth taking
-  const chm = (v) => Math.round((v * (1 + 0.4 * S.story.ch)) / 5) * 5;
+  const chm = (v) => jobPay(v);
   const pool = [
     mkDeliver,
     mkDeliver,
@@ -686,6 +686,7 @@ function sellFish(who) {
   if (!total) return toast('No fish to sell.');
   for (const i of idx) S.inv[i] = null;
   S.clean += total;
+  led('fish', total);
   // the fish market talks: a good haul builds your name too
   earnRep('fish', Math.max(1, Math.round(total / 80)), 6);
   gainXP('fish', Math.ceil(total / 40));

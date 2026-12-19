@@ -25,7 +25,7 @@ const ER_LIST = [
   ['Big order', 'When a regular texts a big order, see it and hand it over here.', () => bulkMenu()],
   [
     'Businesses',
-    'The car wash, scanner, Boardwalk stall, exports and the rest. One opens each late chapter.',
+    'The car wash, scanner, Boardwalk stall, exports and the rest. More open as the story goes on.',
     () => bizMenu(),
   ],
   ['Crew jobs', 'Send your crew on a drop or have them bring product from a stash.', () => crewJobs()],

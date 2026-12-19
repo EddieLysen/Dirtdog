@@ -13,6 +13,11 @@ const BAL = {
   layLow: { cash: 25, rep: 3 },
   // The lab board job: cash per batch (grows with the story like other jobs) and bonus Chemist XP.
   labJob: { cash: 60, xp: 20 },
+  // Flat board-job cash (everything but deliveries) grows by this share of its chapter-1 value each chapter,
+  // so side jobs keep up with the story. Was 0.4 before the side-income pass.
+  jobGrowth: 0.7,
+  // Fish sell for this much more each chapter (0.05: +25% by chapter 6), so fishing keeps up with the story.
+  fishGrowth: 0.05,
   // Suspicion at home for a night you missed dinner (before you live in the house). Was 3.
   missedDinner: 2,
   // The casino keeps this share of dirty money you turn into clean through chips. Chips bought with clean
@@ -54,6 +59,30 @@ const BAL = {
   finePerSev: 200,
   lawyerPerSev: 400,
   priorsCap: 3,
+  // Businesses (Errands → Businesses, js/systems/businesses.js): the chapter each one opens in (1-based, as
+  // players see it), what it costs and what it makes. Car wash, stall and scanner cost dirty or clean as
+  // their menus say; the car wash and family business want clean.
+  // The family business opens in Chapter 7 (Home) for $25,000 clean and pays $400 a day (was Chapter 12,
+  // $40,000, $500): a 30-seed sim sweep put businesses at about 7% of income in Chapter 8 (was 0%) with
+  // chapter lengths and the ending day unchanged. Opening the stall in Chapter 8 instead gave about 32%.
+  biz: {
+    washCh: 8,
+    washCost: 30000,
+    washCap: 3000,
+    washFee: 0.12,
+    scannerCh: 9,
+    scannerCost: 4000,
+    stallCh: 10,
+    stallCost: 15000,
+    stallPerDay: 8,
+    stallCut: 0.85,
+    exportCh: 11,
+    famCh: 7,
+    famCost: 25000,
+    famPay: 400,
+    cutCh: 13,
+    cutPerDistrict: 400,
+  },
   // Heat levels where things start to happen (0 to 100). heatBands below names the tiers players see.
   //   lotRaid: cops may raid the vacant lot overnight; family: detectives visit and Jenn's suspicion grows
   //   each night; patrol: a sale with no cop in sight still calls a patrol over; homeHot: dinner calms less
@@ -75,6 +104,9 @@ const propSplit = (id) => {
     dirty = Math.min(S.dirty, Math.floor(p.cost * (p.dirtyShare || 0)));
   return { dirty, clean: p.cost - dirty, ok: S.clean >= p.cost - dirty };
 };
+// board-job cash in a chapter (0-based), rounded to $5; fish prices in the current chapter
+const jobPay = (v, ch = S.story.ch) => Math.round((v * (1 + BAL.jobGrowth * ch)) / 5) * 5;
+const fishChMult = () => 1 + BAL.fishGrowth * (typeof S !== 'undefined' && S ? S.story.ch : 0);
 const laundryFee = () => BAL.laundryFee[lvl('player') >= 5 ? 1 : 0];
 // Dirty income per day lately: street and crew sales over the last days kept in S.earnLog (7 at most).
 const recentIncome = () => {

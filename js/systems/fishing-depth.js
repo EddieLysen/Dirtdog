@@ -233,7 +233,5 @@ function fishMarket() {
 function fishMult(id) {
   const m = fishMarket(),
     k = id.replace('fish_', '');
-  if (m.hot.includes(k)) return 1.5;
-  if (m.glut.includes(k)) return 0.6;
-  return 1;
+  return (m.hot.includes(k) ? 1.5 : m.glut.includes(k) ? 0.6 : 1) * fishChMult();
 }
