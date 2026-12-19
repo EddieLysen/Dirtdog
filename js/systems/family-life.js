@@ -39,11 +39,11 @@ function flTruth() {
   return `<p>${
     first
       ? k >= 10
-        ? 'She\u2063 is quiet for a long time. "I knew. I do the laundry. Is there a day this stops? Not a speech. A day."'
+        ? 'She\u2063 sits quietly. "I knew. I need to know when this is going to stop."'
         : k <= -10
-          ? 'She\u2063 sits on the edge of the bed. "I knew. I was hoping to be wrong for once." She\u2063 sleeps facing the wall.'
-          : 'She\u2063 cries a little, then gets angry, then just tired. "No more lies. If you\'re in it, I need to know when it gets bad."'
-      : '"Thank you for telling me. I hate it. But thank you."'
+          ? 'She\u2063 sits on the bed. "I figured. I really wanted to be wrong."'
+          : '"Please. No more stories. If something happens, tell me."'
+      : '"I wish you\'d told me sooner. But thank you."'
   }</p><p class="k">${first ? 'Jenn knows now. Suspicion drops and rises half as fast from here on, but the bond takes a hit.' : 'Suspicion down.'}</p>`;
 }
 const LIE_FX = () => [
@@ -74,7 +74,7 @@ const FL_EVENTS = [
     id: 'play',
     kind: 'timed',
     at: 18.75,
-    intro: ['Nathan', 'My play is tonight at 7!! I am the TREE. Mom\u2063 says you better come'],
+    intro: ['Nathan', 'my play is at 7!! im the TREE!!!!'],
     title: "Nathan's school play",
     text: () =>
       `<p>The play starts in fifteen minutes. Nathan's been practicing his tree pose in the hallway all week.</p><p class="k">Rico just texted: a buyer at the Rail Yards wants ${fmt(flDeal())} worth, tonight only.</p>`,
@@ -90,7 +90,7 @@ const FL_EVENTS = [
           S.min += 120;
           loveUp(10);
           addKarma(1);
-          return '<p>Nathan stands perfectly still for the whole second act. When the lights come up he finds you in the crowd and waves with both branches.</p><p class="k">Family bond way up.</p>';
+          return '<p>Nathan spots you in the crowd and waves both branches.</p><p class="k">Family bond way up.</p>';
         },
       },
       {
@@ -131,7 +131,7 @@ const FL_EVENTS = [
     miss: () => {
       loveUp(-10);
       S.fl.flags.missedPlay = true;
-      return 'You missed Nathan\'s play. Jenn: "He watched the door."';
+      return 'You missed Nathan\'s play. Jenn: "He kept asking where you were."';
     },
   },
   {
@@ -139,16 +139,15 @@ const FL_EVENTS = [
     kind: 'home',
     cond: () => S.dirty >= 1500,
     title: 'Jenn did the laundry',
-    text: () =>
-      `<p>Jenn is standing by the washer holding a roll of bills with a rubber band around it. "This was in your jeans. It's two thousand dollars."</p>`,
+    text: () => `<p>Jenn holds up a roll of bills. "I found two grand in your jeans."</p>`,
     ch: [
       {
         fx: LIE_FX,
         l: '"Poker winnings at the Tidewater"',
         f: () =>
           flLie(
-            'She\u2063 raises an eyebrow, then laughs. "You? Fine. Buy Nathan new cleats with it."',
-            '"You don\'t play poker. You don\'t even like cards." She\u2063 puts the money on the dryer and walks out.',
+            '"You won? Alright, Mr. Lucky. Nathan needs cleats."',
+            '"Since when do you play poker?" She\u2063 sets the money down.',
           ),
       },
       { fx: TRUTH_FX, l: 'Tell her\u2062 the truth', f: () => flTruth() },
@@ -163,7 +162,7 @@ const FL_EVENTS = [
           S.dirty -= Math.min(S.dirty, 2000);
           loveUp(8);
           flSus(6);
-          return '<p>"For the house. Fix the dryer, get Nathan\'s cleats." She\u2063 takes it slowly. "Where is this coming from?"</p><p class="k">Family bond up, but she\u2063\'s wondering. Suspicion up a little.</p>';
+          return '<p>"Fix the dryer, get Nathan his cleats." Jenn takes it. "Where\'d you get this?"</p><p class="k">Family bond up. Suspicion up a little.</p>';
         },
       },
     ],
@@ -173,7 +172,7 @@ const FL_EVENTS = [
     kind: 'home',
     title: 'Nathan got in a fight',
     text: () =>
-      '<p>Nathan has a scraped cheek and won\'t look at you. Jenn: "The school called. A kid said his dad\u2061 is a drug dealer. Nathan pushed him off the monkey bars."</p>',
+      '<p>Nathan has a scraped cheek. Jenn: "Some kid said you deal drugs. Nathan pushed him. The school called."</p>',
     ch: [
       {
         fx: [
@@ -184,7 +183,7 @@ const FL_EVENTS = [
         f: () => {
           loveUp(3);
           addKarma(1);
-          return '<p>You sit on his bed and talk for a long time. He asks if what the kid said is true. You tell him to go to sleep.</p><p class="k">Family bond up.</p>';
+          return '<p>You sit with him until bedtime. "You don\'t have to fight people for me."</p><p class="k">Family bond up.</p>';
         },
       },
       {
@@ -224,15 +223,15 @@ const FL_EVENTS = [
     cond: () => S.heat >= 40,
     title: 'Cops on the street',
     text: () =>
-      '<p>Jenn meets you at the door. "Two detectives were knocking on doors today. Mrs. Alvarez said they showed her a picture. Of you."</p>',
+      '<p>Jenn meets you at the door. "Two detectives came by. Mrs. Alvarez said they had your picture."</p>',
     ch: [
       {
         fx: LIE_FX,
         l: '"Must be about the car I sold"',
         f: () =>
           flLie(
-            '"The Civic? Ugh. Call them and sort it out, okay?"',
-            '"You sold that car two years ago." She\u2063 locks the front door and checks it twice.',
+            '"Well, sort it out. I don\'t want them coming back."',
+            '"You sold that Civic two years ago." She\u2063 locks the door.',
           ),
       },
       { fx: TRUTH_FX, l: 'Tell her\u2062 the truth', f: () => flTruth() },
@@ -245,7 +244,7 @@ const FL_EVENTS = [
         f: () => {
           flSus(-6);
           S.fl.flags.layLow = S.day + 3;
-          return '<p>"Three nights home for dinner. In a row. Then I\'ll believe you."</p><p class="k">Suspicion down a little. Eat dinner at home the next 3 nights or it comes back double.</p>';
+          return '<p>"Just be here for dinner the next three nights, okay?"</p><p class="k">Suspicion down a little. Eat dinner at home for the next 3 nights or it comes back double.</p>';
         },
       },
     ],
@@ -254,9 +253,9 @@ const FL_EVENTS = [
     id: 'bday',
     kind: 'timed',
     at: 17,
-    intro: ['Nathan', 'dont forget its MOMS\u2063 BIRTHDAY. i made a card. you have to get the present'],
+    intro: ['Nathan', 'ITS MOMS\u2063 BIRTHDAY. made a card. do u have her\u2063 present'],
     title: "Jenn's birthday",
-    text: () => "<p>It's Jenn's birthday. Nathan has been guarding his card all day.</p>",
+    text: () => "<p>Nathan won't let Jenn see the card until you're there.</p>",
     ch: [
       {
         fx: [
@@ -270,7 +269,7 @@ const FL_EVENTS = [
           flMoney(300);
           S.min += 120;
           loveUp(10);
-          return '<p>Teal sends over a slice of cake with a candle in it. Nathan sings louder than the whole bar.</p><p class="k">Family bond way up.</p>';
+          return '<p>Teal brings over a slice of cake. "Happy birthday. I found a candle and everything." Nathan leads the singing.</p><p class="k">Family bond way up.</p>';
         },
       },
       {
@@ -285,7 +284,7 @@ const FL_EVENTS = [
           flMoney(1500);
           loveUp(12);
           flSus(8);
-          return '<p>She\u2063 opens the box and goes very still. "This is real. How did you afford this?" She\u2063 wears it anyway.</p><p class="k">Family bond way up. Suspicion up.</p>';
+          return '<p>Jenn opens the box. "It\'s beautiful. Seriously, though. How much was this?"</p><p class="k">Family bond way up. Suspicion up.</p>';
         },
       },
       {
@@ -297,20 +296,20 @@ const FL_EVENTS = [
         f: () => {
           S.min += 60;
           loveUp(7);
-          return '<p>You and Nathan make breakfast for dinner. The pancakes say "MOM\u2063" if you squint.</p><p class="k">Family bond up.</p>';
+          return '<p>You and Nathan make pancakes. He tries to spell MOM\u2063 with the batter.</p><p class="k">Family bond up.</p>';
         },
       },
     ],
     miss: () => {
       loveUp(-12);
-      return "You forgot Jenn's birthday. Nathan gave her\u2062 his card alone.";
+      return 'Nathan gives Jenn his card without you.';
     },
   },
   {
     id: 'teacher',
     kind: 'timed',
     at: 15.5,
-    intro: ['Jenn', "Parent-teacher thing at 4 today. Nathan's struggling in math. Can you come?"],
+    intro: ['Jenn', "School meeting at 4. Nathan's having trouble with math. Can you make it?"],
     title: 'Parent-teacher conference',
     text: () =>
       "<p>The conference is in half an hour. Mrs. Okafor says Nathan is bright but won't do his math homework.</p>",
@@ -324,7 +323,7 @@ const FL_EVENTS = [
         f: () => {
           S.min += 60;
           loveUp(6);
-          return '<p>You sit in a chair made for a seven-year-old and nod a lot. On the way out Nathan holds your hand without being asked.</p><p class="k">Family bond up.</p>';
+          return '<p>You squeeze into a tiny chair. Nathan holds your hand on the way out.</p><p class="k">Family bond up.</p>';
         },
       },
       {
@@ -346,7 +345,7 @@ const FL_EVENTS = [
         l: "Skip it, you're busy",
         f: () => {
           loveUp(-5);
-          return '<p>Jenn goes alone. She\u2063 leaves the math worksheet on your pillow.</p><p class="k">Family bond down.</p>';
+          return '<p>Jenn leaves Nathan\'s worksheet on your pillow.</p><p class="k">Family bond down.</p>';
         },
       },
     ],
@@ -360,8 +359,7 @@ const FL_EVENTS = [
     kind: 'home',
     cond: () => S.heat >= 30 || S.day > 20,
     title: 'A car outside',
-    text: () =>
-      '<p>"That gray sedan has been parked across the street two nights now," Jenn says. "Nobody gets out."</p>',
+    text: () => '<p>"That gray car\'s been there two nights. Have you noticed?"</p>',
     ch: [
       {
         fx: [
@@ -384,7 +382,7 @@ const FL_EVENTS = [
         l: 'Tell Jenn to keep the doors locked',
         f: () => {
           flSus(8);
-          return '<p>"Why would I need to lock the doors?" She\u2063 locks them anyway, and checks them twice.</p><p class="k">Suspicion up.</p>';
+          return '<p>"Why? What\'s going on?" Jenn locks the door.</p><p class="k">Suspicion up.</p>';
         },
       },
       {
@@ -392,7 +390,7 @@ const FL_EVENTS = [
         l: '"It\'s probably nothing"',
         f: () => {
           flSus(3);
-          return '<p>The car is gone in the morning. Jenn keeps glancing at the spot where it was.</p><p class="k">Suspicion up a little.</p>';
+          return '<p>The car\'s gone by morning. Jenn checks again before leaving.</p><p class="k">Suspicion up a little.</p>';
         },
       },
     ],
@@ -402,8 +400,7 @@ const FL_EVENTS = [
     kind: 'home',
     cond: () => flHeld() > 0,
     title: 'Nathan found something',
-    text: () =>
-      '<p>Nathan holds up one of your bags from your jacket pocket. "Is this candy? It smells weird."</p>',
+    text: () => '<p>Nathan holds up a bag from your jacket. "What\'s this?"</p>',
     ch: [
       {
         fx: [
@@ -415,7 +412,7 @@ const FL_EVENTS = [
           addKarma(-2);
           const caught = rnd() < 0.35;
           if (caught) flSus(10);
-          return `<p>He hands it back and runs off. ${caught ? 'Jenn was in the doorway. She\u2063 heard.' : ''}</p><p class="k">Karma down.${caught ? ' Suspicion up.' : ''}</p>`;
+          return `<p>He hands it back and runs off. ${caught ? 'Jenn is standing in the doorway.' : ''}</p><p class="k">Karma down.${caught ? ' Suspicion up.' : ''}</p>`;
         },
       },
       {
@@ -429,7 +426,7 @@ const FL_EVENTS = [
           addKarma(2);
           loveUp(3);
           flSus(10);
-          return "<p>You tell him it's dangerous and he should never touch it, and that's why it's going in the trash. He tells Jenn everything at dinner.</p><p class=\"k\">Karma up. Family bond up. Suspicion up.</p>";
+          return '<p>You tell him not to touch it and throw it away. He tells Jenn at dinner.</p><p class="k">Karma up. Family bond up. Suspicion up.</p>';
         },
       },
       {
@@ -442,7 +439,7 @@ const FL_EVENTS = [
           const id = PRODUCT_IDS.find((i) => countItem(i) > 0);
           if (id) removeItem(id, 1);
           addKarma(1);
-          return '<p>It goes down the toilet while Nathan watches, amazed. "Whoa." You keep your jacket on a hook out of reach after that.</p><p class="k">One bag gone. Karma up.</p>';
+          return '<p>You dispose of the bag while Nathan watches.</p><p class="k">One bag gone. Karma up.</p>';
         },
       },
     ],
@@ -451,9 +448,9 @@ const FL_EVENTS = [
     id: 'date',
     kind: 'timed',
     at: 19.5,
-    intro: ['Jenn', 'Mom can watch Nathan tonight. Date night? You and me. 8pm.'],
+    intro: ['Jenn', "Mom's got Nathan tonight. Want to do something? 8?"],
     title: 'Date night',
-    text: () => '<p>Jenn is putting on earrings. "So? Where are you taking me?"</p>',
+    text: () => '<p>"So what\'s the plan?" Jenn grabs her\u2063 earrings.</p>',
     ch: [
       {
         fx: [
@@ -468,7 +465,7 @@ const FL_EVENTS = [
           S.min += 120;
           loveUp(8);
           flSus(-5);
-          return '<p>Fried shrimp, the Ferris wheel, and she\u2063 laughs at all your jokes, even the bad one twice.</p><p class="k">Family bond up. Suspicion down a little.</p>';
+          return '<p>Shrimp and the Ferris wheel. Jenn steals half your fries.</p><p class="k">Family bond up. Suspicion down a little.</p>';
         },
       },
       {
@@ -477,7 +474,7 @@ const FL_EVENTS = [
         f: () => {
           S.min += 90;
           loveUp(5);
-          return '<p>She\u2063 falls asleep twenty minutes in with her\u2063 feet on you. You watch the whole thing anyway.</p><p class="k">Family bond up.</p>';
+          return '<p>She\u2063 falls asleep on you twenty minutes into the movie.</p><p class="k">Family bond up.</p>';
         },
       },
       {
@@ -485,11 +482,11 @@ const FL_EVENTS = [
           ['Bond −6', 'dn'],
           ['Suspicion +4', 'dn'],
         ],
-        l: '"Work\'s calling, rain check"',
+        l: '"Sorry, work. Can we do this tomorrow?"',
         f: () => {
           loveUp(-6);
           flSus(4);
-          return '<p>"Work. Sure." She\u2063 takes the earrings off.</p><p class="k">Family bond down. Suspicion up.</p>';
+          return '<p>"Okay. I\'ll take these off, then."</p><p class="k">Family bond down. Suspicion up.</p>';
         },
       },
     ],
@@ -504,23 +501,20 @@ const FL_EVENTS = [
     kind: 'home',
     title: 'The evening news',
     text: () =>
-      '<p>The TV is on. "...another shooting on Fifth Street, police say gang related..." Nathan looks up from his cereal. "Dad\u2061, isn\'t that where you work?"</p>',
+      '<p>The news reports a shooting on Fifth Street. Nathan looks up. "Dad\u2061, don\'t you work there?"</p>',
     ch: [
       {
         fx: LIE_FX,
         l: '"Nope, I work at the docks"',
         f: () =>
-          flLie(
-            'Nathan goes back to his cereal. Jenn changes the channel.',
-            'Jenn looks at you over his head and turns the volume up one notch.',
-          ),
+          flLie('Nathan goes back to his cereal. Jenn changes the channel.', 'Jenn turns up the volume.'),
       },
       {
         fx: [['He believes you', 'wa']],
         l: '"I stay far away from that stuff"',
         f: () => {
           addKarma((S.karma || 0) >= 0 ? 1 : -1);
-          return '<p>"Good," says Nathan, very seriously. "Because I need you to come to my game Saturday."</p><p class="k">Nathan believes you. Do you?</p>';
+          return '<p>"Good. You gotta come to my game Saturday."</p><p class="k">Nathan believes you.</p>';
         },
       },
       {
@@ -528,7 +522,7 @@ const FL_EVENTS = [
         l: 'Change the channel',
         f: () => {
           flSus(3);
-          return '<p>Cartoons. Nathan forgets. Jenn doesn\'t.</p><p class="k">Suspicion up a little.</p>';
+          return '<p>Nathan watches cartoons. Jenn keeps looking at you.</p><p class="k">Suspicion up a little.</p>';
         },
       },
     ],
@@ -538,8 +532,7 @@ const FL_EVENTS = [
     kind: 'home',
     cond: () => !S.flags.movedIn,
     title: 'Rent is short',
-    text: () =>
-      '<p>Jenn has the bills spread on the kitchen table. "We\'re $600 short on rent again. I can pick up extra shifts."</p>',
+    text: () => '<p>"We\'re six hundred short on rent. I can ask about another shift."</p>',
     ch: [
       {
         fx: [
@@ -551,7 +544,7 @@ const FL_EVENTS = [
         f: () => {
           S.clean -= 600;
           loveUp(6);
-          return '<p>You transfer it from the account. She\u2063 exhales for what feels like the first time in a month.</p><p class="k">Family bond up.</p>';
+          return '<p>You transfer the money. "It\'s covered." Jenn relaxes.</p><p class="k">Family bond up.</p>';
         },
       },
       {
@@ -566,7 +559,7 @@ const FL_EVENTS = [
           S.dirty -= 600;
           loveUp(4);
           flSus(8);
-          return '<p>Six hundred in twenties, a little damp. She\u2063 counts it twice. "Why is it always cash with you?"</p><p class="k">Family bond up. Suspicion up.</p>';
+          return '<p>She\u2063 takes the money. "All cash again?"</p><p class="k">Family bond up. Suspicion up.</p>';
         },
       },
       {
@@ -574,7 +567,7 @@ const FL_EVENTS = [
         l: 'Let her\u2062 pick up the shifts',
         f: () => {
           loveUp(-4);
-          return '<p>She\u2063 works doubles all week. You see her\u2062 mostly asleep on the couch in scrubs.</p><p class="k">Family bond down.</p>';
+          return '<p>Jenn picks up double shifts. She\u2063\'s asleep on the couch when you get home.</p><p class="k">Family bond down.</p>';
         },
       },
     ],
@@ -585,7 +578,7 @@ const FL_EVENTS = [
     cond: () => S.family && S.family.rel >= 50,
     title: 'About Mia',
     text: () =>
-      '<p>Jenn: "I\'ve been thinking. Nathan should know his sister. What if Mia came for a weekend? I can call Jess."</p>',
+      '<p>"What if Mia came over for the weekend? Nathan should know his sister. I can talk to Jess."</p>',
     ch: [
       {
         fx: [
@@ -598,7 +591,7 @@ const FL_EVENTS = [
           S.family.rel = Math.min(100, S.family.rel + 10);
           loveUp(5);
           addKarma(1);
-          return '<p>Mia comes Saturday. She and Nathan build a blanket fort the size of the living room and refuse to leave it. Jess picks her up Sunday and actually says thanks.</p><p class="k">Family bond up. Jess trusts you more.</p>';
+          return '<p>Nathan and Mia turn the living room into a blanket fort. Jess thanks you when she picks Mia up.</p><p class="k">Family bond up. Jess trusts you more.</p>';
         },
       },
       {
@@ -606,7 +599,7 @@ const FL_EVENTS = [
         l: '"Not yet. It\'s complicated."',
         f: () => {
           loveUp(-2);
-          return '<p>"It\'s always complicated." She\u2063 lets it go. For now.</p><p class="k">Family bond down a little.</p>';
+          return '<p>"Okay. Let me know when you\'re ready."</p><p class="k">Family bond down a little.</p>';
         },
       },
     ],
@@ -615,8 +608,7 @@ const FL_EVENTS = [
     id: 'derby',
     kind: 'home',
     title: 'The pier derby',
-    text: () =>
-      '<p>Nathan has a flyer. "Kids\' fishing derby at Sterling\'s pier! First prize is a trophy THIS big. Can you teach me?"</p>',
+    text: () => '<p>"Dad\u2061! There\'s a fishing contest for kids! Can you teach me?"</p>',
     ch: [
       {
         fx: [
@@ -630,7 +622,7 @@ const FL_EVENTS = [
           S.min += 120;
           loveUp(8);
           gainXP('fish', 30);
-          return '<p>Nathan takes second place with a fish he insists is a baby shark. He sleeps with the ribbon.</p><p class="k">Family bond way up. +30 Angler XP.</p>';
+          return '<p>Nathan takes second place. He insists the fish was a shark.</p><p class="k">Family bond way up. +30 Angler XP.</p>';
         },
       },
       {
@@ -643,7 +635,7 @@ const FL_EVENTS = [
         f: () => {
           flMoney(250);
           loveUp(5);
-          return '<p>He practices casting in the backyard until dark and hooks the fence four times.</p><p class="k">Family bond up.</p>';
+          return '<p>He hooks the backyard fence four times. Gets it on the fifth.</p><p class="k">Family bond up.</p>';
         },
       },
       {
@@ -651,7 +643,7 @@ const FL_EVENTS = [
         l: '"Maybe next year, buddy"',
         f: () => {
           loveUp(-3);
-          return '<p>He folds the flyer very small and puts it in his pocket.</p><p class="k">Family bond down a little.</p>';
+          return '<p>Nathan folds the flyer and puts it away.</p><p class="k">Family bond down a little.</p>';
         },
       },
     ],
@@ -661,7 +653,7 @@ const FL_EVENTS = [
     kind: 'home',
     title: 'Neighborhood watch',
     text: () =>
-      '<p>"The neighbors started a watch group," Jenn says. "I signed us up. First meeting is tonight at the Alvarezes\'."</p>',
+      '<p>"Mrs. Alvarez is starting a neighborhood watch. First meeting\'s tonight at her place."</p>',
     ch: [
       {
         fx: [
@@ -682,7 +674,7 @@ const FL_EVENTS = [
         l: 'Skip it',
         f: () => {
           flSus(3);
-          return '<p>Jenn goes alone and comes back with a clipboard and a look.</p><p class="k">Suspicion up a little.</p>';
+          return '<p>Jenn comes home with a clipboard. "They asked about you."</p><p class="k">Suspicion up a little.</p>';
         },
       },
     ],
@@ -692,8 +684,7 @@ const FL_EVENTS = [
     kind: 'home',
     cond: () => S.fl.flags.missedPlay,
     title: 'Nathan wants to talk',
-    text: () =>
-      '<p>Nathan is drawing at the kitchen table. Without looking up: "Billy\'s dad comes to everything. Why don\'t you?"</p>',
+    text: () => '<p>"Billy\'s dad came to practice again. Can you come next time?"</p>',
     ch: [
       {
         fx: [
@@ -714,7 +705,7 @@ const FL_EVENTS = [
         f: () => {
           S.fl.flags.missedPlay = false;
           loveUp(-4);
-          return '<p>"I have stuff." He keeps drawing. It is the bleachers. Billy\'s dad is in them, twice.</p><p class="k">Family bond down.</p>';
+          return '<p>"I know. I just want you there."</p><p class="k">Family bond down.</p>';
         },
       },
     ],
@@ -738,8 +729,8 @@ const FL_CONFRONT = {
       l: 'Lie your way out of it',
       f: () =>
         flLie(
-          '"...Okay. Okay. I\'m sorry. I\'ve just been so worried." She\u2063 hugs you. You watch the clock.',
-          '"Stop. Just stop. I\'m not stupid." She\u2063 goes to bed. You sleep on the couch.',
+          '"Okay. I\'m sorry. I\'ve been worried sick." She\u2063 hugs you.',
+          '"Stop. Please. Just stop lying to me." She\u2063 goes to bed. You take the couch.',
         ),
     },
     { fx: TRUTH_FX, l: 'Tell her\u2062 the truth', f: () => flTruth() },
@@ -752,7 +743,7 @@ const FL_CONFRONT = {
       f: () => {
         S.fl.flags.pledge = true;
         flSus(-10);
-        return '<p>"Nothing comes in this house. Nothing. Not in the closet, not in your pockets." You swear on Nathan.</p><p class="k">Suspicion down. Keep product out of the home stash, or she\u2063\'ll find out.</p>';
+        return '<p>"I don\'t care what else happens. Nothing comes into this house."</p><p class="k">Suspicion down. Keep product out of the home stash, or she\u2063\'ll find out.</p>';
       },
     },
   ],
@@ -917,7 +908,7 @@ function flMorning() {
       () =>
         openModal(
           "They're back",
-          '<p>Jenn\'s car is in the driveway. Nathan runs straight into you. Jenn stays by the car a little longer. "We\'re home. Don\'t make me do that again."</p><p class="k">Suspicion is still high. One more slip and she\u2063\'ll go again.</p>',
+          '<p>Jenn\'s car is in the driveway. Nathan runs up and hugs you. "We\'re back," Jenn says. "Let\'s not do this again."</p><p class="k">Suspicion is still high. One more slip and she\u2063\'ll go again.</p>',
           [closeBtn],
         ),
       1800,
@@ -1007,9 +998,9 @@ function flBusted() {
 // after the serious one has been said on an earlier day. S.fl.warn is the last step said (0 to 3);
 // it drops again as things improve, so the same lines can come back if you slide a second time.
 const FL_WARN = [
-  [0.45, '"You coming home tonight?"', ''],
-  [0.65, '"Nathan was asking for you again."', 'bad'],
-  [0.85, '"I can\'t keep doing this by myself."', 'bad'],
+  [0.45, '"Hey, you coming home tonight?"', ''],
+  [0.65, '"Nathan asked if he should wait up."', 'bad'],
+  [0.85, '"I can\'t keep doing this on my own."', 'bad'],
 ];
 // Says the next line that is due. Returns true only when every warning was already given before
 // today, which is what lets the leaving go ahead.

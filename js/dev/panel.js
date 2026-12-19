@@ -365,6 +365,10 @@ body.touch #devPanel nav button{padding:6px 9px;font-size:13px}
         { pl: (w) => run(() => D.player(val('dWho'), w)) },
       ];
     },
+    // Balance overrides (js/data/tuning.js): the same editor as the title screen's Admin page (js/ui/admin.js).
+    Balance() {
+      return ['<div id="dBal"></div>', {}, (el) => g('balanceEditor')(el.querySelector('#dBal'), show)];
+    },
   };
   function at(path) {
     let o = g('S');

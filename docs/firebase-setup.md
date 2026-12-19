@@ -64,6 +64,16 @@ What admins can do, all enforced by `firestore.rules`:
 - Play scenarios and edit state in `players/{uid}/saves/sandbox`. The real save (`main`) is never written while the tools are in use; reload the page to go back to it.
 - Save and load shared snapshots in `devSnapshots/` (every admin sees them).
 - Read, never write, any player's profile and saves, to load a player's game into the sandbox and reproduce a bug (Players tab, by email).
+- Tune balance numbers without a deploy: the title screen shows admins an **Admin** button (on live and /dev/, no `?dev=1` needed) that opens the balance settings page (`js/ui/admin.js`). The Dev panel's Balance tab shows the same editor. See below.
+
+## Balance overrides (remote config)
+
+Defaults for the balance numbers stay in code (`BAL` in `js/data/balance.js`, `STRAINS` in `js/data/items.js`). Firestore holds only the ones an admin changed, in `config/live` (the live game) and `config/dev` (staging): `{ overrides: { "BAL.casinoFee": 0.1, "STRAINS.kush.base": 40 }, rev, by, updatedAt, note }`. Keys are the same paths the sim's `--set` takes (`tools/sim`), so a change can be swept in the sim first.
+
+- Anyone can read the two docs; only admins can write them, and `rev` must go up by exactly one, so a stale page can't undo another admin's save.
+- Every save also writes `config/{env}/log/{rev}` (the full overrides, who, note and the changed keys). Log entries can't be changed or deleted. To roll back, load an old revision on the Admin page and save it as a new one.
+- The game reads its copy's doc once in `Cloud.init()` (4 s timeout) and `applyTuning()` (`js/data/tuning.js`) applies it before any game starts. Nothing changes mid-session; players get a change on their next load. A missing doc, an unknown key, or a value that isn't a number (or list of numbers, where the default is one) is ignored and the default stays. Saves aren't affected: they store balances, not prices.
+- Only numbers and lists of numbers under `BAL` and `STRAINS` can be overridden, and only where the default exists. To make something else tunable, move its number into `BAL`.
 
 ## How it works
 

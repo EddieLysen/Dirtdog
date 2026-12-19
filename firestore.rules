@@ -37,6 +37,33 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time;
     }
 
+    // Balance overrides (remote config): config/live for the live game, config/dev for staging.
+    // Defaults live in the game's code; these docs hold only the values an admin changed, keyed by
+    // path (like "BAL.casinoFee"). Anyone can read them (the game loads them once at boot); only
+    // admins can write, and rev goes up by one so two admins can't overwrite each other.
+    function configEnv(env) { return env == 'live' || env == 'dev'; }
+    match /config/{env} {
+      allow read: if configEnv(env);
+      allow create, update: if configEnv(env) && isAdmin()
+        && request.resource.data.keys().hasOnly(['overrides', 'rev', 'by', 'updatedAt', 'note'])
+        && request.resource.data.overrides is map
+        && request.resource.data.overrides.size() <= 300
+        && request.resource.data.by == request.auth.token.email
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.rev == (resource == null ? 1 : resource.data.rev + 1);
+      allow delete: if false;
+    }
+    // Every change, for history and rollback. Write-once.
+    match /config/{env}/log/{id} {
+      allow read: if configEnv(env) && isAdmin();
+      allow create: if configEnv(env) && isAdmin()
+        && request.resource.data.keys().hasOnly(['overrides', 'rev', 'by', 'at', 'note', 'changed'])
+        && request.resource.data.overrides is map
+        && request.resource.data.by == request.auth.token.email
+        && request.resource.data.at == request.time;
+      allow update, delete: if false;
+    }
+
     // Profile: email, name, UI settings, lastSeen, and which device is playing.
     // Admins can read (never write) any player's profile and saves, to reproduce bugs.
     match /{col}/{uid} {

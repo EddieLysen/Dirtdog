@@ -26,11 +26,7 @@ function storyTalk(who) {
 }
 function addKarma(n) {
   S.karma = clamp((S.karma || 0) + n, -100, 100);
-  if (n)
-    toast(
-      n > 0 ? `Your conscience feels lighter. (Good +${n})` : `Something in you gets colder. (Ruthless ${n})`,
-      n > 0 ? 'good' : 'bad',
-    );
+  if (n) toast(n > 0 ? `Good +${n}` : `Ruthless ${n}`, n > 0 ? 'good' : 'bad');
 }
 const karmaName = () => {
   const k = S.karma || 0;
@@ -50,8 +46,8 @@ function ratChoice(done) {
   dialog(
     'Benny',
     [
-      'Benny is sitting on a crate behind the Chop Shop, smoking with shaking hands.',
-      '"I didn\'t have a choice, man. They had me on a gun charge. Three kids. What was I supposed to do?"',
+      'Benny sits behind the Chop Shop, shaking.',
+      '"They had me on a gun charge. I got three kids, man. I panicked."',
     ],
     0,
     () => {
@@ -76,7 +72,7 @@ function ratChoice(done) {
                   addKarma(-15);
                   addRep(10);
                   S.flags.ratPath = 'example';
-                  toast('Nobody on your crew will ever talk again.', 'lvl');
+                  toast('The crew hears what happened to Benny.', 'lvl');
                   done();
                 },
               );
@@ -104,7 +100,7 @@ function ratChoice(done) {
               pay(5000);
               addKarma(15);
               S.flags.ratPath = 'mercy';
-              toast("Benny cries. Then he's gone. You hope his kids like Arizona.", 'good');
+              toast('Benny wipes his face. He leaves for Arizona with his family.', 'good');
               done();
             },
           },
@@ -118,8 +114,8 @@ function juniorFight(done) {
   dialog(
     'Junior',
     [
-      'A kid in a white tracksuit and too much gold steps into the ring. The crowd goes quiet.',
-      '"My uncle says you\'re nobody. I\'m about to make it official."',
+      'Junior steps into the ring in a white tracksuit. His friends cheer.',
+      '"My uncle told me not to waste my time with you."',
     ],
     0,
     () => {
@@ -130,11 +126,11 @@ function juniorFight(done) {
           diff: 0.42,
           leave: true,
           run: false,
-          line: '"Let\'s go, old man\u2061."',
+          line: '"Come on. Let\'s get this over with."',
         },
         (r) => {
           if (r !== 'win') {
-            toast('Junior wins this one. The crowd laughs. Come back and try again.', 'bad');
+            toast('Junior wins. Come back and try again.', 'bad');
             return;
           }
           openModal(
@@ -147,10 +143,7 @@ function juniorFight(done) {
                   closeModal();
                   addKarma(5);
                   S.flags.juniorPath = 'message';
-                  toast(
-                    '"Tell your uncle I said hello." Junior limps out. The Boardwalk pays you now.',
-                    'lvl',
-                  );
+                  toast('Junior leaves the ring. The Boardwalk is yours.', 'lvl');
                   done();
                 },
               },
@@ -161,7 +154,7 @@ function juniorFight(done) {
                   addKarma(-15);
                   addRep(15);
                   S.flags.juniorPath = 'gone';
-                  toast('Nobody sees Junior again. Nobody asks.', 'lvl');
+                  toast("Junior doesn't come back.", 'lvl');
                   done();
                 },
               },
@@ -178,9 +171,9 @@ function rookFirst(done) {
     'Rook',
     [
       'Rook tips her hat back and squints at you.',
-      "\"So you're the one everybody's talking about. Good. I need someone who doesn't panic.\"",
+      '"Heard you\'re looking for work. I\'m Rook."',
       '"I fly cargo in low, under the radar, from the border to this strip. You fund it, I fly it, you sell it."',
-      '"First run\'s tonight. Ride along."',
+      '"First run\'s tonight. You\'re coming with me."',
     ],
     0,
     () => {
@@ -308,12 +301,12 @@ function sitDown(done) {
   dialog(
     'Nicky Snorlax',
     [
-      'The private dining room at the Paloma Resort. One table. One enormous man in a white suit who does not get up.',
+      'Nicky Snorlax sits alone at a table in the Paloma Resort.',
       dk
-        ? '"You took my signet. You took my nephew. And here I am, still eating. That should tell you something."'
-        : '"You took my nephew. You took my boardwalk. And here I am, still eating. That should tell you something."',
-      '"The county is phone calls. I eat every meal cold."',
-      '"So. How does this end, kid?"',
+        ? '"First my signet, then my nephew. You\'ve kept me busy."'
+        : '"My nephew\'s an idiot. Doesn\'t make him any less my nephew."',
+      '"I remember making my first thousand. Thought I\'d stop when I made a million."',
+      '"What\'s your number?"',
     ],
     0,
     () => {
@@ -343,13 +336,13 @@ function sitDown(done) {
                   diff: 0.55,
                   leave: true,
                   run: false,
-                  line: 'For the first time anyone can remember, Nicky Snorlax stands up.',
+                  line: 'Nicky Snorlax finally gets up from the table.',
                 },
                 (r) => {
                   if (r === 'win') {
                     addKarma(-20);
                     endGame('kingpin', done);
-                  } else toast('Snorlax sits back down. "Come back when you\'re ready."', 'bad');
+                  } else toast('Nicky Snorlax sits back down. "Come see me when you\'ve decided."', 'bad');
                 },
               );
             },
@@ -374,30 +367,30 @@ const ENDINGS = {
     t: 'The Legit Ending',
     perk: 'Heat cools twice as fast for the rest of the game.',
     txt: [
-      'Golden Coast Resorts gets a new chairman. The newspapers call you a local success story.',
-      "Agent Hollis closes her file. She doesn't look happy about it, but she closes it.",
-      'Jenn picks out the curtains for the resort lobby. Nathan gets a job at the snack bar and eats most of the inventory.',
-      'You file taxes in April. Jenn frames the receipt.',
+      'Golden Coast Resorts has a new chairman. Your face is on the local news.',
+      'Hollis closes her file.',
+      'Jenn picks the curtains for the resort. Nathan is more interested in the snack bar.',
+      'Your phone rings at dinner. Jenn looks at you. It can wait.',
     ],
   },
   kingpin: {
     t: 'The Kingpin Ending',
     perk: 'All product sells for 15% more, forever.',
     txt: [
-      'Nicky Snorlax leaves Port Paloma on a Tuesday and never comes back.',
-      'Every corner, every crane, every slot machine in the county answers to you now.',
-      'The house on the hill gets a gate. Then a second gate.',
-      'Jenn still saves you a plate. Some nights it gets cold before you get home.',
+      "Nicky Snorlax leaves Port Paloma and doesn't return.",
+      "The city's businesses answer to you now.",
+      'The house is bigger than the one Nathan drew.',
+      "Dinner's in the microwave.",
     ],
   },
   vanish: {
     t: 'The Family Ending',
     perk: "+25% XP in every skill. You're living a life worth getting better at.",
     txt: [
-      'You hand Snorlax the keys to everything and walk out of the Paloma Resort into the warm night.',
-      "A week later there's a small house near the water, two towns over. No cranes, no corners.",
-      'Nathan learns to surf. Jenn plants tomatoes. Rosa would be proud of them.',
-      'Some mornings you drive back to Port Paloma anyway. Old habits.',
+      "You leave the keys on Nicky Snorlax's table and walk out.",
+      'A smaller house near the water. Two towns over.',
+      'Jenn plants tomatoes. Nathan learns to surf.',
+      'Your phone rings on the pier. Nathan shouts, "Dad\u2061! I got one!" You leave it.',
     ],
   },
 };

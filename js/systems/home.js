@@ -63,34 +63,30 @@ function homeLines(who) {
   const H = S.home,
     heat = S.heat > 60;
   if (who === 'jenn') {
-    if (heat)
-      return pick([
-        '"Your jaw is doing the thing. Wash your hands, we are eating."',
-        '"Sit. Eat. Talk after."',
-      ]);
+    if (heat) return pick(['"Wash your hands and come eat."', '"Food\'s ready. Sit down, we\'ll talk."']);
     if (H.love >= 80)
       return pick([
-        '"He set your place. Two forks, no knife."',
-        '"Nathan told his whole class his dad\u2061 is the best fisherman in Port Paloma."',
-        '"You\'re early. I haven\'t even started the rice."',
+        '"Nathan set your spot. He\'s very proud of himself."',
+        '"Apparently you\'re the best fisherman in the whole city. That\'s what Nathan told his teacher."',
+        '"Oh, you\'re early. Give me ten minutes."',
       ]);
     if (H.love >= 40)
       return pick([
-        '"Nathan\'s been waiting by the window since four."',
-        '"I made extra. You never eat enough."',
-        '"Rent\'s covered this month. I checked twice."',
+        '"He\'s been waiting for you since four."',
+        '"I made extra. Go get a plate."',
+        '"Rent\'s covered this month. Feels good."',
       ]);
     return pick([
-      '"He asks at bedtime. I say working. He says, still?"',
-      '"Dinner\'s at six. It has been at six for six years."',
+      '"He\'s been asking about you at bedtime."',
+      '"Dinner\'s at six. Just text me if you\'re late."',
     ]);
   }
   return pick([
-    '"Dad\u2061! Did you catch anything today?"',
-    '"Can we go to the pier? Please?"',
-    '"I drew you a fish. It\'s a shark. A nice shark."',
-    '"Mom\u2063 says if I finish my homework we can play catch."',
-    '"Watch this!" Nathan does a very serious cartwheel.',
+    '"DAD\u2061! Did you catch a shark?"',
+    '"Can we go fishing? Like, right now?"',
+    "\"That's you. That's a shark. That's your boat.\"",
+    '"I finished my homework. Can we play catch?"',
+    '"Dad\u2061! Watch!" Nathan attempts a cartwheel.',
   ]);
 }
 function familyMenu(who) {
@@ -118,7 +114,7 @@ function familyMenu(who) {
         closeModal();
         openModal(
           'Dinner',
-          `<p style="font-size:18px">${pick(['Spaghetti night. Nathan tells a twenty-minute story about a lizard at recess. Jenn laughs so hard she\u2063 snorts.', 'Tacos. Nathan builds his into a tower. Jenn pretends not to notice. You pretend not to notice her\u2062 pretending.', 'Jenn\'s chili. Nathan says it\'s "spicy but in a good way" and drinks three glasses of milk.', 'Breakfast for dinner. Pancakes shaped like fish, by request.'])}</p><p class="k">Energy fully restored. Heat -6. Family bond up.</p>${brought ? `<p>${brought.trim()}</p>` : ''}`,
+          `<p style="font-size:18px">${pick(['Spaghetti. Nathan tells you about a lizard he found at school. It takes twenty minutes.', "Nathan's taco falls apart. He declares it a taco salad.", "Nathan insists the chili isn't spicy, then asks for another glass of milk.", 'Nathan requested fish-shaped pancakes. The results are debatable.'])}</p><p class="k">Energy fully restored. Heat -6. Family bond up.</p>${brought ? `<p>${brought.trim()}</p>` : ''}`,
           [{ l: 'Good night', f: closeModal }],
         );
       },
@@ -144,8 +140,8 @@ function familyMenu(who) {
         S.energy = Math.min(100, S.energy + 5);
         toast(
           pick([
-            'Nathan catches nine in a row and does a victory dance.',
-            'You throw one over the fence. Nathan never lets you forget it.',
+            'Nathan catches nine in a row. "NINE!"',
+            'You throw the ball over the fence. Nathan is delighted.',
             '"Again! Again!"',
           ]),
           'good',
@@ -185,7 +181,7 @@ function familyMenu(who) {
         closeModal();
         openModal(
           'Little league',
-          `<p style="font-size:18px">${pick(['Nathan gets a hit in the third inning and runs to first like his shoes are on fire. You yell louder than anyone.', 'Nathan plays outfield and spends most of it watching a butterfly. Then he catches a fly ball by accident. Crowd goes wild.'])}</p><p class="k">Family bond up a lot. Saturdays 9am-2pm.</p>`,
+          `<p style="font-size:18px">${pick(['Nathan gets a hit. You nearly lose your voice cheering.', 'Nathan spends most of the game watching a butterfly, then catches a fly ball.'])}</p><p class="k">Family bond up a lot. Saturdays 9am-2pm.</p>`,
           [{ l: 'Go team', f: closeModal }],
         );
       },

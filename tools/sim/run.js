@@ -9,6 +9,7 @@ const fs = require('fs');
 const os = require('os');
 const crypto = require('crypto');
 const { spawn } = require('child_process');
+const { parseSet, hookBoot } = require('./overrides');
 
 const PERSONAS = ['conservative', 'aggressive', 'casual'];
 const HELP = `Usage: node tools/sim/run.js [options]
@@ -27,10 +28,14 @@ const HELP = `Usage: node tools/sim/run.js [options]
   -j N              runs at a time (default: CPU cores - 1)
   --teleport        jump to places instead of walking (the browser bot's way; faster, less realistic)
   --no-planner      the bot alone, without the goal layer that reads each step's need
+  --set PATH=VALUE  change a game value after boot, before the new game (repeatable; see overrides.js):
+                    --set STRAINS.kush.base=40  --set BAL.deliveryPay*=1.2
+  --redo            many runs: play runs again even if their JSON is already in --out (default: skip them,
+                    so a killed batch picks up where it stopped)
   --quiet           no day-by-day table`;
 
 function parseArgs(argv) {
-  const a = { days: 30, seed: 1, persona: 'aggressive', stuckDays: 10 };
+  const a = { days: 30, seed: 1, persona: 'aggressive', stuckDays: 10, set: [] };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i],
       v = () => argv[++i];
@@ -49,6 +54,8 @@ function parseArgs(argv) {
     else if (k === '--quiet') a.quiet = true;
     else if (k === '--teleport') a.teleport = true;
     else if (k === '--no-planner') a.noPlanner = true;
+    else if (k === '--set') a.set.push(v());
+    else if (k === '--redo') a.redo = true;
     else if (k === '-h' || k === '--help') {
       console.log(HELP);
       process.exit(0);
@@ -56,6 +63,12 @@ function parseArgs(argv) {
       console.error(`Unknown option ${k}\n\n${HELP}`);
       process.exit(2);
     }
+  }
+  try {
+    a.sets = a.set.map(parseSet);
+  } catch (e) {
+    console.error(e.message);
+    process.exit(2);
   }
   if (a.persona !== 'all' && !PERSONAS.includes(a.persona)) {
     console.error(`--persona must be one of ${PERSONAS.join(', ')} or all`);
@@ -84,7 +97,8 @@ function summary(res, o, ms) {
   const rows = res.rows,
     last = rows[rows.length - 1] || {};
   const steps = [];
-  for (const r of rows) if (r.step1 !== (steps[steps.length - 1] || {}).step) steps.push({ step: r.step1, day: r.d });
+  for (const r of rows)
+    if (r.step1 !== (steps[steps.length - 1] || {}).step) steps.push({ step: r.step1, day: r.d });
   return {
     seed: o.seed,
     persona: o.persona,
@@ -122,6 +136,7 @@ function table(rows) {
 }
 
 async function single(a) {
+  const over = hookBoot(a.sets || []); // before play.js takes its copy of boot()
   const { play } = require('./play');
   const t0 = Date.now();
   const res = await play({
@@ -138,6 +153,7 @@ async function single(a) {
   });
   const ms = Date.now() - t0;
   const sum = summary(res, a, ms);
+  if (over.applied.length) sum.sets = over.applied;
   if (!a.quiet) table(res.rows);
   const last = res.rows[res.rows.length - 1];
   if (last && last.stuck) console.log(`STUCK on '${last.step1}' for ${a.stuckDays}+ days`);
@@ -146,58 +162,120 @@ async function single(a) {
     `seed ${a.seed} ${a.persona}: ${sum.days} days in ${(ms / 1000).toFixed(1)}s (${sum.msPerDay} ms/day), hash ${sum.hash}`,
   );
   if (a.save && res.state) fs.writeFileSync(a.save, res.state);
-  if (a.json) fs.writeFileSync(a.json, JSON.stringify({ summary: sum, rows: res.rows, errors: res.errors, log: res.log }, null, 1));
+  if (a.json)
+    fs.writeFileSync(
+      a.json,
+      JSON.stringify({ summary: sum, rows: res.rows, errors: res.errors, log: res.log }, null, 1),
+    );
   return { sum, res };
 }
 
-/** Many runs, each in its own process (a crash or leak only loses that run). */
-async function many(a) {
-  const seeds = seedList(a.seeds || String(a.seed));
-  const personas = a.persona === 'all' ? PERSONAS : [a.persona];
-  const jobs = Math.max(1, a.jobs || os.cpus().length - 1);
-  const out = a.out || path.join('runs', new Date().toISOString().replace(/[:.]/g, '-'));
-  fs.mkdirSync(out, { recursive: true });
-  const queue = [];
-  for (const p of personas) for (const s of seeds) queue.push({ seed: s, persona: p });
-  console.log(`${queue.length} runs, ${jobs} at a time, ${a.days} days each -> ${out}`);
-  const results = [];
+/** The options a child run needs from the parent's, as command-line arguments. */
+function childArgs(a) {
+  const x = ['--days', a.days, '--stuck-days', a.stuckDays];
+  if (a.until) x.push('--until', a.until);
+  if (a.scenario) x.push('--scenario', a.scenario);
+  if (a.load) x.push('--load', a.load);
+  if (a.teleport) x.push('--teleport');
+  if (a.noPlanner) x.push('--no-planner');
+  for (const s of a.set || []) x.push('--set', s);
+  return x;
+}
+
+const mmss = (ms) => {
+  const s = Math.max(0, Math.round(ms / 1000));
+  return s >= 3600
+    ? `${Math.floor(s / 3600)}h${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}m`
+    : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
+
+/** The summary in a finished run's JSON, or null if the file is missing or cut short. */
+function readSummary(file) {
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8')).summary || null;
+  } catch (e) {
+    return null;
+  }
+}
+
+/**
+ * Run jobs side by side, each in its own process (a crash or leak only loses that run). A job is
+ * {file, args, tag, ...fields}; args go to this script with --json file --quiet. Jobs whose file
+ * already holds a summary are skipped unless redo, so a killed batch resumes. Prints one line per
+ * run with progress and an ETA. Resolves to the summaries, in job order, each with the job's fields.
+ */
+async function fanout(jobs, o = {}) {
+  const conc = Math.max(1, o.jobs || os.cpus().length - 1);
+  const results = new Array(jobs.length);
+  const todo = [];
+  jobs.forEach((job, i) => {
+    const old = o.redo ? null : readSummary(job.file);
+    if (old) results[i] = { ...old, ...job.fields, resumed: true };
+    else todo.push(i);
+  });
+  const skipped = jobs.length - todo.length;
+  console.log(`${jobs.length} runs, ${conc} at a time${skipped ? `; ${skipped} already done, skipped` : ''}`);
   const t0 = Date.now();
-  const extra = [];
-  if (a.until) extra.push('--until', a.until);
-  if (a.scenario) extra.push('--scenario', a.scenario);
-  if (a.load) extra.push('--load', a.load);
-  if (a.teleport) extra.push('--teleport');
-  if (a.noPlanner) extra.push('--no-planner');
+  let done = 0;
   const worker = async () => {
-    for (let job; (job = queue.shift()); ) {
-      const file = path.join(out, `${job.persona}-seed${job.seed}.json`);
-      const args = [__filename, '--seed', job.seed, '--persona', job.persona, '--days', a.days];
-      args.push('--stuck-days', a.stuckDays, '--json', file, '--quiet', ...extra);
+    for (let i; (i = todo.shift()) !== undefined; ) {
+      const job = jobs[i];
+      fs.mkdirSync(path.dirname(job.file), { recursive: true });
+      const args = [__filename, ...job.args, '--json', job.file, '--quiet'];
       const code = await new Promise((res) => {
         const ch = spawn(process.execPath, args.map(String), { stdio: ['ignore', 'pipe', 'pipe'] });
         let err = '';
+        ch.stdout.on('data', () => {});
         ch.stderr.on('data', (d) => (err += d));
         ch.on('close', (c) => {
-          if (c && err) console.error(`seed ${job.seed} ${job.persona} failed:\n${err.slice(-800)}`);
+          if (c && err) console.error(`${job.tag} failed:\n${err.slice(-800)}`);
           res(c);
         });
       });
-      let sum = { ...job, failed: true, code };
-      try {
-        sum = JSON.parse(fs.readFileSync(file, 'utf8')).summary;
-      } catch (e) {}
-      results.push(sum);
-      const tag = sum.failed ? 'FAILED' : sum.stuck ? `STUCK on ${sum.step}` : sum.ending ? `ending ${sum.ending}` : sum.step;
+      const sum = readSummary(job.file) || { failed: true, code };
+      results[i] = { ...sum, ...job.fields };
+      done++;
+      const left = jobs.length - skipped - done;
+      const eta = left ? ` ETA ${mmss(((Date.now() - t0) / done) * left)}` : '';
+      const tag = sum.failed
+        ? 'FAILED'
+        : sum.stuck
+          ? `STUCK on ${sum.step}`
+          : sum.ending
+            ? `ending ${sum.ending}`
+            : sum.step;
       console.log(
-        `  ${job.persona.padEnd(12)} seed ${String(job.seed).padEnd(4)} day ${String(sum.lastDay ?? '-').padStart(3)}  ${tag}  (${sum.msPerDay ?? '-'} ms/day, ${sum.errors ?? '?'} errors)`,
+        `[${skipped + done}/${jobs.length}] ${job.tag}  day ${String(sum.lastDay ?? '-').padStart(3)}  ${tag}  (${sum.msPerDay ?? '-'} ms/day, ${sum.errors ?? '?'} errors)  ${mmss(Date.now() - t0)}${eta}`,
       );
     }
   };
-  await Promise.all(Array.from({ length: jobs }, worker));
-  results.sort((x, y) => (x.persona + x.seed).localeCompare(y.persona + y.seed, undefined, { numeric: true }));
+  await Promise.all(Array.from({ length: conc }, worker));
+  return results;
+}
+
+/** Many runs of one setup: every seed and persona, into --out. */
+async function many(a) {
+  const seeds = seedList(a.seeds || String(a.seed));
+  const personas = a.persona === 'all' ? PERSONAS : [a.persona];
+  const out = a.out || path.join('runs', new Date().toISOString().replace(/[:.]/g, '-'));
+  fs.mkdirSync(out, { recursive: true });
+  const jobs = [];
+  for (const p of personas)
+    for (const s of seeds)
+      jobs.push({
+        file: path.join(out, `${p}-seed${s}.json`),
+        args: ['--seed', s, '--persona', p, ...childArgs(a)],
+        tag: `${p.padEnd(12)} seed ${String(s).padEnd(4)}`,
+        fields: { seed: s, persona: p },
+      });
+  console.log(`${a.days} days each -> ${out}`);
+  const t0 = Date.now();
+  const results = await fanout(jobs, { jobs: a.jobs, redo: a.redo });
   fs.writeFileSync(path.join(out, 'summary.json'), JSON.stringify(results, null, 1));
   const bad = results.filter((r) => r.failed || r.errors);
-  console.log(`done in ${((Date.now() - t0) / 1000).toFixed(0)}s; ${bad.length} with page errors or failures; summary.json written`);
+  console.log(
+    `done in ${((Date.now() - t0) / 1000).toFixed(0)}s; ${bad.length} with page errors or failures; summary.json written`,
+  );
   return bad.length ? 1 : 0;
 }
 
@@ -217,4 +295,4 @@ if (require.main === module)
     },
   );
 
-module.exports = { runHash, summary, seedList };
+module.exports = { runHash, summary, seedList, fanout, childArgs, parseArgs, PERSONAS };

@@ -1319,3 +1319,27 @@ body #body .crtile b {
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* small and touch screens: a tighter card, and keep the amber button whatever the touch theme does */
+body.touch #lsnSay {
+  font-size: 15px;
+  line-height: 1.35;
+}
+body.touch #lsnPor,
+body.touch #lsnPor .por,
+body.touch .lsn-ini {
+  flex-basis: 48px;
+  width: 48px;
+  height: 48px;
+}
+#lsn #lsnOk {
+  background: #ffd56a;
+  color: #20140a;
+  border: 2px solid #ffd56a;
+  min-height: 40px;
+}
+#lsn #lsnSkip {
+  background: none;
+  border: 0;
+  min-height: 40px;
+}

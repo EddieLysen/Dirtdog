@@ -685,6 +685,9 @@ const SONG_NAMES = {
   song_tense: 'Low tide',
   song_lounge: 'Casino lounge',
   song_arcade: 'Arcade glow',
+  song_noir: 'Smoke and rain',
+  song_cozyjazz: 'Easy street',
+  song_detective: 'Who did it',
   mus_keys_day: 'Lazy keys',
   mus_guitar_day: 'Porch guitar',
   mus_pad_night: 'After hours',
@@ -701,27 +704,34 @@ function songList(want) {
   switch (want) {
     case 'chip':
       if (live && S.scene === 'arcade') return ['song_arcade'];
-      if (d === 'board') return ['song_beach', 'mus_keys_day', ss];
+      if (d === 'board') return ['song_beach', 'mus_keys_day', 'song_cozyjazz', ss];
       if (d === 'canyon') return ['song_canyon', 'mus_guitar_day'];
-      return home ? ['mus_keys_day', 'mus_guitar_day', 'song_home'] : ['mus_keys_day', 'mus_guitar_day', ss];
+      return home
+        ? ['mus_keys_day', 'song_cozyjazz', 'mus_guitar_day', 'song_home']
+        : ['mus_keys_day', 'song_cozyjazz', 'mus_guitar_day', ss];
     case 'lofi':
-      if (home) return eve ? ['song_home', 'song_evening'] : ['song_home', ss, 'mus_keys_day'];
-      if (eve) return ['song_evening', ss];
-      if (d === 'board' || d === 'harbor') return ['song_beach', ss];
+      if (home)
+        return eve
+          ? ['song_home', 'song_evening', 'song_detective']
+          : ['song_home', 'song_cozyjazz', ss, 'mus_keys_day'];
+      if (eve) return ['song_evening', 'song_detective', ss];
+      if (d === 'board' || d === 'harbor') return ['song_beach', 'song_cozyjazz', ss];
       if (d === 'mesa' || d === 'canyon') return ['song_canyon', ss];
-      return [ss, ss, 'song_home', 'mus_guitar_day'];
+      return [ss, 'song_cozyjazz', ss, 'song_home', 'mus_guitar_day', 'song_cozyjazz'];
     case 'lounge':
       return ['song_lounge'];
     case 'neon':
       // night districts: smoky jazz first, the synth song now and then
       return eve
-        ? ['song_evening', 'song_night', 'song_lounge']
-        : ['song_night', 'song_evening', 'song_night', 'song_neon'];
+        ? ['song_evening', 'song_detective', 'song_noir', 'song_lounge']
+        : ['song_noir', 'song_night', 'song_noir', 'song_evening', 'song_neon'];
     case 'trap':
-      // the rough side at night: dark and quiet, the trap song only some of the time
-      return ['song_night', 'song_tense', 'mus_pad_night', 'song_night'];
+      // the rough side at night: noir and detective jazz, the trap song only some of the time
+      return ['song_noir', 'song_detective', 'song_night', 'song_tense', 'song_detective'];
     case 'night':
-      return home ? ['song_night', 'mus_pad_night', 'song_home'] : ['song_night', 'mus_pad_night'];
+      return home
+        ? ['song_night', 'mus_pad_night', 'song_home']
+        : ['song_night', 'song_noir', 'mus_pad_night'];
   }
   return [];
 }

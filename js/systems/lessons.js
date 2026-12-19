@@ -12,6 +12,8 @@
 //   ok    () => is this the moment
 //   at    () => the screen rectangle to light up [x, y, w, h], or null for none
 //   say   the line (kept to two or three short sentences)
+//   sayT  the line on a touch screen, where the top strip and the Menu, Phone and Bag buttons replace the
+//         panels and keys (the lit box moves to match: see LSN_TOUCH)
 //   key   a key cap to show beside the line (touch screens show the menu button instead)
 //   go    an errand to pin afterwards: { b: building kind or prop, label }
 const LSN_GAP = 40, // real seconds between two lessons
@@ -60,6 +62,24 @@ const lsnAtDoor = (k) => {
   const b = lsnBld(k);
   return !!b && lsnNear(b.door.x, b.door.y + 1, 1.7);
 };
+// On a touch screen the panels are folded into one strip and three buttons.
+const LSN_TOUCH = {
+  money: 'tStrip',
+  heat: 'tStrip',
+  energy: 'tStrip',
+  clock: 'tStrip',
+  e_clean: 'tStrip',
+  goal: 'navBar',
+  phone: 'tPhone',
+  pack: 'tBag',
+  journal: 'tMenu',
+  map: 'tMenu',
+};
+const lsnAt = (L) => {
+  if (TOUCH && LSN_TOUCH[L.id]) return lsnBox([$(LSN_TOUCH[L.id])]);
+  return L.at ? L.at() : null;
+};
+const lsnHasAt = (L) => !!L.at || (TOUCH && !!LSN_TOUCH[L.id]);
 // the lessons -------------------------------------------------------------------------------------------
 const LESSONS = [
   // --- the screen, day 1 ---
@@ -69,6 +89,7 @@ const LESSONS = [
     met: lsnRosa,
     ok: () => true,
     at: lsnEl('hotbar'),
+    sayT: "That row is what you're carrying. Tap a thing to hold it. Use works whatever is in your hand. Seeds in your hand, Use at a pot. That's all gardening is.",
     say: "That row is what you're carrying. The number keys pick something up. E uses whatever is in your hand. Seeds in your hand, E at a pot. That's all gardening is.",
   },
   {
@@ -85,6 +106,7 @@ const LESSONS = [
     met: lsnDee,
     ok: () => S.learn.seen.money && S.heat >= 8,
     at: lsnHudBar('Heat'),
+    sayT: 'See Heat, up top? Every sale adds a little. Get it past fifty and the cops start looking for you by name. Sleep on it and it comes down.',
     say: 'That bar is Heat. Every sale adds a little. Get it past half and the cops start looking for you by name. Sleep on it and it comes down.',
   },
   {
@@ -93,6 +115,7 @@ const LESSONS = [
     met: lsnRosa,
     ok: () => S.story.st >= 1 || S.story.ch >= 1,
     at: lsnEl('quests'),
+    sayT: "Lost? That bar is what you're meant to be doing. It points you at it and says how far.",
     say: "Lost? The box on the right is what you're meant to be doing. The bar up top points you at it and says how far.",
   },
   {
@@ -101,6 +124,7 @@ const LESSONS = [
     met: lsnRosa,
     ok: () => S.energy <= 62,
     at: lsnHudBar('Energy'),
+    sayT: "You look half dead. Energy is up top. Planting, running, hauling, it all costs. Food puts some back, sleep puts it all back. Boone's on the corner sells food.",
     say: "You look half dead. The green bar is Energy. Planting, running, hauling, it all costs. Food puts some back, sleep puts it all back. Boone's on the corner sells food.",
     go: { b: 'rico', label: "Boone's: food and seeds" },
   },
@@ -110,6 +134,7 @@ const LESSONS = [
     met: lsnRosa,
     ok: () => hr() >= 14.5,
     at: lsnEl('clock'),
+    sayT: 'The time is up there too. Shops close, and your family eats between five and nine. Be in bed before two or you drop wherever you are standing. Tap that strip any time for the full picture.',
     say: 'Watch the clock. Shops close, and your family eats between five and nine. Be in bed before two or you drop wherever you are standing.',
   },
   {
@@ -244,6 +269,92 @@ for (const L of LESSONS)
     L.ok = () => lsnAtDoor(L.door);
     L.at = () => lsnDoor(lsnBld(L.door));
   }
+// Faces for the people behind the counters (they have no sprite in the world). Picked by Eddie, 18 Dec 2026.
+const LSN_LOOKS = {
+  Boone: {
+    skin: '#e0a982',
+    hair: '#5a3a1a',
+    style: 'buzz',
+    beard: 'mustache',
+    hat: 'cap',
+    hatc: '#c03a3a',
+    top: '#f0e8d8',
+    ts: 'tee',
+    pants: '#3a4a6a',
+    shoes: '#3a2a1a',
+  },
+  Megan: {
+    skin: '#f0c8a0',
+    hair: '#c0303a',
+    style: 'long',
+    top: '#f06fb0',
+    ts: 'jacket',
+    inner: '#fff',
+    pants: '#2a2a3a',
+    shoes: '#e8e0d0',
+  },
+  Logan: {
+    skin: '#e0a982',
+    hair: '#8a8a8a',
+    style: 'slick',
+    beard: 'stubble',
+    top: '#5a4a3a',
+    ts: 'jacket',
+    inner: '#d0c0a0',
+    pants: '#3a3a3a',
+    shoes: '#2a1a10',
+    acc: 'chain',
+  },
+  Adel: {
+    skin: '#c08a5a',
+    hair: '#1a1210',
+    style: 'slick',
+    top: '#2a3a6a',
+    ts: 'jacket',
+    inner: '#fff',
+    pants: '#2a2a3a',
+    shoes: '#1a1a1a',
+  },
+  Jeret: {
+    skin: '#f0c8a0',
+    hair: '#d8b060',
+    style: 'short',
+    top: '#7ac0e8',
+    ts: 'tee',
+    pants: '#e8e0d0',
+    shoes: '#3a5a8a',
+  },
+  Michael: {
+    skin: '#e8c8a8',
+    hair: '#3a2a1a',
+    style: 'slick',
+    top: '#8a7a5a',
+    ts: 'jacket',
+    inner: '#fff',
+    pants: '#3a3a3a',
+    shoes: '#2a1a10',
+  },
+  Cashier: {
+    skin: '#f0c8a0',
+    hair: '#1a1210',
+    style: 'bun',
+    top: '#8a1a2a',
+    ts: 'uniform',
+    pants: '#1a1a1a',
+    shoes: '#1a1a1a',
+  },
+};
+const lsnPortrait = (who) => {
+  const por = portraitOf(who);
+  if (por) return por;
+  const L = LSN_LOOKS[who];
+  if (!L) return '';
+  try {
+    return `<img class="por" alt="" src="${charSprite({ ...L, id: 'lsn_' + who }, 'down', 0).toDataURL()}">`;
+  } catch (e) {
+    return '';
+  }
+};
 // state ---------------------------------------------------------------------------------------------------
 const lsnOn = () =>
   !!S &&
@@ -258,7 +369,7 @@ const lsnBusy = () =>
   UI.all ||
   (typeof RUN !== 'undefined' && RUN) ||
   (typeof PO !== 'undefined' && PO) ||
-  (typeof PHONE !== 'undefined' && PHONE) ||
+  (typeof phoneOn !== 'undefined' && phoneOn) ||
   (typeof CEL !== 'undefined' && CEL && !CEL.done) ||
   $('title').style.display !== 'none';
 // Twice a second from hookTick: is there something worth saying right now?
@@ -294,8 +405,8 @@ function lessonTick() {
       if (L.go && L0.go) continue; // one errand at a time
     } else if (now - lsnLast < 6) continue;
     if ((L.met && !L.met()) || !L.ok()) continue;
-    const at = L.at ? L.at() : null;
-    if (L.at && !at && !L.key) continue; // the thing it points at is not on screen yet
+    const at = lsnAt(L);
+    if (lsnHasAt(L) && !at && !L.key) continue; // the thing it points at is not on screen yet
     return lessonShow(L);
   }
 }
@@ -324,14 +435,17 @@ function lessonShow(L) {
     $('lsnOk').onclick = () => lessonDone();
     $('lsnSkip').onclick = () => lessonDone(true);
   }
-  const por = portraitOf(L.who);
+  const por = lsnPortrait(L.who);
   $('lsnPor').innerHTML = por || `<b class="lsn-ini">${L.who[0]}</b>`;
   $('lsnWho').textContent = L.who;
-  const key = L.key ? `<span class="lsn-key">${TOUCH ? '☰' : L.key}</span>` : '';
+  const key = L.key && !TOUCH ? `<span class="lsn-key">${L.key}</span>` : '';
+  const how = !L.key
+    ? ''
+    : !TOUCH
+      ? `Press ${L.key}.`
+      : { P: 'Tap Phone.', I: 'Tap Bag.', J: 'It is under Menu.', M: 'It is under Menu.' }[L.key] || '';
   $('lsnSay').innerHTML =
-    key +
-    gx(L.say) +
-    (L.key ? ` <i class="lsn-how">${TOUCH ? 'It is under the menu button.' : `Press ${L.key}.`}</i>` : '');
+    key + gx((TOUCH && L.sayT) || L.say) + (how ? ` <i class="lsn-how">${how}</i>` : '');
   $('lsnSkip').style.display = Object.keys(S.learn.seen).length >= 3 ? '' : 'none';
   el.style.display = 'block';
   sfx('click');
@@ -341,12 +455,12 @@ function lessonShow(L) {
 function lessonPlace() {
   if (!LSN) return;
   const L = LSN.L,
-    at = L.at ? L.at() : null,
+    at = lsnAt(L),
     hole = $('lsnHole'),
     card = $('lsnCard'),
     W = innerWidth,
     H = innerHeight;
-  const cw = Math.min(440, W - 24),
+  const cw = Math.min(440, W - 24, Math.max(300, W * 0.56)),
     ch = card.offsetHeight || 150;
   card.style.width = cw + 'px';
   let cx, cy;
@@ -382,7 +496,7 @@ function lessonPlace() {
       `${bx},${by} ${bx - ux * 16 - uy * 9},${by - uy * 16 + ux * 9} ${bx - ux * 16 + uy * 9},${by - uy * 16 - ux * 9}`,
     );
   } else {
-    hole.style.cssText = 'display:block;left:50%;top:50%;width:0;height:0';
+    hole.style.cssText = 'display:block;left:50%;top:-40px;width:2px;height:2px';
     $('lsnArrow').style.display = 'none';
     cx = (W - cw) / 2;
     cy = H * 0.3;

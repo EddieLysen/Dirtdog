@@ -160,7 +160,7 @@ const PIT_CARD = [
     nick: 'The Opening Act',
     style: 'swinger',
     look: PL('#e8b890', '#c8a060', 'mohawk', '#5a8a4a', { id: 'pit0' }),
-    line: '"I been practicing on the heavy bag. The bag is winning."',
+    line: '"I trained all week. Mostly sit-ups. Don\'t ask."',
   },
   {
     name: 'Big Lou',
@@ -169,7 +169,7 @@ const PIT_CARD = [
     head: true,
     sig: 'Lou-nar Eclipse',
     look: PL('#c98a6a', '#1a1210', 'buzz', '#c8a030', { id: 'pit1', beard: 'full', fx: { band: '#c8a030' } }),
-    line: '"Stand still. This goes quicker if you stand still."',
+    line: '"You ready? I\'ve got work in the morning."',
   },
   {
     name: 'The Mailman',
@@ -181,7 +181,7 @@ const PIT_CARD = [
       hatc: '#3a5a9a',
       beard: 'mustache',
     }),
-    line: '"Got a package for you. Signature required."',
+    line: '"I\'m off the clock. Let\'s go."',
   },
   {
     name: 'Knuckles Kowalski',
@@ -194,7 +194,7 @@ const PIT_CARD = [
       beard: 'stubble',
       fx: { bare: true, gloves: '#2a5ac8', scar: true },
     }),
-    line: '"Forty fights. Lost two. Both of them to my mother."',
+    line: '"Forty fights. Two losses. I\'m still annoyed about both."',
   },
   {
     name: 'Iron Ike',
@@ -215,14 +215,14 @@ const PIT_CARD = [
       acc: 'chain',
       fx: { bare: true, band: '#c03a3a', tooth: true },
     }),
-    line: '"You hear that? They are chanting my name. Mostly."',
+    line: '"Those are my guys over there. The loud ones."',
   },
   {
     name: 'Twin Turbo',
     nick: 'Fights Dirty, Twice',
     style: 'dirty',
     look: PL('#e0a982', '#e8d060', 'mohawk', '#8a3aa8', { id: 'pit6', fx: { band: '#3ad0c8' } }),
-    line: '"My brother is the nice one. He is not here."',
+    line: '"My brother usually comes to these. You\'ll meet him."',
   },
   {
     name: 'Mama Bear',
@@ -231,7 +231,7 @@ const PIT_CARD = [
     head: true,
     sig: 'Bear Hug',
     look: PL('#8a5a3a', '#3a2a22', 'bun', '#a84a6a', { id: 'pit7', fx: { gloves: '#e8a0b8' } }),
-    line: '"I raised five boys. You are not even the worst thing I have dealt with today."',
+    line: '"I\'ve got five boys at home. This is my night off."',
   },
   {
     name: 'The Reverend',
@@ -243,7 +243,7 @@ const PIT_CARD = [
       inner: '#f3ead8',
       beard: 'full',
     }),
-    line: '"Bow your head, son. I find it helps with what comes next."',
+    line: '"We can pray after."',
   },
   {
     name: 'Moose',
@@ -257,7 +257,7 @@ const PIT_CARD = [
       acc: 'chain',
       fx: { scar: true },
     }),
-    line: 'Moose puts the clipboard down. "Nobody is left on the list but me."',
+    line: 'Moose puts his clipboard down. "Well. Guess it\'s my turn."',
   },
 ];
 // the ladder's names come from the card now

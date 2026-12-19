@@ -254,7 +254,7 @@ function bizName() {
     name: 'Nathan',
     tag: 'FAMILY',
     title: 'What do we call it?',
-    text: '<p>Nathan has a list. He has had a list for a while, apparently. It is in crayon and it is laminated.</p>',
+    text: '<p>Nathan hands you a list of business names. Most of them involve sharks.</p>',
     choices: BIZ_FAM_NAMES.map((nm) => ({
       l: nm,
       fx: [['Bond +8', 'up']],

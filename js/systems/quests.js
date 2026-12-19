@@ -393,12 +393,12 @@ function dialog(name, lines, i, done) {
 }
 // Who Earl was to Rosa. Asked about once, after the unknown number's text.
 const EARL_LINES = [
-  'Rosa pulls off one glove and looks down the alley at Earl\'s old pot for a while. "Somebody told you to ask me. Fine."',
-  '"Earl lived two doors down from me for eleven years. Grew tomatoes first. Then not tomatoes."',
-  '"I taught him to trim. He fixed my drip line every spring and never let me pay him. That was about the size of it, and it was enough."',
-  '"He worked that corner two years and never paid Nicky a dime. Said nobody owns a sidewalk. He said it to the wrong people."',
-  '"In March his truck was gone and his door was open. I watered his plant for three weeks. Then you showed up."',
-  '"So no, I don\'t know what happened to Earl. Keep your heat down and I won\'t have to wonder about you too."',
+  'Rosa takes off her gloves. "Who told you about Earl?"',
+  '"Lived two doors down for eleven years. Lovely man."',
+  '"Fixed my drip line every spring. Wouldn\'t take a cent."',
+  '"Never paid Nicky. Said it was a public sidewalk."',
+  '"His truck disappeared in March. Front door was open. I kept watering his plant."',
+  '"That\'s all I know. And I hope that\'s all there is to it."',
 ];
 function contactMenu(n) {
   const c = CONTACTS[n.id];
@@ -419,16 +419,11 @@ function contactMenu(n) {
     removeItem('crate', 1);
     S.flags.crate = false;
     S.flags.crateDone = true;
-    dialog(
-      c.name,
-      ['"Ines\'s crate. You didn\'t open it. Good."', '"Here\'s a little something for the trouble."'],
-      0,
-      () => {
-        S.cred += 2;
-        S.dirty += 400;
-        toast('+2 Cred, +$400 dirty.', 'good');
-      },
-    );
+    dialog(c.name, ['"Ines said the crate got here. Good."', '"Here. For your time."'], 0, () => {
+      S.cred += 2;
+      S.dirty += 400;
+      toast('+2 Cred, +$400 dirty.', 'good');
+    });
     return;
   }
   if (n.id === 'jess') return jessMenu();
@@ -460,9 +455,9 @@ function contactMenu(n) {
   }
   const lines = {
     mo: [
-      '"Board by the fountain gets new work every morning."',
-      '"Boone\'s seeds are trash till you level up. Then he opens the back room."',
-      '"Press M and look at the whole city. There\'s more out there than Fifth Street."',
+      '"Board by the fountain. New jobs every morning."',
+      '"Boone\'s got more in the back once you earn it."',
+      '"There\'s a city outside Fifth Street. Open your map."',
     ],
     dee: ['"Cops loop the main streets. The park\'s quieter."', '"Stash what you ain\'t selling. Trust me."'],
     sal: [
@@ -470,24 +465,24 @@ function contactMenu(n) {
       '"Buy a business. A laundromat washes more than clothes."',
     ],
     rosa: [
-      '"Logan\'s got a drip system. Changed my life."',
-      '"That apartment over the alley\'s been for sale forever."',
+      '"Logan\'s got a drip system. Saves me a trip to the chiropractor."',
+      '"Apartment over the alley\'s still for sale. Nobody ever asks why."',
     ],
     coop: [
-      '"Motel room means a real night\'s sleep. And a lock."',
-      '"Sterling on the pier pays clean money for fish. Nobody asks where fish money comes from."',
+      '"Get yourself a motel room. You look like you slept in a shopping cart."',
+      '"Sterling buys fish at the pier. It\'s honest money, anyway."',
     ],
     dre: [
       '"Lot\'s free to use. Just keep your heat down or the cops pull it up."',
       '"The Flats don\'t pay like Hillcrest, but nobody\'s watching."',
     ],
     cole: [
-      '"Salmon run when it rains. Catfish at night."',
-      '"Folks talk about a sturgeon in this river older than me. Old Gus."',
+      '"Rain brings the salmon in. I like fishing for catfish at night."',
+      '"People talk about Old Gus. Sturgeon, must be older than me."',
     ],
     vic: [
-      '"Darling, Violet only. My friends have standards."',
-      '"The Boutique keeps the good watches in the back. Ask nicely."',
+      '"Velvet Violet, please. Let\'s not have that conversation again."',
+      '"Ask at the Boutique. They keep the better watches in the back."',
     ],
     guard: [
       S.unlock.hill

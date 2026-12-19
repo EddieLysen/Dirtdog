@@ -1,0 +1,118 @@
+/* Admin page (js/ui/admin.js) and its balance editor, also shown in the Dev panel's Balance tab */
+#adminPage {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  background: #120e16;
+  color: #eee4d0;
+  font:
+    15px/1.4 system-ui,
+    sans-serif;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+#adminPage header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #3a3040;
+}
+#adminPage header b {
+  color: #ffd77a;
+  font-size: 18px;
+}
+#adminPage header span {
+  flex: 1;
+  color: #b8a8c0;
+}
+#adminPage main {
+  flex: 1;
+  overflow: auto;
+  padding: 10px 14px 40px;
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+#adminPage button,
+.adm-bar button,
+.adm-row button {
+  background: #2a6a5a;
+  color: #fff;
+  border: 0;
+  border-radius: 6px;
+  padding: 7px 12px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.adm-bar button.live {
+  background: #8a2a2a;
+}
+#adminPage h4,
+#devPanel .adm-rows h4 {
+  margin: 14px 0 4px;
+  color: #ffb347;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+#adminPage h4 {
+  font-size: 13px;
+}
+.adm-bar,
+.adm-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 6px 0;
+}
+.adm-row {
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.adm-row.set {
+  background: #2a2410;
+}
+.adm-row label {
+  min-width: 130px;
+  color: #c8bccc;
+}
+.adm-grow {
+  flex: 1;
+}
+.adm-row input,
+.adm-note,
+.adm-env {
+  background: #0e0b10;
+  color: #eee;
+  border: 1px solid #4a4050;
+  border-radius: 5px;
+  padding: 6px 8px;
+  font: 15px monospace;
+}
+.adm-row input {
+  width: 120px;
+}
+.adm-note {
+  width: 100%;
+  box-sizing: border-box;
+}
+.adm-row input.bad {
+  border-color: #ff5a5a;
+}
+.adm-head .bad,
+.adm-say.err {
+  color: #ff8a8a;
+}
+.adm-say {
+  white-space: pre-wrap;
+  color: #9fe;
+  min-height: 1.2em;
+}
+#adminPage .k {
+  color: #a898b0;
+}

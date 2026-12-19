@@ -87,4 +87,26 @@ ok((await raw(`players/${L.user.uid}/saves/main`)).fields, 'live save in players
 ok((await raw(`dev_players/${L.user.uid}/saves/main`)).error, 'live save not in dev_players/');
 // a player can't read another player's save
 for (const p of [`dev_players/${uid}/saves/main`, `players/${L.user.uid}/saves/main`]) ok((await fetch(P + p)).status === 403, 'signed-out read refused: ' + p);
+
+// balance overrides: anyone reads config/{env}, only admins write, rev goes up by one, log is write-once
+const put = (p, fields) => fetch(P + p, { method: 'PATCH', headers: own, body: JSON.stringify({ fields }) });
+await put('admins/adm@x.com', { ok: { booleanValue: true } });
+const M = await mk('/Dirtdog/dev/', 'adm');
+ok((await M.isAdmin()) === true, 'admin recognised');
+ok((await M.dev.configGet('dev')).rev === 0, 'no config yet: rev 0');
+await M.dev.configPut('dev', { 'BAL.casinoFee': 0.1 }, 1, 'first', ['BAL.casinoFee']);
+let cg = await M.dev.configGet('dev');
+ok(cg.rev === 1 && cg.overrides['BAL.casinoFee'] === 0.1 && cg.by === 'adm@x.com', 'admin wrote config/dev rev 1');
+let bad = await M.dev.configPut('dev', {}, 1, 'stale').then(() => 'ok', (e) => e.code);
+ok(bad === 'permission-denied', 'stale rev refused: ' + bad);
+await M.dev.configPut('dev', { 'BAL.casinoFee': 0.11, 'STRAINS.kush.base': 40 }, 2, 'second');
+ok((await M.dev.configLog('dev')).map((x) => x.rev).join() === '2,1', 'log has both revs');
+const N = await mk('/Dirtdog/dev/', 'plain');
+ok(N.config && N.config.rev === 2 && N.config.overrides['STRAINS.kush.base'] === 40, 'player read config at init');
+bad = await N.dev.configPut('dev', {}, 3, 'x').then(() => 'ok', (e) => e.code);
+ok(bad === 'permission-denied', 'non-admin write refused: ' + bad);
+bad = await N.dev.configLog('dev').then(() => 'ok', (e) => e.code);
+ok(bad === 'permission-denied', 'non-admin log read refused: ' + bad);
+ok((await fetch(P + 'config/dev')).status === 200, 'signed-out read of config/dev allowed');
+ok((await fetch(P + 'config/other')).status === 403, 'other config docs refused');
 process.exit(process.exitCode || 0);

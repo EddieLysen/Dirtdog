@@ -170,6 +170,7 @@ function titleButtons() {
   show('btnNew', inn);
   show('btnGuest', !inn);
   show('btnLoad', inn && saved);
+  if (!(CLOUD && Cloud.user)) show('btnAdmin', false);
   const a = $('acct');
   a.style.display = CLOUD && Cloud.user ? '' : 'none';
   if (CLOUD && Cloud.user) {
@@ -323,11 +324,14 @@ async function afterSignIn() {
   titleButtons();
   GUEST = false;
   if (guestResume()) return;
-  // On live, admins play like everyone else unless the address has ?dev=1 (devWanted, test-hook.js).
-  if (Cloud.isAdmin && devWanted(Cloud.env))
+  // Admins get the title screen's Admin button (balance settings) on every copy. On live they play like
+  // everyone else, without the Dev panel, unless the address has ?dev=1 (devWanted, test-hook.js).
+  if (Cloud.isAdmin)
     Cloud.isAdmin().then(
       (a) => {
-        if (a) devTools();
+        if (!a) return;
+        $('btnAdmin').style.display = '';
+        if (devWanted(Cloud.env)) devTools();
       },
       () => {},
     );
@@ -378,13 +382,18 @@ if (CLOUD) {
   $('btnSignIn').style.display = 'none';
   titleMsg('Connecting…');
   Cloud.init().then(
-    (u) => (u ? afterSignIn() : (titleMsg(''), titleButtons())),
+    (u) => {
+      // Balance overrides from Firestore, once, before any game starts (js/data/tuning.js).
+      if (Cloud.config) applyTuning(Cloud.config.overrides, Cloud.config.rev);
+      return u ? afterSignIn() : (titleMsg(''), titleButtons());
+    },
     () => titleMsg("Couldn't reach the save server. Check your connection, then reload."),
   );
 } else {
   saved = load();
   titleButtons();
 }
+$('btnAdmin').onclick = () => adminOpen();
 $('btnLoad').onclick = () => {
   storeBackup(saveText());
   S = fromSave(saved);
