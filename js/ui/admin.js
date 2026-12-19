@@ -26,6 +26,16 @@ const TUNE_SECTIONS = [
   ['home', 'Family', 'Pressure at home before you move into the house on the hill.'],
   ['rank', 'Rep and ranks', 'Rep is your name on the street. It sets your rank from Nobody to Kingpin.'],
   [
+    'heat',
+    'Heat',
+    'At what heat things start to go wrong. The HUD names the tiers: Noticeable at 25, Under Suspicion at 50, High Risk at 75, Critical at 90.',
+  ],
+  [
+    'heat',
+    'Heat',
+    'At what heat things start to go wrong. The HUD names the tiers: Noticeable at 25, Under Suspicion at 50, High Risk at 75, Critical at 90.',
+  ],
+  [
     'law',
     'Busts and court',
     'What getting caught costs: the bust itself, then the fine, the lawyer and priors in court.',
@@ -434,6 +444,46 @@ const TUNE_INFO = {
       v > 0
         ? `About <b>${Math.ceil(50 / v)} missed dinners</b> to reach a confrontation (50), ${Math.ceil(85 / v)} to the leaving point (85), if nothing else adds or calms it.`
         : 'Missing dinner costs nothing.',
+  },
+  'BAL.heatAt.lotRaid': {
+    sec: 'heat',
+    label: 'Vacant lot raids',
+    f: 'pts',
+    what: 'Above this heat, each night there is a 35% chance cops pull a plant from the free vacant lot in the Flats (until Grow level 5).',
+    how: 'Heat, 0 to 100. Higher means players can run hotter before this kicks in.',
+    fx: (v) => `Starts at heat <b>${v}</b>: the <b>${heatBand(v)[1]}</b> tier.`,
+  },
+  'BAL.heatAt.family': {
+    sec: 'heat',
+    label: 'Family worry',
+    f: 'pts',
+    what: 'From this heat, detectives come by the house (a family moment) and every night Jenn’s suspicion rises by 1 for each 10 heat above it.',
+    how: 'Heat, 0 to 100. Higher means players can run hotter before this kicks in.',
+    fx: (v) => `Starts at heat <b>${v}</b>: the <b>${heatBand(v)[1]}</b> tier.`,
+  },
+  'BAL.heatAt.patrol': {
+    sec: 'heat',
+    label: 'Patrol called on a sale',
+    f: 'pts',
+    what: 'Above this heat, a sale with no cop in sight still sends a patrol to the area.',
+    how: 'Heat, 0 to 100. Higher means players can run hotter before this kicks in.',
+    fx: (v) => `Starts at heat <b>${v}</b>: the <b>${heatBand(v)[1]}</b> tier.`,
+  },
+  'BAL.heatAt.homeHot': {
+    sec: 'heat',
+    label: 'Dinner under a cloud',
+    f: 'pts',
+    what: 'Above this heat, family dinner restores less love (3 instead of 7), Jenn’s lines change and the loop advice says heat is holding you back.',
+    how: 'Heat, 0 to 100. Higher means players can run hotter before this kicks in.',
+    fx: (v) => `Starts at heat <b>${v}</b>: the <b>${heatBand(v)[1]}</b> tier.`,
+  },
+  'BAL.heatAt.caseUp': {
+    sec: 'heat',
+    label: 'Task force case file',
+    f: 'pts',
+    what: 'From this heat, the task force adds 4 pages to its case file each night (from chapter 3). Below 25 it drops 1.',
+    how: 'Heat, 0 to 100. Higher means players can run hotter before this kicks in.',
+    fx: (v) => `Starts at heat <b>${v}</b>: the <b>${heatBand(v)[1]}</b> tier.`,
   },
   'BAL.bustCapDays': {
     sec: 'law',

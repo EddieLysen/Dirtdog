@@ -61,7 +61,7 @@ function loveUp(n, why) {
 const hr = () => S.min / 60;
 function homeLines(who) {
   const H = S.home,
-    heat = S.heat > 60;
+    heat = S.heat > BAL.heatAt.homeHot;
   if (who === 'jenn') {
     if (heat) return pick(['"Wash your hands and come eat."', '"Food\'s ready. Sit down, we\'ll talk."']);
     if (H.love >= 80)
@@ -108,7 +108,7 @@ function familyMenu(who) {
         S.energy = 100;
         S.min = Math.max(S.min, 19 * 60);
         S.heat = clamp(S.heat - 6, 0, 100);
-        loveUp((S.heat > 60 ? 3 : 7) * (H.feast === S.day ? 2 : 1));
+        loveUp((S.heat > BAL.heatAt.homeHot ? 3 : 7) * (H.feast === S.day ? 2 : 1));
         earnRep('home', 1, 4);
         const brought = dinnerMeal();
         closeModal();
