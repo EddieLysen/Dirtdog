@@ -69,9 +69,9 @@ const BEATS = [
     who: 'w',
     title: 'A gray sedan',
     pages: [
-      'A gray sedan is parked across from your corner. It was there yesterday too.',
-      'A woman in the driver seat holds a paper cup with both hands. Nice suit. Cheap shoes up on the dash.',
-      'She looks right at you, writes something down, and pulls away without hurrying.',
+      'The same gray sedan is parked across the street.',
+      'The woman inside is drinking coffee and looking at her phone.',
+      'She looks up as you pass.',
     ],
     fx: () => caseAdd(5),
   },
@@ -81,9 +81,9 @@ const BEATS = [
     who: 'w',
     title: 'Coffee',
     pages: [
-      'You are in line at the cart by the docks when somebody steps in behind you.',
-      '"Nice sneakers." The woman from the sedan. "You pay cash for those?"',
-      'She takes her coffee black, leaves a dollar in the jar, and walks off before you think of anything to say.',
+      "You're waiting for coffee at the docks. The woman from the sedan joins the line.",
+      '"Morning. You work around here?"',
+      'She takes her coffee and leaves.',
     ],
   },
   {
@@ -92,12 +92,12 @@ const BEATS = [
     who: 'w',
     title: 'Asking around',
     pages: [
-      'Across the street, the woman in the suit is talking to one of your regulars.',
+      'Across the street, the woman stops to talk to one of your regulars.',
       () =>
         caseFile() >= 40
-          ? 'He points down the block. Toward you. She nods like she already knew.'
-          : 'He shrugs and keeps walking. She watches him go, then writes for a long time.',
-      'She never looks your way. Driving off, she waves.',
+          ? 'He points in your direction. She thanks him.'
+          : 'He shakes his head and walks off. She makes a note.',
+      'She gets back into the sedan without looking your way.',
     ],
   },
   {
@@ -106,12 +106,9 @@ const BEATS = [
     who: 'w',
     title: 'A card',
     pages: [
-      'There is a card tucked in your door when you wake up. No name on it. Just a phone number, handwritten.',
-      'On the back: "When it falls apart, call me first."',
-      () =>
-        caseFile() >= 50
-          ? 'Under that, smaller: "It is going to. I have most of it already."'
-          : 'You turn it over twice. It goes in your jacket. Not the side with the drawing.',
+      'You find a card tucked in your door. A phone number is written on the back.',
+      '"I\'d like to talk. Call me."',
+      () => (caseFile() >= 50 ? '"Agent Hollis."' : 'You put the card in your jacket.'),
     ],
   },
   {
@@ -120,9 +117,9 @@ const BEATS = [
     who: 'w',
     title: 'The photo',
     pages: [
-      'Your phone buzzes. Unknown number. A photo, nothing else.',
-      'It is your family on the front steps. Nathan mid-laugh. Taken from across the street, through a windshield.',
-      'A second message: "He lost a tooth. Left side." Then the number goes dead.',
+      'Your phone buzzes. Unknown number.',
+      "It's a photo of Jenn and Nathan on the front steps.",
+      'A second message: "I\'d like you to think about who else this affects."',
     ],
     fx: () => caseAdd(5),
   },
@@ -133,13 +130,13 @@ const BEATS = [
     who: 'nathan',
     title: 'Twenty dollars',
     pages: [
-      'Last night, at home. Nathan comes out of the laundry room holding a twenty he found in your jacket.',
+      'Nathan finds a twenty in your jacket.',
       '"Are we rich now?"',
       () =>
         tone3(
-          'You tell him it is for pizza Friday. He salutes and puts it on the fridge under his best magnet.',
-          'You tell him to put it back. He does, slowly, looking at it the whole way.',
-          'Jenn takes it out of his hand without a word and puts it in her\u2063 pocket. Nobody mentions it at dinner.',
+          "You tell him it's for pizza Friday. He sticks it on the fridge.",
+          'He puts it back. "Okay."',
+          'Jenn takes the bill from him. "I\'ll hold on to that."',
         ),
     ],
   },
@@ -149,13 +146,13 @@ const BEATS = [
     who: 'jenn',
     title: 'Mud',
     pages: [
-      'Last night, at home. Jenn is holding your shoes by the laces over the sink.',
-      '"This is lot dirt. Flats dirt. What were you doing out by the vacant lots?"',
+      'Jenn holds up your muddy shoes.',
+      '"What were you doing in the Flats?"',
       () =>
         tone3(
-          'You say you were helping a guy with his garden, which is almost true. She\u2063 laughs. "You? A garden?" She\u2063 rinses them anyway.',
-          'You say work. She\u2063 waits for more. There is not any more. She\u2063 sets the shoes by the door.',
-          '"Do not answer. I would rather not hear the version you have ready." She\u2063 leaves them in the sink.',
+          '"Helping somebody with their garden." She\u2063 laughs. "You? Seriously?"',
+          '"Work." She\u2063 waits for you to explain.',
+          '"Never mind. Leave them outside next time."',
         ),
     ],
   },
@@ -165,13 +162,13 @@ const BEATS = [
     who: 'nathan',
     title: 'Cranes',
     pages: [
-      'Last night, at home. Nathan has drawn the harbor: four cranes, a boat, and a stick figure with your hair.',
-      '"That is you at work. Do you drive the big crane or the little one?"',
+      'Nathan shows you his drawing of the Harbor.',
+      '"Do you drive the little crane or the HUGE one?"',
       () =>
         tone3(
-          '"The biggest one." He adds a hat to the stick figure so everybody knows who is in charge.',
-          '"I mostly carry things." He thinks about it and draws you a box.',
-          'Jenn answers before you can. "Dad\u2061 does lots of jobs, baby." She\u2063 does not look at you when she\u2063 says it.',
+          '"The huge one." He draws a hard hat on you.',
+          '"I mostly carry things." He adds a box to the drawing.',
+          '"Dad\u2061 does lots of jobs, bud," Jenn says.',
         ),
     ],
   },
@@ -181,13 +178,13 @@ const BEATS = [
     who: 'jenn',
     title: 'The canyon',
     pages: [
-      'Last night, at home. Jenn has a Pinewood Canyon brochure open on the counter.',
-      '"One weekend. A cabin, a fire, no phone. Like normal people."',
+      'Jenn shows you a brochure for Pinewood Canyon.',
+      '"Can we get away for a weekend? Just us and Nathan."',
       () =>
         tone3(
-          'You say pick the weekend. She\u2063 circles one before you finish the sentence.',
-          'You say soon. "Soon," she\u2063 repeats, and folds the brochure in half.',
-          '"Forget it. You would spend the whole time looking at the road." The brochure goes in the junk drawer.',
+          '"Pick a weekend." She\u2063 grabs a pen.',
+          '"Soon." She\u2063 folds the brochure. "Okay."',
+          '"Forget it. We\'ll go another time."',
         ),
     ],
   },
@@ -197,13 +194,13 @@ const BEATS = [
     who: 'nathan',
     title: 'A kid at school',
     pages: [
-      'Last night, at home. Nathan is pushing peas around his plate.',
-      '"There is a kid in my class from Hillcrest. He says his dad knows you. He said it like it was a secret."',
+      'Nathan pushes his peas around.',
+      '"This kid at school says his dad knows you. He\'s from Hillcrest."',
       () =>
         tone3(
-          '"Lots of people know me. I am very popular." He rolls his eyes so hard he almost falls off the chair.',
-          '"Small town." He nods, but he is still watching you when you look up.',
-          'Jenn puts her\u2063 fork down. "Which dad, Nathan?" Nathan\'s peas stop moving.',
+          '"I\'m very popular." Nathan rolls his eyes.',
+          '"Small town." He goes back to eating.',
+          'Jenn puts her\u2063 fork down. "What\'s his dad\'s name?"',
         ),
     ],
   },
@@ -213,13 +210,13 @@ const BEATS = [
     who: 'jenn',
     title: 'The old kitchen',
     pages: [
-      'Last night, at home. Jenn is standing in the kitchen with a tape measure, not measuring anything.',
-      '"I painted these cabinets when I was pregnant. You held the ladder and complained the whole time."',
+      'Jenn looks around the old kitchen.',
+      '"Remember painting these cabinets? You complained about holding the ladder for two hours."',
       () =>
         tone3(
-          '"I will hold the ladder at the new place too." She\u2063 smiles. "You will complain there too."',
-          'You say the new place has a bigger kitchen. "I know it does," she\u2063 says. That is all she\u2063 says.',
-          '"I am not sure I want what paid for the next one." The tape measure snaps shut.',
+          '"I\'ll complain in the new house too." She\u2063 laughs.',
+          '"The new kitchen\'s bigger." "I know."',
+          '"I like the new house. I just don\'t like how we got it."',
         ),
     ],
   },
@@ -229,13 +226,13 @@ const BEATS = [
     who: 'nathan',
     title: 'Too many rooms',
     pages: [
-      'Last night, in the new house. You find Nathan asleep in the hallway outside your door with his blanket.',
-      '"I could hear you through the wall at the old house. I can not hear anything here."',
+      'Nathan has fallen asleep outside your bedroom with his blanket.',
+      '"I can hear you in the old house. It\'s too quiet here."',
       () =>
         tone3(
-          'You carry him back and leave both doors open. In the morning his blanket is on your floor anyway.',
-          'You walk him back to bed. He asks you to stay until he falls asleep. You stay most of it.',
-          'Jenn is already there, lifting him up. "I have him." She\u2063 has had him for a while now.',
+          'You carry him back to bed and leave the doors open.',
+          'He asks you to stay until he falls asleep. You do.',
+          'Jenn picks him up. "I\'ve got him. Go on."',
         ),
     ],
   },
@@ -245,13 +242,13 @@ const BEATS = [
     who: 'jenn',
     title: 'The car outside',
     pages: [
-      'Last night, at home. Jenn is at the front window with the lights off.',
-      '"That gray car has been on our street three nights this week. Tell me I am imagining it."',
+      'Jenn stands at the front window.',
+      '"That same car\'s out there again. Do you know who\'s in it?"',
       () =>
         tone3(
-          'You tell her\u2062 the truth: you have seen it too, and you are handling it. She\u2063 takes your hand and keeps watching.',
-          'You tell her\u2062 she\u2063 is imagining it. She\u2063 lets the curtain fall, then checks the deadbolt.',
-          '"Do not bother. I already wrote down the plate." She\u2063 has. It is on the fridge, under Nathan\'s magnet.',
+          '"I\'ve seen it too." She\u2063 takes your hand.',
+          '"It\'s probably nothing." She\u2063 closes the curtains.',
+          '"I wrote the plate down. It\'s on the fridge."',
         ),
     ],
   },
@@ -261,13 +258,13 @@ const BEATS = [
     who: 'nathan',
     title: 'The Ferris wheel',
     pages: [
-      'Yesterday, on the Boardwalk. Nathan wants the Ferris wheel. The man at the gate waves you both through.',
-      '"Why did we not pay? And why does everybody here nod at you?"',
+      'The Ferris wheel attendant waves you and Nathan through.',
+      '"Why didn\'t we have to pay?"',
       () =>
         tone3(
-          '"Because I tip well." At the top he decides he is going to tip well too, when he is big.',
-          '"They are just being friendly." He counts the nods on the way back down. Eleven.',
-          'He goes quiet at the top. "Mom\u2063 says not to ask you stuff like that." The wheel takes a long time to come around.',
+          '"They know me." Nathan waves back at the attendant.',
+          '"They\'re being nice." He grins.',
+          '"Mom\u2063 says I\'m not supposed to ask about that stuff."',
         ),
     ],
   },
@@ -277,13 +274,13 @@ const BEATS = [
     who: 'jenn',
     title: 'Island lights',
     pages: [
-      'Last night, on the back deck. Jenn is looking at the lights on Bayside across the water.',
-      '"First it was the alley. Then the docks. Now you are out there. How far does this go?"',
+      'Jenn joins you on the deck overlooking Bayside.',
+      '"So what\'s next? Another business? Another house?"',
       () =>
         tone3(
-          '"Until we do not need it." She\u2063 leans on you. "Then pick the day. I mean an actual day."',
-          '"Not much further." She\u2063 nods at the water like it said it instead of you.',
-          '"That was not really a question." She\u2063 goes inside. The lights stay on over there all night.',
+          '"Until we have enough." "How much is enough?"',
+          '"Not much more." She\u2063 looks out at the bay.',
+          '"I wasn\'t asking about the money."',
         ),
     ],
   },
@@ -293,13 +290,13 @@ const BEATS = [
     who: 'nathan',
     title: 'Before the big game',
     pages: [
-      'Last night, at home. Nathan is in full uniform at nine at night, glove on, sitting on his bed.',
-      '"What if I strike out and everybody is looking?"',
+      "Nathan sits on his bed in tomorrow's uniform.",
+      '"What if I miss the ball? In front of everybody?"',
       () =>
         tone3(
-          '"Then I will be the loudest one clapping." He makes you promise. You promise. He sleeps in the glove.',
-          '"Everybody strikes out." He asks if you will be there this time. You say yes. He writes it on his hand.',
-          '"You can sit in the car if you want. I will wave at the car."',
+          '"Then I\'ll clap anyway." He holds out his pinky.',
+          '"Everyone misses." "You\'ll be there though, right?"',
+          '"You could watch from the car if you have to work."',
         ),
     ],
   },
@@ -388,9 +385,9 @@ const CST = {
         need: { talk: 'mo' },
         d: "Big Mo, outside Adel's Exchange, wants a word.",
         lines: [
-          'Big Mo is not counting anything today. That alone is strange.',
-          '"My sister\'s boy, Darnell. Seventeen. Smart. He owes a man in the Flats fifteen hundred and he is too proud to tell his mother."',
-          '"I can not be seen paying it. You can. Bring me the fifteen hundred and I will see it gets where it is going."',
+          'Mo puts his phone down.',
+          '"My nephew, Darnell. Seventeen. He\'s got himself into a fifteen-hundred-dollar mess."',
+          '"I can\'t be the one paying it. Bring me fifteen hundred and I\'ll arrange it."',
         ],
       },
       {
@@ -398,23 +395,20 @@ const CST = {
         need: { cash: 1500, talk: 'mo' },
         d: 'Bring Big Mo $1,500 (any cash).',
         give: { cash: 1500 },
-        ask: '"Fifteen hundred. When you have it."',
-        lines: [
-          'Mo folds the money once and it disappears.',
-          '"Paid by tonight. Now the harder part. Come back tomorrow."',
-        ],
+        ask: '"Fifteen hundred. Whenever you\'ve got it."',
+        lines: ['Mo puts the money away.', '"I\'ll sort it tonight. Come see me tomorrow."'],
       },
       {
         t: 'What happens to Darnell',
         need: { talk: 'mo', choose: 'darnell' },
         d: 'Talk to Big Mo about his nephew.',
-        ask: '"The kid wants to work for you now. Says he owes you. I told him it is your call."',
+        ask: '"He wants to work for you now. Thinks he owes you something."',
         pick: [
           {
             l: 'Send him back to school',
             fx: [['Karma +2', 'up']],
             k: 2,
-            line: '"He will hate you for a year." Mo almost smiles. "Then he will send you a graduation card. Good."',
+            line: '"Good. His mother\'s gonna thank you. Eventually, maybe he will too."',
           },
           {
             l: 'Put him on a corner',
@@ -424,7 +418,7 @@ const CST = {
             ],
             k: -2,
             cash: 400,
-            line: 'Mo looks at you for a long moment. "He is good at it. That is what scares me." He hands you the kid\'s first week.',
+            line: "Mo hands you the first week's money. \"He's a smart kid. That's what worries me.\"",
           },
         ],
       },
@@ -443,8 +437,8 @@ const CST = {
         d: 'Rosa, at the end of your alley, is reading something.',
         lines: [
           'Rosa has a paper in one hand and her reading glasses in the other.',
-          '"Thirty years I grow tomatoes on that lot. Now a man in a tie says it is a parking structure by spring."',
-          '"He says the soil is dead. Bring me six bags of fertilizer. I will show him dead."',
+          '"Thirty years I\'ve had this garden. Now some clown wants to build a car park."',
+          '"Says the soil\'s no good. Bring me six bags of fertilizer. We\'ll see about that."',
         ],
       },
       {
@@ -452,17 +446,17 @@ const CST = {
         need: { carry: ['fert', 6], talk: 'rosa' },
         d: 'Bring Rosa 6 fertilizer.',
         give: { id: 'fert', n: 6 },
-        ask: '"Six bags. The good kind from Boone\'s."',
+        ask: '"Six bags from Boone\'s. That\'s all I need."',
         lines: [
           'Rosa works it into the beds with her bare hands.',
-          '"Two weeks. Then we invite the man in the tie to lunch."',
+          '"Two weeks. Then he\'s coming over for lunch."',
         ],
       },
       {
         t: 'The man in the tie',
         need: { talk: 'rosa', choose: 'lot' },
         d: 'Talk to Rosa about the lot.',
-        ask: '"He came. He ate two plates. He still wants the lot, but he will sell it. Twelve hundred. I have four."',
+        ask: '"He ate two plates and still wants the lot. Says he\'ll sell for twelve hundred. I\'ve got four hundred."',
         pick: [
           {
             l: 'Cover the rest ($800)',
@@ -472,7 +466,7 @@ const CST = {
             ],
             k: 2,
             cost: 800,
-            line: 'She does not thank you. She hands you a tomato the size of a softball and goes back to weeding.',
+            line: 'Rosa hands you an enormous tomato. "Take a few more home. For the kid."',
           },
           {
             l: 'Have a word with him yourself',
@@ -482,7 +476,7 @@ const CST = {
             ],
             k: -1,
             heat: 8,
-            line: 'The man in the tie decides parking is a bad investment. Rosa does not ask how. She plants garlic along the fence.',
+            line: 'The developer backs out. Rosa gets to work planting garlic.',
           },
         ],
       },
@@ -501,8 +495,8 @@ const CST = {
         d: 'Dre, on the corner in the Flats, needs to ask you something.',
         lines: [
           'Dre waits until the corner is empty.',
-          '"My sister Tasha got into the nursing program across the bay. First one of us to get into anything."',
-          '"Deposit is two thousand and it has to be clean. A check. I have never written a check in my life."',
+          '"Tasha got into nursing school. My little sister. Can you believe that?"',
+          '"They need a two-thousand-dollar clean deposit. I don\'t have it."',
         ],
       },
       {
@@ -510,23 +504,23 @@ const CST = {
         need: { clean: 2000, talk: 'dre' },
         d: 'Bring Dre $2,000 clean.',
         give: { cash: 2000, clean: true },
-        ask: '"Two thousand, clean. Due Friday."',
+        ask: '"Two thousand dollars. Friday."',
         lines: [
-          'Dre holds the envelope like it might go off.',
-          '"She thinks I won it at the Tidewater. Let her think it."',
+          'Dre checks the envelope, then checks it again.',
+          '"She doesn\'t need to know about all this."',
         ],
       },
       {
         t: 'Tasha knows',
         need: { talk: 'dre', choose: 'tasha' },
         d: 'Talk to Dre.',
-        ask: '"She found out where it came from. She says she will give it back unless I walk away from the corner. All the way."',
+        ask: '"She found out. Won\'t take it unless I leave the corner."',
         pick: [
           {
             l: 'Tell him to walk away',
             fx: [['Karma +2', 'up']],
             k: 2,
-            line: '"Then who runs the Flats for you?" He already knows you will figure it out. He takes the bus to orientation with her.',
+            line: '"You\'re sure? Alright." Dre heads to Tasha\'s orientation.',
           },
           {
             l: 'Tell him she will get over it',
@@ -536,7 +530,7 @@ const CST = {
             ],
             k: -2,
             cash: 500,
-            line: 'Dre nods slowly. "Yeah. She will." He hands you the week early. Tasha keeps the deposit and stops answering his calls.',
+            line: "Dre hands you the week's money. Tasha hasn't answered his calls.",
           },
         ],
       },
@@ -555,8 +549,8 @@ const CST = {
         d: 'Sly, outside his shop in the Flats, keeps checking the street.',
         lines: [
           'Sly has the shutter half down in the middle of the day.',
-          '"Man named Whitlock. We ran a pawn shop in the nineties until he ran it without me. He is back and he wants my book of buyers."',
-          '"I need him to think I am still small time. Bring me three phones. Junk phones. I will fill the window with garbage."',
+          '"Whitlock. We had a pawn shop together in the nineties. He took everything. Now he\'s back."',
+          '"Bring me three old phones. I need a few things for the window."',
         ],
       },
       {
@@ -564,23 +558,23 @@ const CST = {
         need: { carry: ['l_phone', 3], talk: 'sly' },
         d: 'Bring Sly 3 Smartphones (pickpocket locals and tourists).',
         give: { id: 'l_phone', n: 3 },
-        ask: '"Three phones. The more cracked the better."',
+        ask: '"Three phones. Any condition."',
         lines: [
-          'Sly arranges them in the window like jewelry.',
-          '"Now I look like a man with nothing worth stealing. Come back tomorrow."',
+          'Sly puts the phones on display.',
+          '"Perfect. Looks like nobody\'s bought anything since 2004."',
         ],
       },
       {
         t: 'Whitlock',
         need: { talk: 'sly', choose: 'whitlock' },
         d: 'Talk to Sly.',
-        ask: '"He bought it. He is leaving town Friday with what he thinks is my book. It is a phone directory from 1998. Question is what I do when he finds out."',
+        ask: "\"He's leaving Friday. Thinks he's got my book. It's a phone directory from '98.\"",
         pick: [
           {
             l: 'Let him go and be done',
             fx: [['Karma +1', 'up']],
             k: 1,
-            line: '"Thirty years I wanted to ruin him." Sly pulls the shutter up. "Turns out watching him drive off is enough."',
+            line: '"Thirty years I waited for this. Turns out I\'m just glad he\'s gone."',
           },
           {
             l: 'Tip the cops about his trunk',
@@ -608,9 +602,9 @@ const CST = {
         need: { talk: 'vic' },
         d: 'Victoria, outside the Boutique in Hillcrest, is in a mood.',
         lines: [
-          'Victoria is holding a seating chart and a grudge.',
-          '"The Hillcrest Children\'s Fund gala is Saturday. My supplier for the after-party has been arrested. Very inconsiderate."',
-          '"Six bags of Velvet Violet. Discreet. And do not come dressed like that."',
+          'Victoria studies a seating chart.',
+          '"The Children\'s Fund gala is Saturday. The after-party\'s become a small logistical disaster."',
+          '"Six Velvet Violet. And please wear something appropriate."',
         ],
       },
       {
@@ -618,23 +612,23 @@ const CST = {
         need: { carry: ['bag_violet', 6], talk: 'vic' },
         d: 'Bring Victoria 6 Velvet Violet.',
         give: { id: 'bag_violet', n: 6 },
-        ask: '"Six of the Violet. Before Saturday."',
+        ask: '"Six by Saturday, dear."',
         lines: [
-          'Victoria puts them in a handbag that costs more than your first apartment.',
-          '"You have saved the evening. Come by after. I may have something for you."',
+          'Victoria closes her handbag.',
+          '"That\'s one less thing to worry about. Come by after the gala."',
         ],
       },
       {
         t: 'What the gala raised',
         need: { talk: 'vic', choose: 'gala' },
         d: 'Talk to Victoria.',
-        ask: '"We raised ninety thousand for the children. The board would like to thank our anonymous sponsor. That is you, darling. Do you want the plaque or the cash equivalent?"',
+        ask: '"Ninety thousand for the children. The board wants to thank you. Plaque or payment?"',
         pick: [
           {
             l: 'Leave it with the fund',
             fx: [['Karma +2', 'up']],
             k: 2,
-            line: '"How novel." She looks at you differently. "I will tell people you are in imports. They adore imports."',
+            line: '"A plaque. How refreshing. I\'ll tell them you\'re in imports."',
           },
           {
             l: 'Take the cash',
@@ -644,7 +638,7 @@ const CST = {
             ],
             k: -1,
             cleanCash: 2500,
-            line: '"Naturally." She writes a check from the fund with a gold pen and does not blink. Neither do you.',
+            line: 'Victoria writes the check. "Of course."',
           },
         ],
       },

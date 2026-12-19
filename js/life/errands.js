@@ -142,7 +142,7 @@ function billsMenu() {
         S.clean -= 200;
         S.home.sent = S.day;
         loveUp(3);
-        sms('Jenn', 'Saw the transfer. Thank you ❤');
+        sms('Jenn', 'Got it. Thanks ❤️');
         billsMenu();
       },
       S.home.sent === S.day || S.clean < 200,

@@ -42,9 +42,9 @@ Object.assign(SIDE, {
         d: 'Someone is sending you threats. Ask Sly who it is.',
         talk: 'sly',
         lines: [
-          '"Nicky Snorlax. Big as a parked truck, never seems to get up, and somehow he\'s everywhere."',
-          '"Owns Golden Coast Resorts on paper. Owns half the product in this county off paper."',
-          '"You\'re cutting into his money. He doesn\'t send a second warning."',
+          '"Nicky Snorlax. Been around longer than most of these buildings."',
+          '"Golden Coast Resorts is his name on paper. The rest of the city\'s more complicated."',
+          '"You\'ve been cutting into his business. He\'s noticed."',
           '"He keeps stash spots all over town. Find them and you find his weak spot."',
         ],
         onDone: (q) => {
@@ -109,7 +109,7 @@ Object.assign(SIDE, {
                   pay(10000);
                   sq('duke').path = 'peace';
                   giveItem('t_signet', 1);
-                  sms('Nicky Snorlax', "Smart. We're partners now. My buyers are your buyers.", 'good');
+                  sms('Nicky Snorlax', "Alright. We're partners. I'll introduce you to my people.", 'good');
                   sideAdvance('duke', SIDE.duke.steps.length);
                 },
               },
@@ -124,14 +124,14 @@ Object.assign(SIDE, {
         d: 'Nicky Snorlax will be at the Hillcrest charity gala. Find Victoria outside the Boutique in the evening (6pm to midnight). Requires Chapter 6.',
         talk: 'vic',
         when: () => (hr() >= 18 || hr() < 0.1) && S.story.ch >= 5,
-        notNow: '"The gala is in the evening, darling. And you\'re not on the list yet."',
+        notNow: '"Evening. And you\'re still not on the guest list."',
         fn: (done) => {
           dialog(
             'Nicky Snorlax',
             [
               "A huge man in a white suit is sunk into a velvet chair like he grew there. He doesn't get up. He never gets up.",
-              '"So you\'re the little problem. You know what I see when I look at you? Me, thirty years ago."',
-              '"I\'m going to give you one chance to walk away."',
+              '"So this is who everyone\'s talking about. I figured you\'d be taller."',
+              '"I\'m giving you a chance to leave this alone."',
             ],
             0,
             () => {
@@ -146,7 +146,7 @@ Object.assign(SIDE, {
                         diff: 0.5,
                         leave: true,
                         run: false,
-                        line: '"I was hoping you\'d say that."',
+                        line: '"Fair enough."',
                       },
                       (r) => {
                         if (r === 'win') {
@@ -195,7 +195,7 @@ function dukeNight() {
   if (!q || q.st < 0 || sideDoneK('duke') || q.path === 'peace') return;
   if (q.st === 0 && !q.warned) {
     q.warned = 1;
-    sms('Unknown', 'Nice little operation. Be a shame if something happened to it.', 'bad');
+    sms('Unknown', "You've made enough of a name for yourself. Leave it at that. — N", 'bad');
     return;
   }
   if (rnd() < 0.15 * petGuard()) {
@@ -220,7 +220,7 @@ function dukeNight() {
     } else if (S.crew && S.crew.length) {
       const c = pick(S.crew);
       c.loyal -= 20;
-      sms(c.name, 'Some guy in a white suit offered me double. Just saying.', 'bad');
+      sms(c.name, "some guy was asking about you. white suit. didn't like him", 'bad');
     }
   }
 }

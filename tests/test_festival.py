@@ -30,7 +30,7 @@ async def main():
         # missing it is remembered too, and the next scene with Nathan opens with it
         await ev(f"{S}.prom.mem={{}};{S}.day=8"); l1=await ev(f"{S}.home.love"); await ev("festNight(true,false)")
         assert await ev(f"{S}.home.love")==l1-5 and await ev(f"{S}.prom.mem.nathan.kept") is False
-        await ev("beatPlay(BEATS.find(b=>b.id==='f1'))"); await pg.wait_for_timeout(250); assert 'You said you would be there' in await pg.inner_text('#modal')
+        await ev("beatPlay(BEATS.find(b=>b.id==='f1'))"); await pg.wait_for_timeout(250); assert 'You promised' in await pg.inner_text('#modal')
         assert errs==[],errs
         print('ok'); await b.close()
 asyncio.run(main())
