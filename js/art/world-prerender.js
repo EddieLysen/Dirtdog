@@ -345,11 +345,8 @@ function buildWorld() {
     bg.fill();
     R(x + 2, y + 1, 3, 1, '#8aa0c8');
   }
-  for (const b of buildings) {
-    bg.fillStyle = 'rgba(15,8,20,.3)';
-    bg.fillRect(b.x * T + 3, (b.y + b.h) * T, b.w * T, 4);
-    bg.fillRect((b.x + b.w) * T, b.y * T + 4, 3, b.h * T);
-  }
+  sceneryGround();
+  sceneryShadows();
   for (const b of buildings) drawBuilding(b);
   drawProps();
 }
@@ -368,7 +365,9 @@ function drawBuilding(b) {
     wm = shade(wl, -0.35),
     whl = shade(wl, 0.12);
   R(x, y, w, h, wl);
-  const sty = b.style || 'brick';
+  const sty = b.style || 'brick',
+    wFrom = windows.length,
+    sFrom = signs.length;
   if (sty === 'court') {
     R(x, y + 11, w, 6, shade(wl, 0.1));
     R(x, y + 16, w, 1, wd);
@@ -411,6 +410,7 @@ function drawBuilding(b) {
         py = 12 + Math.floor(hash(b.y, k, 4) * (h - 12));
       R(x + px, y + py, 2, 1, hash(k, b.x, 5) < 0.5 ? whl : wm);
     }
+  facadeBase(b, x, y, w, h, wl);
   R(x, y, w, 11, b.roof);
   R(x, y, w, 1, shade(b.roof, 0.3));
   R(x, y + 10, w, 1, shade(b.roof, -0.4));
@@ -488,7 +488,7 @@ function drawBuilding(b) {
         R(wx - 1, wy + 5, 9, 1, '#f8f4ec');
         R(wx - 4, wy - 1, 2, 12, b.roof);
         R(wx + 9, wy - 1, 2, 12, b.roof);
-        windows.push({ x: wx - 1, y: wy, w: 9, h: 10, lit: hash(wx, wy, 13) < 0.55, col: '#ffe0a8' });
+        windows.push({ x: wx - 1, y: wy, w: 9, h: 10, lit: hash(wx, wy, 13) < 0.55, col: '#ffcf90' });
         continue;
       }
       R(wx - 1, wy - 1, 9, 12, wm);
@@ -519,6 +519,7 @@ function drawBuilding(b) {
       });
     }
   }
+  facadeWindows(b, wFrom);
   if (b.fe && h > 60) {
     const fx = x + w - 30;
     for (let j = y + 26; j < y + h - 14; j += 16) {
@@ -656,7 +657,9 @@ function drawBuilding(b) {
       R(dx - 8, dy + 2, 2, 14, '#e8c860');
       R(dx + 22, dy + 2, 2, 14, '#e8c860');
     }
+    if (shopRow || b.kind) sceneSignPool(b);
   }
+  facadeProps(b, wFrom, sFrom);
 }
 function drawCar(g, x, y, col, vert) {
   g.save();
@@ -669,7 +672,8 @@ function drawCar(g, x, y, col, vert) {
     g.fillStyle = c;
     g.fillRect(x, y, w, h);
   };
-  R(1, 12, 28, 3, 'rgba(0,0,0,.3)');
+  R(3, 12, 28, 3, 'rgba(14,8,24,.3)');
+  R(28, 4, 3, 9, 'rgba(14,8,24,.25)');
   R(3, 0, 4, 2, '#111');
   R(21, 0, 4, 2, '#111');
   R(3, 12, 4, 2, '#111');
@@ -722,9 +726,13 @@ function drawProps() {
   for (const [tx, ty] of trees) {
     const x = tx * T,
       y = ty * T;
-    g.fillStyle = 'rgba(15,25,10,.35)';
+    g.fillStyle = 'rgba(15,25,10,.22)';
     g.beginPath();
-    g.ellipse(x + 9, y + 14, 11, 4, 0, 0, 7);
+    g.ellipse(x + 14, y + 14, 15, 5, 0, 0, 7);
+    g.fill();
+    g.fillStyle = 'rgba(15,25,10,.25)';
+    g.beginPath();
+    g.ellipse(x + 11, y + 14, 9, 3, 0, 0, 7);
     g.fill();
     R(x + 7, y + 2, 4, 13, '#5a3a2a');
     R(x + 7, y + 2, 1, 13, '#7a5038');
@@ -737,6 +745,7 @@ function drawProps() {
       cg.arc(bx, by, r, 0, 7);
       cg.fill();
     };
+    blob(x + 10, y - 2, 12, '#1f3f1c');
     blob(x + 9, y - 4, 12, '#2f5a2a');
     blob(x + 3, y - 1, 8, '#2f5a2a');
     blob(x + 15, y - 1, 8, '#2f5a2a');
@@ -746,6 +755,22 @@ function drawProps() {
     blob(x + 7, y - 9, 6, '#5a9a44');
     blob(x + 12, y - 7, 4, '#5a9a44');
     blob(x + 5, y - 10, 2, '#7ab85a');
+    // darker underside, sunlit clusters on the top left
+    cg.fillStyle = '#244a20';
+    cg.fillRect(x + 1, y + 3, 5, 1);
+    cg.fillRect(x + 12, y + 3, 6, 1);
+    cg.fillRect(x + 5, y + 6, 9, 1);
+    for (const [a, c] of [
+      [x + 2, y - 6],
+      [x + 9, y - 13],
+      [x + 13, y - 11],
+      [x + 1, y - 3],
+    ]) {
+      cg.fillStyle = '#7ab85a';
+      cg.fillRect(a, c, 2, 2);
+      cg.fillStyle = '#9ad070';
+      cg.fillRect(a, c, 1, 1);
+    }
     for (let k = 0; k < 14; k++) {
       const a = hash(tx * 9, k, 1) * 6.28,
         r = hash(ty * 9, k, 2) * 10;
@@ -814,7 +839,7 @@ function drawProps() {
   ]) {
     const x = bx * T,
       y = by * T;
-    R(x, y + 8, 18, 2, 'rgba(0,0,0,.25)');
+    R(x + 2, y + 8, 18, 3, 'rgba(14,8,24,.25)');
     R(x + 1, y, 16, 3, '#8a5a3a');
     R(x + 1, y, 16, 1, '#b07a4a');
     R(x + 1, y + 4, 16, 3, '#7a4a2a');
@@ -861,7 +886,8 @@ function drawProps() {
   ]) {
     const x = tx * T + 4,
       y = ty * T;
-    R(x, y + 9, 9, 2, 'rgba(0,0,0,.3)');
+    R(x + 2, y + 9, 9, 2, 'rgba(14,8,24,.3)');
+    R(x + 8, y + 3, 2, 7, 'rgba(14,8,24,.22)');
     R(x, y, 8, 10, '#3a5a4a');
     R(x, y, 8, 2, '#5a7a6a');
     R(x + 2, y + 3, 1, 6, '#2a4a3a');
@@ -876,7 +902,8 @@ function drawProps() {
   ]) {
     const x = tx * T + 6,
       y = ty * T + 2;
-    R(x - 1, y + 8, 7, 2, 'rgba(0,0,0,.3)');
+    R(x + 1, y + 8, 7, 2, 'rgba(14,8,24,.3)');
+    R(x + 6, y + 3, 2, 6, 'rgba(14,8,24,.22)');
     R(x, y, 5, 9, '#c03030');
     R(x - 1, y + 3, 7, 2, '#a02020');
     R(x + 1, y, 3, 1, '#e86060');
@@ -892,6 +919,7 @@ function drawProps() {
     for (let k = 4; k < 22; k += 5) R(x + k, y + 8, 1, 5, '#2f5038');
     R(x + 2, y + 3, 8, 1, '#8a6a3a');
     addSolid(x, y, 24, 15);
+    sceneTrashBags();
   }
   for (const [bx, by] of [
     [14, 4.6],
@@ -926,7 +954,7 @@ function drawProps() {
   for (const bx of [8, 20, 38, 52]) {
     const x = bx * T,
       y = 40 * T + 3;
-    R(x, y + 8, 18, 2, 'rgba(0,0,0,.25)');
+    R(x + 2, y + 8, 18, 3, 'rgba(14,8,24,.25)');
     R(x + 1, y, 16, 3, '#6a4a3a');
     R(x + 1, y + 4, 16, 3, '#5a3a2a');
     R(x + 2, y + 7, 2, 3, '#2a2a2a');
@@ -1089,7 +1117,7 @@ function drawProps() {
       R(x + 1, y + 1, 40, 2, shade(col, 0.3));
       R(x + 34, y + 4, 5, 14, shade(col, -0.4));
       const lab = pfRects(
-        pick2(['BAYLINE', 'PACIFIC', 'MAERO', 'OCEANIC', 'HANJIN'], hash(cx, Math.floor(cy * 10), 6) * 30),
+        pick2(['BAYLINE', 'PACIFIC', 'MARLO', 'OCEANIC', 'KESTREL'], hash(cx, Math.floor(cy * 10), 6) * 30),
         x + 4,
         y + 8,
       );
@@ -1145,9 +1173,13 @@ function drawProps() {
       y = ty * T,
       cx = x + 8,
       v = hash(tx, ty, 3);
-    bg.fillStyle = 'rgba(10,20,8,.35)';
+    bg.fillStyle = 'rgba(10,20,8,.22)';
     bg.beginPath();
-    bg.ellipse(cx + 2, y + 15, 10, 4, 0, 0, 7);
+    bg.ellipse(cx + 7, y + 15, 13, 4, 0, 0, 7);
+    bg.fill();
+    bg.fillStyle = 'rgba(10,20,8,.25)';
+    bg.beginPath();
+    bg.ellipse(cx + 3, y + 15, 8, 3, 0, 0, 7);
     bg.fill();
     R(x + 6, y + 8, 4, 8, '#3a2418');
     R(x + 6, y + 8, 1, 8, '#5a3a24');
@@ -1158,6 +1190,15 @@ function drawProps() {
     tri(cx, y + 4, 10, 12, d[1]);
     tri(cx, y - 3, 8, 11, d[2]);
     tri(cx, y - 9, 5, 9, d[3]);
+    // dark shelf under each tier, light catching the left edges
+    cg.fillStyle = 'rgba(8,16,8,.45)';
+    cg.fillRect(cx - 10, y + 10, 20, 1);
+    cg.fillRect(cx - 8, y + 3, 16, 1);
+    cg.fillRect(cx - 6, y - 4, 12, 1);
+    cg.fillStyle = 'rgba(160,220,120,.25)';
+    cg.fillRect(cx - 8, y + 8, 3, 1);
+    cg.fillRect(cx - 6, y + 1, 3, 1);
+    cg.fillRect(cx - 4, y - 6, 2, 1);
     cg.fillStyle = d[3];
     cg.fillRect(cx - 6, y + 1, 3, 1);
     cg.fillRect(cx + 3, y - 6, 3, 1);
