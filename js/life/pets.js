@@ -688,8 +688,8 @@ function strayMenu() {
           dialog(
             '',
             [
-              "The dog eats like it hasn't in a week. Then it sits on your foot and refuses to move.",
-              'Looks like you have a dog now.',
+              'The dog finishes eating and promptly sits on your foot.',
+              "Congratulations. You've been adopted.",
             ],
             0,
             () =>

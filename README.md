@@ -22,6 +22,7 @@ Each release has patch notes: on the title screen, in the pause menu and at [/pa
 | WASD / arrows | Move |
 | Shift | Run (hold) |
 | E / click | Interact |
+| Space / Enter / E | Next line in a conversation (arrows pick between choices) |
 | 1–0, -, = | Pick hotbar slot |
 | P | Phone |
 | V | Get in or out of your car |

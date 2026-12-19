@@ -57,10 +57,10 @@ Object.assign(SIDE, {
         d: "Teal looks like he hasn't slept. Talk to him at Teal's Tavern.",
         talk: 'teal',
         lines: [
-          'Teal is counting the register for the third time.',
-          "\"Vinnie Vise. Loan shark. My dad borrowed from him to open this place in '89. Dad's gone. The loan isn't.\"",
-          '"Vise says I owe him twelve grand by the end of the month or he takes the bar."',
-          '"I\'m not asking for charity. I\'m asking who stiffs me. Three guys have tabs they never paid. Start there."',
+          'Teal counts the register again. "Funny. It was short the first two times as well."',
+          '"Vinnie Vise. Dad borrowed from him in \'89. Dad died. Apparently the interest didn\'t."',
+          '"Twelve grand by the end of the month or he gets the bar. Great retirement plan."',
+          '"Three regulars owe me tabs. Collect those first. I\'m tired of being everybody\'s bank."',
         ],
         onDone: (q) => {
           q.tabs = 0;
@@ -79,10 +79,16 @@ Object.assign(SIDE, {
         d: "Teal's turns 35 this week. Teal wants a party that brings people back. Bring him 10 bags of Gutter Glue and 5 fish for the fry.",
         talk: 'teal',
         bring: { id: 'bag_glue', n: 10 },
-        bringLine: '"Ten bags of Glue and five fish, any kind. That\'s a party."',
+        bringLine: '"Ten Glue and five fish. It\'s an anniversary party, not a church picnic."',
         fn: (done) => {
           const fc = S.inv.reduce((t, x) => t + (x && x.id.startsWith('fish_') ? x.n : 0), 0);
-          if (fc < 5) return dialog('Teal', ['"Five fish for the fry. Any kind. I\'ll wait."'], 0, () => {});
+          if (fc < 5)
+            return dialog(
+              'Teal',
+              ['"Five fish for the fry. I\'m not picky. Have you seen our kitchen?"'],
+              0,
+              () => {},
+            );
           removeItem('bag_glue', 10);
           let left = 5;
           for (const id of [...new Set(fishIds())]) {
@@ -95,8 +101,8 @@ Object.assign(SIDE, {
             'Teal',
             [
               "The party goes until 3am. Somebody's uncle plays the accordion. Moose dances.",
-              '"Best night this place has had in ten years. And I made $4,000."',
-              '"Vise is coming Saturday. He wants to play darts for it. He always wants to play darts for it."',
+              '"Four grand. Best night in ten years. I\'m considering paying the electric bill."',
+              '"Vise is coming Saturday. Wants to settle it with darts. You\'d think a loan shark could afford a hobby."',
             ],
             0,
             done,
@@ -109,7 +115,7 @@ Object.assign(SIDE, {
         d: "Beat Vinnie Vise at darts at Teal's on a Saturday night (8pm to 2am). Score 100 or better in three throws.",
         talk: 'teal',
         when: () => (S.day - 1) % 7 === 5 && (hr() >= 20 || hr() < 2),
-        notNow: '"Vise only plays on Saturday nights. Says it\'s tradition. It\'s a stupid tradition."',
+        notNow: '"Saturday nights only. Tradition, apparently. God forbid we inconvenience the man."',
         fn: (done) => viseDarts(done),
       },
     ],
@@ -121,14 +127,19 @@ function tabsStep(done) {
   q.tabs = q.tabs || 0;
   const h = hr();
   if (!(h >= 20 || h < 3))
-    return dialog('Teal', ['"They drink at night, after eight. Hit the Boardwalk."'], 0, () => {});
+    return dialog(
+      'Teal',
+      ['"They\'ll be on the Boardwalk after eight. They\'re very committed to everything but paying me."'],
+      0,
+      () => {},
+    );
   const names = ['Lefty Ray', 'Big Sal', 'The Professor'],
     nm = names[q.tabs];
   dialog(
     nm,
     [
       `${nm} is nursing a beer on the boardwalk rail.`,
-      '"Teal sent you? I\'m good for it. I\'m always good for it."',
+      '"Teal sent you? Come on. I was literally gonna pay him tomorrow."',
     ],
     0,
     () => {
@@ -170,7 +181,7 @@ function tabsStep(done) {
                   diff: 0.12 + q.tabs * 0.08,
                   leave: true,
                   run: false,
-                  line: '"You really want to do this over a bar tab?"',
+                  line: '"We doing this over two beers and some fries?"',
                 },
                 (r) => {
                   if (r === 'win') {
@@ -192,7 +203,10 @@ function tabsStep(done) {
     if (q.tabs >= 3)
       dialog(
         'Teal',
-        ['"All three? You\'re scary. I like it."', '"That\'s $2,600. Still short. But I have an idea."'],
+        [
+          '"All three? I asked for money, not a miracle."',
+          '"Twenty-six hundred. Still short. Before you ask, no, I\'m not selling the jukebox."',
+        ],
         0,
         done,
       );
@@ -202,8 +216,8 @@ function viseDarts(done) {
   dialog(
     'Vinnie Vise',
     [
-      'A man in a dark suit and a gold chain takes the stool nearest the dartboard like he owns it. He might.',
-      "\"Best of three throws. I win, the bar is mine. You win, the loan's paid. Teal's father would've loved this.\"",
+      'Vise sits beside the dartboard. Teal silently puts the good darts away.',
+      '"Best of three throws. I win, I take the bar. You win, we\'re square. Your friend\'s dad used to play."',
       'He throws first: 20, 25, bullseye. <b>95.</b>',
     ],
     0,
@@ -234,8 +248,8 @@ function viseDarts(done) {
                 'Teal',
                 [
                   `<b>${score}.</b> Vise looks at the board for a long time. Then he tears up the note and leaves without his coat.`,
-                  'Teal pours two shots and pushes one across the bar.',
-                  '"Partners. Half the register is yours. And you drink free. Forever."',
+                  'Teal pours two shots. "On the house. While there\'s still a house."',
+                  '"We\'re partners. Half the register, drinks free. Don\'t bring your whole family in on that last part."',
                 ],
                 0,
                 () => {

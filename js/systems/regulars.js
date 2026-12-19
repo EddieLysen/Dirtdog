@@ -54,15 +54,15 @@ function regGreeting(n) {
   if (r.burned)
     return r.burned === 'od'
       ? '"You almost killed me. You know that?"'
-      : '"You again? You wasted my time last time."';
+      : '"You\'re kidding. I waited all day last time."';
   if (!r.deals) return '"Never seen you before. You holding?"';
   return [
-    '"Hey, it\'s you. Good."',
-    '"Back again. You\'re reliable, I like that."',
-    '"My guy! The usual?"',
-    '"Wouldn\'t buy from anybody else, honestly."',
-    '"Family discount, right? Kidding. Mostly."',
-    '"There he is. Best on the block."',
+    '"Oh, hey. Good to see you."',
+    '"There you are. Thought you\'d forgotten about me."',
+    '"Hey! Same as last time?"',
+    '"Glad it\'s you. I\'m not in the mood to meet new people."',
+    '"Loyalty discount? No? Had to try."',
+    '"Hey, you\'re back!"',
   ][t];
 }
 function regTitle(n) {

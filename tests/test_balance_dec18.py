@@ -51,7 +51,7 @@ async def main():
         for d in range(3):
             await ev(f"{S}.day+=1;flMorning()"); assert not await ev("flAway()"), d
             seen.append(await ev(f"{S}.texts[0].msg"))
-        assert 'coming home tonight' in seen[0] and 'asking for you' in seen[1] and 'by myself' in seen[2], seen
+        assert 'coming home tonight' in seen[0] and 'wait up' in seen[1] and 'on my own' in seen[2], seen
         n=await ev(f"{S}.texts.length"); await ev("flWarn();flAfter()"); assert await ev(f"{S}.texts.length")==n   # never the same line twice
         await ev(f"{S}.day+=1;flMorning()"); await pg.wait_for_timeout(100); assert await ev("flAway()")
         await ev(f"{S}.fl.away=0;{S}.fl.sus=10;{S}.fl.warn=3;flWarn()"); assert await ev(f"{S}.fl.warn")==0

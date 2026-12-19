@@ -81,6 +81,9 @@
   {"id": "song_neon", "group": "music", "kind": "loop", "seconds": 30, "gain": 0.93, "priority": 1, "eq": [-3, -3], "prompt": "Moody synthwave lo-fi instrumental loop, analog synth chords, slow steady drums, neon city at night, 85 BPM, dreamy not aggressive", "variants": 4},
   {"id": "song_tense", "group": "music", "kind": "loop", "seconds": 30, "gain": 1.8, "priority": 1, "eq": [-4, -5], "prompt": "Dark slow trap instrumental loop, soft 808 bass, sparse hi-hats, eerie bell melody, 70 BPM, tense but chill", "variants": 4},
   {"id": "song_lounge", "group": "music", "kind": "loop", "seconds": 30, "gain": 1.13, "priority": 1, "eq": [0, -2], "prompt": "Smooth jazz lounge trio instrumental loop, warm piano chords, upright bass, brushes on snare, 110 BPM, classy casino lounge", "variants": 4},
+  {"id": "song_noir", "group": "music", "kind": "loop", "seconds": 30, "gain": 1.0, "priority": 1, "model": "eleven_music_v2_5", "prompt": "Smoky late-night noir jazz lo-fi instrumental, muted trumpet melody, upright bass, soft brushed drums, dark Rhodes minor seventh chords, slow 68 BPM, warm vinyl texture, mysterious and cozy, steady energy throughout so it loops"},
+  {"id": "song_cozyjazz", "group": "music", "kind": "loop", "seconds": 30, "gain": 0.79, "priority": 1, "model": "eleven_music_v2_5", "prompt": "Cozy jazzy lo-fi hip hop instrumental, warm Rhodes chords, soft breathy tenor sax melody, dusty laid-back drums, round mellow bass, 78 BPM, playful and fun, gentle tape saturation, steady energy throughout so it loops"},
+  {"id": "song_detective", "group": "music", "kind": "loop", "seconds": 30, "gain": 0.91, "priority": 1, "model": "eleven_music_v2_5", "prompt": "Mysterious detective jazz lo-fi instrumental, soft vibraphone melody, walking upright bass, sparse minor piano chords, light brushed snare, slow 72 BPM, suspicious and sneaky but relaxed, warm vintage production, steady energy throughout so it loops"},
   {"id": "song_arcade", "group": "music", "kind": "loop", "seconds": 30, "gain": 1.02, "priority": 1, "eq": [0, -2], "prompt": "Mellow lo-fi chiptune instrumental loop, soft square wave melody with warm filter, gentle beat, 90 BPM, nostalgic arcade", "variants": 4}
  ],
  "files": {
@@ -139,6 +142,9 @@
   "sfx_splash": {"variants": 4, "rev": 2, "dir": "sfx"},
   "sfx_whiff": {"variants": 4, "rev": 2, "dir": "sfx"},
   "sfx_win": {"variants": 4, "rev": 2, "dir": "ui"},
+  "song_noir": {"variants": 1, "rev": 1, "dir": "music", "len": [21.18]},
+  "song_cozyjazz": {"variants": 2, "rev": 1, "dir": "music", "len": [12.31, 18.47], "trim": [-0.8, 0.8]},
+  "song_detective": {"variants": 2, "rev": 1, "dir": "music", "len": [23.35, 23.36], "trim": [1.1, -1.0]},
   "song_arcade": {"variants": 2, "rev": 4, "dir": "music", "len": [29.65, 29.65], "trim": [1.0, -1.1]},
   "song_beach": {"variants": 3, "rev": 4, "dir": "music", "len": [29.65, 29.65, 29.65], "trim": [-0.7, -0.4, 1.2]},
   "song_canyon": {"variants": 1, "rev": 4, "dir": "music", "len": [29.65]},

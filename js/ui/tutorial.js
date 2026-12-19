@@ -21,7 +21,7 @@ function dinnerText() {
   if (!S || S.flags.dinTxt || S.day > 1) return;
   S.flags.dinTxt = true;
   toast(
-    'Jenn texts: "Dinner is at 6. Nathan made you something." Home is at the south end of Fifth Street.',
+    'Jenn texts: "Dinner\'s at 6. Nathan made you something." Home is at the south end of Fifth Street.',
     'lvl',
   );
 }

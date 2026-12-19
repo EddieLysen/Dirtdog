@@ -24,10 +24,10 @@ Object.assign(SIDE, {
         d: 'Sterling on the pier looks troubled.',
         talk: 'pete',
         lines: [
-          '"See that boat at the end of the slip? The Margie. Named her after my wife."',
-          '"Forty years we fished together, me and that boat. Engine quit last spring. So did my knees, near enough."',
-          '"Margie\'s been gone six years now. I\'d like to take the boat out one more time and scatter her ashes past the breakwater."',
-          '"Logan\'s has the parts. Six hundred. I don\'t have six hundred."',
+          '"See that boat? The Margie. Named her after my wife."',
+          '"Forty years we took her out. Engine went last spring. My knees went a little before that."',
+          '"Margie\'s been gone six years. I\'d like to take her out once more. Scatter her ashes."',
+          '"Logan\'s has the parts. Six hundred. Bit more than I\'ve got."',
         ],
       },
       {
@@ -42,11 +42,11 @@ Object.assign(SIDE, {
         d: 'Bring the parts to Sterling.',
         talk: 'pete',
         bring: { id: 'parts', n: 1 },
-        bringLine: '"Logan\'s. Outboard parts. I\'ll be right here."',
+        bringLine: '"Logan\'s got the outboard parts. I\'ll be here."',
         lines: [
-          '"Well I\'ll be. Hand me that wrench."',
-          '"There. Hear that? She remembers how."',
-          '"One more thing. Margie always packed a cooler. Catch me a few different fish so we don\'t go out empty."',
+          '"Well, would you look at that. Pass me the wrench."',
+          '"Hear that? Been a while."',
+          '"Margie always brought a cooler. Catch a few different fish for the trip."',
         ],
       },
       {
@@ -61,12 +61,12 @@ Object.assign(SIDE, {
         d: 'Meet Sterling on the pier at dawn (before 10am).',
         talk: 'pete',
         when: () => hr() < 10,
-        notNow: '"Dawn, kid. Margie loved the dawn. Come back early."',
+        notNow: '"Come by at dawn. That was her favorite time."',
         lines: [
-          'The engine coughs, then catches. Sterling steers past the breakwater with one hand on the tiller.',
-          "He doesn't say anything for a long time. Then he opens the little tin and lets the wind take it.",
-          '"Thank you. I mean it."',
-          '"Here. Margie bought me this hat in 1981. It\'s caught more fish than I have. It\'s yours now."',
+          'The engine starts. Sterling steers the boat out of the harbor.',
+          'Sterling opens a small tin and scatters the ashes over the water.',
+          '"Thanks for coming with me, kid."',
+          '"Margie bought me this hat in \'81. Figured you might get some use out of it."',
         ],
         rw: () => {
           giveItem('t_hat', 1);
@@ -90,9 +90,9 @@ Object.assign(SIDE, {
         d: 'Rosa has a proposition.',
         talk: 'rosa',
         lines: [
-          '"The county fair has a tomato contest. Don\'t laugh."',
-          '"I won it eleven years running. Then my back gave out and Gladys Pruitt won three in a row. Gladys!"',
-          '"I need a partner with young knees. Show me you can keep a clean garden."',
+          '"The county fair\'s coming. I\'m entering my tomatoes."',
+          '"Eleven ribbons. Then Gladys Pruitt won three years straight. Her tomatoes taste like water."',
+          '"I need help. Show me you can look after a garden."',
         ],
         onDone: (q) => {
           q.b = S.stats.cleanHarv || 0;
@@ -111,10 +111,7 @@ Object.assign(SIDE, {
         talk: 'rosa',
         bring: { id: 'bag_glue', n: 10 },
         bringLine: '"Ten bags of Glue, kid. I want to see your trim."',
-        lines: [
-          '"Mm. Tight. Clean. You might have hands after all."',
-          '"Fair\'s on any Saturday. Meet me here in the morning and we\'ll trim the tomatoes together."',
-        ],
+        lines: ['"Not bad. You listened."', '"Saturday morning. We\'ll get the tomatoes ready together."'],
       },
       {
         t: 'Judging day',
@@ -122,7 +119,7 @@ Object.assign(SIDE, {
         d: 'Meet Rosa on a Saturday morning (before noon) and trim the show plant.',
         talk: 'rosa',
         when: () => (S.day - 1) % 7 === 5 && hr() < 12,
-        notNow: '"Saturday morning, before noon. Judges don\'t wait."',
+        notNow: '"Saturday before noon. Don\'t make me ask Gladys for help."',
         fn: (done) => {
           lockGame(
             {
@@ -141,8 +138,8 @@ Object.assign(SIDE, {
                   [
                     'The judge holds up your tomato to the light for a long, long time.',
                     '"First place: Rosa Delgado and partner."',
-                    '"GLADYS! Did you hear that, Gladys?"',
-                    '"Keep the ribbon. It\'s lucky. Everything you grow will know it."',
+                    '"GLADYS! Did you hear them?"',
+                    '"Here, keep the ribbon. You earned it."',
                   ],
                   0,
                   () => {
@@ -156,7 +153,7 @@ Object.assign(SIDE, {
                   'Rosa',
                   [
                     '"Second place. Behind Gladys. Again."',
-                    '"It\'s fine. It\'s FINE. Next Saturday we do it again."',
+                    '"Fine. Absolutely fine. We\'re coming back next Saturday."',
                   ],
                   0,
                   () => {},
@@ -180,9 +177,9 @@ Object.assign(SIDE, {
         d: "Nathan wants to tell you something. He's at home.",
         talk: 'nathan',
         lines: [
-          '"Dad\u2061! The science fair is coming up. I want to do \'How Fish Breathe.\'"',
-          '"Mom\u2063 says you know about fish now. Can you catch some so I can draw their gills?"',
-          '"Real ones. Not pictures."',
+          '"Dad\u2061! Science fair! I\'m doing fish!"',
+          '"Can you catch me some? I need to draw the gills."',
+          '"Real fish. Not the internet ones."',
         ],
         onDone: (q) => {
           q.b = S.stats.fished || 0;
@@ -206,9 +203,9 @@ Object.assign(SIDE, {
         d: 'Help Nathan build the poster at home, in the evening (6pm to 10pm).',
         talk: 'nathan',
         bring: { id: 'poster', n: 1 },
-        bringLine: '"We need the poster kit from Boone\'s first."',
+        bringLine: '"Boone\'s has the big poster kit. Can we get one?"',
         when: () => hr() >= 18 && hr() < 22,
-        notNow: '"After dinner! That\'s when science happens."',
+        notNow: '"After dinner. You can hold the glue."',
         fn: (done) => {
           removeItem('poster', 1);
           holdGame(
@@ -224,11 +221,8 @@ Object.assign(SIDE, {
               dialog(
                 'Nathan',
                 sc >= 0.5
-                  ? ['"It\'s PERFECT. Look at the gills!"', '"The fair is Saturday. You\'ll come, right?"']
-                  : [
-                      '"It\'s a little crooked..."',
-                      '"That\'s okay. Real scientists make mistakes. Saturday, okay?"',
-                    ],
+                  ? ['"Look! You can see all the gills!"', '"You\'ll come Saturday, right?"']
+                  : ['"Um. It\'s not straight."', "\"It's okay. It's SCIENCE. Nobody's perfect.\""],
                 0,
                 done,
               );
@@ -242,12 +236,12 @@ Object.assign(SIDE, {
         d: 'Be home with Nathan on Saturday before noon.',
         talk: 'nathan',
         when: () => (S.day - 1) % 7 === 5 && hr() < 12,
-        notNow: '"The fair\'s Saturday morning! Don\'t forget."',
+        notNow: '"Saturday morning, Dad\u2061! Don\'t forget!"',
         lines: [
           'The gym smells like floor wax and baking soda volcanoes.',
-          "Nathan explains gills to a judge for six straight minutes. He doesn't breathe once.",
-          '"SECOND PLACE! Dad\u2061, I got SECOND PLACE!"',
-          'He pins the ribbon on your jacket. "You helped, so you keep it. That\'s the rule."',
+          "Nathan spends six minutes explaining gills. The judge can't get a word in.",
+          '"SECOND PLACE! DAD\u2061!"',
+          'He pins it on your jacket. "We both did it, so you get to keep it."',
         ],
         rw: () => {
           giveItem('t_nribbon', 1);

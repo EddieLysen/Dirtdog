@@ -92,7 +92,7 @@ async def main():
 
         r = await at(9, 0, secs=8)
         print('spring morning', r)
-        if r['song'] not in ('mus_keys_day', 'mus_guitar_day', 'song_spring'):
+        if r['song'] not in ('mus_keys_day', 'mus_guitar_day', 'song_spring', 'song_cozyjazz'):
             errs.append(f'spring morning music: {r}')
         if not r['beds'].get('amb_day_cozy') or not r['beds'].get('amb_city_day'):
             errs.append(f'day beds should be recorded: {r}')

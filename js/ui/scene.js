@@ -74,15 +74,66 @@ function sceneDecorate(style, o) {
     if (o.name) $('body').insertAdjacentHTML('afterbegin', `<span class="scn-x scn-who">${o.name}</span>`);
     sceneBubble(o);
   }
-  // choices: number key, label, and the cost chips
-  $('foot')
-    .querySelectorAll('button')
-    .forEach((b, i) => {
-      const c = (o.choices || [])[i];
-      const lab = b.textContent.replace(/^\d\. /, '');
-      b.innerHTML = `<span class="scn-k">${i + 1}</span><span class="scn-l">${lab}</span>${c && c.fx && c.fx.length ? `<span class="scn-fx">${c.fx.map(([t, k]) => `<i class="${k || ''}">${t}</i>`).join('')}</span>` : ''}`;
-    });
+  // A line with one way forward (Next, Got it, Leave) is a continue prompt: Space, Enter, E or a click
+  // on the text moves on, like any story game. Real choices keep their number keys and cards.
+  const bs = [...$('foot').querySelectorAll('button')];
+  const c0 = (o.choices || [])[0] || {};
+  const cont = bs.length === 1 && !bs[0].disabled && !(c0.fx && c0.fx.length);
+  SCN.cont = cont;
+  SCN.t0 = performance.now();
+  if (cont) M.dataset.cont = '1';
+  else delete M.dataset.cont;
+  bs.forEach((b, i) => {
+    const c = (o.choices || [])[i];
+    const lab = b.textContent.replace(/^\d\. /, '');
+    if (cont) {
+      b.innerHTML = `<span class="scn-l">${lab}</span><span class="scn-k">${TOUCH ? 'Tap' : 'Space'}</span>`;
+      return;
+    }
+    b.innerHTML = `<span class="scn-k">${i + 1}</span><span class="scn-l">${lab}</span>${c && c.fx && c.fx.length ? `<span class="scn-fx">${c.fx.map(([t, k]) => `<i class="${k || ''}">${t}</i>`).join('')}</span>` : ''}`;
+  });
+  // with a continue prompt, clicking or tapping the words moves on too (unless the text has its own buttons)
+  const body = $('body');
+  SCN.contClick =
+    cont && !body.querySelector('button, [data-a], a, input')
+      ? () => {
+          if (SCN && !SCN.typing && performance.now() - SCN.t0 > 150) bs[0].click();
+        }
+      : null;
+  body.onclick = SCN.contClick;
+  if (cont && style === 'bubble') sceneContBubble(bs[0]);
   if (TYPE_ON && style !== 'chat') sceneType();
+}
+// Keys in a conversation, called from the keyboard handler while a scene is open. Returns true when used.
+//   Space / Enter / E: finish the line or pick the one way forward, or press the choice you've moved to
+//   arrows or W/S: move between choices (number keys still pick straight away)
+function sceneKey(e, k) {
+  if (!SCN || SCN.typing) return false;
+  const bs = [...$('foot').querySelectorAll('button')].filter((b) => !b.disabled);
+  if (!bs.length) return false;
+  if (k === ' ' || k === 'enter' || k === 'e') {
+    // holding the key down must not race through a whole conversation
+    if (e.repeat || performance.now() - SCN.t0 < 150) return true;
+    const f = bs.indexOf(document.activeElement);
+    if (f >= 0) bs[f].click();
+    else if (bs.length === 1) bs[0].click();
+    return true;
+  }
+  const d = { arrowdown: 1, arrowright: 1, s: 1, d: 1, arrowup: -1, arrowleft: -1, w: -1, a: -1 }[k];
+  if (!d || bs.length < 2) return false;
+  const f = bs.indexOf(document.activeElement);
+  const n = f < 0 ? (d > 0 ? 0 : bs.length - 1) : (f + d + bs.length) % bs.length;
+  bs[n].focus();
+  return true;
+}
+// In a speech bubble the continue prompt sits on the bubble's corner instead of beside you.
+function sceneContBubble(b) {
+  requestAnimationFrame(() => {
+    const r = $('box').getBoundingClientRect();
+    b.style.transform = 'translate(-100%, -50%)';
+    b.style.left = clamp(r.right - 6, 120, innerWidth - 12) + 'px';
+    b.style.top = clamp(r.bottom + 2, 30, innerHeight - 30) + 'px';
+  });
 }
 function portraitCanvas(look) {
   const c = charSprite(look, 'down', 0),
@@ -108,13 +159,17 @@ function sceneType() {
   if (total < 4) return;
   for (const n of nodes) n[0].nodeValue = '';
   foot.classList.add('scn-wait');
+  $('modal').dataset.typing = '1';
   let shown = 0;
   const finish = () => {
     for (const n of nodes) n[0].nodeValue = n[1];
     foot.classList.remove('scn-wait');
     SCN && (SCN.typing = null);
+    delete $('modal').dataset.typing;
     removeEventListener('keydown', skip, true);
-    body.onclick = null;
+    // the next click moves on (continue prompt) instead of finishing the line again
+    body.onclick = SCN ? SCN.contClick : null;
+    if (SCN) SCN.t0 = performance.now();
   };
   const skip = (e) => {
     if (!SCN || !SCN.typing) return;
@@ -204,6 +259,7 @@ function sceneReset() {
   const M = $('modal');
   // always give the HUD back, even when the menu's own class was already cleared (the pause menu)
   document.body.classList.remove('scn-on');
+  delete M.dataset.cont;
   if (!M.className) return;
   M.className = '';
   for (const el of M.querySelectorAll('.scn-x')) el.remove();
@@ -213,5 +269,6 @@ function sceneReset() {
   cv.style.transform = '';
   cv.classList.remove('scn-zoom');
   $('foot').classList.remove('scn-wait');
+  delete M.dataset.typing;
   SCN = null;
 }

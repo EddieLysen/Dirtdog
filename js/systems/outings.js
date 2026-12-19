@@ -17,7 +17,7 @@ const FAM_M = [
     lines: [
       'The sun drops into the water like a coin into a slot.',
       'Jenn leans on the railing. "Remember when we used to do this every Friday?"',
-      '"Friday, then. You bring chairs."',
+      '"Friday, then. You\'re carrying the chairs."',
     ],
     rw: () => {
       loveUp(8);
@@ -238,7 +238,7 @@ function famEnterHook(kind) {
       lines: [
         'Megan helps Nathan try on eleven pairs.',
         'He picks the loudest ones in the store and runs laps around the racks.',
-        '"These are the fastest shoes in the world, Dad\u2061."',
+        '"These make me at least TWO times faster."',
       ],
       rw: () => {
         loveUp(6);
@@ -251,7 +251,7 @@ function famEnterHook(kind) {
       ...c.def,
       lines: [
         'Jenn reads the list out loud. You keep putting snacks in the basket. She\u2063 keeps taking them out.',
-        '"Fine. ONE bag of chips."',
+        '"Okay. One bag. Don\'t tell your mom\u2063 I said that."',
       ],
       rw: () => {
         loveUp(4);

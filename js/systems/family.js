@@ -56,12 +56,12 @@ function jessMenu() {
     late = amt > 0 && S.day >= F.due;
   const mood =
     F.rel >= 80
-      ? 'Jess actually smiles when she sees you.'
+      ? 'Jess smiles. "Hey."'
       : F.rel >= 50
-        ? 'Jess nods. Mia waves at you from behind her leg.'
+        ? 'Jess nods. Mia waves from behind her.'
         : F.rel >= 20
-          ? 'Jess crosses her arms. "What."'
-          : "Jess won't even look at you.";
+          ? 'Jess folds her arms. "What do you need?"'
+          : 'Jess looks past you.';
   const btns = [];
   if (amt > 0)
     btns.push({
@@ -85,7 +85,7 @@ function jessMenu() {
     f: () => {
       pay(100);
       F.rel = Math.min(100, F.rel + 8);
-      toast('"...Thanks. She needs new shoes."', 'good');
+      toast('"Thanks. She\'s been needing shoes."', 'good');
       checkDrawing();
       jessMenu();
     },
@@ -102,7 +102,7 @@ function jessMenu() {
       closeModal();
       openModal(
         'Mia',
-        `<p style="font-size:18px">${pick(['You push Mia on the swings until she yells "higher" for the hundredth time.', 'Mia shows you every single rock she found today. You act amazed by all of them.', 'You split a popsicle on the stoop. She gets most of it on her shirt.', 'Mia teaches you a hand-clap game. You are terrible at it. She loves that.'])}</p><p class="k">+15 energy, heat -5. Jess warms up a little.</p>`,
+        `<p style="font-size:18px">${pick(['Mia shouts "Higher!" every time you push the swing.', 'Mia shows you her rock collection. All seven are apparently very different.', "You share a popsicle. Mia's shirt gets a little more than she does.", 'Mia teaches you her hand-clap game. You lose every round.'])}</p><p class="k">+15 energy, heat -5. Jess warms up a little.</p>`,
         [
           {
             l: 'Bye, Mia',
