@@ -59,6 +59,7 @@ window.Cloud =
       onConflict: null,
       onError: null,
       onStatus: null,
+      config: null, // this copy's balance overrides doc, read at init (see js/data/tuning.js)
     };
     const status = () => {
       if (C.onStatus)
@@ -108,6 +109,12 @@ window.Cloud =
         A.connectAuthEmulator(auth, window.__fbEmu.auth, { disableWarnings: true });
         F.connectFirestoreEmulator(db, '127.0.0.1', window.__fbEmu.fs);
       }
+      // Balance overrides for this copy (config/live or config/dev), read once while sign-in finishes.
+      // Public read; give up after a few seconds so a slow server never holds up the title screen.
+      const cfgP = Promise.race([
+        F.getDoc(F.doc(db, 'config', env)).then((d) => (d.exists() ? d.data() : null)),
+        new Promise((r) => setTimeout(() => r(null), 4000)),
+      ]).catch(() => null);
       try {
         await A.getRedirectResult(auth);
       } catch (e) {}
@@ -117,6 +124,7 @@ window.Cloud =
           r(x);
         });
       });
+      C.config = await cfgP;
       return user;
     };
     // Popup first; phones that block popups fall back to a full-page redirect.
@@ -325,6 +333,36 @@ window.Cloud =
           }),
         ),
       snapDel: (id) => F.deleteDoc(F.doc(db, 'devSnapshots', id)),
+      // Balance overrides (js/data/tuning.js): config/{live|dev} holds { overrides, rev, by, updatedAt,
+      // note }, and every change is also written to config/{env}/log/{rev} for history and rollback.
+      configGet: async (which = env) => {
+        const d = await F.getDoc(F.doc(db, 'config', which));
+        return d.exists() ? d.data() : { overrides: {}, rev: 0 };
+      },
+      // Writes the whole overrides map as revision rev (the doc's current rev + 1). The rules refuse
+      // it if someone else saved in between, so a stale page can't undo another admin's change.
+      configPut: async (which, overrides, rev, note, changed) => {
+        const b = F.writeBatch(db),
+          at = F.serverTimestamp(),
+          by = user.email;
+        note = String(note || '').slice(0, 300);
+        b.set(F.doc(db, 'config', which), { overrides, rev, by, updatedAt: at, note });
+        b.set(F.doc(db, 'config', which, 'log', String(rev).padStart(6, '0')), {
+          overrides,
+          rev,
+          by,
+          at,
+          note,
+          changed: changed || [],
+        });
+        await track(b.commit());
+      },
+      configLog: async (which = env, n = 30) => {
+        const q = await F.getDocs(
+          F.query(F.collection(db, 'config', which, 'log'), F.orderBy('rev', 'desc'), F.limit(n)),
+        );
+        return q.docs.map((d) => d.data());
+      },
       // A player's save, by Google email (as stored on their profile) or uid. Read-only.
       // Looks at live players first, then dev testers (dev_players), from either copy.
       playerSave: async (who, which = 'main') => {

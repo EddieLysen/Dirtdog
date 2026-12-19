@@ -378,7 +378,11 @@ if (CLOUD) {
   $('btnSignIn').style.display = 'none';
   titleMsg('Connecting…');
   Cloud.init().then(
-    (u) => (u ? afterSignIn() : (titleMsg(''), titleButtons())),
+    (u) => {
+      // Balance overrides from Firestore, once, before any game starts (js/data/tuning.js).
+      if (Cloud.config) applyTuning(Cloud.config.overrides, Cloud.config.rev);
+      return u ? afterSignIn() : (titleMsg(''), titleButtons());
+    },
     () => titleMsg("Couldn't reach the save server. Check your connection, then reload."),
   );
 } else {
