@@ -1,6 +1,6 @@
 'use strict';
 // ---------- WHAT'S POSSIBLE TODAY ----------
-// Goals (big scores, board jobs) and cash prizes (crates) are sized from here, so nothing asks
+// Goals (board jobs) and cash prizes (crates) are sized from here, so nothing asks
 // for more than you could do today and no prize is out of step with what you earn.
 // Plants that can be harvested right now, optionally of one strain.
 function readyPlants(st) {

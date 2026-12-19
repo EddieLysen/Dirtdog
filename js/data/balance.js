@@ -18,6 +18,9 @@ const BAL = {
   jobGrowth: 0.7,
   // Fish sell for this much more each chapter (0.05: +25% by chapter 6), so fishing keeps up with the story.
   fishGrowth: 0.05,
+  // From chapter 8 on, all product sells for this much more (0.08: +8%), added with trinket and clothing
+  // sale bonuses, so the last chapters keep their pace.
+  lateSaleBonus: 0.08,
   // Suspicion at home for a night you missed dinner (before you live in the house). Was 3.
   missedDinner: 2,
   // The casino keeps this share of dirty money you turn into clean through chips. Chips bought with clean

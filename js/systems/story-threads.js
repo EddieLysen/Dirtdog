@@ -377,7 +377,7 @@ const CST = {
     t: "Mo's Nephew",
     open: () => S.story.ch >= 1 && stt('sold') >= 40,
     need: 'Sell 40 bags and reach Chapter 2.',
-    rw: 'Board deliveries pay 15% more, 2 Cred, 1 crate key',
+    rw: 'Board deliveries pay 15% more, 2 Cred',
     perk: 'Mo vouches for you: board deliveries pay 15% more.',
     steps: [
       {
@@ -428,7 +428,7 @@ const CST = {
     t: "Rosa's Lot",
     open: () => S.story.ch >= 2 && stt('harvested') >= 20,
     need: 'Harvest 20 plants and reach Chapter 3.',
-    rw: 'Seeds cost 10% less, 2 Cred, 1 crate key',
+    rw: 'Seeds cost 10% less, 2 Cred',
     perk: "Rosa's cuttings: seeds cost 10% less.",
     steps: [
       {
@@ -486,7 +486,7 @@ const CST = {
     t: "Dre's Sister",
     open: () => S.story.ch >= 3 && stt('sold') >= 150,
     need: 'Sell 150 bags and reach Chapter 4.',
-    rw: 'Crew wages 15% lower, 2 Cred, 1 crate key',
+    rw: 'Crew wages 15% lower, 2 Cred',
     perk: 'Dre vouches for you: crew work for 15% less.',
     steps: [
       {
@@ -540,7 +540,7 @@ const CST = {
     t: "Sly's Old Partner",
     open: () => S.story.ch >= 3 && stt('picks') + stt('cars') + stt('burgs') >= 12,
     need: 'Pull 12 thefts and reach Chapter 4.',
-    rw: 'Lab kits cost 25% less, 2 Cred, 1 crate key',
+    rw: 'Lab kits cost 25% less, 2 Cred',
     perk: 'Sly owes you: lab kits cost 25% less.',
     steps: [
       {
@@ -594,7 +594,7 @@ const CST = {
     t: "Victoria's Gala",
     open: () => S.story.ch >= 6 && S.visited.hill,
     need: 'Reach Chapter 7 and visit Hillcrest.',
-    rw: 'Hillcrest buyers pay 8% more, 2 Cred, 1 crate key',
+    rw: 'Hillcrest buyers pay 8% more, 2 Cred',
     perk: 'Victoria talks you up: Hillcrest buyers pay 8% more.',
     steps: [
       {
@@ -679,14 +679,13 @@ function cstFinish(k) {
   const Q = CST[k];
   cst().active = null;
   S.cred += 2;
-  giveKey(1);
   celebrate({
     kind: 'ch',
     kicker: 'CONTACT STORY COMPLETE',
     title: Q.t,
     col: '#4ad6ff',
     listHead: 'YOU GOT',
-    list: [Q.perk, '2 Cred', '1 crate key'],
+    list: [Q.perk, '2 Cred'],
     sound: 'rare',
   });
 }

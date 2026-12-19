@@ -5,8 +5,6 @@ function progressParts() {
   let done = 0;
   for (let i = 0; i < Math.min(S.story.ch, STORY.length); i++) done += STORY[i].steps.length;
   if (S.story.ch < STORY.length) done += S.story.st;
-  const chT = CHALS.reduce((a, c) => a + c.tiers.length, 0),
-    chD = CHALS.reduce((a, c) => a + Math.min(S.chal[c.id] || 0, c.tiers.length), 0);
   const collT = COLL.reduce((a, c) => a + c.ids().length, 0);
   const pk = Object.keys(PROPS),
     gT = GEAR.length + RODS.length - 1,
@@ -21,7 +19,7 @@ function progressParts() {
       note: `steps · Chapter ${Math.min(S.story.ch + 1, STORY.length)} of ${STORY.length}`,
     },
     { k: 'Side stories', w: 10, d: sideDone(), t: SKEYS2.length },
-    { k: 'Challenges', w: 20, d: chD, t: chT, note: 'tiers' },
+    { k: 'Achievements', w: 20, d: achDone(), t: achTotal(), note: 'medals' },
     { k: 'Collection', w: 15, d: collCount(), t: collT, note: 'items found' },
     { k: 'Properties', w: 10, d: pk.filter((k) => S.props[k]).length, t: pk.length },
     {
@@ -58,6 +56,6 @@ function progTab() {
         return `<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>${p.k}</b><span><b>${Math.round(f * 100)}%</b> <span class="k">· ${p.d}/${p.t}${p.note ? ' ' + p.note : ''} · worth ${p.w}%</span></span></div>${bar(f * 100, f >= 1 ? 'linear-gradient(#9ae86a,#4fa832)' : 'linear-gradient(#ffd27a,#e0902a)')}</div>`;
       })
       .join('') +
-    `<p class="k" style="margin-top:8px">100% means every chapter and side story, every challenge tier, one of everything collected, every property, every skill maxed, all gear and every district.</p>`
+    `<p class="k" style="margin-top:8px">100% means every chapter and side story, every medal (the Good path and Ruthless path medals don't count), one of everything collected, every property, every skill maxed, all gear and every district.</p>`
   );
 }

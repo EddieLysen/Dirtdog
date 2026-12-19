@@ -49,7 +49,6 @@ function update(dt) {
   if (checkAcc > 0.5) {
     checkAcc = 0;
     checkQuests();
-    checkChallenges();
     storyCheck();
     sideCheck();
     syncSide();

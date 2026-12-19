@@ -15,7 +15,7 @@ const GUIDE = [
   ],
   [
     'Selling',
-    `<p>Walk up to a buyer and press <kbd>E</kbd>. The deal card shows their offer, what kind of buyer they are and their patience. <b>Haggle</b>: a needle sweeps around the price tag. Stop it in the green to raise the price, three hits for the full bonus, or take what you've got. Miss until their patience runs out and they want 10% off. Easygoing, Jittery, Cheapskate and Hard-nosed buyers each haggle differently.</p><p>Selling the same product on the same block floods the market and drops the price. Move between districts and products. Prices recover each day.</p><p><b>Bonuses stack:</b> rank, Hustler level, drip, mastery and trinkets all raise your price. Past 3x, each extra bit counts half, so no single build runs away with it.</p><p><b>Hard products</b> pay a lot more but bring more heat, and a buyer can overdose. Test strips lower the risk, and carrying Narcan lets you save someone. A death brings heavy heat and a task force.</p><p>Watch for undercover cops once you're known. Hustler level 8 gives them away.</p>`,
+    `<p>Walk up to a buyer and press <kbd>E</kbd>. The deal card shows their offer, what kind of buyer they are and their patience. <b>Haggle</b>: a needle sweeps around the price tag. Stop it in the green to raise the price, three hits for the full bonus, or take what you've got. Miss until their patience runs out and they want 10% off. Easygoing, Jittery, Cheapskate and Hard-nosed buyers each haggle differently.</p><p>Selling the same product on the same block floods the market and drops the price. Move between districts and products. Prices recover each day.</p><p><b>Bonuses stack:</b> rank, Hustler level, drip and trinkets all raise your price. Past 3x, each extra bit counts half, so no single build runs away with it.</p><p><b>Hard products</b> pay a lot more but bring more heat, and a buyer can overdose. Test strips lower the risk, and carrying Narcan lets you save someone. A death brings heavy heat and a task force.</p><p>Watch for undercover cops once you're known. Hustler level 8 gives them away.</p>`,
   ],
   [
     'Heat and cops',
@@ -83,7 +83,7 @@ const GUIDE = [
   ],
   [
     'Getting stronger',
-    `<p><b>Skills</b> level up as you do things: Grower, Hustler, Player (casino) and Angler. Each level unlocks perks. See Journal → Skills.</p><p><b>Challenges</b> pay cash, XP, items and <b>Cred</b>. Spend Cred at Sly's on trinkets and tools.</p><p><b>Side stories</b>, the <b>Collection</b> and properties all count toward your <b>Completion %</b>.</p>`,
+    `<p><b>Skills</b> level up as you do things: Grower, Hustler, Player (casino) and Angler. Each level unlocks perks. See Journal → Skills.</p><p><b>Achievements</b> (Journal → Rewards) pay crates, clean cash, XP, items and <b>Cred</b> the moment you earn a medal. Finding one of everything in a set (every fish, every outfit) is an achievement too.</p><p><b>Crates</b> come in four rarities. Open one for an item or cash. An item you already have pays Cred instead. The quest board's <b>featured job</b> pays a crate every day.</p><p>Spend <b>Cred</b> at Sly's on trinkets, tools and the crate items you are missing.</p><p><b>Side stories</b>, achievements, the things you have found and properties all count toward your <b>Completion %</b>.</p>`,
   ],
   [
     'Tips',

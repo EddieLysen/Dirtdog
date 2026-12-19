@@ -5,16 +5,12 @@ const JR_TABS = [
   ['story', 'Story', 'Goals'],
   ['side', 'Side', 'Goals'],
   ['jobs', 'Quests', 'Goals'],
-  ['chal', 'Challenges', 'Goals'],
   ['prog', 'Progress', 'You'],
   ['skills', 'Skills', 'You'],
   ['unlk', 'Unlocks', 'You'],
   ['gear', 'Gear', 'You'],
   ['trink', 'Trinkets', 'You'],
-  ['crates', 'Crates', 'Collect'],
-  ['ach', 'Achievements', 'Collect'],
-  ['coll', 'Collection', 'Collect'],
-  ['case', 'Trophy case', 'Collect'],
+  ['rewards', 'Rewards', 'Collect'],
   ['family', 'Family', 'Collect'],
   ['props', 'Property', 'Collect'],
   ['guide', 'Guide', 'Help'],
@@ -31,8 +27,6 @@ function unlocksTab() {
   L.forEach((e) => (e.seen = true));
   return `<p class="k">Your last ${CEL_LOG_MAX} level-ups, medals and chapter payouts, newest first. Full perk lists are in Skills.</p>${html}`;
 }
-// Sets that are complete and not claimed yet (not every unclaimed set).
-const collReady = () => COLL.filter((c) => !S.collect[c.id] && c.ids().every(seenId)).length;
 // Little counts beside each tab: things to do or collect there.
 function jrBadges() {
   const cr = cratesOpenable();
@@ -40,8 +34,7 @@ function jrBadges() {
     story: { t: `Ch ${S.story.ch + 1}`, k: 'info' },
     unlk: celUnseen() ? { t: celUnseen(), k: 'hot' } : null,
     jobs: S.active.length ? { t: S.active.length, k: 'info' } : null,
-    crates: cr ? { t: cr, k: 'hot' } : null,
-    coll: collReady() ? { t: collReady(), k: 'hot' } : null,
+    rewards: cr ? { t: cr, k: 'hot' } : null,
   };
 }
 function jrSidebar(tab) {
@@ -103,17 +96,6 @@ function journal(tab) {
           return `<div class="item"><div><b>${q.title}</b> ${g > 1 ? `(${Math.min(p, g)}/${g})` : ''}<br>${q.short}<br><span class="k">${rewardStr(q.rw)}</span></div></div>`;
         })
         .join('') || '<p>None. Visit the quest board by the fountain.</p>');
-  if (tab === 'chal')
-    html =
-      `<p class="k">Every tier pays clean cash, XP and Cred. Some tiers unlock unique gear.</p>` +
-      CHALS.map((ch) => {
-        const t = S.chal[ch.id] || 0,
-          v = ch.f(S),
-          goal = ch.tiers[Math.min(t, ch.tiers.length - 1)];
-        const nextItem = ch.items && ch.items[t];
-        const it = nextItem ? (nextItem === 'ROD3' ? 'Kingfisher rod' : ITEMS[nextItem].name) : '';
-        return `<div class="item"><div><b>${ch.name}</b> <span class="k">tier ${t}/${ch.tiers.length}</span>${it ? ` <span style="color:var(--pink);font-weight:600">· next reward: ${it}</span>` : ''}<br>${t >= ch.tiers.length ? 'Maxed out.' : `${ch.money ? fmt(v) : Math.floor(v)} / ${ch.money ? fmt(goal) : goal} ${ch.unit}`}${bar(t >= ch.tiers.length ? 100 : (v / goal) * 100, 'linear-gradient(#ff9ad8,#c84a9a)')}</div></div>`;
-      }).join('');
   if (tab === 'skills') html = skillsTab();
   if (tab === 'unlk') html = unlocksTab();
   if (tab === 'gear') {
@@ -150,10 +132,7 @@ function journal(tab) {
   if (tab === 'prog') html = progTab();
   if (tab === 'guide') html = guideHTML();
   if (tab === 'side') html = sideTab() + cstTab();
-  if (tab === 'coll') html = collTab();
-  if (tab === 'ach') html = achTab();
-  if (tab === 'crates') html = cratesTab();
-  if (tab === 'case') html = caseTab();
+  if (tab === 'rewards') html = cratesHtml() + achList() + lootList();
   openModal(
     'Journal',
     html,
@@ -161,15 +140,4 @@ function journal(tab) {
   );
   jrSidebar(tab);
   panelOpen = true;
-  document.querySelectorAll('[data-claim]').forEach(
-    (b) =>
-      (b.onclick = () => {
-        const c = COLL.find((x) => x.id === b.dataset.claim);
-        if (!c || S.collect[c.id]) return;
-        S.collect[c.id] = true;
-        c.give();
-        toast(`Collection complete: ${c.name}! ${c.rw}.`, 'lvl');
-        journal('coll');
-      }),
-  );
 }

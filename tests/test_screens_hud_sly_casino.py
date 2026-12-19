@@ -14,7 +14,7 @@ async def main():
         G="window.__g.S";W="window.__g";ev=lambda j:pg.evaluate(j)
         await ev(f"{G}.dirty=48320;{G}.clean=12650;{G}.cred=7;{G}.heat=35;window.__g.addItem('seed_kush',14);window.__g.addItem('w_bat',1)")
         await pg.wait_for_timeout(500); await pg.screenshot(path='y_hud.png')
-        await ev(f"{W}.journal('chal')"); await pg.wait_for_timeout(300); await pg.screenshot(path='y_journal.png')
+        await ev(f"{W}.journal('rewards')"); await pg.wait_for_timeout(300); await pg.screenshot(path='y_journal.png')
         await ev("document.querySelector('#foot button:last-child').click()")
         await ev(f"{G}.story={{ch:3,st:0}};{W}.slyMenu()"); await pg.wait_for_timeout(300); await pg.screenshot(path='y_sly.png')
         await ev("document.querySelector('#foot button:last-child').click()")

@@ -183,6 +183,13 @@
 .guide kbd {
   margin-right: 3px;
 }
+.ach-set summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  color: #7a5a3a;
+  margin-top: 4px;
+}
 .cgrid {
   display: flex;
   flex-wrap: wrap;

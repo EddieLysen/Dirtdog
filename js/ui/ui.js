@@ -310,19 +310,6 @@ function drawHUD() {
     if (sv) q += row(sv.t, '#c03a3a', `${S.cserv.done}/${S.cserv.need} bags`, sv.d);
   }
   {
-    // held back while the tutorial runs (tutQuiet)
-    const bs = tutQuiet() ? null : bigScore();
-    if (bs)
-      q += row(
-        `Today's big score${bs.streak > 1 ? ` · ${bs.streak} day streak` : ''}`,
-        '#c8641e',
-        bs.done ? 'Done! Crate earned.' : `${bs.label} (${Math.min(bs.prog, bs.target)}/${bs.target})`,
-        bs.done
-          ? 'Open it in Journal → Crates (J).'
-          : `Reward: ${bs.crate} crate. Streaks give better crates.`,
-      );
-  }
-  {
     const fm = famMissionCur();
     if (fm) q += row('Family', '#2a8a7a', fm.def.t, fm.def.d);
     else if (famOut())

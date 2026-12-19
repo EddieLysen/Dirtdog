@@ -266,7 +266,7 @@ const HAIR_COLORS = [
 ];
 const drip = () =>
   petFx('drip') +
-  Object.values(S.wear).reduce((a, k) => a + (k && WEAR[k] ? WEAR[k].style + crateQDrip(k) : 0), 0) +
+  Object.values(S.wear).reduce((a, k) => a + (k && WEAR[k] ? WEAR[k].style : 0), 0) +
   (hasT('t_locket') ? 3 : 0) +
   (hasT('t_style') ? 6 : 0) +
   (hasT('t_nribbon') ? 3 : 0) +
@@ -342,7 +342,7 @@ const WD_TURNS = [
 let wdTurn = 0,
   wdPin = null,
   wdCur = null;
-const dripOf = (k) => (k && WEAR[k] ? WEAR[k].style + crateQDrip(k) : 0);
+const dripOf = (k) => (k && WEAR[k] ? WEAR[k].style : 0);
 // Your drip if you swapped this piece in for whatever is in its slot now.
 const dripWith = (id) => drip() - dripOf(S.wear[WEAR[id].slot]) + dripOf(id);
 function wdLook(id) {
@@ -415,7 +415,7 @@ function wardrobe() {
         equip(id);
         wardrobe();
       });
-      return `<div class="item wd-it" data-try="${id}" tabindex="0"><img class="ic" src="${icon(id)}" alt=""><div>${WEAR[id].name} ${rarTag(id)} <span class="k">(${SLOT_NAMES[WEAR[id].slot]} \u00b7 +${WEAR[id].style + crateQDrip(id)} drip)</span>${wearPerkTxt(id) ? `<br><span class="up">${wearPerkTxt(id)}</span>` : ''}</div><button class="mini" data-a="${acts.length - 1}">Wear</button></div>`;
+      return `<div class="item wd-it" data-try="${id}" tabindex="0"><img class="ic" src="${icon(id)}" alt=""><div>${WEAR[id].name} ${rarTag(id)} <span class="k">(${SLOT_NAMES[WEAR[id].slot]} \u00b7 +${WEAR[id].style} drip)</span>${wearPerkTxt(id) ? `<br><span class="up">${wearPerkTxt(id)}</span>` : ''}</div><button class="mini" data-a="${acts.length - 1}">Wear</button></div>`;
     })
     .join('');
   const trs = S.trink

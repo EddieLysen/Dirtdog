@@ -77,10 +77,9 @@ async def main():
         await ev("celClear()")
         # someone already playing is not treated as new
         assert await ev("fromSave({day:9,xp:{}}).popSeen")==99
-        # Journal → Crates
-        await ev(f"crState();{S}.crates.rare=2;journal('crates')"); await pg.wait_for_timeout(300); t=await pg.inner_text('#modal')
-        assert 'Where crates come from' in t and 'ready to open' in t
-        await ev("journal('ach')"); await pg.wait_for_timeout(200); assert 'tap one to see' not in await pg.inner_text('#body')
+        # Journal → Rewards
+        await ev(f"crState();{S}.crates.rare=2;journal('rewards')"); await pg.wait_for_timeout(300); t=await pg.inner_text('#modal')
+        assert 'They come from achievements' in t and 'ready to open' in t
         # bedtime: a full explanation the first night, then reminders
         await ev(f"{g}.closeModal();window.__beatsOn=true;{S}.flags.bedTip=false;{S}.dirty=400;bedtimeWarn(22)"); await pg.wait_for_timeout(200)
         t=await pg.inner_text('#modal'); assert 'The day ends at 2am' in t and '$100' in t and await ev(f"{S}.flags.bedTip"), t

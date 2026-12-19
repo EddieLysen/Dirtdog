@@ -11,7 +11,7 @@ const potPx = (i) => {
 // Anything that can wait is left to the moment it matters, or to the Journal's Guide tab.
 const TUT_V = 2;
 // While the tutorial runs (days 1 and 2 only) the screen stays quiet: the card, the story objective and
-// the HUD. The big score, its crate, the goal bar, new-item cards and the key hints wait for tutRelease().
+// the HUD. The featured job's crate, the goal bar, new-item cards and the key hints wait for tutRelease().
 const tutQuiet = () => !!(S && S.tut && S.tut.on && S.day <= 2);
 // One arrow at a time: the tutorial's own arrow wins. The story marker only shows while the tutorial
 // is waiting for dinner time, when the objective on the right is the thing to do.
@@ -40,7 +40,7 @@ function tutRelease() {
   if (S.flags.tutCrate) {
     const r = S.flags.tutCrate;
     delete S.flags.tutCrate;
-    giveCrate(r, 'Big score done.');
+    giveCrate(r, 'Featured job done.');
   }
   if (now - tutEndAt < 12000) return;
   if (typeof newQ !== 'undefined' && newQ.length && !newShowing) nextNewCard();
