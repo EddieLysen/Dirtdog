@@ -44,6 +44,10 @@ the files change, so browsers fetch the new ones), `dir`, and for loops `len`: t
 of each loop in seconds, which the game uses as its loop point. `tests/test_audio_assets.py`
 checks that every listed file exists and nothing in `audio/` is left out.
 
+In the installed app, `sw.js` keeps recorded sounds in a cache of their own that survives new builds
+(the page, scripts and styles are cached per build). A sound is fetched again only when its `rev`
+changes, so always bump `rev` when you replace a file; the old copy is dropped at the same time.
+
 ## Making new sounds
 
 The sounds were made with ElevenLabs' sound effects model (`eleven_text_to_sound_v3`; loops made
