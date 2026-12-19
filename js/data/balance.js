@@ -41,6 +41,11 @@ const BAL = {
   // A bust: share of dirty cash taken [normal, with the vest], and the extra share when holding hard product.
   bustTake: [0.6, 0.3],
   bustHardExtra: 0.3,
+  // Cap on what one bust takes, in days of your recent dirty income (street and crew sales, averaged over
+  // the last 7 days), never below bustCapMin. 0 = no cap. 1 picked from a sweep (Dec 2026): aggressive play
+  // lost about half as much to busts, careful play about the same.
+  bustCapDays: 1,
+  bustCapMin: 500,
   // Court: fine and lawyer fee per point of severity (1 to 7), and how many priors count toward it.
   finePerSev: 300,
   lawyerPerSev: 400,
@@ -61,6 +66,20 @@ const propSplit = (id) => {
   return { dirty, clean: p.cost - dirty, ok: S.clean >= p.cost - dirty };
 };
 const laundryFee = () => BAL.laundryFee[lvl('player') >= 5 ? 1 : 0];
+// Dirty income per day lately: street and crew sales over the last days kept in S.earnLog (7 at most).
+const recentIncome = () => {
+  const a = S.earnLog || [];
+  return a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+};
+// What a bust takes from dirty cash: a share (less with the vest), more when holding hard product, and
+// no more than bustCapDays of recent income when that cap is on.
+function bustTakeOf(dirty, vest, hard) {
+  let take = Math.floor(dirty * BAL.bustTake[vest ? 1 : 0]);
+  if (hard) take += Math.floor((dirty - take) * BAL.bustHardExtra);
+  if (BAL.bustCapDays > 0)
+    take = Math.min(take, Math.max(BAL.bustCapMin, Math.round(BAL.bustCapDays * recentIncome())));
+  return Math.max(0, Math.min(Math.floor(dirty), take));
+}
 const heatBand = (h = S.heat) => BAL.heatBands.find((b) => h >= b[0]);
 // base bags from one plant, before fertilizer, perks and pets
 const baseYield = (strain) => (strain === 'kush' ? pick(BAL.kushYield) : 3 + (rnd() < 0.5 ? 1 : 0));

@@ -250,6 +250,11 @@ async function play(o = {}) {
     // the browser bot advances time with update(0.5) in a loop; route that through the harness so the
     // fake clock (timers, performance.now) keeps pace with the game
     sim.w.__ap.tick = (sec) => sim.advance(sec);
+    // what arrests cost, totalled over the run and copied onto every row (rows[].law): busts, dirty cash
+    // the busts took and fines paid
+    ev(`(()=>{const L=window.__law={busts:0,took:0,fines:0};
+      const b0=window.bust0;window.bust0=function(){const d=S.dirty;L.busts++;const r=b0.apply(this,arguments);L.took+=Math.max(0,Math.round(d-S.dirty));return r;};
+      const pf=window.payFine;window.payFine=function(f){L.fines+=Math.round(f)||0;return pf.apply(this,arguments);};})()`);
     const api = attachApi(sim);
     // The browser bot teleports (A.tp). Here it walks the tile path instead, so travel costs game time
     // and passes cops and muggers on the way. --teleport keeps the old behaviour for comparison.
@@ -296,6 +301,8 @@ async function play(o = {}) {
       // still paused after 20 minigames: leave the rest of the day, but don't read the missing step as the end
       if (r.pause && r.step1 === undefined) r.step1 = ev('window.__ap.step()');
       r = JSON.parse(JSON.stringify(r)); // out of the page's realm
+      r.law = ev('JSON.stringify(window.__law)');
+      r.law = r.law ? JSON.parse(r.law) : undefined;
       r.errors = sim.errors.length;
       r.walkMin = Math.round(api.stats.walkedSec / 0.35); // game minutes spent walking so far
       r.noPath = api.stats.noPath;

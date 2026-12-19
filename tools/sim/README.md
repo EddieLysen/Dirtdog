@@ -25,7 +25,7 @@ node tools/sim/sweep.js --grid "BAL.deliveryMult=1.2|1.5|2" --seeds 1-8 --days 1
 node tools/sim/report/ab.js runs/kush40       # rebuild the report from what has run so far
 ```
 
-An arm is `"name: set; set"`; a `base` arm with no changes is added first as the control unless `--grid` gives one (its first value). Runs go to `DIR/<arm>/<persona>-seed<N>.json`, arms interleaved, so a sweep stopped early still compares every arm on the first seeds. `report/ab.js` writes `ab.html` and `ab.csv`: for days in each chapter, cash on day N (`--money-days 30,60,90`), stuck rate, ending rate and last chapter reached, the two means, the paired difference (arm minus control) and a 95% bootstrap interval, overall and per persona. Compare against `--no-planner` and earlier sweeps on the same seeds before trusting a change.
+An arm is `"name: set; set"`; a `base` arm with no changes is added first as the control unless `--grid` gives one (its first value). Runs go to `DIR/<arm>/<persona>-seed<N>.json`, arms interleaved, so a sweep stopped early still compares every arm on the first seeds. `report/ab.js` writes `ab.html` and `ab.csv`: for days in each chapter, cash on day N (`--money-days 30,60,90`), stuck rate, ending rate, last chapter reached, and what arrests cost (arrests per run and per 100 days, cash taken in busts, fines paid; every row carries the running totals as `law`), the two means, the paired difference (arm minus control) and a 95% bootstrap interval, overall and per persona. Compare against `--no-planner` and earlier sweeps on the same seeds before trusting a change.
 
 ## Files
 
