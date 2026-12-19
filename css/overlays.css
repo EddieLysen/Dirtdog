@@ -165,23 +165,36 @@
   font-weight: 700;
   opacity: 0.75;
 }
-.pob .pob-h {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  min-width: 62px;
-  padding: 2px 6px;
-  line-height: 1;
+.pob-p {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
 }
-.pob .pob-h b {
-  font-size: 20px;
-}
-.pob .pob-h span {
-  font-size: 9px;
+.pob .pob-p button {
+  min-width: 74px;
+  min-height: 34px;
+  padding: 2px 8px;
+  font-size: 10px;
   font-weight: 800;
   letter-spacing: 1px;
-  opacity: 0.7;
+  line-height: 1.05;
+}
+.pob .pob-p button b {
+  display: block;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+}
+.pob .pob-star {
+  align-self: center;
+  min-width: 52px;
+  min-height: 52px;
+  font-size: 24px;
+  opacity: 0.4;
+}
+.pob .pob-star.on {
+  opacity: 1;
+  color: #ffd56a;
+  box-shadow: 0 0 14px #ffd56a88;
 }
 .pob .porun {
   align-self: center;

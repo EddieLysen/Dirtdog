@@ -34,9 +34,9 @@ Each release has patch notes: on the title screen, in the pause menu and at [/pa
 | N | Music on/off (volume in Esc → Sound) |
 | Esc | Menu |
 
-Fights: A/D or ←/→ dodge, S/↓ duck (hold to block), J left hand, K right hand, hold W/↑ while punching to aim at the head (otherwise the body), J+K together for the star punch, Esc to run.
+Fights: A/D or ←/→ dodge, S/↓ duck (hold to block), Q head jab, E head hook, Z body jab, C body hook, Space star punch, Esc to run.
 
-On a phone (held sideways) the game shows a joystick, Use, Menu, Phone and Bag buttons and a tap hotbar. Fights, the arcade cabinets, casino tables and cooking have their own tap buttons, including ◀ ▼ ▶ and L / R (top half head, bottom half body) plus Run in fights, and Pause and Quit in the arcade.
+On a phone (held sideways) the game shows a joystick, Use, Menu, Phone and Bag buttons and a tap hotbar. Fights, the arcade cabinets, casino tables and cooking have their own tap buttons, including ◀ ▼ ▶, a HEAD JAB / HEAD HOOK / BODY JAB / BODY HOOK grid, ★ and Run in fights, and Pause and Quit in the arcade.
 
 ## Saves
 

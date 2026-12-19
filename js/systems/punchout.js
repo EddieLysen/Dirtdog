@@ -4,9 +4,9 @@
 // a tell and a right answer: dodge left or right, duck, or block. Dodge it and he's open for a counter; block
 // and you only take a little. While he's set, his guard sits high or low and moves: punch where it isn't.
 // He watches you, too: lean on one dodge and he starts faking it.
-// Controls (NES style): A/D or ←/→ dodge, S/↓ tap to duck, hold to block. J left hand (fast), K right hand
-// (heavy). Hold W/↑ while punching to go to the head; otherwise it's a body shot. J+K together (or Space) is the
-// star punch. Esc runs. Touch: ◀ ▼ ▶ on the left; L and R on the right, top half head, bottom half body.
+// Controls: A/D or ←/→ dodge, S/↓ tap to duck, hold to block. Four named punches: Q head jab, E head hook,
+// Z body jab, C body hook (the jab is quick, the hook heavy). Space is the star punch. Esc runs.
+// Touch: ◀ ▼ ▶ on the left; a 2x2 grid of HEAD JAB / HEAD HOOK / BODY JAB / BODY HOOK and a ★ on the right.
 const quickFights = () =>
   AU.set.quickFight !== undefined ? !!AU.set.quickFight : navigator.webdriver && !window.__brawlTest;
 let PO = null;
@@ -203,11 +203,12 @@ const PO_KEYS = {
   arrowright: 'right',
   s: 'duck',
   arrowdown: 'duck',
-  j: 'jab',
-  k: 'hook',
+  q: ['jab', 'head'],
+  e: ['hook', 'head'],
+  z: ['jab', 'body'],
+  c: ['hook', 'body'],
   ' ': 'star',
 };
-const PO_UP = { w: 1, arrowup: 1 };
 function brawl(en, c, w, done) {
   const W = 320,
     H = 180;
@@ -219,7 +220,8 @@ function brawl(en, c, w, done) {
       '<div class="arcbox"><canvas id="brc"></canvas><div class="pkb pob">' +
       '<div class="pob-d"><button data-k="left" aria-label="Dodge left">◀</button><button data-k="duck" aria-label="Duck, hold to block">▼<small>hold: block</small></button><button data-k="right" aria-label="Dodge right">▶</button></div>' +
       '<button data-k="run" class="porun">Run</button>' +
-      '<div class="pob-p"><button data-k="jab" class="pob-h" aria-label="Left hand"><span>HEAD</span><b>L</b><span>BODY</span></button><button data-k="hook" class="pob-h" aria-label="Right hand"><span>HEAD</span><b>R</b><span>BODY</span></button></div>' +
+      '<div class="pob-p"><button data-k="jab" data-aim="head">HEAD<b>JAB</b></button><button data-k="hook" data-aim="head">HEAD<b>HOOK</b></button><button data-k="jab" data-aim="body">BODY<b>JAB</b></button><button data-k="hook" data-aim="body">BODY<b>HOOK</b></button></div>' +
+      '<button data-k="star" class="pob-star" aria-label="Star punch">★</button>' +
       '</div><div class="arch" id="brh"></div></div>';
     document.body.appendChild(el);
     el.querySelectorAll('.pob button').forEach((b) => {
@@ -233,11 +235,7 @@ function brawl(en, c, w, done) {
           PO.p.blockHeld = true;
           return poAct('duck');
         }
-        if (k === 'jab' || k === 'hook') {
-          // the top half of the button is a head shot, the bottom half a body shot
-          const r = b.getBoundingClientRect();
-          return poHand(k, e.clientY < r.top + r.height / 2 ? 'head' : 'body');
-        }
+        if (k === 'jab' || k === 'hook') return poAct(k, b.dataset.aim);
         poAct(k);
       };
       if (k === 'duck')
@@ -252,7 +250,7 @@ function brawl(en, c, w, done) {
   for (const k in keys) keys[k] = false;
   $('brh').textContent = TOUCH
     ? ''
-    : `A/D dodge · S duck (hold: block) · J left · K right · hold W: head · J+K star${en.run !== false ? ' · Esc run' : ''}`;
+    : `A/D dodge · S duck (hold: block) · Q head jab · E head hook · Z body jab · C body hook · Space star${en.run !== false ? ' · Esc run' : ''}`;
   el.querySelector('.porun').style.display = en.run !== false ? '' : 'none';
   const sk = poStyleFor(en),
     ST = PO_STYLES[sk],
@@ -300,11 +298,9 @@ function brawl(en, c, w, done) {
       gas: 0,
       stars: 0,
       blockHeld: false,
-      upHeld: false,
       hitDone: false,
       pos: 0,
       hist: [],
-      press: { jab: -9, hook: -9 },
     },
     e: {
       hp: eMax,
@@ -339,16 +335,14 @@ function brawl(en, c, w, done) {
       return;
     }
     if (k === 'escape' && en.run !== false) return poRun();
-    if (PO_UP[k]) PO.p.upHeld = true;
     if (k === 's' || k === 'arrowdown') PO.p.blockHeld = true;
     if (e.repeat) return;
     const a = PO_KEYS[k];
-    if (a === 'jab' || a === 'hook') poHand(a);
+    if (Array.isArray(a)) poAct(a[0], a[1]);
     else if (a) poAct(a);
   };
   PO.ku = (e) => {
     const k = e.key.toLowerCase();
-    if (PO && PO_UP[k]) PO.p.upHeld = false;
     if (PO && (k === 's' || k === 'arrowdown')) PO.p.blockHeld = false;
     e.stopPropagation();
   };
@@ -371,19 +365,6 @@ function brawl(en, c, w, done) {
 }
 // Holding ↓ blocks, but not in the middle of a punch or while stunned. A duck keeps its guard up too.
 const poBlocking = () => PO.p.blockHeld && PO.p.stun <= 0 && (!PO.p.act || PO.p.act === 'duck');
-// A punch from the J or K key (or the L / R button). Both hands inside a tenth of a second is the star punch.
-function poHand(k, aim) {
-  const p = PO && PO.p;
-  if (!p) return;
-  const other = k === 'jab' ? 'hook' : 'jab';
-  p.press[k] = PO.t;
-  if (p.stars > 0 && PO.t - p.press[other] < 0.1 && p.act === other && !p.hitDone) {
-    p.act = null;
-    p.st += PO_P[other].st;
-    return poAct('star', aim);
-  }
-  poAct(k, aim);
-}
 // A player action: dodge left or right, duck, jab, hook or star punch.
 function poAct(k, aim) {
   const p = PO && PO.p;
@@ -399,7 +380,7 @@ function poAct(k, aim) {
   p.act = k;
   p.at = 0;
   p.hitDone = false;
-  p.aim = aim || (p.upHeld ? 'head' : 'body');
+  p.aim = aim || 'body';
   if (k === 'star') p.aim = 'head';
   p.st = Math.max(0, p.st - A.st);
   if (punch) sfx('whiff');
@@ -1304,19 +1285,26 @@ function poDraw() {
     g.fillStyle = col;
     g.fillText(txt, 160, 172.4);
   };
-  const up = TOUCH ? 'TOP HALF' : 'HOLD ↑';
+  const hk = TOUCH ? '' : ' (Q/E)',
+    bk = TOUCH ? '' : ' (Z/C)';
   if (B.hints && e.state === 'tell' && !(e.move.feint && e.hi === 0))
     pill(PO_HINT[e.move.hits[e.hi][0]], '#ffd56a');
   else if (B.hints && e.state === 'open') pill("HE'S OPEN! PUNCH!", '#7cf0a0');
   else if (B.hints && e.state === 'idle' && !B.res && B.msgT <= 0)
     pill(
       PO.G.belly
-        ? `BELLY'S NO GOOD. ${up} FOR THE HEAD`
+        ? `BELLY'S NO GOOD. GO TO THE HEAD${hk}`
         : e.gz === 'high'
-          ? 'GUARD HIGH: GO TO THE BODY'
-          : `GUARD LOW: ${up} FOR THE HEAD`,
+          ? `GUARD HIGH: GO TO THE BODY${bk}`
+          : `GUARD LOW: GO TO THE HEAD${hk}`,
       '#8ac8ff',
     );
+  // the ★ button lights up while you have a star to spend
+  if (B.starOn !== p.stars > 0) {
+    B.starOn = p.stars > 0;
+    const sb = document.querySelector('#brw .pob-star');
+    if (sb) sb.classList.toggle('on', B.starOn);
+  }
   if (B.msgT > 0) {
     const k = Math.min(1, (B.msgT > 8 ? 9 - B.msgT : 1.4 - B.msgT) * 6 + 0.4);
     poText(g, B.msg, W / 2, 62, 20 * Math.min(1, Math.max(0.6, k)), B.res === 'lose' ? '#ff6a5a' : '#ffd56a');
