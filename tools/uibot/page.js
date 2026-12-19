@@ -197,6 +197,13 @@
   // ---------- use and click ----------
   async function use() {
     stats.uses++;
+    // E does nothing while a menu is up (a morning recap, a text), so close it first the way a player would.
+    // The bot's shortcut interact() ignored open menus, which hid this.
+    for (let i = 0; i < 3 && modalOpen && !lockModal; i++) {
+      await input({ op: 'press', key: 'Escape' });
+      await sleep(80);
+    }
+    if (modalOpen && !lockModal) closeModal();
     await input({ op: 'press', key: 'e' });
   }
   async function click(el) {
