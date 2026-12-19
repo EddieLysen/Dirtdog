@@ -472,13 +472,24 @@ function bjDrawScene(x, now) {
   x.fillStyle = '#2a7a46';
   for (let j = 258; j < TH; j += 15) for (let i = j % 30 ? 0 : 7; i < TW; i += 15) x.fillRect(i, j, 3, 3);
   // felt print
-  tText(x, 'BLACKJACK PAYS 3 TO 2', TW / 2, 362, 20, '#e8c86a', 'center', 'Pixelify Sans', 700);
+  // on a phone the table shows at about 40% size, so the print is drawn bigger to stay readable
+  tText(
+    x,
+    'BLACKJACK PAYS 3 TO 2',
+    TW / 2,
+    TOUCH ? 354 : 362,
+    TOUCH ? 32 : 20,
+    '#e8c86a',
+    'center',
+    'Pixelify Sans',
+    700,
+  );
   tText(
     x,
     'DEALER MUST STAND ON ALL 17s · INSURANCE PAYS 2 TO 1',
     TW / 2,
-    380,
-    12,
+    TOUCH ? 384 : 380,
+    TOUCH ? 19 : 12,
     '#cfe8d0',
     'center',
     'Pixelify Sans',
@@ -645,7 +656,19 @@ function bjDrawScene(x, now) {
     tText(x, r, X + 9, Y + 10, 11, '#fff', 'center');
   });
   ['2 DECKS · STANDS ON ALL 17s', 'DOUBLE AFTER SPLIT · RESPLIT TO 4 (1 SPOT)', '$5–$500 PER SPOT'].forEach(
-    (l, i) => tText(x, l, TW - 16, 18 + i * 15, 11, '#cfe8d0', 'right', 'Nunito', 800, ['#120a18', 4]),
+    (l, i) =>
+      tText(
+        x,
+        l,
+        TW - 16,
+        TOUCH ? 22 + i * 26 : 18 + i * 15,
+        TOUCH ? 20 : 11,
+        '#cfe8d0',
+        'right',
+        'Nunito',
+        800,
+        ['#120a18', 4],
+      ),
   );
   if (lvl('player') >= 3) {
     const tc = BJS.count / Math.max(0.5, BJS.shoe.length / 52);

@@ -68,6 +68,32 @@
   background: #fffaf0;
   width: 150px;
 }
+
+/* Phones held sideways: keep the preview beside the options so the choices show on the first screen */
+@media (max-height: 500px) {
+  .cre {
+    flex-wrap: nowrap;
+    gap: 12px;
+  }
+  .cre-prev {
+    position: sticky;
+    top: 0;
+    flex: none;
+    padding: 6px;
+    gap: 4px;
+  }
+  .cre-prev img {
+    width: 58px;
+    height: 90px;
+  }
+  .cre-opts {
+    min-width: 0;
+  }
+  .cre-opts .lbl:first-child {
+    margin-top: 0;
+  }
+}
+
 /* Wardrobe: a big turnable mirror beside the outfit list (js/data/wardrobe.js) */
 .wd {
   display: flex;

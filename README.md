@@ -34,6 +34,8 @@ Each release has patch notes: on the title screen, in the pause menu and at [/pa
 | N | Music on/off (volume in Esc → Sound) |
 | Esc | Menu |
 
+On a phone (held sideways) the game shows a joystick, Use, Menu, Phone and Bag buttons and a tap hotbar. Fights, the arcade cabinets, casino tables and cooking have their own tap buttons, including Run in fights and Pause and Quit in the arcade.
+
 ## Saves
 
 Players sign in with Google and their progress is saved to their account in Firestore, so one game carries across devices. A save left in the browser from before cloud saves (localStorage key `g2g_save`) moves into the account on first sign-in. The game saves at the end of each day, after cutscenes and story steps, and whenever the tab is hidden or closed. A copy of the game opened from disk has no cloud and saves in the browser instead.
