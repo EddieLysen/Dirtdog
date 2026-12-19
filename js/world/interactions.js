@@ -553,51 +553,61 @@ function buyerMenu(n) {
   const ttl = n.reg ? regTitle(n) : hard ? 'Buyer · hard product' : 'Buyer';
   const heatUp = (q) =>
     Math.round(((hard ? 6 : 3) * q + (copNear ? 12 : 0)) * (lvl('hustle') >= 7 ? 0.5 : 1));
-  talk({
-    style: 'bubble',
-    at: { x: n.x, y: n.y },
-    name: ttl,
-    title: ttl,
-    text: `${n.reg ? `<p style="margin:0 0 6px">${regGreeting(n)}</p>` : ''}<p>"${n.want === 'any' ? "You holding? I'll take whatever." : hard ? `You got ${name}? I need it bad.` : 'Heard you got ' + name + '.'}" They'll pay <b style="color:var(--amber)">${fmt(price)}</b> ${hard ? 'a hit' : 'a bag'}.</p>
-  <p class="k">You have ${have} ${name}.${hard ? ` Hard sales bring more heat${countItem('strips') ? ", and you'll hand over a test strip (halves overdose risk)" : ", and there's a real risk of overdose. Test strips and Narcan from Boone's help"}.` : ''}${copNear ? ' <span style="color:var(--red)">A cop is close by. Selling now is risky.</span>' : ''}${dmv < 0.85 ? ` <span style="color:var(--red)">This block is flooded with ${name}. Prices are down ${Math.round((1 - dmv) * 100)}%. Try another product or district.</span>` : ''}${n.hag > 1 ? ' <b style="color:var(--green)">Haggled up.</b>' : ''}</p>`,
-    choices: [
-      {
-        l: 'Haggle',
-        fx: [['Higher price, or they walk', 'wa']],
-        dis: n.hag != null || have < 1,
-        f: () => {
-          closeModal();
-          haggle(n);
-        },
-      },
-      {
-        l: 'Sell 1',
-        fx: [
-          ['+' + fmt(price), 'up'],
-          ['Heat +' + heatUp(1), 'dn'],
-        ],
-        dis: have < 1,
-        f: () => sell(n, want, price, 1),
-      },
-      {
-        l: 'Sell ' + mx,
-        fx: [
-          ['+' + fmt(price * mx), 'up'],
-          ['Heat +' + heatUp(mx), 'dn'],
-        ],
-        dis: have < mx,
-        f: () => sell(n, want, price, mx),
-      },
+  const bt = buyerType(n),
+    base = Math.round(price / (n.hag || 1));
+  const said =
+    n.want === 'any'
+      ? "You holding? I'll take whatever."
+      : hard
+        ? `You got ${name}? I need it bad.`
+        : 'Heard you got ' + name + '.';
+  const warn = [
+    hard
+      ? `Hard sale: more heat${countItem('strips') ? ", and you'll hand over a test strip (halves overdose risk)" : ", and a real risk of overdose. Test strips and Narcan from Boone's help"}.`
+      : '',
+    copNear ? '<span class="bad">A cop is close by. Selling now is risky.</span>' : '',
+    dmv < 0.85
+      ? `<span class="bad">This block is flooded with ${name}. Prices down ${Math.round((1 - dmv) * 100)}%.</span>`
+      : '',
+  ].filter(Boolean);
+  const patLeft = n.hag == null ? bt.pat : n.hag > 1 ? bt.pat : 0;
+  const hagTag =
+    n.hag == null
+      ? ''
+      : n.hag > 1
+        ? `<span class="dl-hag good">Haggled +${Math.round((n.hag - 1) * 100)}%</span>`
+        : '<span class="dl-hag bad">Haggle blown: -10%</span>';
+  openModal(
+    ttl,
+    `<div class="deal">
+      <div class="dl-por" id="dlPor"><span class="dl-mood" style="background:${bt.col}">${bt.name}</span></div>
+      <div class="dl-main">
+        ${n.reg ? `<div class="dl-reg">${regGreeting(n)}</div>` : ''}
+        <div class="dl-say">"${said}"</div>
+        <div class="dl-price">${fmt(price)}<small> ${hard ? 'a hit' : 'a bag'}</small>${hagTag}</div>
+        <div class="dl-tell">${bt.tell}</div>
+        <div class="dl-lab">Patience</div>
+        <div class="dl-pat">${Array.from({ length: bt.pat }, (_, i) => `<i class="${i < patLeft ? 'on' : ''}"></i>`).join('')}</div>
+        <div class="dl-meta"><span>You have <b>${have}</b> ${name}</span><span class="bad">Heat +${heatUp(1)} each</span></div>
+        ${warn.length ? `<div class="dl-warn">${warn.join(' ')}</div>` : ''}
+      </div>
+    </div>`,
+    [
+      { l: 'Haggle', dis: n.hag != null || have < 1, f: () => haggle(n, base) },
+      { l: 'Sell 1', dis: have < 1, f: () => sell(n, want, price, 1) },
+      { l: 'Sell ' + mx, dis: have < mx, f: () => sell(n, want, price, mx) },
       {
         l: 'Walk away',
-        fx: n.reg && n.hag != null ? [["They won't forget it", 'dn']] : [],
         f: () => {
           regWalkOff(n);
           closeModal();
         },
       },
     ],
-  });
+  );
+  $('modal').classList.add('dealm');
+  const por = $('dlPor');
+  if (por && n.look) por.insertBefore(portraitCanvas(n.look), por.firstChild);
 }
 function sell(n, want, price, q) {
   if (famBlock('Take them home before you do business.')) return;

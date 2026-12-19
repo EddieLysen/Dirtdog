@@ -136,6 +136,9 @@ body.noir #hud .sk div:not(#phone *):not(.scn, .scn *) {
 body.noir .cgcard:not(#phone *):not(.scn, .scn *) {
   background: #171026;
 }
+body.noir .dl-por:not(#phone *):not(.scn, .scn *) {
+  background: #241a3a;
+}
 /* from css/panels.css */
 body.noir #tip .tiph img:not(#phone *):not(.scn, .scn *),
 body.noir #newcard .tiph img:not(#phone *):not(.scn, .scn *) {
