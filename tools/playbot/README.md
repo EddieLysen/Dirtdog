@@ -44,7 +44,7 @@ Each row also records net worth, the day's revenue and expenses (from the game's
 - After the "Wash it" step, personas that pay support also launder up to $1,000 every other day through the same cage shortcut. A step without one is reported as STUCK. To add one, put an `else if (st === 'Step name') ...` branch in `A.hooks` in `playbot.js`.
 - The UI pass finds overflow and clipping only. Animation, input feel and general look are not checked. The scripted checks in `tests/` and a person's eyes still cover those.
 - One run is one sample. Run a few seeds before drawing a conclusion.
-- During "Rough trade" the bot sells up to 20 heat past its persona's limit, since the step is selling. It fires a runner who has had nothing to sell for two days and waits 10 days before hiring another (its chest stocking rarely gets bags to them, see the 2026-12-18 findings).
+- During "Rough trade" the bot sells up to 20 heat past its persona's limit, since the step is selling. It fires a runner who has had nothing to sell for two days and waits 10 days before hiring another . It leaves bags in the runners' chest instead of fetching them back each morning.
 - The `exp` column includes the overnight charges (crew wages, court debt, rent) that `endDay()` books, shown on their own as `night` in the JSON.
 
 `tests/test_playbot_smoke.py` runs it for a few days so the bot keeps working as the game changes.
@@ -91,4 +91,5 @@ Goal: all three personas play every chapter from day 1 with real actions, then w
   Grocery run every day (Fishing lesson on the days after one).
 - Skipping court pins heat at 45 for 7 days; one missed pop-up costs a week of selling.
 - "Sharpen up" is silently blocked by the cross-skill cap when any skill is 0.
+- The bot keeps its rod and bait in the backpack and takes the rod back from a chest before fishing.
 - Still shortcuts: the bot teleports, takes free bait when fishing, and pays the ferry fare without riding it.

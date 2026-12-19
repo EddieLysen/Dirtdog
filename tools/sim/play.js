@@ -16,7 +16,7 @@ const T = 16; // tile size in pixels, as in the game
 function fish(sim, x = 10, y = 41, done = "stt('fished')") {
   const { ev } = sim;
   ev(
-    `(()=>{if(!countItem('rod')&&!S.gear.rod){pay(25);addItem('rod',1);}addItem('bait',3);S.hot=S.inv.findIndex(s=>s&&s.id==='rod');S.scene='town';S.px=${x}*16+8;S.py=${y}*16+8;})()`,
+    `(()=>{if(!countItem('rod'))window.__ap.fetch('rod');if(!countItem('rod')){if(!S.gear.rod)pay(25);addItem('rod',1);}addItem('bait',3);S.hot=S.inv.findIndex(s=>s&&s.id==='rod');S.scene='town';S.px=${x}*16+8;S.py=${y}*16+8;})()`,
   );
   const n0 = ev(done);
   sim.realtime(300);
