@@ -1,6 +1,7 @@
 'use strict';
 // ---------- ICONS ----------
-const iconURL = {};
+const iconURL = {},
+  iconCv = {};
 function icon(id) {
   if (iconURL[id]) return iconURL[id];
   const [c, g] = mk(16, 16),
@@ -17,21 +18,34 @@ function icon(id) {
     g.scale(sc, sc);
     drawDecor(g, id, 0, F.h > 1 ? 8 : 6, 0.3);
     g.restore();
+    iconCv[id] = c;
     iconURL[id] = c.toDataURL();
     return iconURL[id];
   }
   if (id === 'can') {
-    R(3, 6, 9, 8, '#2a2228');
-    R(4, 7, 7, 6, '#8a9aaa');
-    R(4, 7, 7, 1, '#c0d0e0');
-    R(10, 7, 1, 6, '#5a6a7a');
-    R(11, 8, 3, 2, '#2a2228');
-    R(12, 6, 3, 2, '#8a9aaa');
-    R(14, 5, 1, 2, '#c0d0e0');
-    R(5, 3, 5, 1, '#2a2228');
-    R(5, 3, 1, 4, '#2a2228');
-    R(9, 3, 1, 4, '#2a2228');
-    R(5, 10, 3, 1, '#6fd6ff');
+    // galvanized watering can: rivets, long spout with a sprinkler rose, a few drops
+    const L = (x0, y0, x1, y1, col) => {
+      const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+      for (let i = 0; i <= n; i++)
+        R(Math.round(x0 + ((x1 - x0) * i) / n), Math.round(y0 + ((y1 - y0) * i) / n), 1, 1, col);
+    };
+    R(2, 6, 9, 8, '#140c14');
+    R(3, 6, 8, 7, '#9aa8b6');
+    R(3, 6, 2, 7, '#d4e0ea');
+    R(9, 6, 2, 7, '#6a7886');
+    R(3, 9, 8, 1, '#6a7886');
+    R(4, 9, 1, 1, '#b8c6d2');
+    R(3, 5, 8, 1, '#7a8896');
+    L(4, 5, 5, 2, '#6a7886');
+    R(5, 2, 4, 1, '#6a7886');
+    L(9, 2, 10, 5, '#6a7886');
+    L(11, 11, 14, 5, '#9aa8b6');
+    L(11, 10, 13, 6, '#d4e0ea');
+    R(13, 3, 2, 3, '#6a7886');
+    R(14, 3, 1, 1, '#d4e0ea');
+    R(15, 4, 1, 1, '#6fd6ff');
+    R(15, 6, 1, 1, '#6fd6ff');
+    R(3, 13, 8, 1, '#5a6672');
   } else if (id === 'rod') {
     for (let i = 0; i < 12; i++) R(2 + i, 13 - i, 1, 2, i < 5 ? '#5a3a2a' : '#c09060');
     R(4, 10, 3, 3, '#8a8a96');
@@ -700,11 +714,66 @@ function icon(id) {
       R(2, 3, 1, 1, '#ffe070');
     }
   }
+  iconCv[id] = c;
   iconURL[id] = c.toDataURL();
   return iconURL[id];
 }
+// Slot icons: the 16px icon cropped to its pixels, outlined, and scaled by a whole number to fill a 40px slot.
+const slotIconURL = {};
+function slotIcon(id) {
+  if (slotIconURL[id]) return slotIconURL[id];
+  const src = icon(id),
+    c0 = iconCv[id];
+  if (!c0) return src;
+  const W0 = c0.width,
+    H0 = c0.height,
+    d = c0.getContext('2d').getImageData(0, 0, W0, H0).data;
+  let x0 = W0,
+    y0 = H0,
+    x1 = -1,
+    y1 = -1;
+  for (let y = 0; y < H0; y++)
+    for (let x = 0; x < W0; x++)
+      if (d[(y * W0 + x) * 4 + 3] > 20) {
+        x0 = Math.min(x0, x);
+        y0 = Math.min(y0, y);
+        x1 = Math.max(x1, x);
+        y1 = Math.max(y1, y);
+      }
+  if (x1 < 0) return (slotIconURL[id] = src);
+  const w = x1 - x0 + 3,
+    h = y1 - y0 + 3,
+    [cr, cg] = mk(w, h);
+  cg.drawImage(c0, x0, y0, w - 2, h - 2, 1, 1, w - 2, h - 2);
+  const o = artOutline(cr),
+    sc = Math.max(1, Math.min(4, Math.floor(38 / Math.max(w, h)))),
+    [c, g] = mk(40, 40);
+  g.imageSmoothingEnabled = false;
+  const ox = Math.round((40 - w * sc) / 2),
+    oy = Math.round((40 - h * sc) / 2) - 1;
+  g.fillStyle = 'rgba(20,10,20,.28)';
+  g.fillRect(ox + sc, oy + h * sc - sc, Math.max(sc, w * sc - sc * 2), sc + 1);
+  g.drawImage(o, ox, oy, w * sc, h * sc);
+  return (slotIconURL[id] = c.toDataURL());
+}
+// Rarity of an item for slot frames: crate-only clothes and loot trinkets ('' for everything else).
+const itemRar = (id) => {
+  const r =
+    typeof WEAR !== 'undefined' && WEAR[id]
+      ? WEAR[id].crate
+      : typeof NEWT !== 'undefined' && NEWT[id] && NEWT[id].rar;
+  return r && r !== 'common' && typeof RAR !== 'undefined' && RAR[r] ? RAR[r].c : '';
+};
+const rarStyle = (id) => {
+  const c = itemRar(id);
+  return c ? ` style="border-color:${c};box-shadow:inset 0 0 12px ${c}66, 0 0 0 1px ${c}88"` : '';
+};
+const slotInner = (s) =>
+  s
+    ? `<img class="ic big" src="${slotIcon(s.id)}" alt="${ITEMS[s.id].name}">${s.n > 1 ? `<span class="n">${s.n}</span>` : ''}`
+    : '';
 const slotHTML = (s, extra = '', idx = -1, kb = '') =>
-  `<div class="slot ${extra}" ${idx >= 0 ? `data-s="${idx}"` : ''} ${s ? `data-id="${s.id}" data-n="${s.n}"` : ''}>${kb ? `<span class="kb">${kb}</span>` : ''}${s ? `<img class="ic" src="${icon(s.id)}" alt="${ITEMS[s.id].name}">${s.n > 1 ? `<span class="n">${s.n}</span>` : ''}` : ''}</div>`;
+  `<div class="slot ${extra}" ${idx >= 0 ? `data-s="${idx}"` : ''} ${s ? `data-id="${s.id}" data-n="${s.n}"` : ''}${s && !extra.includes('sel') ? rarStyle(s.id) : ''}>${kb ? `<span class="kb">${kb}</span>` : ''}${slotInner(s)}</div>`;
 const KB = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '='];
 let hotSig = '';
 function drawHotbar() {
