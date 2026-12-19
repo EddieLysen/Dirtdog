@@ -118,7 +118,7 @@ function crewMenu() {
                   : 'wh'
                 : null;
         S.crew.push({ name: nm, role: r, wage: R.wage, loyal: 60, where: def, hired: S.day });
-        sms(nm, `I'm in, boss. ${R.name} reporting.`, 'good');
+        sms(nm, `Alright, I'm in. ${R.name} reporting for work.`, 'good');
         crewMenu();
       });
       return `<div class="item"><div><b>${R.name}</b> <span class="k">· ${fmt(crewWage(R))}/day · needs ${crossTxt(R.req)}</span><br><span class="k">${R.d}</span></div><button class="mini" data-a="${acts.length - 1}" ${ok ? '' : 'disabled'}>Hire</button></div>`;

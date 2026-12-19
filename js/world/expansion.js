@@ -241,11 +241,11 @@ function buildExpansion() {
 }
 // ---- Teal's Tavern ----
 const TEAL_LINES = [
-  '"First one\'s on the house if you tell me something I don\'t know."',
-  '"Pool table leans left. Locals know. Tourists don\'t."',
-  '"I hear everything in here. Most of it\'s even true."',
-  '"You look like a guy who needs a drink and a plan. I can do one of those."',
-  '"Nicky Snorlax drinks here sometimes. Tips like a saint, never gets off the stool."',
+  "\"First one's free if you've got a story I haven't heard. Good luck.\"",
+  '"Pool table leans left. It\'s not broken. It\'s local knowledge."',
+  '"I hear everything in here. About ten percent of it is useful."',
+  '"You look terrible. Usual?"',
+  '"Nicky Snorlax comes in sometimes. Good tipper. Terrible conversationalist. Drinks like he\'s in a waiting room."',
 ];
 function tealMenu() {
   if (storyTalk('teal')) return;
@@ -264,7 +264,7 @@ function tealMenu() {
         if (fn) fn();
         sfx('coin');
         toast(
-          `${nm}. +${en} energy.${tv.drinks >= 3 ? ' Teal takes your glass away. "That\'s your limit, champ."' : ''}`,
+          `${nm}. +${en} energy.${tv.drinks >= 3 ? 'Teal takes the glass. "Alright, professionally speaking, you\'ve become furniture."' : ''}`,
           'good',
         );
         tealMenu();
@@ -305,8 +305,8 @@ function tealMenu() {
             [
               pick([
                 '"Lean in."',
-                '"You didn\'t hear this from me."',
-                '"Heard it from a guy who heard it from a guy."',
+                '"You heard this from somebody better-looking."',
+                '"Source: guy at the end of the bar. Make of that what you will."',
               ]),
               `"Buyers over in ${d.name} are hungry tonight. They\'re paying half again over the usual. Won\'t last. Three hours, tops."`,
             ],

@@ -43,7 +43,7 @@ function lawyerMenu() {
     D = Math.round(S.courtDebt || 0),
     acts = [];
   const por = `<img class="por" alt="" src="${charSprite({ id: 'mv', skin: '#c98a6a', hair: '#1a1210', style: 'long', top: '#2a2a3a', ts: 'jacket', inner: '#f3ead8', pants: '#2a2a3a', shoes: '#1a1418' }, 'down', 0).toDataURL()}">`;
-  let h = `<div class="dlg">${por}<div><p style="font-size:17px;margin:0">${C ? (C.lawyer ? '"I\'m on your case. Show up on time and let me talk."' : "\"You've got a court date. Let's look at what you're facing.\"") : '"No open cases. Let\'s keep it that way."'}</p></div></div>`;
+  let h = `<div class="dlg">${por}<div><p style="font-size:17px;margin:0">${C ? (C.lawyer ? '"Be on time. I\'ve reviewed the case. We\'ll talk before the hearing."' : '"Let\'s go over what you\'re facing."') : '"No open cases. Good."'}</p></div></div>`;
   if (C) {
     const fine = 300 * C.sev,
       o0 = trialOdds(C, false),

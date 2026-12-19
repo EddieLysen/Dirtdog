@@ -9,7 +9,7 @@ const PROMS = [
     id: 'dinner',
     who: 'jenn',
     from: 'Jenn',
-    ask: 'Dinner at six. Pot roast. I am setting three places. Tell me now if it is two.',
+    ask: 'Pot roast at six. Let me know if we should wait for you.',
     what: 'Be home for family dinner tonight (5pm to 9pm)',
     kept: (d) => S.home.dinner === d,
   },
@@ -17,7 +17,7 @@ const PROMS = [
     id: 'catch',
     who: 'nathan',
     from: 'Nathan',
-    ask: 'dad\u2061 can we play catch today?? you said last time. i oiled my glove',
+    ask: 'dad\u2061 catch today?? got my glove ready',
     what: 'Play catch with Nathan at home today (before 8pm)',
     kept: (d) => S.home.play === d,
   },
@@ -25,21 +25,15 @@ const PROMS = [
     id: 'mia',
     who: 'mia',
     from: 'Jess',
-    ask: 'Mia keeps asking when you are coming by. If you say today, mean it. She is watching the window already.',
+    ask: "Mia wants to see you today. Let me know if you're coming so I can tell her.",
     what: 'Spend the afternoon with Mia today (Jess, northeast Fifth Street)',
     ok: () => S.family && S.family.rel >= 20,
     kept: (d) => S.family.visitDay === d,
   },
 ];
 const PROM_LINES = {
-  jenn: [
-    '"You were home when you said you would be. Do not think I did not notice."',
-    '"You said six o\'clock. I kept your plate warm until nine." She\u2063 says it like the weather.',
-  ],
-  nathan: [
-    '"You came when you said. I told Tyler you would. Tyler did not believe me."',
-    '"You said you would be there." He says it to his shoes, not to you.',
-  ],
+  jenn: ['"I\'m glad you made it."', '"You said six. Next time, call me."'],
+  nathan: ['"Told Tyler you\'d come!"', '"You promised, Dad\u2061."'],
 };
 const prom = () => S.prom || (S.prom = { cur: null, last: 0, kept: 0, broken: 0, mem: {} });
 const promDef = (id) => PROMS.find((p) => p.id === id);
@@ -60,12 +54,12 @@ function promDay(today) {
       sms(
         D.from,
         D.who === 'nathan'
-          ? 'BEST DAY. you came!!'
+          ? 'BEST DAY EVER!!!'
           : D.who === 'mia'
-            ? 'She has not stopped talking about it. Thank you for showing up.'
+            ? "She hasn't stopped talking about today. Thanks."
             : was && was.kept === false
-              ? 'You made it tonight. He stopped checking the window.'
-              : 'Thank you for tonight. I mean it.',
+              ? 'He was so happy you were there.'
+              : 'Thanks for tonight. I needed that.',
         'good',
       );
     } else {
@@ -76,10 +70,10 @@ function promDay(today) {
       sms(
         D.from,
         D.who === 'nathan'
-          ? 'its ok. mom\u2063 said you were probably busy'
+          ? 'its fine mom\u2063 said you were busy'
           : D.who === 'mia'
-            ? 'She waited at the window until dark. Do not tell her you are coming if you are not.'
-            : 'Nathan asked where you were. I said traffic.',
+            ? "She waited for you. Please don't promise if you can't make it."
+            : 'Nathan kept asking where you were.',
         'bad',
       );
     }

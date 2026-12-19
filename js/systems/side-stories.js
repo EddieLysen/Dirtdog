@@ -248,12 +248,12 @@ function candyTalk() {
     return dialog(
       'Candy',
       [
-        '"You lost, sweetheart? Or just walking?"',
-        '"Name\'s Candy. Been out on this corner five years. Since I was nineteen."',
-        '"Rex says I owe him two grand. Room, food, \'protection.\' Funny how the number never goes down."',
-        "\"He keeps my ID in his glovebox. Can't get on a bus, can't get a job, can't do nothing without it.\"",
-        '"My sister\'s got a spare room in Fresno. If somebody made Rex go away... I\'d be on the first bus."',
-        '"He\'s down at the harbor most nights. Big gold jacket. You can\'t miss him."',
+        '"Hey. You alright? You look a little lost."',
+        '"I\'m Candy. Been around here five years. Since I was nineteen."',
+        '"Rex says I owe him two grand. Doesn\'t matter what I pay, somehow it\'s still two grand."',
+        '"He\'s got my ID. I can\'t even get a job without it."',
+        '"My sister\'s got a room for me in Fresno. I\'d leave tomorrow if I could."',
+        '"You\'ll find Rex at the Harbor at night. Gold jacket."',
       ],
       0,
       () => sideAdvance('candy', 1),
@@ -285,7 +285,7 @@ function candyTalk() {
     }
     return dialog(
       'Candy',
-      ['"Nothing yet. I keep looking over my shoulder."', '"Come back tomorrow night?"'],
+      ['"Nothing yet. I\'m trying not to get my hopes up."', '"Come back tomorrow night?"'],
       0,
       () => {},
     );
@@ -294,10 +294,10 @@ function candyTalk() {
     return dialog(
       'Candy',
       [
-        '"Rex is gone. I can feel it. This whole block can feel it."',
-        '"I got my ID back. Bus leaves at six tomorrow morning."',
+        '"He\'s gone. I actually got some sleep last night."',
+        '"Got my ID. Bus leaves at six tomorrow."',
         '"Here. My old pager. Every girl on this street buzzes it when a cop rolls by. Now they\'ll buzz you."',
-        '"Take care of yourself. Somebody should."',
+        '"Listen. Take care of yourself, alright?"',
       ],
       0,
       () => {
@@ -361,9 +361,9 @@ function viperFight(i) {
       diff: 0.22,
       leave: true,
       line: pick([
-        '"Flats belong to the Vipers now. Pay the toll or bleed."',
-        '"You lost? This corner\'s ours."',
-        '"Kane said we\'d meet you eventually."',
+        '"Wrong corner. You know who\'s running it now."',
+        '"Keep moving. This one\'s ours."',
+        '"Kane said you\'d show up."',
       ]),
     },
     (r) => {
@@ -386,7 +386,7 @@ function kaneFight() {
       diff: 0.45,
       leave: true,
       run: false,
-      line: '"You took my corners. Now you came to my yard? Brave."',
+      line: '"You\'ve been a real pain in my ass, you know that?"',
     },
     (r) => {
       if (r === 'win') {
@@ -408,10 +408,10 @@ function sideTalk(id) {
       dialog(
         'Dre',
         [
-          '"You see the red caps? That\'s the Vipers. Came over from Eastside a month ago."',
-          '"They jump my buyers, tax every corner, and the cops don\'t care because it\'s the Flats."',
-          '"Three crews, all over the neighborhood. Their boss is Kane. Nobody sees him in daylight."',
-          '"Run the crews off and I\'ll make sure the Flats remember who did it."',
+          '"Red caps. Vipers. Came over from Eastside last month."',
+          '"People don\'t wanna come out here anymore. Can\'t blame them."',
+          '"Three crews. Their guy in charge is Kane."',
+          '"Get the neighborhood back on its feet. People won\'t forget it."',
         ],
         0,
         () => sideAdvance('vipers', 1),
@@ -422,9 +422,9 @@ function sideTalk(id) {
       dialog(
         'Dre',
         [
-          '"Kane\'s gone? For real?"',
-          "\"Word's already out. Buyers are coming back, and they're paying more now that it's safe.\"",
-          '"Here. Took this off one of his boys. Figure you earned it."',
+          '"Kane\'s gone? You\'re serious?"',
+          '"Everybody\'s talking. It\'s good to see the shops opening up again."',
+          '"Here. You earned it."',
         ],
         0,
         () => {
@@ -445,7 +445,7 @@ function sideTalk(id) {
         [
           '"Kid. Walk with me."',
           '"The Tidewater runs a quarter million through that cage on a Saturday. The count room\'s on the second floor."',
-          '"Twelve years I worked security there. They let me go two weeks before my pension vested."',
+          '"Twelve years at the Tidewater. Fired me two weeks before my pension kicked in."',
           '"I know the vent, I know the vault, I know the shift change. What I don\'t have anymore is young knees."',
           '"Get a lockpick set and a staff uniform. Then case the place. Then we talk about a driver."',
         ],
