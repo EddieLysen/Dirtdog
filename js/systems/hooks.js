@@ -481,6 +481,7 @@ function hookTick() {
     flTick();
     beatTick();
     openingTick();
+    lessonTick();
     promTick();
     festTick();
   }

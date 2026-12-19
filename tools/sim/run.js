@@ -25,6 +25,8 @@ const HELP = `Usage: node tools/sim/run.js [options]
   --json FILE       write rows, errors and the bot's log (single run)
   --out DIR         many runs: write one JSON per run plus summary.json here
   -j N              runs at a time (default: CPU cores - 1)
+  --teleport        jump to places instead of walking (the browser bot's way; faster, less realistic)
+  --no-planner      the bot alone, without the goal layer that reads each step's need
   --quiet           no day-by-day table`;
 
 function parseArgs(argv) {
@@ -45,6 +47,8 @@ function parseArgs(argv) {
     else if (k === '--out') a.out = v();
     else if (k === '-j' || k === '--jobs') a.jobs = +v();
     else if (k === '--quiet') a.quiet = true;
+    else if (k === '--teleport') a.teleport = true;
+    else if (k === '--no-planner') a.noPlanner = true;
     else if (k === '-h' || k === '--help') {
       console.log(HELP);
       process.exit(0);
@@ -93,6 +97,8 @@ function summary(res, o, ms) {
     clean: last.clean,
     heat: last.heat,
     errors: res.errors.length,
+    walkMin: last.walkMin || 0,
+    noPath: last.noPath || 0,
     msPerDay: rows.length ? Math.round(ms / rows.length) : 0,
     hash: runHash(rows),
     steps,
@@ -127,6 +133,8 @@ async function single(a) {
     scenario: a.scenario,
     load: a.load ? fs.readFileSync(a.load, 'utf8') : undefined,
     save: !!a.save,
+    teleport: !!a.teleport,
+    noPlanner: !!a.noPlanner,
   });
   const ms = Date.now() - t0;
   const sum = summary(res, a, ms);
@@ -158,6 +166,8 @@ async function many(a) {
   if (a.until) extra.push('--until', a.until);
   if (a.scenario) extra.push('--scenario', a.scenario);
   if (a.load) extra.push('--load', a.load);
+  if (a.teleport) extra.push('--teleport');
+  if (a.noPlanner) extra.push('--no-planner');
   const worker = async () => {
     for (let job; (job = queue.shift()); ) {
       const file = path.join(out, `${job.persona}-seed${job.seed}.json`);

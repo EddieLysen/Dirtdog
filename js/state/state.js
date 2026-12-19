@@ -127,6 +127,8 @@ function newState() {
     repCap: null,
     jobLog: [],
     popSeen: 0,
+    // showing you the ropes (js/systems/lessons.js): which lessons have been given, and today's errand
+    learn: { seen: {}, done: false, go: null, goDay: 0, day: 0, n: 0 },
     sex: 'm',
     mate: { sex: 'f', look: 0 },
     rest: null,
@@ -246,6 +248,8 @@ function fromSave(saved) {
   }
   // someone already playing does not get the beginner pacing for alerts
   if (saved && saved.popSeen === undefined && (saved.day || 1) > 2) saved.popSeen = 99;
+  // a save from before the lessons that is already past the opening does not get them
+  if (saved && saved.learn === undefined && (saved.day || 1) > 3) saved.learn = { seen: {}, done: true };
   if (saved && !saved.capsV && saved.xp) {
     const L = {};
     for (const k in saved.xp) {

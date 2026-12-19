@@ -1,5 +1,6 @@
 """The headless playtest harness (tools/sim) boots the real game in Node, plays a few days with the bot,
-throws no page errors, makes story progress, and plays the same game twice for the same seed."""
+throws no page errors, makes story progress, and plays the same game twice for the same seed. selftest.js
+checks the action API: menus seen as choices, and walking that costs game time."""
 import os, sys, json, shutil, subprocess, tempfile
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 SIM = os.path.join(ROOT, 'tools', 'sim')
@@ -24,4 +25,7 @@ steps = {r['step1'] for r in a['rows']}
 assert steps - {'Pick the plant'}, steps
 assert max(r['dirty'] + r['clean'] for r in a['rows']) > 40, a['rows'][-1]
 assert a['summary']['hash'] == b['summary']['hash'], (a['summary']['hash'], b['summary']['hash'])
+r = subprocess.run([node, os.path.join(SIM, 'selftest.js')], cwd=ROOT, capture_output=True, text=True, encoding='utf-8', timeout=120)
+print(r.stdout.strip(), r.stderr.strip()[-2000:])
+assert r.returncode == 0, 'selftest failed'
 print('sim ok', a['summary']['hash'], sorted(s for s in steps if s))
