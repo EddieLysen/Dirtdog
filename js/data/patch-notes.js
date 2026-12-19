@@ -1,10 +1,45 @@
 'use strict';
 // Generated from CHANGELOG.md by tools/release/sync.mjs. Don't edit by hand:
 // add a changeset (npx changeset) and the release workflow rebuilds this file.
-const GAME_VERSION = "0.8.0";
+const GAME_VERSION = "0.9.0";
 // The deploy replaces __BUILD__ with the commit it published.
 const GAME_BUILD = '__BUILD__'.startsWith('__') ? 'local' : '__BUILD__';
 const PATCH_NOTES = [
+ {
+  "v": "0.9.0",
+  "date": "2026-12-19",
+  "sections": [
+   {
+    "t": "New",
+    "items": [
+     "The family business opens much sooner: from Chapter 7 you can let Nathan name a shop for $25,000 clean, and it pays $400 clean every day, so the money starts coming in from the middle of the story instead of near the end. The chapter payout screen now names every business that opens in the next chapter, even alongside a new product.",
+     "Fewer menus. The Journal has six tabs: Story (with side and contact stories), Jobs, Skills (progress, perks, unlocks, gear and trinkets on one page), Property, Family and Rewards. The how-to-play guide moved to Help in the pause menu and the Guide app. The phone has 13 apps: Texts and Alerts are one Messages app, the offshore account is inside the Bank app, and the Journal opens with J or from the pause menu. The first-day tutorial is now part of the tips: one card at a time, and the bar at the top points the way. Your path shows as a name only, with no number.",
+     "Fights have a new look and new controls. Every fighter is redrawn in a neon comic-noir style with a body type, face and outfit of their own, and you now see yourself from behind with your gloves up. Fights happen in the Pit's back room or a rainy alley. Every punch now has its own named button. On a keyboard: A/D dodge, S ducks (hold it to block), Q head jab, E head hook, Z body jab, C body hook, and Space for the star punch. On a phone it's ◀ ▼ ▶ on one side and a HEAD JAB / HEAD HOOK / BODY JAB / BODY HOOK grid on the other, with a ★ button that lights up when you have a star to spend. Opponents now guard high or low and move their guard, so hit where it isn't. Nicky's belly turns body shots away. Fighters also catch on if you always dodge the same way, and they get faster once they're hurt. Damage numbers are gone; hits land with impact, sweat and a camera punch instead.",
+     "Selling and haggling got a new look. When a buyer walks up you now get a deal card with their portrait, their offer, what kind of buyer they are and how much patience they have. Haggling is a new minigame: a needle sweeps around the price tag, and every time you stop it in the green the price climbs. Land three hits for the full bonus, or take what you've got and stop while you're ahead. Miss too many times and they'll want 10% off. Buyers haggle differently: Easygoing, Jittery (fast needle, pays more), Cheapskate (small window, lots of patience) and Hard-nosed (one mistake and they're done, but the biggest bonus). Regulars always haggle the same way.",
+     "Heat, stocks and the casino floor are simpler. Heat is now the one thing the law tracks: the case file is gone, and your criminal record is what holds heat up (5 for each conviction, up to 15, less if the clerk seals a prior). A warrant or probation still holds it higher for a few days, and the heat bar now tells you why it won't drop. The woman in the gray sedan still turns up, chapter by chapter. Your path (Good Heart, Gray Area, Ruthless...) is shown by name only. Adel's Exchange is buy and sell only with 7 tickers instead of 14: any short position was bought back and shares of the tickers that left were sold at their current price, with the cash in your clean money (or your offshore account). The Classic slot machine has left the Tidewater Casino; Tidewater Riches and Dirt Dog Link are still there.",
+     "Chapter 11 now opens an offshore account for washing big money through the stock market. Wire dirty cash to Rook's banker (it lands two nights later, minus a 5% fee), buy shares with it, sell, and send the proceeds home clean: up to $50,000 a week, plus $10,000 for every Player level. Shares have to be held overnight, so the market can grow your money or eat it. Find it in Errands → Businesses or the new Offshore phone app.",
+     "Home life is simpler. The family bond is now the only meter at home: lies, nights out, heat and getting busted lower it instead of raising a separate suspicion meter, and Jenn's three warnings and her leaving for her mom's come from a low bond, with days between each warning so there is time to turn it around. Jess, Mia and the weekly support payments are gone (anything you owed is forgiven, and Mia's Drawing is removed). The two overnight bonuses are one: sleep in a place of your own that has 10 or more comfort, or with a family bond of 60 or better, and you wake up Rested, with +10% XP and 15% lower energy costs all day. Passing out, or a bond under 25, means a rough night and 15% higher energy costs.",
+     "Rewards are one thing now. Challenges and collections joined the achievements list, and the Journal has a single Rewards tab: your crates, your achievements, and the loot you have found. Everything you already earned is kept. Crates are simpler: four rarities, no keys, no conditions, no Scrap. An item you already have pays Cred, and Sly sells the crate items you are missing for Cred (your old Scrap became Cred, 4 for 1, and street crates became Common crates). The daily big score is now the featured job on the quest board, which pays a crate on top. Mastery stars are gone; from Chapter 8 on, product sells for 8% more instead.",
+     "Side jobs keep up with the story: quest board jobs other than deliveries now pay more each chapter (about 50% more than before by Chapter 6), and fish sell for 5% more each chapter. The payday summary now shows your fish sales on their own line.",
+     "Conversations got a new look: movie-style black bars top and bottom so you can still see the scene, the speaker's face at the bottom left (their mouth moves while they talk and they blink), the line typing out, and your choices stacked on the right. Click or press Space to finish a line early."
+    ]
+   },
+   {
+    "t": "Fixes and tweaks",
+    "items": [
+     "Getting busted still hurts, but a single bust no longer wipes out weeks of saving: the cops take their usual share of the dirty cash you carry, up to about one day of your recent street sales.",
+     "Conversation choices now sit in a centered row just above the bottom bar instead of off to the right.",
+     "Cleaner title screen and pause menu: the title screen highlights the button you most likely want (Continue, or New game), and on a phone held sideways the pause menu lists its pages down the left like the Journal, so Settings, Help and Save get the full screen height. The &quot;Guest&quot; reminder no longer covers your cash on a phone.",
+     "Heat tiers now mean what they say. At Under Suspicion (heat 50) every sale brings a patrol, cops raid the vacant lot overnight and Jenn hears about it. Before, these kicked in at scattered levels (40, 55 and 60), so the vacant lot and home are safe a little longer, while sales get riskier a little sooner.",
+     "Court fines are lower: pleading guilty now costs $200 per point of severity instead of $300 (a lost trial still doubles it), so repeat arrests no longer drain a late-game bankroll. The Guide's court page shows the current fine, lawyer fee and priors limit.",
+     "The wiki and the patch notes page now match the game's look and share one menu bar. The wiki is up to date with the simpler game, has a search and a section menu that stay on screen, and its tables fit a phone.",
+     "The later chapters last a little longer. The Task Force has a new step, &quot;Cold case&quot;: after Benny, keep your heat under 20 for 4 more days. On the Boardwalk you now sell 30 product (was 20), and Family Ties asks for 4 family outings (was 3).",
+     "A second balance pass after the bot's playtest. The Hillcrest Mansion costs $70,000. On the Boardwalk you sell 20 product again. &quot;Paper trail&quot; asks for $175,000 clean. The Boardwalk stall sells up to 5 a night at 70% of Boardwalk prices, and the family business pays $300 a day.",
+     "Sounds are kept between updates: after a new version the game no longer downloads all its sounds and music again, only the ones that changed."
+    ]
+   }
+  ]
+ },
  {
   "v": "0.8.0",
   "date": "2026-12-19",
