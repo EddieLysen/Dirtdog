@@ -112,7 +112,17 @@ async function main() {
   if (!agentsAvailable())
     console.warn('tools/sim/agents is missing (PR 126): minigames will be skipped until it is in this checkout');
 
-  const browser = await chromium.launch({ headless: !a.headed });
+  // a covered, minimized or unfocused window must keep running at full speed: Chromium otherwise slows its
+  // timers and stops drawing frames, and the game (which runs on frames) stops with it
+  const browser = await chromium.launch({
+    headless: !a.headed,
+    args: [
+      '--disable-background-timer-throttling',
+      '--disable-backgrounding-occluded-windows',
+      '--disable-renderer-backgrounding',
+      '--disable-features=CalculateNativeWinOcclusion',
+    ],
+  });
   const context = await browser.newContext({
     viewport: { width: vw, height: vh },
     recordVideo: a.video ? { dir: path.join(out, 'video'), size: { width: vw, height: vh } } : undefined,
@@ -148,6 +158,7 @@ async function main() {
     }
     if (o.op === 'step') {
       newStep = o.step;
+      console.log(`  new step: ${o.step}`);
       if (a.shots) {
         const d = await ev('S.day').catch(() => 0);
         await page.screenshot({ path: path.join(shots, `d${d}-${slug(o.step)}.png`) }).catch(() => {});
@@ -360,6 +371,13 @@ async function main() {
     last,
     prevSt = { walkedSec: 0, walks: 0, noPath: 0, stuck: 0, clickMiss: 0 };
   console.log(`playing ${a.days} day(s), ${a.persona}, seed ${a.seed}, ${a.skill} minigames -> ${out}`);
+  // a line a minute while a day plays, so a quiet stretch (waiting for buyers, walking) doesn't look stuck
+  const beat = setInterval(async () => {
+    const h = await ev(
+      "(()=>{const m=Math.floor(S.min%1440);return 'd'+S.day+' '+Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' '+(window.__ap.step()||'')+'  $'+Math.round(S.dirty)+' dirty  '+(modalOpen?'menu: '+(document.getElementById('mt')||{}).textContent:'')})()",
+    ).catch(() => null);
+    if (h) console.log('  ' + h);
+  }, 60000);
   try {
     for (let d = 0; d < a.days; d++) {
       const td = Date.now();
@@ -432,6 +450,7 @@ async function main() {
       if (r.ending || r.step1 == null || (a.until && a.until === r.step1)) break;
     }
   } finally {
+    clearInterval(beat);
     const log = await ev('window.__ap.log.slice(-60)').catch(() => []);
     const ms = Date.now() - t0;
     let sum = null;
