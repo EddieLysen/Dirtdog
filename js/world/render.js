@@ -622,7 +622,7 @@ function renderTown(dark) {
   if (!S.driving) famDraw(ents, ox, oy);
   petDrawTown(ents, ox, oy);
   serviceDraw(ents, ox, oy);
-  drawPuffs(ox, oy, 1 / 60);
+  drawPuffs(ox, oy, frameDt);
   drawCopCones(ox, oy);
   ents.sort((a, b) => a.y - b.y).forEach((e) => e.f());
   fountainFx(vx, ox, oy, VW, VH);
@@ -763,7 +763,7 @@ function renderInterior(dark) {
   }
   petDrawInterior(ents, ox, oy);
   runDraw(ents, ox, oy);
-  drawPuffs(ox, oy, 1 / 60);
+  drawPuffs(ox, oy, frameDt);
   ents.push({
     y: S.py,
     f: () => {

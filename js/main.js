@@ -5,6 +5,7 @@ let running = false;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
+  frameDt = dt;
   if (running && !modalOpen && !touchBlocked() && !LSN) update(dt);
   if (running) csTick();
   if (running) {
