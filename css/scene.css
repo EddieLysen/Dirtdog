@@ -223,7 +223,7 @@ body.scn-on #prompt {
 .scn-subs #body {
   position: fixed;
   left: calc(var(--bh) + 28px);
-  right: min(40vw, 400px);
+  right: 200px;
   bottom: 0;
   height: var(--bh);
   padding: 16px 0 0;
@@ -273,12 +273,14 @@ body.scn-on #prompt {
 }
 .scn-subs #foot {
   position: fixed;
-  right: 20px;
-  bottom: 14px;
-  width: min(36vw, 370px);
+  left: 16px;
+  right: 16px;
+  bottom: calc(var(--bh) + 14px);
   display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
   gap: 8px;
   margin: 0;
   padding: 0;
@@ -287,7 +289,7 @@ body.scn-on #prompt {
 .scn-subs .scn-meter {
   top: clamp(44px, 8vh, 68px);
 }
-/* choices: flat dark buttons, a thin highlight on hover */
+/* choices: a centered row of flat dark buttons above the bar, a thin highlight on hover */
 body #modal.scn-subs #foot button {
   background: #14101d;
   border: 1px solid #2e2840;
@@ -331,8 +333,11 @@ body.phone #modal.scn-subs .scn-tag {
   left: max(16px, env(safe-area-inset-left));
 }
 body.phone #modal.scn-subs #foot {
-  bottom: 8px;
+  bottom: calc(var(--bh) + 8px);
   gap: 6px;
+}
+body.phone #modal[data-cont].scn-subs #foot {
+  bottom: 8px;
 }
 body.phone #modal.scn-subs #foot button {
   min-height: 0;
@@ -346,14 +351,12 @@ body.phone #modal[data-cont].scn-subs #foot button {
     --bh: clamp(96px, 30vh, 130px);
   }
   .scn-subs #body {
-    right: min(46vw, 330px);
+    right: 150px;
     padding-top: 8px;
     font-size: 15px;
   }
   .scn-subs #foot {
-    width: min(42vw, 300px);
-    right: max(10px, env(safe-area-inset-right));
-    bottom: 8px;
+    bottom: calc(var(--bh) + 8px);
   }
   .scn-subs #foot button {
     padding: 8px 10px 8px 42px;
@@ -570,7 +573,8 @@ body.phone #modal[data-cont].scn-subs #foot button {
 }
 /* subtitle bars: the prompt sits at the right end of the bottom bar */
 #modal[data-cont].scn-subs #foot {
-  align-items: flex-end;
+  left: auto;
+  right: 20px;
   bottom: 16px;
 }
 #modal[data-cont] #body {
