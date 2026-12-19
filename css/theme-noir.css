@@ -211,6 +211,9 @@ body.noir .pkb button:not(#phone *):not(.scn, .scn *) {
   border: 2px solid #34284f;
   background: #0b0812;
 }
+body.noir .pob .pob-star.on:not(#phone *):not(.scn, .scn *) {
+  box-shadow: 0 0 14px #34284f88;
+}
 /* from css/touch.css */
 body.noir #tStick:not(#phone *):not(.scn, .scn *) {
   border: 3px solid #34284f88;
