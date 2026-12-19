@@ -22,6 +22,9 @@ const slot=id=>S.inv.findIndex(s=>s&&s.id===id);
 const tick=(sec)=>{for(let i=0;i<sec/0.5;i++)update(0.5);};
 A.tick=tick;A.btn=btn;
 A.step=()=>{ const s=curStep(); return s?s.t:null; };
+// Shortcut for a wash: bet the amount the cage asks for at a table and get back what a careful player
+// gets on average (blackjack basic strategy, about 97% payback; see the casino sweep), not nothing.
+A.play=(n)=>{wager(n);S.chips+=Math.round(n*0.97);};
 A.dialog=()=>{let n=0;while(vis()&&n++<12){const b=btn(/Got it|Next|Continue|OK|Close|Leave|Done|Back/i);if(!b){break;}b.click();}if(vis())closeModal();};
 A.tp=(x,y)=>{S.scene='town';S.px=x;S.py=y;};
 A.talk=(id)=>{const n=npcs.find(n=>n.type==='contact'&&n.id===id);if(!n)return null;A.tp(n.x-8,n.y+4);if(vis())closeModal();interact();const t=document.getElementById('modal').innerText.slice(0,60);A.dialog();return t;};
@@ -116,7 +119,7 @@ A.morning=()=>{
   try{A.expand();}catch(e){L('expand error '+e.message);}
   // child support: pay Jess in person, through the game's own menu, if this persona does
   if(S.family.owed>0&&wealth()>=S.family.owed+250&&Math.random()<A.cfg.support){const n=npcs.find(n=>n.type==='contact'&&n.id==='jess');if(n)A.tp(n.x-8,n.y+4);jessMenu();const b=A.btn(/Pay \$/);if(b){b.click();L('paid support');A.did.buy.push('support');}closeModal();}
-  if(stt('laundered')>=300&&S.dirty>=600){const amt=Math.min(cageLimit(),Math.floor((S.dirty-200)/100)*100);if(amt>=300){buyChips(amt);wager(Math.ceil(amt*0.35));cashOut();closeModal();L('laundered '+amt+' at the cage (shortcut)');}}
+  if(stt('laundered')>=300&&S.dirty>=600){const amt=Math.min(cageLimit(),Math.floor((S.dirty-200)/100)*100);if(amt>=300){buyChips(amt);A.play(Math.ceil(amt*washReq()));cashOut();closeModal();L('laundered '+amt+' at the cage (shortcut)');}}
   if(!S.props.laundry&&S.story.ch>=2&&S.clean>=PROPS.laundry.cost+1500){S.clean-=PROPS.laundry.cost;S.props.laundry=true;A.did.buy.push("Jeret's Laundry");L('bought the laundry');}
   if(S.props.laundry){const nu=LAUNDRY_UP[S.laundry.up||0];if(nu&&S.dirty>=nu[1]+2000){S.dirty-=nu[1];S.laundry.up=(S.laundry.up||0)+1;A.did.buy.push('laundry upgrade');}
     const a=Math.min(S.dirty-100,laundryCap()-S.laundry.dep);if(a>0){S.dirty-=a;S.laundry.dep+=a;}}

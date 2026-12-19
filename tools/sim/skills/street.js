@@ -5,6 +5,7 @@
 //   at 42-50 px/s, so a sprinting player usually gets away; one standing in a menu always gets caught.
 // - A stop (three questions): give the calm answer. Without this the bot closed the stop menu and walked
 //   off, which skips the stop and its outcome entirely.
+// - Carrying more than a day's selling: stash the rest (A.carry in planner.js).
 // The harness calls window.__simStep(dt) after every update() step (tools/sim/harness.js), so this runs
 // every half second of game time (every 1/30 s while a cop is near), walking or not. api.js goto() waits while a chase is on.
 (() => {
@@ -59,6 +60,7 @@
 
   window.__simStep = (dt) => {
     if (S.scene !== 'town') return;
+    if (A.carry && !modalOpen && productTotal() > A.CARRY) A.carry();
     if (modalOpen) answerStop();
     else A.street._inStop = false;
     flee(dt);
