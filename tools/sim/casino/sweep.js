@@ -100,11 +100,12 @@ async function runArm(arm, seed, o) {
   const ag = w.__cas[arm.game];
   ag.setup({ bet: arm.bet, strat: arm.strat });
   const rounds = o.rounds || (o.quick ? Math.ceil(arm.rounds / 20) : arm.rounds);
-  const snap = () => [ev('S.chips'), ev('S.today.wagered'), ev('S.xp.player||0'), clock.now];
+  const snap = () => [ev('S.chips'), ev('S.today.wagered'), ev('S.xp.player||0'), clock.now, ag.handle];
   let n = 0,
     sNet = 0,
     sNet2 = 0,
     sWag = 0,
+    sHandle = 0,
     sXp = 0,
     sMs = 0,
     sPress = 0,
@@ -144,6 +145,7 @@ async function runArm(arm, seed, o) {
     sNet += net;
     sNet2 += (net / arm.bet) ** 2;
     sWag += wag;
+    sHandle += cur[4] == null ? wag : cur[4] - prev[4];
     sXp += cur[2] - prev[2];
     sMs += cur[3] - prev[3];
     sPress += presses;
@@ -156,7 +158,7 @@ async function runArm(arm, seed, o) {
   const extra = arm.game === 'dl' ? ag.feat : null;
   const errors = sim.errors.slice(0, 5);
   sim.close();
-  return { n, sNet, sNet2, sWag, sXp, sMs, sPress, hits, big, worst, extra, errors, cpu: Date.now() - t0 };
+  return { n, sNet, sNet2, sWag, sHandle, sXp, sMs, sPress, hits, big, worst, extra, errors, cpu: Date.now() - t0 };
 }
 
 // Game rules read from a booted game, so the report follows the code (cage limits, wash share, fee).
@@ -242,24 +244,27 @@ async function main() {
   if (failed.length) console.warn('failed (left out of the report):', failed.join(', '));
   const rows = [];
   for (const arm of arms) {
-    const acc = { n: 0, sNet: 0, sNet2: 0, sWag: 0, sXp: 0, sMs: 0, sPress: 0, hits: 0, big: 0, worst: 0, cpu: 0 };
+    const acc = { n: 0, sNet: 0, sNet2: 0, sWag: 0, sHandle: 0, sXp: 0, sMs: 0, sPress: 0, hits: 0, big: 0, worst: 0, cpu: 0 };
     const feat = { hs: 0, fg: 0, stall: 0 };
     const per = [];
     for (const seed of o.seeds) {
       const r = all.get(jobKey(arm, seed));
       if (!r) continue;
+      if (r.sHandle == null) r.sHandle = r.sWag; // saved by an older sweep
       if (r.errors.length) console.warn(`  page errors (${arm.game} seed ${seed}):`, r.errors);
       for (const k in acc) acc[k] = k === 'worst' ? Math.min(acc.worst, r.worst) : acc[k] + r[k];
       if (r.extra) for (const k in feat) feat[k] += r.extra[k] || 0;
-      per.push(1 + r.sNet / r.sWag);
+      per.push(1 + r.sNet / r.sHandle);
     }
     const n = acc.n;
     if (!n) continue;
     const mean = acc.sNet / n / arm.bet;
     const sd = Math.sqrt(Math.max(0, acc.sNet2 / n - mean * mean)); // per round, in base bets
     const wagPerRound = acc.sWag / n;
-    const payback = 1 + acc.sNet / acc.sWag;
-    const se = (sd * arm.bet) / Math.sqrt(n) / wagPerRound;
+    // payback per dollar the bets actually settled; washLoss per dollar the game counts as wagered
+    const payback = 1 + acc.sNet / acc.sHandle;
+    const washLoss = -acc.sNet / acc.sWag;
+    const se = (sd * arm.bet) / Math.sqrt(n) / (acc.sHandle / n);
     const machineS = acc.sMs / 1000,
       humanS = machineS + acc.sPress * o.think;
     const row = {
@@ -270,6 +275,8 @@ async function main() {
       rounds: n,
       wagered: acc.sWag,
       payback,
+      washLoss,
+      countedPerSettled: acc.sWag / acc.sHandle,
       ci95: 1.96 * se,
       perSeed: per,
       sdPerRound: sd,
@@ -300,7 +307,7 @@ async function main() {
     for (const row of rows) {
       const need = L.limit * L.req;
       const hours = need / row.wagerPerHour;
-      const lossPct = (1 - row.payback) * L.req;
+      const lossPct = row.washLoss * L.req;
       wash.push({
         level: L.L,
         limit: L.limit,
@@ -345,7 +352,7 @@ function report(o, R, rows, wash) {
   L.push('', `Classic slots, exact payback from the game's reel weights: 1 coin ${pct(R.classicRtp.one, 2)}, 3 coins ${pct(R.classicRtp.max, 2)}.`);
   L.push('', '## Washing a full day at the cage', '');
   L.push(
-    'Buy in the whole cage limit with dirty cash, wager washReq() of it, cash out. Cost = house fee + measured table loss on the wagering. Minutes = time to wager the requirement at this pace.',
+    'Buy in the whole cage limit with dirty cash, wager washReq() of it, cash out. Cost = house fee + measured chip loss per dollar the game counts toward washReq(). Minutes = time to wager the requirement at this pace.',
     '',
   );
   const lvls = R.levels.filter((x, i, a) => a.findIndex((y) => y.L === x.L) === i);

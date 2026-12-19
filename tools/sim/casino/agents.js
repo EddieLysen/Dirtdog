@@ -106,10 +106,18 @@
     setup(o) {
       if (!TB || TB.kind !== 'cr') tblOpen('cr');
       cr.o = o;
+      cr.handle = 0;
     },
     act() {
       if (CR.roll) return 'wait';
-      if (cr.pending) return (cr.pending = false), 'end';
+      if (cr.pending) {
+        const b = cr.before,
+          s = CR.dice[0] + CR.dice[1];
+        if (!b.point ? s === 7 : s === b.point || s === 7) cr.handle += b.pass + (b.point ? b.odds : 0);
+        if (b.point) for (const n in b.place) if (b.place[n] && (+n === s || s === 7)) cr.handle += b.place[n];
+        cr.pending = false;
+        return 'end';
+      }
       const o = cr.o;
       if (o.strat === 'place68') {
         // place $6-unit bets on 6 and 8 once a point is set; pass line to get a point going
@@ -130,8 +138,12 @@
         }
         if (o.strat === 'odds' && CR.point && CR.pass && CR.odds < CR.pass * 5) crKey('o');
       }
+      // Count the money each roll settles (won or lost). A pass or place bet that wins stays up and rides,
+      // and the game's own wager total (S.today.wagered) only counts it when it is put down.
+      const before = { point: CR.point, pass: CR.pass, odds: CR.odds, place: Object.assign({}, CR.place) };
       crKey(' ');
       cr.pending = true;
+      cr.before = before;
       return 'press';
     },
   };
