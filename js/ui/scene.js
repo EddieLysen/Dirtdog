@@ -3,7 +3,7 @@
 // talk() shows a conversation, reusing the modal's #mt / #body / #foot so the keyboard,
 // touch and tests work the same as any menu. Two looks:
 //   subtitle bars ('scene' and 'bubble'): black bars top and bottom, the speaker's face at the left of the
-//     bottom bar (mouth moves while the line types, eyes blink), name, typed text, choices on the right
+//     bottom bar (mouth moves while the line types, eyes blink), name, typed text; choices in a centered row above the bar
 //   'chat'   anything that starts as a text: a phone chat with reply bubbles
 // A line can set the face with o.mood or a tag at the start of its text, e.g. "[angry] You're late."
 // Moods: angry, sad, happy, surprised. No tag means a plain face.
