@@ -1449,7 +1449,14 @@ function storyAdvance() {
       listHead: 'PAYOUT',
       list: [`${fmt(250 * S.story.ch)} clean`, '3 Cred', '1 crate key'],
       next: nx
-        ? `Next: Chapter ${S.story.ch + 1} · ${nx.t}${nx.prod ? `. New product: ${nx.prod}` : nx.perk ? `. ${nx.perk}` : ''}`
+        ? `Next: Chapter ${S.story.ch + 1} · ${nx.t}${[
+            nx.prod && `New product: ${nx.prod}`,
+            nx.perk,
+            bizPerk(S.story.ch),
+          ]
+            .filter(Boolean)
+            .map((t) => '. ' + t)
+            .join('')}`
         : 'The city is yours.',
       dur: 10000,
       sound: 'rare',

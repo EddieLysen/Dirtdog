@@ -151,12 +151,12 @@ function loopAdvice() {
   if (S.dirty > 3000 && S.dirty > S.clean * 6)
     return {
       t: 'Dirty cash is piling up',
-      d: `You have ${fmt(S.dirty)} you can't spend on property. Wash it: the Tidewater cage, Jeret's Laundry (and its upgrades)${S.story.ch >= 7 ? ', the car wash in Businesses' : ''}.`,
+      d: `You have ${fmt(S.dirty)} you can't spend on property. Wash it: the Tidewater cage, Jeret's Laundry (and its upgrades)${bizOpen(BAL.biz.washCh) ? ', the car wash in Businesses' : ''}.`,
     };
   if (stockEverywhere() > sellCapacity() * 2)
     return {
       t: "You're growing more than you can sell",
-      d: `${stockEverywhere()} units are sitting. ${S.crew && S.crew.some((c) => c.role === 'runner') ? '' : 'Hire a runner to sell from a stash. '}Sell in a second district so prices don't flood${S.story.ch >= 9 ? ', or stock the Boardwalk stall' : ''}.`,
+      d: `${stockEverywhere()} units are sitting. ${S.crew && S.crew.some((c) => c.role === 'runner') ? '' : 'Hire a runner to sell from a stash. '}Sell in a second district so prices don't flood${bizOpen(BAL.biz.stallCh) ? ', or stock the Boardwalk stall' : ''}.`,
     };
   if (emptyPots() >= Math.max(1, Math.ceil(S.potsOwned / 2)) && S.day > 1)
     return {

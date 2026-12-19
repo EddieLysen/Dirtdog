@@ -35,6 +35,30 @@ const BAL = {
   finePerSev: 300,
   lawyerPerSev: 400,
   priorsCap: 3,
+  // Businesses (Errands → Businesses, js/systems/businesses.js): the chapter each one opens in (1-based, as
+  // players see it), what it costs and what it makes. Car wash, stall and scanner cost dirty or clean as
+  // their menus say; the car wash and family business want clean.
+  // The family business opens in Chapter 7 (Home) for $25,000 clean and pays $400 a day (was Chapter 12,
+  // $40,000, $500): a 30-seed sim sweep put businesses at about 7% of income in Chapter 8 (was 0%) with
+  // chapter lengths and the ending day unchanged. Opening the stall in Chapter 8 instead gave about 32%.
+  biz: {
+    washCh: 8,
+    washCost: 30000,
+    washCap: 3000,
+    washFee: 0.12,
+    scannerCh: 9,
+    scannerCost: 4000,
+    stallCh: 10,
+    stallCost: 15000,
+    stallPerDay: 8,
+    stallCut: 0.85,
+    exportCh: 11,
+    famCh: 7,
+    famCost: 25000,
+    famPay: 400,
+    cutCh: 13,
+    cutPerDistrict: 400,
+  },
   // Player-facing names for heat. Informational only: the game's own thresholds are unchanged.
   heatBands: [
     [90, 'Critical', 'One slip from a raid. Stop selling and lie low.'],
