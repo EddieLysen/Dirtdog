@@ -80,10 +80,11 @@ function auInit() {
       return g;
     };
     // music: a duck stage (dips under big moments) and a gentle top cut that keeps it lo-fi
+    // and warm (4.2 kHz: the air of the recordings goes, the keys and horns stay)
     AU.duck = bus();
     AU.musLP = a.createBiquadFilter();
     AU.musLP.type = 'lowpass';
-    AU.musLP.frequency.value = 5200;
+    AU.musLP.frequency.value = 4200;
     AU.musLP.Q.value = 0.5;
     AU.musLP.connect(AU.duck);
     AU.mus = bus(AU.musLP);
@@ -150,12 +151,12 @@ function auDuck(depth = 0.45, hold = 1.2) {
 // Rooms: how much echo, how long it rings, how dark it is. The convolver's impulse is made
 // from decaying noise, so no files are needed. Changing rooms rebuilds it once.
 const ROOMS = {
-  open: { send: 0.06, len: 0.9, damp: 3500 },
-  forest: { send: 0.14, len: 1.4, damp: 2600 },
-  alley: { send: 0.16, len: 1.1, damp: 4200 },
-  small: { send: 0.12, len: 0.5, damp: 3000 },
-  hall: { send: 0.22, len: 1.9, damp: 3800 },
-  concrete: { send: 0.28, len: 1.5, damp: 5000 },
+  open: { send: 0.05, len: 0.9, damp: 3500 },
+  forest: { send: 0.1, len: 1.3, damp: 2600 },
+  alley: { send: 0.11, len: 1.0, damp: 3600 },
+  small: { send: 0.09, len: 0.5, damp: 3000 },
+  hall: { send: 0.16, len: 1.7, damp: 3400 },
+  concrete: { send: 0.18, len: 1.3, damp: 4000 },
 };
 function auRoom(k, force) {
   if (!AU.ctx || !ROOMS[k] || (AU.room === k && !force)) return;
@@ -430,14 +431,14 @@ const SFXB = {
     tn(t + 0.05, 2093, 0.1, 'sine', 0.04, { r: 0.3 });
   },
   level: (t) => {
-    auDuck(0.5, 1.4);
+    auDuck(0.72, 1.1);
     [62, 65, 69, 74].forEach((n, i) => {
       tn(t + i * 0.11, amf(n), 0.6, 'sine', 0.07, { r: 0.8, lp: 2400 });
       tn(t + i * 0.11, amf(n - 12), 0.6, 'triangle', 0.035, { r: 0.8, lp: 1200 });
     });
   },
   rare: (t) => {
-    auDuck(0.5, 1.4);
+    auDuck(0.72, 1.1);
     [81, 86, 88, 93].forEach((n, i) => tn(t + i * 0.09, amf(n), 0.5, 'sine', 0.04, { r: 1.2 }));
     tn(t, amf(50), 1.2, 'sine', 0.08, { r: 1 });
   },
@@ -572,7 +573,7 @@ function sfx(k, o) {
   AU.last[k] = now;
   if (k === 'step' && typeof stepSfx === 'function') return stepSfx(o);
   if (k === 'level' || k === 'rare' || k === 'busted')
-    auDuck(k === 'busted' ? 0.25 : 0.5, k === 'busted' ? 2.5 : 1.4);
+    auDuck(k === 'busted' ? 0.3 : 0.72, k === 'busted' ? 2.5 : 1.1);
   if (asPlay('sfx_' + k, o)) return;
   try {
     SFXB[k](now + 0.01);

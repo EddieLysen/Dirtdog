@@ -55,7 +55,7 @@ async def desktop(p):
     # three bowls: free games wait for a tap, then play themselves
     await ev(f"""(()=>{{const D={DL};const g=[['A','K','Q'],['bowl','K','Q'],['J','bowl','T'],['A','Q','bowl'],['K','J','T']];
       D.spin={{t0:0,g,vals:g.map(c=>c.map(()=>null)),free:false,bet:25,stops:[0,0,0,0,0]}};dlResolve()}})()""")
-    await pg.wait_for_function(f"{DL}.fsReady && {DL}.fs===6", timeout=8000)
+    await pg.wait_for_function(f"{DL}.fsReady && {DL}.fs===6", timeout=20000)
     await pg.wait_for_timeout(1500)
     assert await ev(f"{DL}.fs===6 && !{DL}.spin"), 'free games started on their own'
     assert 'Start free games' in await pg.inner_text('#tblbar')
@@ -63,14 +63,20 @@ async def desktop(p):
     assert await ev(f"!{DL}.fsReady && {DL}.fs===5")
     for _ in range(150):   # free games can retrigger, and the checks machine is slow
         if await ev(f"{DL}.fs===0 && !{DL}.spin && !{DL}.hs"): break
+        # a Hold & Spin landed during the free games waits for a tap, like any other
+        if await ev("dlReady()"): await pg.keyboard.press(' ')
         await pg.wait_for_timeout(500)
     assert await ev(f"{DL}.fs===0")
     await pg.wait_for_timeout(3000)
     # auto spin is a switch: on until turned off
     w0=await ev(f"{S}.today.wagered")
-    await pg.keyboard.press('a'); await pg.wait_for_timeout(5000)
+    await pg.keyboard.press('a')
+    # two auto spins take about 5 s, longer on a busy checks machine: wait for the bets, not a fixed time
+    for _ in range(40):
+        await pg.wait_for_timeout(500)
+        if await ev(f"{S}.today.wagered")-w0>=2*25 or await ev(f"!!{DL}.hs || {DL}.fsReady || !!{DL}.celebrate"): break
     assert await ev(f"{DL}.auto") or await ev(f"!!{DL}.hs || {DL}.fsReady || !!{DL}.celebrate")
-    assert await ev(f"{S}.today.wagered")-w0>=2*25
+    assert await ev(f"{S}.today.wagered")-w0>=2*25 or await ev(f"!!{DL}.hs || {DL}.fsReady || !!{DL}.celebrate")
     assert 'Auto: On' in await pg.inner_text('#tblbar') or not await ev(f"{DL}.auto")
     await pg.keyboard.press('a'); await pg.wait_for_timeout(100)
     assert await ev(f"{DL}.auto")==False

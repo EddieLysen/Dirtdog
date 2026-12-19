@@ -713,9 +713,13 @@ function songList(want) {
     case 'lounge':
       return ['song_lounge'];
     case 'neon':
-      return eve ? ['song_evening', 'song_neon'] : ['song_neon', 'song_night'];
+      // night districts: smoky jazz first, the synth song now and then
+      return eve
+        ? ['song_evening', 'song_night', 'song_lounge']
+        : ['song_night', 'song_evening', 'song_night', 'song_neon'];
     case 'trap':
-      return ['song_tense', 'song_night'];
+      // the rough side at night: dark and quiet, the trap song only some of the time
+      return ['song_night', 'song_tense', 'mus_pad_night', 'song_night'];
     case 'night':
       return home ? ['song_night', 'mus_pad_night', 'song_home'] : ['song_night', 'mus_pad_night'];
   }
@@ -763,13 +767,32 @@ function stemStart(id, lvl) {
   }
   if (!b) return null;
   M.last = id + '#' + i;
-  const t = AU.ctx.currentTime,
+  const a = AU.ctx,
+    t = a.currentTime,
     s = asLoopSrc(id, i, b),
-    g = AU.ctx.createGain();
+    g = a.createGain(),
+    def = AS.def[id] || {},
+    f = AS.man && AS.man.files && AS.man.files[id],
+    trim = f && f.trim && f.trim[i] ? Math.pow(10, f.trim[i] / 20) : 1;
   g.gain.value = 0;
-  s.connect(g).connect(AU.mus);
+  // tone per song (manifest eq: [low shelf dB, high shelf dB]) takes the boom and the sizzle off
+  // the busier recordings, so every song sits in the same warm, soft place
+  let src = s;
+  if (def.eq) {
+    const lo = a.createBiquadFilter(),
+      hi = a.createBiquadFilter();
+    lo.type = 'lowshelf';
+    lo.frequency.value = 140;
+    lo.gain.value = def.eq[0] || 0;
+    hi.type = 'highshelf';
+    hi.frequency.value = 5500;
+    hi.gain.value = def.eq[1] || 0;
+    src = s.connect(lo).connect(hi);
+  }
+  src.connect(g).connect(AU.mus);
   s.start(t + 0.05);
-  g.gain.setTargetAtTime(lvl * ((AS.def[id] || {}).gain || 0.45), t, 2.2);
+  // trim evens out takes of the same song that came out louder or quieter than the others
+  g.gain.setTargetAtTime(lvl * (def.gain || 0.45) * trim, t, 2.2);
   const len = (s.loopEnd || b.duration) / 1;
   return { id, s, g, len };
 }
