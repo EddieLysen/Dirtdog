@@ -140,7 +140,9 @@
   const runnerKeys = () => new Set((S.crew || []).filter((c) => c.role === 'runner').map((c) => (S.chests[c.where] ? c.where : 'alley')));
   const stashKey = () => {
     const run = runnerKeys();
-    for (const k of ['apt', 'trap', 'wh', 'mansion', 'cabin', 'alley']) if (S.chests[k] && !run.has(k)) return k;
+    // never the family home: product stashed there makes Jenn suspicious (flHomeStash in family-life.js)
+    for (const k of ['trap', 'wh', 'apt', 'cabin', 'mansion', 'alley'])
+      if (S.chests[k] && !run.has(k) && (S.props[k] || k === 'alley') && !(k === 'mansion' && S.flags.movedIn)) return k;
     return 'alley';
   };
   A.carry = () => {
@@ -301,8 +303,16 @@
     A.stockRunners();
     return r;
   };
+  // A step that asks for family bond: whatever the persona, eat dinner at home and keep heat low (dinner
+  // counts for less above heat 60, and arrests cost bond), as a player who wants the next chapter would.
+  let persona = null,
+    famCfg = null; // the persona is set by play.js after this file loads, so read it on each day
   const day0 = A.day;
   A.day = (resume) => {
+    if (A.cfg !== famCfg) persona = A.cfg;
+    const st = curStep();
+    famCfg = st && /family bond/i.test(st.d || '') ? Object.assign({}, persona, { dinner: 1, heatStop: Math.min(persona.heatStop, 30) }) : null;
+    A.cfg = famCfg || persona;
     const rec = day0(resume);
     if (rec && !rec.pause) {
       worth.push(S.dirty + S.clean);
