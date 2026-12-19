@@ -26,6 +26,7 @@ node tools/sim/run.js --seeds 1-16 --persona all --days 200 -j 8 --out runs/toda
 - `play.js`: the day loop and minigame players, ported from `playbot.py` (fishing, the lab hold bar, pickpocketing, fights at The Pit, family outings). `play({days, seed, persona, minigames})`; pass `minigames` to swap in other players.
 - `run.js`: the command line, and many-run fan-out.
 - `selftest.js`: quick checks of the harness and the action API (run by the test).
+- `agents/`: minigame agents with weak, median and strong skill bands (lock bar, hold bar, fishing, fights, crates). `play({minigames: minigames({skill: 'weak'})})` plays a run with them. See `agents/README.md`.
 - `metrics/` and `report/`: the metrics recorder (NDJSON events, a row per day, stall dumps) and the baseline report (one HTML page plus CSVs from many runs). See `metrics/README.md`.
 
 ## What is faked
