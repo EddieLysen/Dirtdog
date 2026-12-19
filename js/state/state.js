@@ -125,7 +125,7 @@ function newState() {
     jobLog: [],
     popSeen: 0,
     // showing you the ropes (js/systems/lessons.js): which lessons have been given, and today's errand
-    learn: { seen: {}, done: false, go: null, goDay: 0, day: 0, n: 0 },
+    learn: { seen: {}, done: false, go: null, goDay: 0, day: 0, n: 0, f: -1, dog: false },
     sex: 'm',
     mate: { sex: 'f', look: 0 },
     rest: null,
