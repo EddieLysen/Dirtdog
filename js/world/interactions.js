@@ -674,7 +674,6 @@ function odEvent(n, id) {
   const die = (how) => {
     S.stats.odDeaths = (S.stats.odDeaths || 0) + 1;
     regOverdose(n, true);
-    caseAdd(10);
     S.heat = clamp(S.heat + (how === 'left' ? 40 : 25), 0, 100);
     S.rep = Math.max(0, S.rep - 10);
     S.heatFloor = { until: S.day + 3, min: 35 };
@@ -772,7 +771,6 @@ function bust() {
 }
 function bust0() {
   flBusted();
-  caseAdd(12);
   sfx('busted');
   const vest = hasT('t_vest');
   let lost = 0;
@@ -832,13 +830,8 @@ function bust0() {
   lockModal = true;
 }
 function endDay(where) {
-  S.restedFor = where && where !== 'town' && decorOK(where) && comfortOf(where) >= 10 ? S.day + 1 : 0;
-  if (S.restedFor) setTimeout(() => toast('Well rested in your own place: +10% XP today.', 'good'), 1600);
   if (S.fam && famOut()) famSendHome();
-  flNight(where);
-  petNight();
-  tavNight();
-  paydayQueue(where);
+  runNight(where);
   if (S.heat < 20) S.stats.coolDays = (S.stats.coolDays || 0) + 1;
   for (const q of [...S.active]) if (q.type === 'lowheat' && !q.failed && where !== 'jail') completeQuest(q);
   if (S.active.length)
@@ -904,7 +897,7 @@ function endDay(where) {
     0,
     100,
   );
-  if (S.heatFloor && S.day <= S.heatFloor.until) S.heat = Math.max(S.heat, S.heatFloor.min);
+  S.heat = Math.max(S.heat, heatFloor());
   S.rain = rnd('weather') < seasonRain();
   if (S.rain)
     for (const loc of ['alley', 'lot', 'clear', 'farm']) for (const p of S.plants[loc]) if (p) p.w = true;
@@ -938,31 +931,7 @@ function endDay(where) {
       toast("Couldn't cover rent. The motel kicked you out.", 'bad');
     }
   }
-  overnightStocks();
-  genBoard();
-  bulkDay();
-  caseDay();
-  openingDay();
-  promDay(S.day);
-  homeRest();
-  slowDayNote();
-  festNight(hadOpener, wasAtOpener);
-  bizDay();
-  offNight();
-  familyDay();
-  homeDay();
-  pestNight();
-  demandDay();
-  potsOvernight();
-  bankDay();
-  debtDay();
-  deliveryDay();
-  crewDay();
-  dukeNight();
-  courtDay();
-  flMorning();
-  dropsMorning();
-  seasonMorning();
+  runMorning(where, { hadOpener, wasAtOpener });
   if (S.driving) {
     S.driving = false;
     S.car.px = S.px;

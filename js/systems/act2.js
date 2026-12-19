@@ -26,7 +26,8 @@ function storyTalk(who) {
 }
 function addKarma(n) {
   S.karma = clamp((S.karma || 0) + n, -100, 100);
-  if (n) toast(n > 0 ? `Good +${n}` : `Ruthless ${n}`, n > 0 ? 'good' : 'bad');
+  // the number stays hidden: only the direction, and the path's name in the Journal
+  if (n) toast(n > 0 ? 'Your path leans good.' : 'Your path leans ruthless.', n > 0 ? 'good' : 'bad');
 }
 const karmaName = () => {
   const k = S.karma || 0;
@@ -41,7 +42,7 @@ const karmaName = () => {
           : 'Ruthless';
 };
 const karmaLine = () =>
-  `<div class="item"><div><b>Your path: ${karmaName()}</b> <span class="k">(${S.karma > 0 ? '+' : ''}${S.karma || 0})</span><br><span class="k">Big choices in the story push you toward good or ruthless. It changes how people talk to you and which endings you can reach.</span></div></div>`;
+  `<div class="item"><div><b>Your path: ${karmaName()}</b><br><span class="k">Big choices in the story push you toward good or ruthless. It changes how people talk to you and which endings you can reach.</span></div></div>`;
 function ratChoice(done) {
   dialog(
     'Benny',
@@ -245,7 +246,6 @@ const PIT = [
   'Moose',
 ];
 function pitLadder() {
-  S.pit = S.pit || { rank: 0, day: 0, n: 0 };
   if (S.pit.day !== S.day) {
     S.pit.day = S.day;
     S.pit.n = 0;

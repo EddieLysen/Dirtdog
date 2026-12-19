@@ -17,7 +17,24 @@ function clockStr(m = S.min) {
   return hh + ':' + String(mm).padStart(2, '0') + ap;
 }
 
-const MV = { vx: 0, vy: 0, run: false, dust: 0, step: 0, puffs: [], tiredWarn: false };
+// Movement and other values that only matter while the page is open. They are not part of the save:
+// `moving` and `wd` (distance walked, for the walk cycle) drive the player's animation, and `passed`
+// is true from the 2am day end until the clock passes 6am, so one night ends one day.
+const MV = {
+  vx: 0,
+  vy: 0,
+  run: false,
+  dust: 0,
+  step: 0,
+  puffs: [],
+  tiredWarn: false,
+  moving: false,
+  wd: 0,
+  passed: false,
+};
+// Seconds since the last frame (at most 0.05), set by frame() in js/main.js before anything is drawn.
+// Drawing code that moves things uses it, so animations run at the same speed on 60 Hz and 120 Hz screens.
+let frameDt = 1 / 60;
 function drawPuffs(ox, oy, dt) {
   for (const p of MV.puffs) {
     p.t += dt;

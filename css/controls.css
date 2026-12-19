@@ -73,29 +73,6 @@ th {
   color: var(--red);
   font-weight: 800;
 }
-.reels {
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-  margin: 10px 0;
-}
-.reel {
-  width: 92px;
-  height: 92px;
-  background: linear-gradient(#2a1e22, #140c10);
-  border: 4px solid var(--wood2);
-  box-shadow:
-    inset 0 6px 8px #0003,
-    inset 0 -6px 8px #0003;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--ui);
-  font-weight: 900;
-  font-size: 26px;
-  text-shadow: 1px 1px 0 #3b2414;
-}
 .phone {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

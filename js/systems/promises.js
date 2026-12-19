@@ -3,7 +3,8 @@
 // Every few days somebody at home asks you to show up for something today. Say yes and it's a
 // promise: keep it and they remember, break it and they remember that too. The next family scene
 // with that person opens differently, and keeping the next one makes it right.
-// Save: S.prom { cur: {id, day, st: 'ask'|'yes'}, last (day asked), kept, broken, mem: { who: {kept, day, used} } }.
+// Keeping one raises the family bond, breaking one lowers it.
+// Save: S.prom { cur: {id, day, st: 'ask'|'seen'|'yes'}, last (day asked), lastId, mem: { who: {kept, day, used} } }.
 const PROMS = [
   {
     id: 'dinner',
@@ -21,23 +22,15 @@ const PROMS = [
     what: 'Play catch with Nathan at home today (before 8pm)',
     kept: (d) => S.home.play === d,
   },
-  {
-    id: 'mia',
-    who: 'mia',
-    from: 'Jess',
-    ask: "Mia wants to see you today. Let me know if you're coming so I can tell her.",
-    what: 'Spend the afternoon with Mia today (Jess, northeast Fifth Street)',
-    ok: () => S.family && S.family.rel >= 20,
-    kept: (d) => S.family.visitDay === d,
-  },
 ];
 const PROM_LINES = {
   jenn: ['"I\'m glad you made it."', '"You said six. Next time, call me."'],
   nathan: ['"Told Tyler you\'d come!"', '"You promised, Dad\u2061."'],
 };
-const prom = () => S.prom || (S.prom = { cur: null, last: 0, kept: 0, broken: 0, mem: {} });
+const prom = () => S.prom;
 const promDef = (id) => PROMS.find((p) => p.id === id);
-const promLook = (who) => (who === 'nathan' ? NATHAN : who === 'mia' ? CONTACTS.jess.look : JENN);
+const promLook = (who) => (who === 'nathan' ? NATHAN : JENN);
+onMorning(() => promDay(S.day), 50);
 // Night: settle today's promise, then maybe set up tomorrow's ask.
 function promDay(today) {
   const P = prom(),
@@ -47,33 +40,22 @@ function promDay(today) {
       ok = D.kept(c.day),
       was = P.mem[D.who];
     if (ok) {
-      P.kept++;
       loveUp(was && was.kept === false ? 8 : 5);
       earnRep('home', 3, 4);
-      if (D.who === 'mia') S.family.rel = Math.min(100, S.family.rel + 6);
       sms(
         D.from,
         D.who === 'nathan'
           ? 'BEST DAY EVER!!!'
-          : D.who === 'mia'
-            ? "She hasn't stopped talking about today. Thanks."
-            : was && was.kept === false
-              ? 'He was so happy you were there.'
-              : 'Thanks for tonight. I needed that.',
+          : was && was.kept === false
+            ? 'He was so happy you were there.'
+            : 'Thanks for tonight. I needed that.',
         'good',
       );
     } else {
-      P.broken++;
-      loveUp(-7);
-      if (D.who === 'mia') S.family.rel = Math.max(0, S.family.rel - 8);
-      else if (typeof flSus === 'function') flSus(4);
+      loveUp(-9);
       sms(
         D.from,
-        D.who === 'nathan'
-          ? 'its fine mom\u2063 said you were busy'
-          : D.who === 'mia'
-            ? "She waited for you. Please don't promise if you can't make it."
-            : 'Nathan kept asking where you were.',
+        D.who === 'nathan' ? 'its fine mom\u2063 said you were busy' : 'Nathan kept asking where you were.',
         'bad',
       );
     }
@@ -81,7 +63,7 @@ function promDay(today) {
   }
   P.cur = null;
   if (flAway() || !S.flags.metFamily || today < 2 || (P.last && today - P.last < 3)) return;
-  const pool = PROMS.filter((p) => (!p.ok || p.ok()) && p.id !== P.lastId);
+  const pool = PROMS.filter((p) => p.id !== P.lastId);
   if (!pool.length) return;
   const D = pick(pool);
   P.cur = { id: D.id, day: today, st: 'ask' };
@@ -89,6 +71,7 @@ function promDay(today) {
   P.lastId = D.id;
 }
 let promT = 0;
+onTick(() => promTick(), 140);
 // About twice a second: when you're out and about, the text comes in and you answer it.
 function promTick() {
   if (++promT % 5) return;
@@ -156,7 +139,3 @@ function promMemory(who) {
   m.used = true;
   return PROM_LINES[who][m.kept ? 0 : 1];
 }
-const promLine = () =>
-  S.prom && S.prom.kept + S.prom.broken
-    ? `<p class="k">Promises kept: <b style="color:var(--green)">${S.prom.kept}</b> · broken: <b style="color:var(--red)">${S.prom.broken}</b>. They remember both.</p>`
-    : '';

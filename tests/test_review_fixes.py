@@ -2,7 +2,7 @@
 craps pays Player XP only for bets that roll, hands bets back when you leave and resolves come bets on the
 come-out, the 2am pass-out can't be jumped and passing out away from a bed costs like the street, the quest
 board never takes a 4th or duplicate quest and pulls notes past their deadline, the water job counts every pot,
-the margin call really covers shorts, paying court debt costs the cash, and a "big win" is 25x everywhere."""
+a stock order never goes half through and can't sell what you don't own, paying court debt costs the cash, and a "big win" is 25x everywhere."""
 import asyncio,sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from fonts import setup, GAME
@@ -65,15 +65,15 @@ async def main():
         # ----- the 2am pass-out can't be jumped over -----
         await ev("S.scene='town'; S.px=4*16+8; S.py=9*16+8")
         d0=await ev("S.day")
-        await ev("S._passed=false; S.min=90; S.min+=RIDE_MIN; update(0.016)")
+        await ev("MV.passed=false; S.min=90; S.min+=RIDE_MIN; update(0.016)")
         assert await ev("S.day")==d0+1, 'a ride from 1:30 to 2:15 still ends the day'
         # passing out in a building with no bed of yours is the street rules: wake in the alley, cash lifted
         # (other overnight events can move cash, so check the energy a pass-out leaves you with)
-        await ev("closeModal(); S.energy=40; S._passed=false; S.scene='tavern'; S.min=2*60; update(0.016)")
+        await ev("closeModal(); S.energy=40; MV.passed=false; S.scene='tavern'; S.min=2*60; update(0.016)")
         r=await ev("[S.day, S.scene, S.energy]"); print('tavern pass-out',r)
         assert r==[d0+2,'town',50], r
         # in your own bed it's a normal night
-        await ev("closeModal(); S.props.apt=true; S.scene='apt'; S.energy=40; S._passed=false; S.min=2*60+30; update(0.016)")
+        await ev("closeModal(); S.props.apt=true; S.scene='apt'; S.energy=40; MV.passed=false; S.min=2*60+30; update(0.016)")
         r=await ev("[S.day, S.scene, S.energy]"); print('apartment',r)
         assert r==[d0+3,'apt',100], r
         await ev("closeModal(); S.scene='town'")
@@ -94,19 +94,13 @@ async def main():
         assert await ev("qProg({type:'water'})[0]")==0
         await ev("S.plants.farm[0].w=true"); assert await ev("qProg({type:'water'})[0]")==1
 
-        # ----- margin call covers shorts with clean cash, then savings -----
+        # ----- stocks: an order you can't afford does nothing, and you can only sell what you own -----
         r=await ev("""(()=>{for(const k in S.xp) S.xp[k]=99999; S.story.ch=STORY.length-1;
           const o=S.stocks.find(x=>!['Bonds','Index fund'].includes(SDEF(x.s).sec));
-          if(lvl('player')<5) return 'lvl '+lvl('player');
-          S.shares={}; S.basis={}; S.clean=Math.round(o.p*100); S.bank={bal:1e6,earned:0}; trade(o,-100);
-          o.p*=4; overnightStocks(); return [S.shares[o.s], S.clean>=0, S.bank.bal<1e6]})()""")
-        print('margin',r)
-        assert r==[0,True,True], r
-        # trade never leaves a half-done order
-        r=await ev("""(()=>{const o=S.stocks.find(x=>!['Bonds','Index fund'].includes(SDEF(x.s).sec));
-          S.shares={}; S.basis={}; S.clean=o.p*100; trade(o,-10); S.clean=o.p*15; const c=S.clean; trade(o,20);
-          return [S.shares[o.s], S.clean===c]})()""")
-        assert r==[-10,True], r
+          S.shares={}; S.basis={}; S.clean=o.p*15; const c=S.clean; trade(o,20); const none=[S.shares[o.s]||0, S.clean===c];
+          trade(o,-10); const noShort=[S.shares[o.s]||0, S.clean===c];
+          trade(o,10); trade(o,-25); return [none, noShort, S.shares[o.s], Math.abs(S.clean-c)<1e-6]})()""")
+        assert r==[[0,True],[0,True],0,True], r
 
         # ----- paying court debt in the Lawyer app costs the cash -----
         await ev("S.case=null; S.courtDebt=500.4; S.clean=1000; lawyerMenu()")

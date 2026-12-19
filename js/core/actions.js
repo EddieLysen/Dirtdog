@@ -23,7 +23,7 @@ const TOUCH = matchMedia('(pointer: coarse)').matches || /[?&]touch=1/.test(loca
 const PHONE = TOUCH && Math.min(screen.width, screen.height) < 600;
 
 // Text written for a keyboard ("press E", <kbd>M</kbd>) reworded for touch
-// controls. Every menu, toast, tooltip, goal and tutorial step goes through it.
+// controls. Every menu, toast, tooltip, goal and lesson goes through it.
 const TOUCH_KEYS = {
   e: '<b>Use</b>',
   space: '<b>Use</b>',

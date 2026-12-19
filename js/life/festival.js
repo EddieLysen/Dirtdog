@@ -107,6 +107,7 @@ function festRow() {
 }
 const cap1 = (s) => s[0].toUpperCase() + s.slice(1);
 let festT = 0;
+onTick(() => festTick(), 150);
 // About twice a second: Opening Day's first pitch happens when you're at the park in the window.
 function festTick() {
   if (++festT % 4) return;
@@ -117,7 +118,6 @@ function festTick() {
   S.flags['pitch' + S.day] = true;
   loveUp(8);
   prom().mem.nathan = { kept: true, day: S.day, used: false };
-  prom().kept++;
   if (typeof navigator !== 'undefined' && navigator.webdriver && !window.__beatsOn)
     return toast("You made Nathan's first pitch. He saw you. Family bond up.", 'good');
   const pages = [
@@ -145,12 +145,12 @@ function festTick() {
     });
   go(0);
 }
+onMorning((where, ctx) => festNight(ctx.hadOpener, ctx.wasAtOpener), 80);
 // Night: a missed first pitch is remembered. Morning: tomorrow's festival is on the news.
 function festNight(yesterdayHadOpener, wasThere) {
   if (yesterdayHadOpener && !wasThere && !flAway()) {
     loveUp(-5);
     prom().mem.nathan = { kept: false, day: S.day - 1, used: false };
-    prom().broken++;
     sms('Nathan', 'i kept looking for you :(', 'bad');
   }
   const t = FEST.find((f) => f.s === Math.floor(S.day / 20) % 4 && f.d === (S.day % 20) + 1);

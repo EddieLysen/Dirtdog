@@ -1,5 +1,6 @@
 """Phone held sideways at the smallest size (568x320) and a common one (750x342):
-the title screen buttons show without scrolling, menus keep their title bar and
+the title screen buttons show without scrolling (one highlighted, volume clear of the logo), the pause
+menu lists its pages in a side column, menus keep their title bar and
 × in view, the full HUD gives goals a usable width, and casino table buttons
 don't show keyboard hints turned into words. Also: the backpack grid fits the width,
 the journal's tabs sit in a side column with the open tab in view, the stash menu's
@@ -20,6 +21,9 @@ async def check(p,dev):
     rect=lambda sel: ev(f"(()=>{{const r=document.querySelector('{sel}').getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]}})()")
     # title: New game button fully on screen with no scrolling
     r=await rect('#btnNew'); assert r[3]<=vh, (dev,'title button below the fold',r,vh)
+    # exactly one title button is the highlighted one, and the volume control stays clear of the logo
+    assert await ev("[...document.querySelectorAll('#title button.cta')].map(b=>b.id).join()")=='btnNew', (dev,'no highlighted title button')
+    h1=await ev("(()=>{const g=document.createRange();g.selectNodeContents(document.querySelector('#title h1'));const r=g.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]})()"); v=await rect('#titleVol'); assert v[0]>=h1[2] or v[3]<=h1[1], (dev,'volume control over the logo',v,h1)
     await ev("document.getElementById('btnNew').click()"); await pg.wait_for_timeout(600)
     await ev(f'{g}.csEnd();{g}.closeModal()'); await pg.wait_for_timeout(400)
     # a long menu scrolled down, then another menu: it opens at the top
@@ -33,6 +37,10 @@ async def check(p,dev):
     assert h[1]>=bx[1]-1 and h[1]<40, (dev,'title bar scrolled away',h,bx)
     assert x[1]>=h[1]-2 and x[3]<=h[3]+2 and x[2]<=bx[2], (dev,'× outside the title bar',x,h,bx)
     assert bx[3]<=vh, (dev,'menu taller than the screen',bx,vh)
+    # the pause menu's pages are a column down the left, all in reach without scrolling, and the page gets the rest
+    fb=await ev("[...document.querySelectorAll('#foot button')].map(b=>{const r=b.getBoundingClientRect();return [r.left,r.bottom,r.height]})")
+    assert len(fb)==9 and all(b[1]<=vh and b[2]>=28 for b in fb) and len({b[0] for b in fb})==1, (dev,'pause menu list not a column on screen',fb)
+    pb=await rect('#body'); assert pb[0]>fb[0][0]+100 and pb[3]-pb[1]>vh*0.7, (dev,'pause page squeezed',pb)
     await ev(f'{g}.closeModal()'); await pg.wait_for_timeout(300)
     # closing a scrolled menu and opening another right away starts it at the top
     await ev("window.chestMenu('alley','Alley stash')"); await pg.wait_for_timeout(200)

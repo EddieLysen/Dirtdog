@@ -18,7 +18,6 @@ const regTrust = (r) => Math.min(REG_MAX_TRUST, Math.floor(r.deals / 3));
 function regPick(dist) {
   const names = REG_NAMES[dist];
   if (!names) return null;
-  S.regs = S.regs || {};
   const onMap = new Set(npcs.filter((n) => n.reg).map((n) => n.reg));
   const ids = names.map((_, i) => dist + '_' + i).filter((id) => !onMap.has(id));
   if (!ids.length) return null;
@@ -139,6 +138,7 @@ const bulkItems = () =>
     .map((k) => 'bag_' + k)
     .concat(hardOpen().map((k) => 'hd_' + k));
 const bulkBase = (id) => (id.startsWith('hd_') ? HARD[id.slice(3)].base : STRAINS[id.slice(4)].base);
+onMorning(() => bulkDay(), 30);
 function bulkDay() {
   const B = S.bulk;
   if (B && S.day > B.due) {

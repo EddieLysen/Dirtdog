@@ -85,7 +85,7 @@ A.tend=()=>{
     });}
   S.scene='town';S.px=px;S.py=py;
 };
-A.sell=(max=6,want)=>{let n=0;if((A.step()==='Lay low'||A.step()==='Cold case')&&S.heat>=8)return 0;if(S.heat>=Math.max(A.cfg.heatStop+(A.step()==='Rough trade'?20:0),(typeof caseFloor==='function'?caseFloor():0)+12,(S.heatFloor&&S.day<=S.heatFloor.until?S.heatFloor.min+10:0)))return 0;if(Math.random()<A.cfg.skipSell)return 0;for(const b of npcs.filter(x=>x.type==='buyer')){
+A.sell=(max=6,want)=>{let n=0;if((A.step()==='Lay low'||A.step()==='Cold case')&&S.heat>=8)return 0;if(S.heat>=Math.max(A.cfg.heatStop+(A.step()==='Rough trade'?20:0),(typeof heatFloor==='function'&&heatFloor()?heatFloor()+10:0)))return 0;if(Math.random()<A.cfg.skipSell)return 0;for(const b of npcs.filter(x=>x.type==='buyer')){
   const w=b.want==='any'?null:b.want; if(w&&countItem(itemOf(w))<1)continue; if(want==='here'){const sp=A.spot();if(sp&&districtAt(b.x,b.y).id!==districtAt(sp[0],sp[1]).id)continue;}else if(want&&w!==want&&b.want!=='any')continue;
   if(npcs.some(c=>c.type==='cop'&&Math.hypot(c.x-b.x,c.y-b.y)<T*7))continue;
   A.tp(b.x-8,b.y+2);buyerMenu(b);const s=btn(/Sell 3/)||btn(/Sell 1/);if(s){s.click();n++;}else closeModal();if(n>=max)break;}return n;};
@@ -117,8 +117,6 @@ A.morning=()=>{
   if(S.potsOwned<S.potsMax&&wealth()>=(A.cfg.buyFast?120:250)&&st!=='Tools of the trade'){pay(50);S.potsOwned++;L('pot');A.did.buy.push('pot');}
   if(countItem('groceries')<2&&wealth()>=60)A.buy('groceries',4);
   try{A.expand();}catch(e){L('expand error '+e.message);}
-  // child support: pay Jess in person, through the game's own menu, if this persona does
-  if(S.family.owed>0&&wealth()>=S.family.owed+250&&Math.random()<A.cfg.support){const n=npcs.find(n=>n.type==='contact'&&n.id==='jess');if(n)A.tp(n.x-8,n.y+4);jessMenu();const b=A.btn(/Pay \$/);if(b){b.click();L('paid support');A.did.buy.push('support');}closeModal();}
   if(stt('laundered')>=300&&S.dirty>=600){const amt=Math.min(cageLimit(),Math.floor((S.dirty-200)/100)*100);if(amt>=300){buyChips(amt);A.play(Math.ceil(amt*washReq()));cashOut();closeModal();L('laundered '+amt+' at the cage (shortcut)');}}
   if(!S.props.laundry&&S.story.ch>=2&&S.clean>=PROPS.laundry.cost+1500){S.clean-=PROPS.laundry.cost;S.props.laundry=true;A.did.buy.push("Jeret's Laundry");L('bought the laundry');}
   if(S.props.laundry){const nu=LAUNDRY_UP[S.laundry.up||0];if(nu&&S.dirty>=nu[1]+2000){S.dirty-=nu[1];S.laundry.up=(S.laundry.up||0)+1;A.did.buy.push('laundry upgrade');}
@@ -230,7 +228,7 @@ A.day=(resume)=>{
       break;}
   }
   rec.step1=A.step();rec.dirty=Math.round(S.dirty);rec.clean=Math.round(S.clean);rec.sold=sold;rec.heat=Math.round(S.heat);rec.rep=S.rep;rec.e=Math.round(S.energy);
-  rec.net=netWorth();rec.love=Math.round(S.home.love);rec.sus=Math.round((S.fl&&S.fl.sus)||0);rec.away=flAway();rec.ch=S.story.ch+1;rec.quests=stt('quests')-rec.q0;rec.harv=A.did.harvest;rec.buys=A.did.buy;rec.dined=A.dined;
+  rec.net=netWorth();rec.love=Math.round(S.home.love);rec.away=flAway();rec.ch=S.story.ch+1;rec.quests=stt('quests')-rec.q0;rec.harv=A.did.harvest;rec.buys=A.did.buy;rec.dined=A.dined;
   if(S.flags.ending)rec.ending=S.flags.ending;rec.labor=!!A.did.labor;if(A.did.court)rec.court=A.did.court;rec.idle=!sold&&!A.did.harvest&&!rec.quests&&!A.did.labor&&rec.step1===rec.step0;
   return rec;
 };

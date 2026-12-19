@@ -204,23 +204,5 @@
     },
   };
 
-  // ---------- Classic slots (3 reels, no animation): one press = one spin ----------
-  const cs = {
-    setup(o) {
-      sl_coins(o.bet);
-    },
-    act() {
-      if (cs.pending) return (cs.pending = false), 'end';
-      slSpin();
-      cs.pending = true;
-      return 'press';
-    },
-  };
-  function sl_coins(bet) {
-    if (![5, 10, 15].includes(bet)) throw new Error('Classic slots bet is $5, $10 or $15 (1-3 coins)');
-    // `sl` is the classic machine's state (a top-level let in js/casino/classic-slots.js)
-    sl.coins = bet / 5;
-  }
-
-  window.__cas = { bj, rl, cr, sl: tw, dl, cs };
+  window.__cas = { bj, rl, cr, sl: tw, dl };
 })();

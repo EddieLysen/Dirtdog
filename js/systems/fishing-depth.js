@@ -167,6 +167,7 @@ function placeCrabPot(w) {
     b ? 'good' : 'bad',
   );
 }
+onMorning(() => potsOvernight(), 140);
 function potsOvernight() {
   for (const p of potsHere()) {
     if (!p.bait || p.catch) continue;

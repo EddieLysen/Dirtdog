@@ -211,6 +211,23 @@ const TUNE_INFO = {
     what: "Each past conviction adds a point to a new case's severity, up to this many. Higher punishes repeat offenders harder.",
     how: 'Whole severity points. Severity itself never goes above 7.',
   },
+  'BAL.recordFloor.per': {
+    sec: 'law',
+    label: 'Heat held per conviction',
+    f: 'pts',
+    what: "Each conviction on a player's record keeps their heat from dropping below this much more. Sealing a prior at the clerk lowers it again.",
+    how: 'Heat points per conviction, 0 to 100. 0 turns the rule off.',
+    fx: (v) =>
+      `One conviction: heat stays at <b>${v}</b> or more · three: <b>${Math.min(BAL.recordFloor.cap, 3 * v)}</b>.`,
+  },
+  'BAL.recordFloor.cap': {
+    sec: 'law',
+    label: 'Most heat a record can hold',
+    f: 'pts',
+    what: 'The highest floor a long record can put under heat. Keep it under 20: two story steps ask the player to end days with heat under 20.',
+    how: 'Heat, 0 to 100.',
+    fx: (v) => `Heat floor tops out at <b>${v}</b>: the <b>${heatBand(v)[1]}</b> tier.`,
+  },
   'BAL.kushYield': {
     sec: 'grow',
     label: 'Alley Kush bags per plant',
@@ -301,6 +318,15 @@ const TUNE_INFO = {
     how: 'Share added per chapter: 0.05 means +5% a chapter, +25% by chapter 6.',
     fx: (v) =>
       `A $40 Mackerel sells for <b>${money(40 * (1 + v * 5))}</b> in chapter 6 and ${money(40 * (1 + v * lastCh()))} in the last chapter (before the daily market).`,
+  },
+  'BAL.lateSaleBonus': {
+    sec: 'jobs',
+    label: 'Late-game sale bonus',
+    f: 'x',
+    what: 'From chapter 8 on, every product sells for this much more. It keeps the last chapters moving.',
+    how: 'Share added to sale prices: 0.08 means +8%. It adds to trinket and clothing sale bonuses, and the usual cap on stacked bonuses still applies. 0 turns it off.',
+    fx: (v) =>
+      `A bag that sold for $500 in chapter 7 sells for about <b>${money(500 * (1 + v))}</b> from chapter 8 on.`,
   },
   'BAL.casinoFee': {
     sec: 'wash',
@@ -436,13 +462,13 @@ const TUNE_INFO = {
   },
   'BAL.missedDinner': {
     sec: 'home',
-    label: 'Missed dinner suspicion',
+    label: 'Missed dinner bond loss',
     f: 'pts',
-    what: 'Before the player has a bed at home, each night they skip family dinner raises their partner’s suspicion by this much. Suspicion runs 0 to 100: at 50 there is a confrontation, at 85 (after warnings) the family leaves.',
-    how: 'Suspicion points per missed dinner. Halved (rounded up) once the family knows what the player does.',
+    what: 'Before the player has a bed at home, each night they skip family dinner lowers the family bond by half this much. The bond runs 0 to 100: under 25 there is a confrontation, and at 5 or lower (after three warnings at 30, 20 and 10, each at least 6 days apart) the family leaves.',
+    how: 'Points per missed dinner; the bond drops by half of it. Halved again once the family knows what the player does.',
     fx: (v) =>
       v > 0
-        ? `About <b>${Math.ceil(50 / v)} missed dinners</b> to reach a confrontation (50), ${Math.ceil(85 / v)} to the leaving point (85), if nothing else adds or calms it.`
+        ? `From a starting bond of 40, missed dinners alone take <b>${Math.ceil(30 / v)} nights</b> to reach a confrontation (under 25) and ${Math.ceil(70 / v)} to the leaving point (5). Not coming home at all costs 2 more a night.`
         : 'Missing dinner costs nothing.',
   },
   'BAL.heatAt.lotRaid': {
@@ -457,7 +483,7 @@ const TUNE_INFO = {
     sec: 'heat',
     label: 'Family worry',
     f: 'pts',
-    what: 'From this heat, detectives come by the house (a family moment) and every night Jenn’s suspicion rises by 1 for each 10 heat above it.',
+    what: 'From this heat, detectives come by the house (a family moment) and every night the family bond drops by half a point for each 10 heat above it.',
     how: 'Heat, 0 to 100. Higher means players can run hotter before this kicks in.',
     fx: (v) => `Starts at heat <b>${v}</b>: the <b>${heatBand(v)[1]}</b> tier.`,
   },
@@ -474,14 +500,6 @@ const TUNE_INFO = {
     label: 'Dinner under a cloud',
     f: 'pts',
     what: 'Above this heat, family dinner restores less love (3 instead of 7), Jenn’s lines change and the loop advice says heat is holding you back.',
-    how: 'Heat, 0 to 100. Higher means players can run hotter before this kicks in.',
-    fx: (v) => `Starts at heat <b>${v}</b>: the <b>${heatBand(v)[1]}</b> tier.`,
-  },
-  'BAL.heatAt.caseUp': {
-    sec: 'heat',
-    label: 'Task force case file',
-    f: 'pts',
-    what: 'From this heat, the task force adds 4 pages to its case file each night (from chapter 3). Below 25 it drops 1.',
     how: 'Heat, 0 to 100. Higher means players can run hotter before this kicks in.',
     fx: (v) => `Starts at heat <b>${v}</b>: the <b>${heatBand(v)[1]}</b> tier.`,
   },
@@ -690,27 +708,26 @@ function balanceEditor(root, say) {
     const strains = Object.keys(TUNE_DEFAULTS.STRAINS)
       .map((s) => [s, list.filter((r) => r.path.startsWith(`STRAINS.${s}.`))])
       .filter(([, rows]) => rows.length);
-    root.innerHTML = `<div class="adm-intro">
-      <p><b>What this page does.</b> Every number here has a default in the game's code. Type a value to override it for everyone; leave a box blank to use the default. Each card says what the setting changes in the game, how the number works, and previews what your value means for a player.</p>
-      <p><b>When it takes effect.</b> Players get a change the next time they load the game. Try it on <b>config/dev</b> (staging) first, then use <b>Fill from dev</b> on live. The small grey name on each card is the same path the sim's <code>--set</code> takes, so you can test a value in the sim before saving it.</p>
-      <p class="k">This page loaded rev ${TUNE.rev} of config/${esc(C.env)} with ${applied} override${applied === 1 ? '' : 's'}${refused.length ? ', refused: ' + esc(refused.join(', ')) : ''}.</p></div>
-    <div class="adm-bar"><label>Editing</label><select class="adm-env">${[
+    root.innerHTML = `<div class="adm-bar"><label>Editing</label><select class="adm-env">${[
       ['dev', 'config/dev (staging)'],
       ['live', 'config/live (players!)'],
     ]
       .map(([v, l]) => `<option value="${v}"${v === st.env ? ' selected' : ''}>${l}</option>`)
       .join('')}</select>${st.env === 'live' ? '<button data-a="copy">Fill from dev</button>' : ''}</div>
     <div class="adm-head k">Loading…</div>
+    <details class="adm-intro"><summary>How this page works</summary>
+      <p><b>What this page does.</b> Every number here has a default in the game's code. Type a value to override it for everyone; leave a box blank to use the default. Each card says what the setting changes in the game, how the number works, and previews what your value means for a player.</p>
+      <p><b>When it takes effect.</b> Players get a change the next time they load the game. Try it on <b>config/dev</b> (staging) first, then use <b>Fill from dev</b> on live. The small grey name on each card is the same path the sim's <code>--set</code> takes, so you can test a value in the sim before saving it.</p>
+      <p class="k">This page loaded rev ${TUNE.rev} of config/${esc(C.env)} with ${applied} override${applied === 1 ? '' : 's'}${refused.length ? ', refused: ' + esc(refused.join(', ')) : ''}.</p></details>
     <div class="adm-rows">${secs}${other.length ? `<section><h4>Other</h4>${other.map(card).join('')}</section>` : ''}
       <section><h4>Strains</h4><p class="adm-sec k">Each crop's seed price, street price and grow time. The line under each one works out what a single pot earns at the values in the boxes.</p>
       <div class="adm-legend">${Object.values(TUNE_STRAIN_INFO)
         .map((i) => `<p><b>${esc(i.label)}:</b> ${esc(i.what)} ${esc(i.how)}</p>`)
         .join('')}</div>${strains.map(([s, rows]) => strainCard(s, rows)).join('')}</section></div>
     <div class="adm-savebar"><div class="adm-sum k"></div>
-    <input class="adm-note" placeholder="What and why, e.g. kush 35 to 40 per sim sweep">
-    <div class="adm-bar"><button data-a="save" class="${st.env === 'live' ? 'live' : ''}">Save to config/${st.env}</button><button data-a="clear">Clear all boxes</button></div>
+    <div class="adm-bar"><input class="adm-note" placeholder="What and why, e.g. kush 35 to 40 per sim sweep"><button data-a="save" class="${st.env === 'live' ? 'live' : ''}">Save to config/${st.env}</button><button data-a="clear">Clear all boxes</button></div>
     <div class="adm-say k"></div></div>
-    <h4>History</h4><p class="k">Load an old revision into the boxes, then Save to roll back to it.</p><div class="adm-log k">Loading…</div>`;
+    <div class="adm-hist"><h4>History</h4><p class="adm-sec k">Load an old revision into the boxes, then Save to roll back to it.</p><div class="adm-log k">Loading…</div></div>`;
     q('.adm-env').onchange = (e) => {
       st.env = e.target.value;
       paint();
@@ -795,6 +812,7 @@ function adminOpen() {
   if ($('adminPage')) return;
   const p = document.createElement('div');
   p.id = 'adminPage';
+  p.className = 'night';
   p.innerHTML = `<header><b>Admin</b><span>Balance settings</span><button data-close>Close</button></header><main></main>`;
   for (const t of ['keydown', 'keyup', 'keypress']) p.addEventListener(t, (e) => e.stopPropagation());
   p.querySelector('[data-close]').onclick = () => p.remove();

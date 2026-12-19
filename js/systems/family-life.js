@@ -1,14 +1,15 @@
 'use strict';
-// ---------- FAMILY LIFE: home moments with choices, and what Jenn suspects ----------
-// S.fl = { sus, knows, away, left, next, pend, seen, flags, lies, conf, dinnerDay, homeDay, busted }
-const FL_SUS_CONFRONT = 50,
-  FL_SUS_LEAVE = 85;
+// ---------- FAMILY LIFE: home moments with choices, and what they do to the family bond ----------
+// S.fl = { warn, warnDay, knows, away, left, next, pend, seen, flags, lies, conf, nightsOut, busted, last, found }
+// The family bond (S.home.love, 0 to 100) is the only meter. Under FL_BOND_CONFRONT Jenn waits up to talk;
+// at FL_BOND_LEAVE or lower, after her\u2063 three warnings (FL_WARN), she\u2063 takes Nathan to her\u2063 mom's.
+const FL_BOND_CONFRONT = 25,
+  FL_BOND_LEAVE = 5,
+  FL_BOND_BACK = 24;
 const flAway = () => !!(S && S.fl && S.fl.away && S.day < S.fl.away);
-const flSus = (n) => {
-  const F = S.fl;
-  if (n > 0 && F.knows) n = Math.ceil(n / 2);
-  F.sus = clamp(F.sus + n, 0, 100);
-};
+// What Jenn notices on her\u2063 own (nights out, heat, a stash in the house, a bust) wears the bond down:
+// half a point of bond for each point, and half of that again once she\u2063 knows what you do.
+const flStrain = (n) => loveUp((-n / 2) * (S.fl.knows ? 0.5 : 1));
 const flHeld = () => PRODUCT_IDS.reduce((a, id) => a + countItem(id), 0);
 const flHomeStash = () =>
   S.flags.movedIn
@@ -21,19 +22,17 @@ function flLie(ok, bad) {
   F.lies = (F.lies || 0) + 1;
   addKarma(-1);
   if (rnd() < flLieOdds()) {
-    flSus(-15);
-    return `<p>${ok}</p><p class="k">She\u2063 buys it. Suspicion down. Lies are getting harder to keep straight.</p>`;
+    loveUp(8);
+    return `<p>${ok}</p><p class="k">She\u2063 buys it. Family bond up. Lies are getting harder to keep straight.</p>`;
   }
-  flSus(15);
-  loveUp(-5);
-  return `<p>${bad}</p><p class="k">She\u2063 doesn't buy it. Suspicion up, family bond down.</p>`;
+  loveUp(-12);
+  return `<p>${bad}</p><p class="k">She\u2063 doesn't buy it. Family bond down.</p>`;
 }
 function flTruth() {
   const F = S.fl,
     first = !F.knows;
   F.knows = true;
-  F.sus = clamp(F.sus - 35, 0, 100);
-  loveUp(first ? -10 : -3);
+  loveUp(first ? 5 : 8);
   addKarma(2);
   const k = S.karma || 0;
   return `<p>${
@@ -44,23 +43,22 @@ function flTruth() {
           ? 'She\u2063 sits on the bed. "I figured. I really wanted to be wrong."'
           : '"Please. No more stories. If something happens, tell me."'
       : '"I wish you\'d told me sooner. But thank you."'
-  }</p><p class="k">${first ? 'Jenn knows now. Suspicion drops and rises half as fast from here on, but the bond takes a hit.' : 'Suspicion down.'}</p>`;
+  }</p><p class="k">${first ? 'Jenn knows now. Family bond up, and what she\u2063 notices on her\u2063 own hurts it half as much from here on.' : 'Family bond up.'}</p>`;
 }
 const LIE_FX = () => [
   [`Lie · ${Math.round(flLieOdds() * 100)}% she\u2063 buys it`, 'wa'],
-  ['Karma −1', 'dn'],
+  ['Path: ruthless', 'dn'],
 ];
 const TRUTH_FX = () =>
   S.fl.knows
     ? [
-        ['Suspicion −35', 'up'],
-        ['Bond −3', 'dn'],
-        ['Karma +2', 'up'],
+        ['Bond +8', 'up'],
+        ['Path: good', 'up'],
       ]
     : [
         ['She\u2063 knows from now on', 'wa'],
-        ['Bond −10', 'dn'],
-        ['Suspicion −35', 'up'],
+        ['Bond +5', 'up'],
+        ['Path: good', 'up'],
       ];
 const flMoney = (n) => {
   if (S.dirty >= n) S.dirty -= n;
@@ -82,7 +80,7 @@ const FL_EVENTS = [
       {
         fx: [
           ['Bond +10', 'up'],
-          ['Karma +1', 'up'],
+          ['Path: good', 'up'],
           ['2 hrs', 'wa'],
         ],
         l: 'Go to the play (2 hrs)',
@@ -154,15 +152,13 @@ const FL_EVENTS = [
       {
         fx: [
           ['−$2,000', 'dn'],
-          ['Bond +8', 'up'],
-          ['Suspicion +6', 'dn'],
+          ['Bond +5', 'up'],
         ],
         l: 'Give it to her\u2062 for the house ($2,000)',
         f: () => {
           S.dirty -= Math.min(S.dirty, 2000);
-          loveUp(8);
-          flSus(6);
-          return '<p>"Fix the dryer, get Nathan his cleats." Jenn takes it. "Where\'d you get this?"</p><p class="k">Family bond up. Suspicion up a little.</p>';
+          loveUp(5);
+          return '<p>"Fix the dryer, get Nathan his cleats." Jenn takes it. "Where\'d you get this?"</p><p class="k">Family bond up.</p>';
         },
       },
     ],
@@ -177,7 +173,7 @@ const FL_EVENTS = [
       {
         fx: [
           ['Bond +3', 'up'],
-          ['Karma +1', 'up'],
+          ['Path: good', 'up'],
         ],
         l: 'Tell him fighting is never the answer',
         f: () => {
@@ -188,31 +184,28 @@ const FL_EVENTS = [
       },
       {
         fx: [
-          ['Bond +2', 'up'],
-          ['Karma −1', 'dn'],
-          ['Suspicion +4', 'dn'],
+          ['Path: ruthless', 'dn'],
+          ["Jenn won't like it", 'wa'],
         ],
         l: 'Teach him to throw a real punch',
         f: () => {
-          loveUp(2);
           addKarma(-1);
-          flSus(4);
-          return '<p>Ten minutes in the backyard and Nathan has a decent jab. Jenn watches from the window with her\u2063 arms crossed.</p><p class="k">Nathan loves it. Jenn does not. Suspicion up a little.</p>';
+          return '<p>Ten minutes in the backyard and Nathan has a decent jab. Jenn watches from the window with her\u2063 arms crossed.</p><p class="k">Nathan loves it. Jenn does not.</p>';
         },
       },
       {
         fx: [
-          ['Karma −3', 'dn'],
+          ['Path: ruthless', 'dn'],
           ['Heat +6', 'dn'],
-          ['Suspicion +6', 'dn'],
+          ['Bond −3', 'dn'],
         ],
         l: "Pay the other kid's dad a visit",
         f: () => {
           addKarma(-3);
           S.heat = clamp(S.heat + 6, 0, 100);
-          flSus(6);
+          loveUp(-3);
           S.fl.flags.scaredDad = true;
-          return '<p>You find the dad washing his truck. You hold the hose for him while you talk. Nobody at that school says anything about Nathan\'s dad\u2061 again.</p><p class="k">Karma down, heat +6. Jenn hears about it. Suspicion up.</p>';
+          return '<p>You find the dad washing his truck. You hold the hose for him while you talk. Nobody at that school says anything about Nathan\'s dad\u2061 again.</p><p class="k">Your path leans ruthless, heat +6. Jenn hears about it. Family bond down.</p>';
         },
       },
     ],
@@ -237,14 +230,14 @@ const FL_EVENTS = [
       { fx: TRUTH_FX, l: 'Tell her\u2062 the truth', f: () => flTruth() },
       {
         fx: [
-          ['Suspicion −6', 'up'],
+          ['Bond +3', 'up'],
           ['3 dinners at home', 'wa'],
         ],
         l: 'Promise to lay low for a while',
         f: () => {
-          flSus(-6);
+          loveUp(3);
           S.fl.flags.layLow = S.day + 3;
-          return '<p>"Just be here for dinner the next three nights, okay?"</p><p class="k">Suspicion down a little. Eat dinner at home for the next 3 nights or it comes back double.</p>';
+          return '<p>"Just be here for dinner the next three nights, okay?"</p><p class="k">Family bond up a little. Eat dinner at home for the next 3 nights or you lose double that.</p>';
         },
       },
     ],
@@ -275,16 +268,14 @@ const FL_EVENTS = [
       {
         fx: [
           ['−$1,500', 'dn'],
-          ['Bond +12', 'up'],
-          ['Suspicion +8', 'dn'],
+          ['Bond +8', 'up'],
         ],
         l: 'A diamond necklace ($1,500)',
         req: () => S.dirty + S.clean >= 1500,
         f: () => {
           flMoney(1500);
-          loveUp(12);
-          flSus(8);
-          return '<p>Jenn opens the box. "It\'s beautiful. Seriously, though. How much was this?"</p><p class="k">Family bond way up. Suspicion up.</p>';
+          loveUp(8);
+          return '<p>Jenn opens the box. "It\'s beautiful. Seriously, though. How much was this?"</p><p class="k">Family bond up.</p>';
         },
       },
       {
@@ -378,19 +369,19 @@ const FL_EVENTS = [
         },
       },
       {
-        fx: [['Suspicion +8', 'dn']],
+        fx: [['Bond −4', 'dn']],
         l: 'Tell Jenn to keep the doors locked',
         f: () => {
-          flSus(8);
-          return '<p>"Why? What\'s going on?" Jenn locks the door.</p><p class="k">Suspicion up.</p>';
+          loveUp(-4);
+          return '<p>"Why? What\'s going on?" Jenn locks the door.</p><p class="k">Family bond down.</p>';
         },
       },
       {
-        fx: [['Suspicion +3', 'dn']],
+        fx: [['Bond −2', 'dn']],
         l: '"It\'s probably nothing"',
         f: () => {
-          flSus(3);
-          return '<p>The car\'s gone by morning. Jenn checks again before leaving.</p><p class="k">Suspicion up a little.</p>';
+          loveUp(-2);
+          return '<p>The car\'s gone by morning. Jenn checks again before leaving.</p><p class="k">Family bond down a little.</p>';
         },
       },
     ],
@@ -404,42 +395,40 @@ const FL_EVENTS = [
     ch: [
       {
         fx: [
-          ['Karma −2', 'dn'],
+          ['Path: ruthless', 'dn'],
           ['35% Jenn hears', 'wa'],
         ],
         l: '"That\'s Daddy\u2061\'s medicine"',
         f: () => {
           addKarma(-2);
           const caught = rnd() < 0.35;
-          if (caught) flSus(10);
-          return `<p>He hands it back and runs off. ${caught ? 'Jenn is standing in the doorway.' : ''}</p><p class="k">Karma down.${caught ? ' Suspicion up.' : ''}</p>`;
+          if (caught) loveUp(-5);
+          return `<p>He hands it back and runs off. ${caught ? 'Jenn is standing in the doorway.' : ''}</p><p class="k">Your path leans ruthless.${caught ? ' Family bond down.' : ''}</p>`;
         },
       },
       {
         fx: [
-          ['Karma +2', 'up'],
-          ['Bond +3', 'up'],
-          ['Suspicion +10', 'dn'],
+          ['Path: good', 'up'],
+          ['Bond −2', 'dn'],
         ],
         l: "Sit him down and tell him it's bad stuff",
         f: () => {
           addKarma(2);
-          loveUp(3);
-          flSus(10);
-          return '<p>You tell him not to touch it and throw it away. He tells Jenn at dinner.</p><p class="k">Karma up. Family bond up. Suspicion up.</p>';
+          loveUp(-2);
+          return '<p>You tell him not to touch it and throw it away. He tells Jenn at dinner.</p><p class="k">Your path leans good. Family bond down a little.</p>';
         },
       },
       {
         fx: [
           ['−1 bag', 'dn'],
-          ['Karma +1', 'up'],
+          ['Path: good', 'up'],
         ],
         l: 'Flush it (lose 1 bag)',
         f: () => {
           const id = PRODUCT_IDS.find((i) => countItem(i) > 0);
           if (id) removeItem(id, 1);
           addKarma(1);
-          return '<p>You dispose of the bag while Nathan watches.</p><p class="k">One bag gone. Karma up.</p>';
+          return '<p>You dispose of the bag while Nathan watches.</p><p class="k">One bag gone. Your path leans good.</p>';
         },
       },
     ],
@@ -455,17 +444,15 @@ const FL_EVENTS = [
       {
         fx: [
           ['−$200', 'dn'],
-          ['Bond +8', 'up'],
-          ['Suspicion −5', 'up'],
+          ['Bond +10', 'up'],
         ],
         l: 'Dinner on the Boardwalk ($200, 2 hrs)',
         req: () => S.dirty + S.clean >= 200,
         f: () => {
           flMoney(200);
           S.min += 120;
-          loveUp(8);
-          flSus(-5);
-          return '<p>Shrimp and the Ferris wheel. Jenn steals half your fries.</p><p class="k">Family bond up. Suspicion down a little.</p>';
+          loveUp(10);
+          return '<p>Shrimp and the Ferris wheel. Jenn steals half your fries.</p><p class="k">Family bond way up.</p>';
         },
       },
       {
@@ -478,21 +465,16 @@ const FL_EVENTS = [
         },
       },
       {
-        fx: [
-          ['Bond −6', 'dn'],
-          ['Suspicion +4', 'dn'],
-        ],
+        fx: [['Bond −8', 'dn']],
         l: '"Sorry, work. Can we do this tomorrow?"',
         f: () => {
-          loveUp(-6);
-          flSus(4);
-          return '<p>"Okay. I\'ll take these off, then."</p><p class="k">Family bond down. Suspicion up.</p>';
+          loveUp(-8);
+          return '<p>"Okay. I\'ll take these off, then."</p><p class="k">Family bond down.</p>';
         },
       },
     ],
     miss: () => {
-      loveUp(-6);
-      flSus(4);
+      loveUp(-8);
       return 'You stood Jenn up for date night.';
     },
   },
@@ -518,11 +500,11 @@ const FL_EVENTS = [
         },
       },
       {
-        fx: [['Suspicion +3', 'dn']],
+        fx: [['Bond −2', 'dn']],
         l: 'Change the channel',
         f: () => {
-          flSus(3);
-          return '<p>Nathan watches cartoons. Jenn keeps looking at you.</p><p class="k">Suspicion up a little.</p>';
+          loveUp(-2);
+          return '<p>Nathan watches cartoons. Jenn keeps looking at you.</p><p class="k">Family bond down a little.</p>';
         },
       },
     ],
@@ -550,16 +532,13 @@ const FL_EVENTS = [
       {
         fx: [
           ['−$600 dirty', 'dn'],
-          ['Bond +4', 'up'],
-          ['Suspicion +8', 'dn'],
+          ['She\u2063 wonders', 'wa'],
         ],
         l: 'Hand her\u2062 cash ($600 dirty)',
         req: () => S.dirty >= 600,
         f: () => {
           S.dirty -= 600;
-          loveUp(4);
-          flSus(8);
-          return '<p>She\u2063 takes the money. "All cash again?"</p><p class="k">Family bond up. Suspicion up.</p>';
+          return '<p>She\u2063 takes the money. "All cash again?"</p><p class="k">Rent is covered. She\u2063 wonders where it came from.</p>';
         },
       },
       {
@@ -568,38 +547,6 @@ const FL_EVENTS = [
         f: () => {
           loveUp(-4);
           return '<p>Jenn picks up double shifts. She\u2063\'s asleep on the couch when you get home.</p><p class="k">Family bond down.</p>';
-        },
-      },
-    ],
-  },
-  {
-    id: 'mia',
-    kind: 'home',
-    cond: () => S.family && S.family.rel >= 50,
-    title: 'About Mia',
-    text: () =>
-      '<p>"What if Mia came over for the weekend? Nathan should know his sister. I can talk to Jess."</p>',
-    ch: [
-      {
-        fx: [
-          ['Bond +5', 'up'],
-          ['Jess trusts you more', 'up'],
-          ['Karma +1', 'up'],
-        ],
-        l: '"Yeah. Let\'s do it."',
-        f: () => {
-          S.family.rel = Math.min(100, S.family.rel + 10);
-          loveUp(5);
-          addKarma(1);
-          return '<p>Nathan and Mia turn the living room into a blanket fort. Jess thanks you when she picks Mia up.</p><p class="k">Family bond up. Jess trusts you more.</p>';
-        },
-      },
-      {
-        fx: [['Bond −2', 'dn']],
-        l: '"Not yet. It\'s complicated."',
-        f: () => {
-          loveUp(-2);
-          return '<p>"Okay. Let me know when you\'re ready."</p><p class="k">Family bond down a little.</p>';
         },
       },
     ],
@@ -658,23 +605,23 @@ const FL_EVENTS = [
       {
         fx: [
           ['Heat −5', 'up'],
-          ['Suspicion −4', 'up'],
+          ['Bond +2', 'up'],
           ['1 hr', 'wa'],
         ],
         l: 'Go to the meeting (1 hr)',
         f: () => {
           S.min += 60;
           S.heat = clamp(S.heat - 5, 0, 100);
-          flSus(-4);
-          return '<p>You eat three of Mrs. Alvarez\'s cookies and volunteer for Thursday patrols. Nobody suspects the guy\u2061 who brought folding chairs.</p><p class="k">Heat -5, suspicion down a little.</p>';
+          loveUp(2);
+          return '<p>You eat three of Mrs. Alvarez\'s cookies and volunteer for Thursday patrols. Nobody suspects the guy\u2061 who brought folding chairs.</p><p class="k">Heat -5, family bond up a little.</p>';
         },
       },
       {
-        fx: [['Suspicion +3', 'dn']],
+        fx: [['Bond −2', 'dn']],
         l: 'Skip it',
         f: () => {
-          flSus(3);
-          return '<p>Jenn comes home with a clipboard. "They asked about you."</p><p class="k">Suspicion up a little.</p>';
+          loveUp(-2);
+          return '<p>Jenn comes home with a clipboard. "They asked about you."</p><p class="k">Family bond down a little.</p>';
         },
       },
     ],
@@ -721,7 +668,7 @@ const FL_CONFRONT = {
     if (S.fl.nightsOut >= 2) why.push("all the nights you didn't come home");
     if (flHomeStash()) why.push('the smell in the closet');
     if (S.fl.busted) why.push('the call from the county jail');
-    return `<p>Every light is off except the kitchen. Jenn is at the table with a cold cup of tea. "We need to talk. ${why.length ? 'About ' + why.join(', and ') + '.' : 'About whatever is going on with you.'}"</p><p class="k">If she\u2063 gets to the top, she\u2063 takes Nathan to her\u2063 mom's.</p>`;
+    return `<p>Every light is off except the kitchen. Jenn is at the table with a cold cup of tea. "We need to talk. ${why.length ? 'About ' + why.join(', and ') + '.' : 'About whatever is going on with you.'}"</p><p class="k">If the bond runs out, she\u2063 takes Nathan to her\u2063 mom's.</p>`;
   },
   ch: [
     {
@@ -736,14 +683,14 @@ const FL_CONFRONT = {
     { fx: TRUTH_FX, l: 'Tell her\u2062 the truth', f: () => flTruth() },
     {
       fx: [
-        ['Suspicion −10', 'up'],
+        ['Bond +5', 'up'],
         ['No product at home', 'wa'],
       ],
       l: 'Swear to keep it out of the house',
       f: () => {
         S.fl.flags.pledge = true;
-        flSus(-10);
-        return '<p>"I don\'t care what else happens. Nothing comes into this house."</p><p class="k">Suspicion down. Keep product out of the home stash, or she\u2063\'ll find out.</p>';
+        loveUp(5);
+        return '<p>"I don\'t care what else happens. Nothing comes into this house."</p><p class="k">Family bond up. Keep product out of the home stash, or she\u2063\'ll find out.</p>';
       },
     },
   ],
@@ -762,10 +709,7 @@ const flName = (who) => (who === 'nathan' ? 'Nathan' : 'Jenn');
 function flPlay(ev, done) {
   const who = FL_WHO[ev.id] || 'jenn',
     chat = ev.kind === 'timed';
-  const meter =
-    who === 'jenn' && (S.fl.sus >= 20 || ev.id === 'confront')
-      ? { label: S.fl.knows ? 'How worried she\u2063 is' : 'How much she\u2063 suspects', v: S.fl.sus }
-      : { label: 'Family bond', v: S.home.love };
+  const meter = () => ({ label: 'Family bond', v: S.home.love });
   const choices = ev.ch.map((c) => ({
     l: typeof c.l === 'function' ? c.l() : c.l,
     fx: typeof c.fx === 'function' ? c.fx() : c.fx,
@@ -782,10 +726,7 @@ function flPlay(ev, done) {
         tag: 'AT HOME',
         title: ev.title,
         text: r,
-        meter:
-          who === 'jenn'
-            ? { label: 'How much she\u2063 suspects', v: S.fl.sus }
-            : { label: 'Family bond', v: S.home.love },
+        meter: meter(),
         choices: [
           {
             l: 'Okay',
@@ -822,7 +763,7 @@ function flPlay(ev, done) {
       tag: ev.id === 'confront' ? 'TONIGHT' : 'AT HOME',
       title: ev.title,
       text: ev.text(),
-      meter,
+      meter: meter(),
       choices,
     });
   lockModal = true;
@@ -848,12 +789,12 @@ function flSchedule() {
     setTimeout(() => sms(ev.intro[0], ev.intro[1]), 2600);
   } else F.pend = { id: ev.id, until: S.day + 2, home: true };
 }
+onNight((where) => flNight(where), 10);
 // Called overnight from endDay.
 function flNight(where) {
   const F = S.fl;
   if (!S.flags.metFamily) return;
   const home = where === homeScene();
-  const before = F.sus;
   if (flAway()) {
     // nothing grows while they're gone
   } else {
@@ -863,26 +804,24 @@ function flNight(where) {
     if (home) F.nightsOut = 0;
     else if (where !== 'jail' && bedAtHome) {
       F.nightsOut = (F.nightsOut || 0) + 1;
-      flSus(4 + F.nightsOut);
+      flStrain(4 + F.nightsOut);
     } else if (!bedAtHome) {
       F.nightsOut = 0;
-      if (!H_dinner()) flSus(BAL.missedDinner);
+      if (!H_dinner()) flStrain(BAL.missedDinner);
     }
-    if (S.heat > BAL.heatAt.family) flSus(Math.round((S.heat - BAL.heatAt.family) / 10));
+    if (S.heat > BAL.heatAt.family) flStrain(Math.round((S.heat - BAL.heatAt.family) / 10));
     const st = flHomeStash();
-    if (st) flSus(F.flags.pledge ? 25 : 6);
+    if (st) flStrain(F.flags.pledge ? 25 : 6);
     if (st && F.flags.pledge) {
       F.flags.pledge = false;
       F.found = true;
     }
-    if (H_dinner()) flSus(-4);
     if (F.flags.layLow) {
       if (!H_dinner() && S.day <= F.flags.layLow) {
-        flSus(12);
+        loveUp(-6);
         F.flags.layLow = 0;
       } else if (S.day >= F.flags.layLow) F.flags.layLow = 0;
     }
-    if (F.sus === before) F.sus = Math.max(0, F.sus - 2);
   }
   // a timed moment you never showed up for
   if (F.pend && !F.pend.home && F.pend.day < S.day + 1) {
@@ -896,38 +835,38 @@ function flNight(where) {
   if (F.pend && F.pend.home && S.day + 1 > F.pend.until) F.pend = null;
 }
 const H_dinner = () => S.home.dinner === S.day;
+onMorning(() => flMorning(), 210);
 // Morning: they come back, she leaves, or a moment is queued.
 function flMorning() {
   const F = S.fl;
   if (!S.flags.metFamily) return;
   if (F.away && S.day >= F.away) {
     F.away = 0;
-    F.sus = 55;
+    S.home.love = Math.max(S.home.love, FL_BOND_BACK);
     F.conf = S.day;
     setTimeout(
       () =>
         openModal(
           "They're back",
-          '<p>Jenn\'s car is in the driveway. Nathan runs up and hugs you. "We\'re back," Jenn says. "Let\'s not do this again."</p><p class="k">Suspicion is still high. One more slip and she\u2063\'ll go again.</p>',
+          '<p>Jenn\'s car is in the driveway. Nathan runs up and hugs you. "We\'re back," Jenn says. "Let\'s not do this again."</p><p class="k">The bond is still thin. One more slip and she\u2063\'ll go again.</p>',
           [closeBtn],
         ),
       1800,
     );
     return;
   }
-  if (!flAway() && F.sus >= FL_SUS_LEAVE && flWarn(true)) {
+  if (!flAway() && S.home.love <= FL_BOND_LEAVE && flWarn(true)) {
     F.away = S.day + 3;
     F.warn = 0;
     F.left = (F.left || 0) + 1;
     F.pend = null;
-    loveUp(-10);
     addKarma(-1);
     if (famOut()) famSendHome();
     setTimeout(
       () =>
         openModal(
           "Jenn took Nathan to her\u2063 mom's",
-          `<p>There's a note on the counter in Jenn's handwriting.</p><p style="font-size:18px">"We're at my mom's. Nathan thinks it's a vacation. He packed his glove in case you come. Don't call for a few days."</p><p class="k">The house is empty until Day ${F.away}. Family bond down. ${F.left > 1 ? `This is time number ${F.left}.` : ''}</p>`,
+          `<p>There's a note on the counter in Jenn's handwriting.</p><p style="font-size:18px">"We're at my mom's. Nathan thinks it's a vacation. He packed his glove in case you come. Don't call for a few days."</p><p class="k">The house is empty until Day ${F.away}. ${F.left > 1 ? `This is time number ${F.left}.` : ''}</p>`,
           [closeBtn],
         ),
       1800,
@@ -940,7 +879,7 @@ function flMorning() {
       () =>
         openModal(
           'She\u2063 found it',
-          '<p>Jenn is holding a bag from the closet. "You swore on Nathan." She\u2063 sets it on the counter and waits.</p><p class="k">You broke your promise. Suspicion way up.</p>',
+          '<p>Jenn is holding a bag from the closet. "You swore on Nathan." She\u2063 sets it on the counter and waits.</p><p class="k">You broke your promise. Family bond way down.</p>',
           [closeBtn],
         ),
       1800,
@@ -951,7 +890,7 @@ function flMorning() {
 }
 function flAfter() {
   const F = S.fl;
-  if (F.sus >= FL_SUS_LEAVE && !flAway() && (F.warn || 0) >= 3)
+  if (S.home.love <= FL_BOND_LEAVE && !flAway() && (F.warn || 0) >= 3)
     toast("Jenn has had enough. She\u2063's packing a bag.", 'bad');
   else flWarn();
 }
@@ -966,7 +905,7 @@ function flHome() {
     );
     return;
   }
-  if (F.sus >= FL_SUS_CONFRONT && S.day - (F.conf || -99) >= 4 && hr() >= 17) {
+  if (S.home.love < FL_BOND_CONFRONT && S.day - (F.conf || -99) >= 4 && hr() >= 17) {
     F.conf = S.day;
     return setTimeout(() => flPlay(FL_CONFRONT), 600);
   }
@@ -976,6 +915,7 @@ function flHome() {
     if (ev && (!ev.cond || ev.cond())) setTimeout(() => flPlay(ev), 600);
   }
 }
+onTick(() => flTick(), 100);
 // Every tick: a timed moment whose hour has come.
 function flTick() {
   const F = S && S.fl;
@@ -989,30 +929,34 @@ function flTick() {
 function flBusted() {
   if (!S.fl || !S.flags.metFamily) return;
   S.fl.busted = true;
-  flSus(20);
+  flStrain(8);
 }
 
 // ---- Fair warning ----
-// Jenn does not leave out of nowhere. As suspicion climbs she says so, one step at a time, and each
-// step is said once per climb: a casual text, real frustration, then a serious one. She only leaves
-// after the serious one has been said on an earlier day. S.fl.warn is the last step said (0 to 3);
+// Jenn does not leave out of nowhere. As the bond drops she says so, one step at a time, and each
+// step is said once per slide: a casual text, real frustration, then a serious one. The steps come at
+// least FL_WARN_GAP days apart, and she only leaves that long after the serious one, so there is always
+// time to turn it around. S.fl.warn is the last step said (0 to 3);
 // it drops again as things improve, so the same lines can come back if you slide a second time.
+// [bond at or under which it is said, the text, toast colour]
+const FL_WARN_GAP = 6;
+const flWarnWaited = () => !S.fl.warnDay || S.day - S.fl.warnDay >= FL_WARN_GAP;
 const FL_WARN = [
-  [0.45, '"Hey, you coming home tonight?"', ''],
-  [0.65, '"Nathan asked if he should wait up."', 'bad'],
-  [0.85, '"I can\'t keep doing this on my own."', 'bad'],
+  [30, '"Hey, you coming home tonight?"', ''],
+  [20, '"Nathan asked if he should wait up."', 'bad'],
+  [10, '"I can\'t keep doing this on my own."', 'bad'],
 ];
-// Says the next line that is due. Returns true only when every warning was already given before
-// today, which is what lets the leaving go ahead.
+// Says the next line that is due. Returns true only when every warning was given and the last one was
+// FL_WARN_GAP days ago or more, which is what lets the leaving go ahead.
 function flWarn(leaving) {
   const F = S.fl;
   if (!S.flags.metFamily || flAway()) return false;
-  const r = F.sus / FL_SUS_LEAVE;
+  const b = S.home.love;
   let w = F.warn || 0;
   // things got better: forget the steps that no longer apply
-  while (w > 0 && r < FL_WARN[w - 1][0] - 0.15) w--;
-  // one step a day at most
-  if (w < FL_WARN.length && r >= FL_WARN[w][0] && F.warnDay !== S.day) {
+  while (w > 0 && b > FL_WARN[w - 1][0] + 8) w--;
+  // one step at a time, days apart
+  if (w < FL_WARN.length && b <= FL_WARN[w][0] && flWarnWaited()) {
     const [, line, cls] = FL_WARN[w];
     w++;
     F.warn = w;
@@ -1021,5 +965,47 @@ function flWarn(leaving) {
     return false;
   }
   F.warn = w;
-  return !!leaving && w >= FL_WARN.length && F.warnDay !== S.day;
+  return !!leaving && w >= FL_WARN.length && flWarnWaited();
+}
+
+// ---- Old saves ----
+// One bond meter, one family, one rested state. Called from fromSave() on the raw save, before it is
+// merged over newState().
+//  - Suspicion (fl.sus, 0 to 100) folds into the bond: bond = love - 0.3 x suspicion, but never under the
+//    level that matches how far along her warnings were, so nobody is closer to being left than before.
+//  - Jess and Mia are gone: S.family is dropped (support owed is forgiven), Mia's Drawing leaves the
+//    backpack, every chest and the trinket slots, and a pending promise to Mia is cancelled.
+//  - "Well rested" (restedFor) becomes the one rested state (rest).
+function migrateHome(saved) {
+  if (!saved) return;
+  const F = saved.fl;
+  if (F && typeof F.sus === 'number') {
+    const H = saved.home || (saved.home = {});
+    const love = typeof H.love === 'number' ? H.love : 40,
+      r = F.sus / 85,
+      floor = r < 0.45 ? 31 : r < 0.65 ? 21 : r < 0.85 ? 11 : FL_BOND_LEAVE + 1;
+    H.love = clamp(Math.max(love - 0.3 * F.sus, floor), 0, 100);
+    delete F.sus;
+  }
+  if (saved.family) delete saved.family;
+  const drop = (arr) =>
+    (arr || []).forEach((x, i) => {
+      if (x && x.id === 'drawing') arr[i] = null;
+    });
+  drop(saved.inv);
+  for (const k in saved.chests || {}) drop(saved.chests[k]);
+  if (Array.isArray(saved.trink)) saved.trink = saved.trink.map((t) => (t === 'drawing' ? null : t));
+  const P = saved.prom;
+  if (P) {
+    if (P.cur && P.cur.id === 'mia') P.cur = null;
+    if (P.lastId === 'mia') delete P.lastId;
+    if (P.mem) delete P.mem.mia;
+    delete P.kept;
+    delete P.broken;
+  }
+  if (saved.restedFor !== undefined) {
+    if (saved.restedFor && saved.restedFor === saved.day && !(saved.rest && saved.rest.day === saved.day))
+      saved.rest = { day: saved.day, k: 'good' };
+    delete saved.restedFor;
+  }
 }

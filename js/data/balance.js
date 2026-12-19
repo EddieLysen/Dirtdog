@@ -18,7 +18,11 @@ const BAL = {
   jobGrowth: 0.7,
   // Fish sell for this much more each chapter (0.05: +25% by chapter 6), so fishing keeps up with the story.
   fishGrowth: 0.05,
-  // Suspicion at home for a night you missed dinner (before you live in the house). Was 3.
+  // From chapter 8 on, all product sells for this much more (0.08: +8%), added with trinket and clothing
+  // sale bonuses, so the last chapters keep their pace.
+  lateSaleBonus: 0.08,
+  // How much a missed dinner strains the family bond (before you live in the house): flStrain() in
+  // js/systems/family-life.js.
   missedDinner: 2,
   // The casino keeps this share of dirty money you turn into clean through chips. Chips bought with clean
   // cash are never charged.
@@ -60,6 +64,10 @@ const BAL = {
   finePerSev: 200,
   lawyerPerSev: 400,
   priorsCap: 3,
+  // Your record holds heat up: heat never drops below `per` for each conviction, up to `cap` (heatFloor() in
+  // js/life/court.js). Keep cap under 20: the story's "end a day with heat under 20" steps could not be
+  // done otherwise.
+  recordFloor: { per: 5, cap: 15 },
   // Businesses (Errands → Businesses, js/systems/businesses.js): the chapter each one opens in (1-based, as
   // players see it), what it costs and what it makes. Car wash, stall and scanner cost dirty or clean as
   // their menus say; the car wash and family business want clean.
@@ -87,15 +95,15 @@ const BAL = {
     cutPerDistrict: 400,
   },
   // Heat levels where things start to happen (0 to 100). heatBands below names the tiers players see.
-  //   lotRaid: cops may raid the vacant lot overnight; family: detectives visit and Jenn's suspicion grows
+  //   lotRaid: cops may raid the vacant lot overnight; family: detectives visit and the family bond takes strain
   //   each night; patrol: a sale with no cop in sight still calls a patrol over; homeHot: dinner calms less
-  //   and the loop advice says heat is the problem; caseUp: the task force's case file grows each night.
+  //   and the loop advice says heat is the problem.
   // Lined up with the named tiers below (Dec 2026; were 40, 40, 55, 60 and 70).
-  heatAt: { lotRaid: 50, family: 50, patrol: 50, homeHot: 50, caseUp: 75 },
+  heatAt: { lotRaid: 50, family: 50, patrol: 50, homeHot: 50 },
   // Player-facing names for heat: [from, name, what it means].
   heatBands: [
     [90, 'Critical', 'One slip from a raid. Stop selling and lie low.'],
-    [75, 'High Risk', 'Cops are looking for you by name. The task force adds to its case file every night.'],
+    [75, 'High Risk', 'Cops are looking for you by name.'],
     [50, 'Under Suspicion', 'Every sale brings a patrol, cops raid the vacant lot, and it follows you home.'],
     [25, 'Noticeable', 'People have started to notice. Lay low jobs fail above this.'],
     [0, 'Low Profile', 'Nobody is looking at you.'],
@@ -130,6 +138,7 @@ const heatBand = (h = S.heat) => BAL.heatBands.find((b) => h >= b[0]);
 const baseYield = (strain) => (strain === 'kush' ? pick(BAL.kushYield) : 3 + (rnd() < 0.5 ? 1 : 0));
 // Say when heat moves into a new band, and name a big jump nothing else explained.
 let heatSeen = null;
+onTick(() => heatWatch(), 60);
 function heatWatch() {
   if (!S) return;
   const h = S.heat;

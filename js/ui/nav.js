@@ -81,8 +81,11 @@ function navFromTalk(id) {
   if (id === 'jenn' || id === 'nathan') return navBuilding('home');
   return null;
 }
-// The objective to point at: the story first, then the side story.
+// The objective to point at: a first-day step, a pinned place, the story, then the side story.
 function navTarget() {
+  // a first-day step comes before everything else
+  const f = lsnFirstNav();
+  if (f) return f;
   // A stash picked with "Show the way" wins until you get there
   if (NAV.pin) return { ...NAV.pin, kind: NAV.pin.kind || 'Stash', pin: true };
   const cands = [];
@@ -99,8 +102,7 @@ function navTarget() {
 const navRewards = () => {
   if ((NAV.rwT = (NAV.rwT || 0) - 1) > 0) return NAV.rw;
   NAV.rwT = 60;
-  NAV.rwC = cratesOpenable();
-  NAV.rw = NAV.rwC + collReady();
+  NAV.rw = cratesOpenable();
   return NAV.rw;
 };
 function navEls() {
@@ -109,7 +111,7 @@ function navEls() {
     'beforeend',
     '<div id="navBar" class="pnl"><span class="nv-i">▶</span><div><small id="navK"></small><b id="navL"></b></div><span id="navD" class="nv-d"></span></div><div id="navMark"><div class="nv-a"></div><span id="navMN"></span></div><button id="navRw" type="button"><span class="nv-b nv-key">J</span><b id="navRn"></b><small>Press J or click here</small></button>',
   );
-  $('navRw').onclick = () => journal(NAV.rwC ? 'crates' : 'coll');
+  $('navRw').onclick = () => journal('rewards');
 }
 // Every frame: place the bar, marker and rewards pill.
 function navFrame() {
@@ -119,9 +121,9 @@ function navFrame() {
     mk = $('navMark'),
     rw = $('navRw');
   const hide = modalOpen || UI.all || UI.nonav || CS || (typeof RUN !== 'undefined' && RUN) || fishing;
-  // during the tutorial its own arrow leads, and rewards and the goal bar wait (js/ui/tutorial.js)
-  const tq = tutQuiet(),
-    navOff = hide || tutNavOff();
+  // on the quiet first day, rewards and the goal bar wait (js/systems/lessons.js)
+  const tq = lsnQuiet(),
+    navOff = hide;
   NAV.t -= 1;
   if (NAV.t <= 0) {
     NAV.t = 20;
@@ -133,12 +135,7 @@ function navFrame() {
   const n = tq ? 0 : navRewards();
   rw.style.display = hide || !n || TOUCH ? 'none' : 'flex';
   if (TOUCH && $('tMenu')) $('tMenu').classList.toggle('rw', !!n);
-  setText(
-    $('navRn'),
-    NAV.rwC
-      ? `${NAV.rwC} crate${NAV.rwC > 1 ? 's' : ''} to open`
-      : `${n} reward${n > 1 ? 's' : ''} to collect`,
-  );
+  setText($('navRn'), `${n} crate${n > 1 ? 's' : ''} to open`);
   if (navOff || !g) {
     mk.style.display = 'none';
     return;
@@ -174,7 +171,8 @@ function navFrame() {
     $('navD').textContent = here ? 'here' : dist == null ? '' : `${Math.max(1, dist * 2)} m`;
     $('navD').style.display = dist == null && !here ? 'none' : '';
   }
-  if (tx == null || here || dist < 2) {
+  // (a first-day marker stays on its target however close you are)
+  if (tx == null || here || (dist < 2 && !g.first)) {
     mk.style.display = 'none';
     return;
   }

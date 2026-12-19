@@ -1,46 +1,11 @@
 'use strict';
 // ---------- STORY THREADS ----------
 // Three light layers on top of the main story. None of them add chores.
-//  1. The watcher: a woman in a gray sedan shows up from Chapter 3 in short scenes, and a "case file"
-//     grows when you play sloppy. Teal puts a name to her in Chapter 8.
+//  1. The watcher: a woman in a gray sedan shows up from Chapter 3 in short scenes, one per chapter. Two of
+//     them go worse for you if you have a criminal record. Teal puts a name to her in Chapter 8.
 //  2. Family scenes: one short moment with Jenn or Nathan per chapter that reflects how home is going.
 //  3. Contact stories: three-step stories for Big Mo, Dre, Sly, Rosa and Victoria, one at a time.
-// Save: S.beats { id: day played }, S.caseFile 0..100, S.cst { active, st: { key: step } }.
-
-// ---- the case file ----
-const caseFile = () => (S && S.caseFile) || 0;
-function caseAdd(n) {
-  if (!S || S.story.ch < 2) return;
-  const b = caseFile();
-  S.caseFile = clamp(b + n, 0, 100);
-  for (const th of [25, 50, 75])
-    if (b < th && S.caseFile >= th)
-      toast(
-        th === 25
-          ? 'You get the feeling somebody is keeping notes on you.'
-          : th === 50
-            ? "Somebody's file on you is getting thick. Heat won't drop below 10."
-            : "You're being watched every day now. Heat won't drop below 20.",
-        'bad',
-      );
-}
-const caseFloor = () => (caseFile() >= 75 ? 20 : caseFile() >= 50 ? 10 : 0);
-const caseName = () => {
-  const c = caseFile();
-  return c >= 75 ? 'Thick' : c >= 50 ? 'Growing' : c >= 25 ? 'A few pages' : c > 0 ? 'Thin' : 'Nothing yet';
-};
-function caseLine() {
-  if (S.story.ch < 2 && !caseFile()) return '';
-  const who = S.story.ch >= 8 ? "Agent Hollis's file on you" : "Somebody's file on you";
-  return `<div class="item"><div style="flex:1"><b>${who}</b> <span class="k">· ${caseName()}. Busts, overdoses and ending a day with high heat add pages. Quiet days take them out. At half full, heat stops dropping below 10; at three quarters, 20.</span>${bar(caseFile(), 'linear-gradient(#ff9a8a,#c03a3a)')}</div></div>`;
-}
-// Each night: sloppy days add pages, quiet days remove one.
-function caseDay() {
-  if (S.story.ch < 2) return;
-  if (S.heat >= BAL.heatAt.caseUp) caseAdd(4);
-  else if (S.heat < 25) caseAdd(-1);
-  S.heat = Math.max(S.heat, caseFloor());
-}
+// Save: S.beats { id: day played }, S.cst { active, st: { key: step } }.
 
 // ---- scenes that just happen ----
 const WATCHER = {
@@ -55,9 +20,8 @@ const WATCHER = {
   shoes: '#6a4a2a',
 };
 const famTone = () => {
-  const love = S.home ? S.home.love : 50,
-    sus = S.fl ? S.fl.sus : 0;
-  return love < 35 || sus >= 60 ? 'cold' : love >= 60 && sus < 40 ? 'warm' : 'mid';
+  const love = S.home ? S.home.love : 50;
+  return love < 35 ? 'cold' : love >= 60 ? 'warm' : 'mid';
 };
 // tone lines: [warm, mid, cold]
 const tone3 = (w, m, c) => ({ warm: w, mid: m, cold: c })[famTone()];
@@ -73,7 +37,6 @@ const BEATS = [
       'The woman inside is drinking coffee and looking at her phone.',
       'She looks up as you pass.',
     ],
-    fx: () => caseAdd(5),
   },
   {
     id: 'w2',
@@ -94,7 +57,7 @@ const BEATS = [
     pages: [
       'Across the street, the woman stops to talk to one of your regulars.',
       () =>
-        caseFile() >= 40
+        (S.record || 0) >= 1
           ? 'He points in your direction. She thanks him.'
           : 'He shakes his head and walks off. She makes a note.',
       'She gets back into the sedan without looking your way.',
@@ -108,7 +71,7 @@ const BEATS = [
     pages: [
       'You find a card tucked in your door. A phone number is written on the back.',
       '"I\'d like to talk. Call me."',
-      () => (caseFile() >= 50 ? '"Agent Hollis."' : 'You put the card in your jacket.'),
+      () => ((S.record || 0) >= 2 ? '"Agent Hollis."' : 'You put the card in your jacket.'),
     ],
   },
   {
@@ -121,7 +84,6 @@ const BEATS = [
       "It's a photo of Jenn and Nathan on the front steps.",
       'A second message: "I\'d like you to think about who else this affects."',
     ],
-    fx: () => caseAdd(5),
   },
   // --- family, one per chapter ---
   {
@@ -312,7 +274,6 @@ const beatWho = (b) =>
       ? { look: NATHAN, name: 'Nathan', tag: 'FAMILY' }
       : { look: JENN, name: 'Jenn', tag: 'FAMILY' };
 function beatDue() {
-  S.beats = S.beats || {};
   // one a day at most, the day after a chapter starts at the earliest
   if (Object.values(S.beats).includes(S.day)) return null;
   return (
@@ -355,7 +316,8 @@ function beatPlay(b, i = 0) {
   });
 }
 let beatT = 0;
-// Called about twice a second from hookTick(): plays a due scene when you're just walking around in daylight.
+onTick(() => beatTick(), 110);
+// Called about twice a second (a tick hook): plays a due scene when you're just walking around in daylight.
 function beatTick() {
   if (++beatT % 4) return;
   // automated tests drive scenes themselves
@@ -377,7 +339,7 @@ const CST = {
     t: "Mo's Nephew",
     open: () => S.story.ch >= 1 && stt('sold') >= 40,
     need: 'Sell 40 bags and reach Chapter 2.',
-    rw: 'Board deliveries pay 15% more, 2 Cred, 1 crate key',
+    rw: 'Board deliveries pay 15% more, 2 Cred',
     perk: 'Mo vouches for you: board deliveries pay 15% more.',
     steps: [
       {
@@ -406,14 +368,14 @@ const CST = {
         pick: [
           {
             l: 'Send him back to school',
-            fx: [['Karma +2', 'up']],
+            fx: [['Path: good', 'up']],
             k: 2,
             line: '"Good. His mother\'s gonna thank you. Eventually, maybe he will too."',
           },
           {
             l: 'Put him on a corner',
             fx: [
-              ['Karma −2', 'dn'],
+              ['Path: ruthless', 'dn'],
               ['+$400', 'up'],
             ],
             k: -2,
@@ -428,7 +390,7 @@ const CST = {
     t: "Rosa's Lot",
     open: () => S.story.ch >= 2 && stt('harvested') >= 20,
     need: 'Harvest 20 plants and reach Chapter 3.',
-    rw: 'Seeds cost 10% less, 2 Cred, 1 crate key',
+    rw: 'Seeds cost 10% less, 2 Cred',
     perk: "Rosa's cuttings: seeds cost 10% less.",
     steps: [
       {
@@ -461,7 +423,7 @@ const CST = {
           {
             l: 'Cover the rest ($800)',
             fx: [
-              ['Karma +2', 'up'],
+              ['Path: good', 'up'],
               ['−$800', 'dn'],
             ],
             k: 2,
@@ -471,7 +433,7 @@ const CST = {
           {
             l: 'Have a word with him yourself',
             fx: [
-              ['Karma −1', 'dn'],
+              ['Path: ruthless', 'dn'],
               ['Heat +8', 'dn'],
             ],
             k: -1,
@@ -486,7 +448,7 @@ const CST = {
     t: "Dre's Sister",
     open: () => S.story.ch >= 3 && stt('sold') >= 150,
     need: 'Sell 150 bags and reach Chapter 4.',
-    rw: 'Crew wages 15% lower, 2 Cred, 1 crate key',
+    rw: 'Crew wages 15% lower, 2 Cred',
     perk: 'Dre vouches for you: crew work for 15% less.',
     steps: [
       {
@@ -518,14 +480,14 @@ const CST = {
         pick: [
           {
             l: 'Tell him to walk away',
-            fx: [['Karma +2', 'up']],
+            fx: [['Path: good', 'up']],
             k: 2,
             line: '"You\'re sure? Alright." Dre heads to Tasha\'s orientation.',
           },
           {
             l: 'Tell him she will get over it',
             fx: [
-              ['Karma −2', 'dn'],
+              ['Path: ruthless', 'dn'],
               ['+$500', 'up'],
             ],
             k: -2,
@@ -540,7 +502,7 @@ const CST = {
     t: "Sly's Old Partner",
     open: () => S.story.ch >= 3 && stt('picks') + stt('cars') + stt('burgs') >= 12,
     need: 'Pull 12 thefts and reach Chapter 4.',
-    rw: 'Lab kits cost 25% less, 2 Cred, 1 crate key',
+    rw: 'Lab kits cost 25% less, 2 Cred',
     perk: 'Sly owes you: lab kits cost 25% less.',
     steps: [
       {
@@ -572,14 +534,14 @@ const CST = {
         pick: [
           {
             l: 'Let him go and be done',
-            fx: [['Karma +1', 'up']],
+            fx: [['Path: good', 'up']],
             k: 1,
             line: '"Thirty years I waited for this. Turns out I\'m just glad he\'s gone."',
           },
           {
             l: 'Tip the cops about his trunk',
             fx: [
-              ['Karma −1', 'dn'],
+              ['Path: ruthless', 'dn'],
               ['Heat −15', 'up'],
             ],
             k: -1,
@@ -594,7 +556,7 @@ const CST = {
     t: "Victoria's Gala",
     open: () => S.story.ch >= 6 && S.visited.hill,
     need: 'Reach Chapter 7 and visit Hillcrest.',
-    rw: 'Hillcrest buyers pay 8% more, 2 Cred, 1 crate key',
+    rw: 'Hillcrest buyers pay 8% more, 2 Cred',
     perk: 'Victoria talks you up: Hillcrest buyers pay 8% more.',
     steps: [
       {
@@ -626,14 +588,14 @@ const CST = {
         pick: [
           {
             l: 'Leave it with the fund',
-            fx: [['Karma +2', 'up']],
+            fx: [['Path: good', 'up']],
             k: 2,
             line: '"A plaque. How refreshing. I\'ll tell them you\'re in imports."',
           },
           {
             l: 'Take the cash',
             fx: [
-              ['Karma −1', 'dn'],
+              ['Path: ruthless', 'dn'],
               ['+$2,500 clean', 'up'],
             ],
             k: -1,
@@ -646,7 +608,7 @@ const CST = {
   },
 };
 const CST_KEYS = Object.keys(CST);
-const cst = () => S.cst || (S.cst = { active: null, st: {} });
+const cst = () => S.cst;
 const cstStep = (k) => cst().st[k] || 0;
 const cstDone = (k) => cstStep(k) >= CST[k].steps.length;
 const cstPerk = (k) => !!(S && S.cst && cstDone(k));
@@ -679,14 +641,13 @@ function cstFinish(k) {
   const Q = CST[k];
   cst().active = null;
   S.cred += 2;
-  giveKey(1);
   celebrate({
     kind: 'ch',
     kicker: 'CONTACT STORY COMPLETE',
     title: Q.t,
     col: '#4ad6ff',
     listHead: 'YOU GOT',
-    list: [Q.perk, '2 Cred', '1 crate key'],
+    list: [Q.perk, '2 Cred'],
     sound: 'rare',
   });
 }
@@ -763,11 +724,11 @@ function cstTalk(k) {
   cstPages(C.name, C.look, Q.t, stp.lines, adv);
   return true;
 }
-// Journal → Side: the contact stories under the side stories.
+// Journal → Story: the contact stories under the side stories.
 function cstTab() {
   const a = cst().active;
   return (
-    `<div class="lbl" style="margin-top:14px">Contact stories · one at a time</div>` +
+    `<p class="k">One at a time.</p>` +
     CST_KEYS.map((k) => {
       const Q = CST[k],
         done = cstDone(k),

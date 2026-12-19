@@ -30,7 +30,7 @@ async def phone(p,dev):
     for t in ts:
         assert t[0]>=0 and t[1]>=0 and t[2]<=vw and t[3]<=vh, (dev,'off screen',t)
         assert t[2]-t[0]<=290, (dev,'too wide',t)
-        for sel in ['#tStrip','#tBtns button','#tStick','#hotbar','#tut']:
+        for sel in ['#tStrip','#tBtns button','#tStick','#hotbar']:
             for r in await ev(RECTS,sel): assert not overlap(t,r), (dev,'covers',sel,t,r)
     assert await ev("document.getElementById('tPhone').classList.contains('dot')"), 'missed notifications should dot the Phone button'
     # repeats count up on one notification
@@ -48,13 +48,13 @@ async def phone(p,dev):
     assert await ev("phoneOn"), 'tap should open the phone'
     assert 'Burner phones are in' in await pg.inner_text('#phScreen')
     # the Alerts app lists everything and clears the dot
-    await ev("alertsApp()"); await pg.wait_for_timeout(300)
+    await ev("messagesApp('alerts')"); await pg.wait_for_timeout(300)
     txt=await pg.inner_text('#phScreen')
     for m in ['Sold 3 bags','Fishing level 4','Too hot to deal','Megan: Hey','Not enough cash.','×3']: assert m in txt, (m,txt)
     assert await ev("notesUnseen")==0
-    await ev("textsApp()"); await pg.wait_for_timeout(200)
+    await ev("messagesApp('texts')"); await pg.wait_for_timeout(200)
     assert not await ev("document.getElementById('tPhone').classList.contains('dot')"), 'dot should clear once texts and alerts are read'
-    await ev("alertsApp()"); await pg.wait_for_timeout(200)
+    await ev("messagesApp('alerts')"); await pg.wait_for_timeout(200)
     await pg.screenshot(path=os.path.join(SHOTS,f'toasts_phone_{tag}_alerts.png'))
     # in a menu: one slim line in the title bar, between the title and the ×
     await ev("closeModal();window.__g.journal('story')"); await pg.wait_for_timeout(300)
@@ -79,7 +79,7 @@ async def desktop(p):
     assert await pg.evaluate("document.querySelectorAll('#toasts .toast').length")==3
     r=await pg.evaluate("(()=>{const r=document.getElementById('toasts').getBoundingClientRect();return [r.left+r.width/2,r.bottom]})()")
     assert abs(r[0]-640)<4 and r[1]>500, ('desktop stack moved',r)
-    await pg.evaluate("phoneMenu();alertsApp()"); await pg.wait_for_timeout(300)
+    await pg.evaluate("phoneMenu();messagesApp('alerts')"); await pg.wait_for_timeout(300)
     t=await pg.inner_text('#phScreen')
     assert all(m in t for m in 'ABCD'), t
     assert errs==[], errs

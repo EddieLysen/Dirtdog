@@ -1,4 +1,5 @@
 'use strict';
+onTick(() => expSync(), 50);
 // ---------- expansion: new districts, ferry, Teal's Tavern, new shops ----------
 function expSync() {
   if (S.story.ch >= 5) S.unlock.rail = true;
@@ -587,15 +588,6 @@ function prizeMenu() {
         f: () => {
           S.tickets -= 150;
           giveCrate('rare', 'From the prize counter.');
-          prizeMenu();
-        },
-      },
-      {
-        l: 'Crate key (100): opens a street crate',
-        dis: t < 100,
-        f: () => {
-          S.tickets -= 100;
-          giveKey(1, 'From the prize counter.');
           prizeMenu();
         },
       },

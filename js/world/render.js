@@ -595,17 +595,7 @@ function renderTown(dark) {
   if (sky) skyFill(sky.pre);
   const ents = npcs.map((n) => ({
     y: n.y,
-    f: () =>
-      drawEnt(
-        n.look,
-        n.x - ox,
-        n.y - oy + (n.type === 'kid' ? Math.round(n.bob || 0) : 0),
-        n.dir || 'down',
-        n.face,
-        n.moving,
-        n.wd || 0,
-        n.type === 'kid' ? 0.72 : 1,
-      ),
+    f: () => drawEnt(n.look, n.x - ox, n.y - oy, n.dir || 'down', n.face, n.moving, n.wd || 0),
   }));
   if (S.driving && myCar())
     ents.push({
@@ -616,7 +606,7 @@ function renderTown(dark) {
     ents.push({
       y: S.py,
       f: () => {
-        drawEnt(playerLook(), S.px - ox, S.py - oy, S.dir || 'down', S.face || 1, S.moving, S.wd || 0);
+        drawEnt(playerLook(), S.px - ox, S.py - oy, S.dir || 'down', S.face || 1, MV.moving, MV.wd);
         drawRod(S.px - ox, S.py - oy);
         drawHeldItem(S.px - ox, S.py - oy);
       },
@@ -632,7 +622,7 @@ function renderTown(dark) {
   if (!S.driving) famDraw(ents, ox, oy);
   petDrawTown(ents, ox, oy);
   serviceDraw(ents, ox, oy);
-  drawPuffs(ox, oy, 1 / 60);
+  drawPuffs(ox, oy, frameDt);
   drawCopCones(ox, oy);
   ents.sort((a, b) => a.y - b.y).forEach((e) => e.f());
   fountainFx(vx, ox, oy, VW, VH);
@@ -650,8 +640,7 @@ function renderTown(dark) {
         '$',
         n.undercover && lvl('hustle') >= 8 ? '#d0302a' : n.want.startsWith('hd_') ? '#a83a8a' : '#3a9a3a',
       );
-    if (n.type === 'contact' && n.id === 'jess' && S.family.owed > 0) bubble(x, y, '$', '#c03a3a');
-    else if (n.type === 'civ' && !n.done && Math.hypot(n.x - S.px, n.y - S.py) < 56) {
+    if (n.type === 'civ' && !n.done && Math.hypot(n.x - S.px, n.y - S.py) < 56) {
       const M = MARKS[n.mark || 'local'];
       vx.drawImage(maskBubble(M.col), Math.round(x) - 10, Math.round(y) - 7);
       if (!n.moving) {
@@ -774,11 +763,11 @@ function renderInterior(dark) {
   }
   petDrawInterior(ents, ox, oy);
   runDraw(ents, ox, oy);
-  drawPuffs(ox, oy, 1 / 60);
+  drawPuffs(ox, oy, frameDt);
   ents.push({
     y: S.py,
     f: () => {
-      drawEnt(playerLook(), S.px - ox, S.py - oy, S.dir || 'down', S.face || 1, S.moving, S.wd || 0);
+      drawEnt(playerLook(), S.px - ox, S.py - oy, S.dir || 'down', S.face || 1, MV.moving, MV.wd);
       drawHeldItem(S.px - ox, S.py - oy);
     },
   });
@@ -863,7 +852,6 @@ function render() {
       }
     }
   }
-  if (S.scene === 'town') tutArrow(ox, oy);
   // (on a phone this hint is in the bottom banner instead, clear of the meter)
   if (fishing && fishing.phase === 'game' && !TOUCH) {
     ctx.font = `900 ${5 * SCALE + 3}px Nunito, sans-serif`;

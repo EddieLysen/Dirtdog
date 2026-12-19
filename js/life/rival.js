@@ -190,6 +190,7 @@ Object.assign(SIDE, {
   },
 });
 SKEYS2.push('duke');
+onMorning(() => dukeNight(), 190);
 function dukeNight() {
   const q = S.side && S.side.duke;
   if (!q || q.st < 0 || sideDoneK('duke') || q.path === 'peace') return;

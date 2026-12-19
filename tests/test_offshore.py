@@ -15,10 +15,19 @@ async def main():
         assert await ev("offOpen()") is False
         await ev(f"{S}.dirty=200000"); assert await ev("offWire(5000)") is False and await ev(f"{S}.dirty")==200000
         await ev("offNight()"); assert await ev(f"{S}.off.intro") is False
-        await ev("phoneMenu()"); assert await pg.locator('[data-app=Offshore]').count()==0; await ev("phoneExit()")
-        # Chapter 11: Rook texts, the app appears
+        # (the offshore account is a section of the Bank app, which needs a Burner phone until then)
+        await ev("phoneMenu()"); assert await pg.locator('[data-app=Offshore]').count()==0 and await pg.locator('.ph-ic.lock[data-app=Bank]').count()==1; await ev("phoneExit()")
+        # Chapter 11: Rook texts, the Bank app opens with the offshore account in it
         await ev(f"{S}.story.ch=10;{S}.day=1;{S}.min=10*60;offNight()"); assert await ev(f"{S}.off.intro")
-        await ev("phoneMenu()"); assert await pg.locator('[data-app=Offshore]').count()==1; await ev("phoneExit()")
+        await ev("phoneMenu()"); assert await pg.locator('[data-app=Offshore]').count()==0 and await pg.locator('.ph-ic.lock[data-app=Bank]').count()==0
+        await pg.click('[data-app=Bank]'); await pg.wait_for_timeout(150); t=await pg.inner_text('#phScreen')
+        assert 'bayside trust' in t.lower() and 'needs a Burner phone' in t and 'Deposit' not in t, t   # no burner: no savings, but the offshore section is there
+        await pg.locator('#phScreen button', has_text='Offshore account').click(); await pg.wait_for_timeout(150)
+        assert not await ev("phoneOn") and 'Offshore account' in await pg.inner_text('#mt') and 'Wire' in await pg.inner_text('#foot'); await ev(f"{g}.closeModal()")
+        # with a Burner phone the same app has savings and the offshore section
+        await ev(f"{S}.gear.phone=1;phoneMenu();bankMenu()"); await pg.wait_for_timeout(150); t=await pg.inner_text('#phScreen')
+        assert 'Savings' in t and 'Deposit all' in t and 'bayside trust' in t.lower() and 'Offshore account' in t, t
+        await ev(f"phoneExit();{S}.gear.phone=0")
         assert await ev("offWire(500)") is False   # under the minimum
         assert await ev("offWire(100000)") and await ev(f"{S}.dirty")==100000
         l0=await ev(f"{S}.stats.laundered||0")
@@ -52,7 +61,7 @@ async def main():
         assert 'Offshore account' in await pg.inner_text('#body')
         await ev(f"{S}.min=10*60;offMenu()"); await pg.wait_for_timeout(150)
         assert 'Bayside Trust' in await pg.inner_text('#modal'); await pg.screenshot(path='offshore.png')
-        await ev("offDetail('NMBS')"); await pg.wait_for_timeout(150); assert 'NMBS' in await pg.inner_text('#modal')
+        await ev("offDetail('GCR')"); await pg.wait_for_timeout(150); assert 'GCR' in await pg.inner_text('#modal')
         # old saves without S.off still load and get an empty account
         await ev(f"delete {S}.off"); assert await ev("off().cash")==0
         assert errs==[],errs

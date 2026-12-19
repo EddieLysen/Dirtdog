@@ -4,7 +4,7 @@
 // Wire dirty cash out (it lands 2 nights later, less a wire fee), put it into stocks there, and once
 // you sell, the proceeds are clean and can be wired home, up to a weekly cap that grows with Player.
 // Wired money can only buy stock, so every dollar rides the market for at least one night: shares
-// bought today can't be sold until tomorrow. No shorting, no Treasury fund (no hiding in cash).
+// bought today can't be sold until tomorrow. No Treasury fund (no hiding in cash).
 // Save: S.off { wires: [{a, day}], cash, clean, sh: {sym: n}, basis: {sym: $}, held: {sym: day},
 //               wk (week number of the last withdrawal), out (withdrawn that week), intro }.
 const OFF = { min: 1000, nights: 2, ch: 10, capBase: 50000, capPer: 10000 };
@@ -33,6 +33,7 @@ function offWire(a) {
   toast(`Wired ${fmt(a)} offshore. It lands in ${OFF.nights} nights.`, 'good');
   return true;
 }
+onMorning(() => offNight(), 100);
 // Every night: wires that have waited long enough land in the account, less the fee.
 function offNight() {
   if (!S.off && !offOpen()) return;
@@ -41,7 +42,7 @@ function offNight() {
     O.intro = true;
     sms(
       'Rook',
-      'The man who handles my money across the water will take yours. Wire it to him, buy something that trades, sell it, and it comes home clean. Big money, slow money. Errands → Businesses, or the Offshore app.',
+      'The man who handles my money across the water will take yours. Wire it to him, buy something that trades, sell it, and it comes home clean. Big money, slow money. Errands → Businesses, or the Bank app on your phone.',
       'good',
     );
   }

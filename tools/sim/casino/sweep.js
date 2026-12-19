@@ -24,8 +24,6 @@ const ARMS = [
   { game: 'cr', strat: 'odds', bet: 5, rounds: 40000 },
   { game: 'cr', strat: 'odds', bet: 100, rounds: 40000 },
   { game: 'cr', strat: 'place68', bet: 6, rounds: 40000 },
-  { game: 'cs', strat: '1 coin', bet: 5, rounds: 100000 },
-  { game: 'cs', strat: 'max bet', bet: 15, rounds: 100000 },
   { game: 'sl', strat: 'min line', bet: 1, rounds: 40000 },
   { game: 'sl', strat: 'max bet', bet: 25, rounds: 40000 },
   { game: 'dl', strat: 'min bet', bet: 25, rounds: 60000 },
@@ -35,7 +33,6 @@ const NAMES = {
   bj: 'Blackjack',
   rl: 'Roulette',
   cr: 'Crapless craps',
-  cs: 'Classic slots',
   sl: 'Tidewater Riches',
   dl: 'Dirt Dog Link',
 };
@@ -174,8 +171,7 @@ async function rules() {
       req = ev('washReq()');
     out.levels.push({ L: lv, limit: base, req, traits: base + 2500 });
   }
-  // analytic cross-checks from the game's own tables
-  out.classicRtp = ev(`(()=>{const ks=Object.keys(SL_SYM);let r=[0,0,0,0];for(const c of [1,3]){let e=0;for(const a of ks)for(const b of ks)for(const d of ks){const p=SL_SYM[a].w*SL_SYM[b].w*SL_SYM[d].w/64**3;e+=p*slPay([a,b,d],c)}r[c]=e/c}return {one:r[1],max:r[3]}})()`);
+  // cross-check from the game's own simulation
   out.dlSim = ev('dlSim(300000)');
   sim.close();
   return out;
@@ -349,7 +345,6 @@ function report(o, R, rows, wash) {
     L.push('', 'Dirt Dog Link features per paid spin: ' + dl.map((r) => `${money(r.bet)}: Hold & Spin 1 in ${Math.round(1 / r.hsPerSpin)}, free games 1 in ${Math.round(1 / r.fgPerSpin)}, free games that sat still after the start tap ${r.fgStalls}`).join('; ') + '.');
   }
   L.push('', `Dirt Dog Link, the game's own dlSim(300000) at $100 with progressives at base: payback ${pct(R.dlSim.rtp, 2)}, Hold & Spin 1 in ${Math.round(1 / R.dlSim.hs)}, free games 1 in ${Math.round(1 / R.dlSim.fg)}.`);
-  L.push('', `Classic slots, exact payback from the game's reel weights: 1 coin ${pct(R.classicRtp.one, 2)}, 3 coins ${pct(R.classicRtp.max, 2)}.`);
   L.push('', '## Washing a full day at the cage', '');
   L.push(
     'Buy in the whole cage limit with dirty cash, wager washReq() of it, cash out. Cost = house fee + measured chip loss per dollar the game counts toward washReq(). Minutes = time to wager the requirement at this pace.',

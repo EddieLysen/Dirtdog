@@ -211,3 +211,27 @@ const BOKEH = Array.from({ length: 34 }, (_, i) => ({
   c: ['#ffd27a', '#ff6fd8', '#5ff2ff', '#ffb070'][i % 4],
   p: i,
 }));
+
+// what the casino tests look at
+window.__t = {
+  get SL() {
+    return SL;
+  },
+  get DL() {
+    return DL;
+  },
+  get CR() {
+    return CR;
+  },
+  get BJS() {
+    return BJS;
+  },
+  get RL() {
+    return RL;
+  },
+  get TB() {
+    return TB;
+  },
+  rlBetAt: (X, Y) => rlBetAt(X, Y),
+  crPullAll: () => crPullAll(),
+};
