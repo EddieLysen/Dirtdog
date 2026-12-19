@@ -45,6 +45,7 @@ addEventListener('keydown', (e) => {
       act(a);
       e.preventDefault();
     } else if (/^[1-9]$/.test(k)) pressFoot(+k);
+    else if (sceneKey(e, k)) e.preventDefault();
     return;
   }
   if (e.repeat && a === 'use') return;

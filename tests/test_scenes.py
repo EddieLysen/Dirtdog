@@ -41,6 +41,25 @@ async def main():
         assert await pg.locator('.scn-por canvas').count()==1 and 'Judge Holloway' in await pg.inner_text('.scn-nm')
         await pg.keyboard.press('1'); await pg.wait_for_timeout(50); await pg.keyboard.press('1'); await pg.wait_for_timeout(50)
         assert await ev("window.__done")==1
+        # a line with one way forward is a continue prompt: Space, Enter, E or a click on the words moves on
+        await ev(f"window.__done=0;dialog('Rosa',['a','b','c','d'],0,()=>{{window.__done=1}})")
+        assert await ev("document.getElementById('modal').dataset.cont")=='1'
+        assert 'SPACE' in (await pg.inner_text('#foot')).upper()
+        await pg.wait_for_timeout(200); await pg.keyboard.press(' ')
+        assert await pg.inner_text('.scn-tag')=='2 / 4'
+        await pg.wait_for_timeout(200); await pg.keyboard.press('Enter')
+        assert await pg.inner_text('.scn-tag')=='3 / 4'
+        await pg.wait_for_timeout(200); await pg.click('#body')
+        assert await pg.inner_text('.scn-tag')=='4 / 4'
+        await pg.screenshot(path='scene_continue.png')
+        await pg.wait_for_timeout(200); await pg.keyboard.press('e'); await pg.wait_for_timeout(50)
+        assert await ev("window.__done")==1
+        # real choices: arrows move between them, Space picks the one you're on; Space alone picks nothing
+        await ev("window.__picked=0;talk({style:'scene',name:'Lil Dee',text:'<p>Well?</p>',choices:[{l:'One',f:()=>{window.__picked=1;closeModal()}},{l:'Two',f:()=>{window.__picked=2;closeModal()}}]})")
+        assert await ev("document.getElementById('modal').dataset.cont") is None
+        await pg.wait_for_timeout(200); await pg.keyboard.press(' '); assert await ev("window.__picked")==0
+        await pg.keyboard.press('ArrowDown'); await pg.keyboard.press('ArrowDown'); await pg.keyboard.press(' ')
+        await pg.wait_for_timeout(50); assert await ev("window.__picked")==2
         assert errs==[],errs
         print('ok'); await b.close()
 asyncio.run(main())
