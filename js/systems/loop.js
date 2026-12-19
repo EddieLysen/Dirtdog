@@ -9,8 +9,16 @@
 // Save: S.repCap { day, src: n }, S.rest { day, k: 'good'|'bad' }; crew carry `fed` (day).
 
 // ---- 2. rep from every path, with a daily cap per source so the street stays the fast lane ----
-const REP_SRC = { fish: 'fishing', jobs: 'jobs', home: 'home', biz: 'business', cook: 'cooking' };
+const REP_SRC = {
+  fish: 'fishing',
+  jobs: 'jobs',
+  home: 'home',
+  biz: 'business',
+  cook: 'cooking',
+  crew: 'runners',
+};
 function earnRep(src, n, cap) {
+  if (BAL.repCaps[src] !== undefined) cap = BAL.repCaps[src]; // admin-tunable; the caller's cap is the old default
   if (!S || n <= 0) return 0;
   if (!S.repCap || S.repCap.day !== S.day) S.repCap = { day: S.day };
   const had = S.repCap[src] || 0,

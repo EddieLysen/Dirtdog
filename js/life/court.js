@@ -6,7 +6,7 @@ function courtCase(hard, weap) {
   const parts = [['Base charge', 1]];
   if (hard) parts.push(['Hard product', 2]);
   if (weap) parts.push(['Weapon', 1]);
-  if (S.record) parts.push([`Priors (${S.record})`, Math.min(3, S.record)]);
+  if (S.record) parts.push([`Priors (${S.record})`, Math.min(BAL.priorsCap, S.record)]);
   if (S.warrant && S.day <= S.warrant) parts.push(['Open warrant', 2]);
   if (S.probation && S.day <= S.probation) parts.push(['Probation violation', 2]);
   if ((S.courtDebt || 0) > 0) parts.push(['Unpaid court debt', 1]);
@@ -36,7 +36,7 @@ function trialOdds(C, law) {
   );
   return { v: v / 100, parts };
 }
-const lawFee = (C) => 400 * C.sev,
+const lawFee = (C) => BAL.lawyerPerSev * C.sev,
   DEBT_MAX = 6000;
 function lawyerMenu() {
   const C = S.case,
@@ -45,7 +45,7 @@ function lawyerMenu() {
   const por = `<img class="por" alt="" src="${charSprite({ id: 'mv', skin: '#c98a6a', hair: '#1a1210', style: 'long', top: '#2a2a3a', ts: 'jacket', inner: '#f3ead8', pants: '#2a2a3a', shoes: '#1a1418' }, 'down', 0).toDataURL()}">`;
   let h = `<div class="dlg">${por}<div><p style="font-size:17px;margin:0">${C ? (C.lawyer ? '"Be on time. I\'ve reviewed the case. We\'ll talk before the hearing."' : '"Let\'s go over what you\'re facing."') : '"No open cases. Good."'}</p></div></div>`;
   if (C) {
-    const fine = 300 * C.sev,
+    const fine = BAL.finePerSev * C.sev,
       o0 = trialOdds(C, false),
       o1 = trialOdds(C, true),
       od = C.lawyer ? o1 : o0;
