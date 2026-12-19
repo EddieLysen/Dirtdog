@@ -52,6 +52,17 @@ const TUNE_INFO = {
         .map((n, i) => `${n} <b>${v[i] ?? '?'}</b>`)
         .join(' · '),
   },
+  'BAL.highSocietyRank': {
+    sec: 'rank',
+    label: 'Rank needed for "High society"',
+    f: 'pts',
+    what: 'The chapter 6 step "High society" (sell Velvet Violet in Hillcrest) also asks for this rank, so a player builds rep before the mansion step instead of during it.',
+    how: 'A rank number: 0 = no rank needed, 1 Corner Kid, 2 Hustler, 3 Known Name, 4 Street Boss, 5 Kingpin.',
+    fx: (v) =>
+      v > 0
+        ? `Needs <b>${['Nobody', 'Corner Kid', 'Hustler', 'Known Name', 'Street Boss', 'Kingpin'][v] || '?'}</b>.`
+        : 'No rank needed.',
+  },
   'BAL.repCaps.home': {
     sec: 'rank',
     label: 'Daily rep cap: family',

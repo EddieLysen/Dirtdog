@@ -1030,8 +1030,11 @@ const STORY = [
       {
         t: 'High society',
         need: { sell: ['violet', 10], in: 'hill' },
-        d: 'Sell 10 bags of Velvet Violet in Hillcrest.',
-        chk: () => sIn('violetIn', 'hill') >= 10,
+        get d() {
+          const r = BAL.highSocietyRank;
+          return `Sell 10 bags of Velvet Violet in Hillcrest${r ? ` and make the ${RANKS[r][1]} rank` : ''}.`;
+        },
+        chk: () => sIn('violetIn', 'hill') >= 10 && rankIdx() >= BAL.highSocietyRank,
       },
       {
         t: 'Something stronger',
@@ -1070,6 +1073,20 @@ const STORY = [
           ['kush', 'glue', 'violet', 'hd_white', 'hd_tar', 'hd_blue', 'hd_pink'].every(
             (k) => sIn('soldBy', k) >= 1,
           ),
+      },
+      {
+        // a checkpoint halfway to the mansion (tuning plan 1.3): draft text, for Eddie to edit
+        t: 'Down payment',
+        need: {
+          get clean() {
+            return Math.round(BAL.mansionCost / 2);
+          },
+        },
+        get d() {
+          return `Victoria knows the realtor. Have ${fmt(Math.round(BAL.mansionCost / 2))} clean on hand and she'll hold the Hillcrest Mansion for you.`;
+        },
+        chk: () => S.clean >= Math.round(BAL.mansionCost / 2),
+        rw: () => 'The realtor takes your call now. The house on the hill is held in your name.',
       },
       {
         t: 'Kingpin',
@@ -1396,6 +1413,9 @@ const STORY = [
     ],
   },
 ];
+// Story steps added after the step layout settled (storyV 2), so fromSave() can keep old saves in place.
+const STEP_ADDS = [[3, 5, 'Down payment']];
+const STORY_V = 3;
 const OLD_STEPS = [
   ['Plant your seeds', 'Patience', 'Sell 3 bags', 'Do a board job', 'Big Mo'],
   ['Tools of the trade', 'Gone fishing', 'Wash it', 'Off the street', "Mo's connect"],

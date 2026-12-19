@@ -20,10 +20,14 @@ const BAL = {
   casinoFee: 0.12,
   // Jeret's Laundry keeps less than the casino: that is what owning it buys you. [normal, at Player 5]
   laundryFee: [0.06, 0.03],
-  // Kingpin: what the Hillcrest Mansion costs (PROPS.mansion.cost reads this).
-  mansionCost: 90000,
+  // Kingpin: what the Hillcrest Mansion costs (PROPS.mansion.cost reads this). Was 90000; the bot spent
+  // about a third of the game on this one step (tuning plan phase 1).
+  mansionCost: 60000,
   // Rep needed for each rank, Nobody to Kingpin (RANKS reads this; names stay in game-data.js).
-  rankRep: [0, 30, 100, 250, 600, 1500],
+  rankRep: [0, 30, 100, 250, 600, 1200],
+  // Rank the "High society" step also asks for (index into RANKS; 0 = none), so rep builds while the
+  // money for the mansion does, instead of all at Kingpin. 4 = Street Boss.
+  highSocietyRank: 4,
   // Daily rep caps for each path that isn't street selling (earnRep in loop.js), so the street stays the
   // fast lane. crew = runners' sales, at runnerRep a bag (0: runners earn no rep). 0.5 a bag, cap 6 (PR 2.1
   // sweep): runners make about 17% of Kingpin-chapter rep and hand-selling about 78%.
