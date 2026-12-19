@@ -234,7 +234,7 @@ function fight(en, cb) {
   openModal(
     en.name,
     `<div class="dlg">${en.look ? `<img class="por" alt="" src="${charSprite(en.look, 'down', 0).toDataURL()}">` : ''}<div><p style="font-size:18px;margin:0">${en.line}</p>
-    <p class="k" style="margin-top:10px">Fighting with: <b>${w.n}</b> (power ${w.p}). ${hasT('t_fang') ? 'Viper Fang +10%. ' : ''}${S.energy < 15 ? "You're exhausted (-10%). " : ''}Losing costs energy and some dirty cash.${quick ? '' : '<br><b>Controls:</b> A/D move, J or Space jab, K heavy hit, L or Shift block, S dodge' + (en.run !== false ? ', Esc run' : '') + '. Three quick jabs make a combo.'}</p></div></div>`,
+    <p class="k" style="margin-top:10px">Fighting with: <b>${w.n}</b> (power ${w.p}). ${hasT('t_fang') ? 'Viper Fang +10%. ' : ''}${S.energy < 15 ? "You're exhausted (-10%). " : ''}Losing costs energy and some dirty cash.${quick ? '' : "<br><b>How to fight:</b> watch for his tell, then slip, duck or block the right way and punish him while he's open." + (TOUCH ? '' : ' Keys: A/D slip, S duck, W or L block, J jab, K hook, Space star punch' + (en.run !== false ? ', Esc run' : '') + '.')}</p></div></div>`,
     btns,
   );
   if (!en.run && !en.leave && !en.rob) lockModal = true;

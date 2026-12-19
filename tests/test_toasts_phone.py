@@ -2,7 +2,7 @@
 strip on the right, never more than 2, clear of the strip, buttons, stick and hotbar.
 Repeats count up (x3) instead of stacking. One pushed off early lights a dot on the Phone
 button. Tapping a text opens its thread; a sideways swipe dismisses. In a menu only one
-slim line shows at the bottom. The phone's Alerts app lists them all. Desktop keeps the
+slim line shows, in the title bar left of the × (clear of the title and the buttons). The phone's Alerts app lists them all. Desktop keeps the
 centred stack of 3 and has the Alerts app too."""
 import asyncio,sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -56,14 +56,17 @@ async def phone(p,dev):
     assert not await ev("document.getElementById('tPhone').classList.contains('dot')"), 'dot should clear once texts and alerts are read'
     await ev("alertsApp()"); await pg.wait_for_timeout(200)
     await pg.screenshot(path=os.path.join(SHOTS,f'toasts_phone_{tag}_alerts.png'))
-    # in a menu: one slim line at the bottom
-    await ev("closeModal();window.__g.journal()"); await pg.wait_for_timeout(300)
+    # in a menu: one slim line in the title bar, between the title and the ×
+    await ev("closeModal();window.__g.journal('story')"); await pg.wait_for_timeout(300)
     await ev("toast('One','good');toast('Two','good');toast('Three, which is a much longer notification that would wrap onto more lines than one','good')"); await pg.wait_for_timeout(300)
     assert await vis()==1, ('one at a time in a menu', await vis())
     # let the toast's pop-in finish (it starts 6px lower), or a slow runner measures it mid-slide
     await pg.wait_for_function("[...document.querySelectorAll('#toasts .toast')].every(e=>e.getAnimations().every(a=>a.playState!=='running'))", timeout=3000)
     t=[x for x in await ev(RECTS,'#toasts .toast') ][-1]
-    assert t[3]<=vh and t[1]>vh*0.75 and t[3]-t[1]<40, (dev,'menu notification should be one line at the bottom',t,vh)
+    mt=(await ev(RECTS,'#mt'))[0]; x=(await ev(RECTS,'#tClose'))[0]
+    tr=await ev("(()=>{const r=document.createRange();r.selectNodeContents(document.getElementById('mt').firstChild);return r.getBoundingClientRect().right})()")
+    assert t[1]>=mt[1] and t[3]<=mt[3] and t[3]-t[1]<40, (dev,'menu notification should be one line in the title bar',t,mt)
+    assert t[2]<=x[0] and t[0]>=tr, (dev,'menu notification covers the title or the ×',t,tr,x)
     await pg.screenshot(path=os.path.join(SHOTS,f'toasts_phone_{tag}_menu.png'))
     assert errs==[], errs
     await b.close()

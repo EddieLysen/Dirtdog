@@ -244,6 +244,7 @@ function touchTick() {
   B.toggle('t-modal', running && ((modalOpen && !lockModal) || !!CS));
   B.toggle('t-hud', running && hudOpen);
   B.toggle('t-table', !!TB);
+  B.toggle('t-fish', running && !!fishing && fishing.phase === 'game');
   if (!running) return;
   const s = `<b style="color:var(--dirty)">${fmt(S.dirty)}</b><b style="color:var(--green)">${fmt(S.clean)}</b><span>${clockStr()}</span><span>Energy ${Math.round(S.energy)}</span><span>Heat ${Math.round(S.heat)}</span><span class="more">▾</span>`;
   const strip = $('tStrip');

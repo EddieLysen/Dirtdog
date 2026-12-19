@@ -2,14 +2,16 @@
 // ---------- WORLD MAP ----------
 function worldMap() {
   if (S.tut) S.tut.m = true;
-  const W = Math.min(760, innerWidth * 0.9 - 80),
+  // Short screens (phones held sideways): the key sits in a column beside the map, so both fit
+  const side = innerHeight < 500,
+    W = side ? Math.min(760, innerWidth - 230) : Math.min(760, innerWidth * 0.9 - 80),
     sc = W / WW,
     H = Math.round(WH * sc);
   openModal(
     'Map of Port Paloma',
-    `<canvas id="wm" width="${Math.round(W)}" height="${H}" style="width:${Math.round(W)}px;height:${H}px;border:3px solid var(--wood2);border-radius:6px;display:block;image-rendering:auto"></canvas>
-   <div style="display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:14px">
-   <span><b style="color:#d22a1e">●</b> You</span><span><b style="color:#2a6ac0">■</b> Bus stop</span><span><b style="color:#b5601c">■</b> Shop</span><span><b style="color:#2f7a2a">⌂</b> Your property</span><span><b style="color:#8a6440">⌂</b> For sale</span><span><b style="color:#e0a020">!</b> Story or quest</span><span><b style="color:#7a4ab0">▣</b> Your stash (items in it)</span>${S.car && S.car.px != null ? '<span><b style="color:#c03a3a">C</b> Your car</span>' : ''}${S.gear.phone >= 2 ? '<span><b style="color:#3a9a3a">$</b> Buyer</span>' : ''}${hasT('t_scanner') ? '<span><b style="color:#3d6dff">●</b> Cop</span>' : ''}</div>
+    `<div class="wm-top${side ? ' side' : ''}"><canvas id="wm" width="${Math.round(W)}" height="${H}" style="width:${Math.round(W)}px;height:${H}px;border:3px solid var(--wood2);border-radius:6px;display:block;image-rendering:auto;flex:none"></canvas>
+   <div class="wm-key" style="display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:14px">
+   <span><b style="color:#d22a1e">●</b> You</span><span><b style="color:#2a6ac0">■</b> Bus stop</span><span><b style="color:#b5601c">■</b> Shop</span><span><b style="color:#2f7a2a">⌂</b> Your property</span><span><b style="color:#8a6440">⌂</b> For sale</span><span><b style="color:#e0a020">!</b> Story or quest</span><span><b style="color:#7a4ab0">▣</b> Your stash (items in it)</span>${S.car && S.car.px != null ? '<span><b style="color:#c03a3a">C</b> Your car</span>' : ''}${S.gear.phone >= 2 ? '<span><b style="color:#3a9a3a">$</b> Buyer</span>' : ''}${hasT('t_scanner') ? '<span><b style="color:#3d6dff">●</b> Cop</span>' : ''}</div></div>
    <div style="margin-top:10px">${DISTRICTS.map((d) => {
      const open = distOpen(d),
        vis = S.visited[d.id];

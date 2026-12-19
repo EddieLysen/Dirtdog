@@ -172,6 +172,12 @@ body.noir #help:not(#phone *):not(.scn, .scn *) {
   background: rgba(11, 8, 18, 0.7);
 }
 /* from css/overlays.css */
+body.noir .arcr button.fire:not(#phone *):not(.scn, .scn *) {
+  border-color: #34284f;
+}
+body.noir .pkb .porun:not(#phone *):not(.scn, .scn *) {
+  border-color: #34284f;
+}
 body.noir .pkb button:not(#phone *):not(.scn, .scn *) {
   border: 2px solid #34284f;
   background: #0b0812;

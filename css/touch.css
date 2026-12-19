@@ -158,8 +158,24 @@ body.phone #hotbar {
 }
 body.phone #hotbar .slot {
   flex: none;
-  width: 38px;
-  height: 38px;
+  /* all 12 slots in one row between the stick and the Use button */
+  width: clamp(30px, (100vw - 2 * max(152px, env(safe-area-inset-left) + 134px) - 10px) / 12 - 3px, 38px);
+  height: clamp(30px, (100vw - 2 * max(152px, env(safe-area-inset-left) + 134px) - 10px) / 12 - 3px, 38px);
+}
+/* Narrow phones (iPhone SE): two rows of six so no slot hides off the edge */
+@media (max-width: 700px) {
+  body.phone #hotbar {
+    flex-wrap: wrap;
+    width: calc(6 * 39px + 10px);
+    overflow: visible;
+  }
+  body.phone #hotbar .slot {
+    width: 36px;
+    height: 36px;
+  }
+  body.phone #prompt {
+    bottom: 100px;
+  }
 }
 body.phone.t-modal #hotbar,
 body.phone.t-hud #hotbar {
@@ -243,6 +259,17 @@ body.phone.t-table #toasts {
 body.phone.t-modal .toast,
 body.phone.t-table .toast {
   max-width: min(460px, 80vw);
+}
+/* In a menu the bottom edge holds the buttons, so the line sits in the title bar, left of the × */
+body.phone.t-modal:not(.t-table) #toasts {
+  top: calc(max(6px, env(safe-area-inset-top)) + 9px);
+  bottom: auto;
+  right: calc(max(8px, env(safe-area-inset-right)) + 54px);
+  transform: none;
+  align-items: flex-end;
+}
+body.phone.t-modal:not(.t-table) .toast {
+  max-width: min(300px, calc(100vw - 330px));
 }
 body.phone.t-modal .toast > span:nth-child(2),
 body.phone.t-table .toast > span:nth-child(2) {
@@ -355,6 +382,27 @@ body.phone .ph-sq svg {
 body.phone .ph-dock {
   margin: auto 12px 8px;
   padding: 6px 8px;
+}
+/* Narrow phones (iPhone SE): smaller icons so all eight apps fit in the row */
+@media (max-width: 640px) {
+  body.phone .ph-grid {
+    gap: 8px 2px;
+    padding: 8px 8px 0;
+  }
+  body.phone .ph-sq {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+  }
+  body.phone .ph-sq svg {
+    width: 24px;
+    height: 24px;
+  }
+  body.phone .ph-ic {
+    font-size: 10px;
+    letter-spacing: -0.2px;
+    min-width: 0;
+  }
 }
 body.phone.t-hud #quests {
   left: calc(max(12px, env(safe-area-inset-left)) + 462px);
@@ -899,5 +947,36 @@ body.phone #modal table.stk td:nth-child(5) {
   body.touch #newcard p:has(> b:first-child),
   body.touch #newcard .tipv {
     display: none;
+  }
+}
+
+/* Reeling in a fish: nothing covers the meter (the New item card and notifications wait) */
+body.phone.t-fish #newcard,
+body.phone.t-fish #toasts,
+body.phone.t-fish #hotbar {
+  visibility: hidden;
+}
+body.phone.t-fish #prompt {
+  bottom: 62px;
+}
+
+/* Shops on a short phone screen: a tighter header (quote and cash on one line, small notes)
+   so the item cards start near the top */
+@media (max-height: 420px) {
+  body.phone #body:has(.shop) > p {
+    margin: 0 0 4px;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  body.phone #body:has(.shop) > p:first-child {
+    display: inline;
+    margin-right: 8px;
+  }
+  body.phone #body:has(.shop) .shop-cash {
+    margin: 0 0 4px;
+    padding: 1px 10px;
+  }
+  body.phone .shop-h {
+    margin: 4px 0 3px;
   }
 }

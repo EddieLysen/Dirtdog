@@ -329,8 +329,18 @@ function drawFishing(ox, oy) {
   vx.fillRect(Math.round(bx) - 4, Math.round(by) + 3, 9, 1);
   if (F.phase === 'bite') bubble(px, py - 44, '!', '#e03a3a');
   if (F.phase === 'game') {
-    const x = Math.round(px + 22),
-      y = Math.round(py - F.H - 10);
+    // On a phone the meter sits left of the player (the buttons are on the right) and, if it's taller than
+    // the room between the status strip and the bottom controls, it's drawn smaller. Only the picture
+    // shrinks: the bar, the fish and their speeds are the same game.
+    const x = Math.round(TOUCH ? px - 52 : px + 22),
+      y = Math.round(py - F.H - 10),
+      top = Math.ceil((TOUCH ? 58 : 8) / SCALE) + 1,
+      room = TOUCH ? (innerHeight - 58 - 96) / SCALE : 1e9,
+      k = Math.min(1, room / (F.H + 26));
+    vx.save();
+    vx.translate(x, Math.max(top, k < 1 ? top : y - 14));
+    vx.scale(k, k);
+    vx.translate(-x, -(y - 14));
     vx.fillStyle = '#140c14';
     vx.fillRect(x - 3, y - 3, 34, F.H + 6);
     vx.fillStyle = '#c9935a';
@@ -407,5 +417,6 @@ function drawFishing(ox, oy) {
     const ph = Math.round(F.H * clamp(F.prog, 0, 1));
     vx.fillStyle = F.prog > 0.6 ? '#5ad05a' : F.prog > 0.3 ? '#f5c66a' : '#e05a3a';
     vx.fillRect(x + 22, y + F.H - ph, 4, ph);
+    vx.restore();
   }
 }
