@@ -218,6 +218,7 @@ window.__g = {
   },
   poEnd,
   poAct,
+  poHand,
   poStyleFor,
   PO_STYLES,
   quickFights,
