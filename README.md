@@ -13,7 +13,7 @@ Each release has patch notes: on the title screen, in the pause menu and at [/pa
 
 ## Player wiki
 
-`wiki/index.html` covers every item, fish, car, skill, quest, casino game and rule, with search. Story steps are hidden behind spoiler toggles.
+`wiki/index.html` covers every item, fish, car, skill, quest, casino game and rule, with search and a section menu. Rules are explained with the game's own Guide text, so the wiki can't drift from the game. Story steps are hidden behind spoiler toggles. The wiki and the patch notes page share the game's look and one header (`tools/pages/`).
 
 ## Controls
 
@@ -68,6 +68,7 @@ js/                   game code as plain scripts, loaded in order by index.html
 audio/                recorded music, ambience and sound effects, listed in audio/manifest.json
 wiki/index.html       the player wiki
 tools/wiki/           wiki generator (export_data.py, gen.py, tpl.html)
+tools/pages/          header and styles shared by the wiki and the patch notes page (README.md)
 tools/playbot/        playtest bot that plays the game fast (README.md)
 tools/sim/            headless harness: the game in Node, a day in about 0.2 s, many seeds at once (README.md)
 tests/                browser tests (see tests/README.md)

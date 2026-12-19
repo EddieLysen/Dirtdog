@@ -1,0 +1,141 @@
+/* Shared look of the standalone pages (wiki and patch notes). Both generators inline this file, so
+   edit it here and regenerate: python tools/wiki/gen.py && node tools/release/sync.mjs
+   The values are the game's default "neon noir" theme: colors from `body.noir` in
+   tools/theme/noir-base.css, fonts from css/base.css, panel and button shapes from noir-base.css. */
+:root {
+  --bg: #0b0812; /* --wood2: behind everything */
+  --panel: #171026; /* --paper: cards and modals */
+  --panel2: #110b1d; /* --paper2: bars and table heads */
+  --slot: #211836; /* backpack slot: behind pixel art */
+  --btn: #241a3a;
+  --line: #34284f; /* panel borders */
+  --edge: #4a3a6a; /* button and input borders */
+  --ink: #efe8ff;
+  --dim: #a397c4;
+  --amber: #ffcf6a;
+  --pink: #ff4fae;
+  --cyan: #4ad6ff;
+  --green: #7cf0a0;
+  --ui: 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif;
+  --disp: 'Pixelify Sans', 'Nunito', sans-serif;
+  --bar: 52px; /* height of the site header */
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 500 16px/1.55 var(--ui);
+}
+a {
+  color: var(--cyan);
+}
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+/* the header both pages share */
+.site {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--bar);
+  padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+  background: var(--panel2);
+  border-bottom: 1px solid var(--line);
+}
+.site .name {
+  margin-right: auto;
+  font: 700 24px/1 var(--disp);
+  letter-spacing: 1px;
+  color: var(--amber);
+  text-decoration: none;
+}
+.site nav {
+  display: flex;
+  gap: 4px;
+}
+.site nav a {
+  padding: 7px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.2;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.site nav a:hover {
+  background: var(--btn);
+}
+.site nav a[aria-current] {
+  background: var(--btn);
+  border-color: var(--edge);
+  color: var(--amber);
+}
+/* type scale: page title, section, sub-heading, label, body, small */
+h1 {
+  margin: 0 0 6px;
+  font: 700 34px/1.1 var(--disp);
+  color: var(--amber);
+}
+h2 {
+  margin: 0 0 10px;
+  font: 700 26px/1.15 var(--disp);
+  color: #fff;
+}
+h3 {
+  margin: 20px 0 8px;
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1.3;
+  color: #fff;
+}
+.label {
+  margin: 16px 0 4px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pink);
+}
+.k {
+  color: var(--dim);
+  font-size: 14.5px;
+}
+/* the one card style */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+code,
+kbd {
+  font: 800 12.5px var(--ui);
+  background: var(--btn);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  padding: 1px 6px;
+}
+@media (max-width: 480px) {
+  .site .name {
+    font-size: 20px;
+  }
+  .site nav a {
+    padding: 7px 8px;
+    font-size: 14px;
+  }
+  h1 {
+    font-size: 28px;
+  }
+  h2 {
+    font-size: 23px;
+  }
+}

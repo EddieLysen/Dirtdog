@@ -1,85 +1,188 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dirtdogs · Player Wiki</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/pixelify-sans@5/700.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/400.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/700.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/900.css">
+<!-- Generated from the game's data by tools/wiki/gen.py (shell: tools/wiki/tpl.html). Don't edit by hand. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0812">
+<title>Dirtdogs wiki</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Pixelify+Sans:wght@500;600;700&display=swap">
 <style>
-:root{--ink:#2a1f24;--muted:#7a6a5e;--paper:#f6efe2;--card:#fffaf0;--line:#e3d6c0;--side:#1c1420;--side2:#2a1e30;--gold:#f5c66a;--pink:#ff6fd8;--cyan:#5ff2ff;--disp:'Pixelify Sans',monospace;--ui:'Nunito',system-ui,sans-serif}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}
-body{margin:0;font-family:var(--ui);color:var(--ink);background:var(--paper);font-size:16px;line-height:1.55}
-a{color:#b8401a}
-aside{position:fixed;inset:0 auto 0 0;width:270px;background:linear-gradient(180deg,var(--side),var(--side2));color:#e8dcd0;overflow-y:auto;padding:22px 16px 40px;z-index:5}
-.logo{font-family:var(--disp);font-size:30px;line-height:1;color:var(--gold);text-shadow:3px 3px 0 #6a2a4a;margin:4px 6px 4px;letter-spacing:.02em}
-.logo small{display:block;font-family:var(--ui);font-size:12px;font-weight:900;letter-spacing:.2em;color:var(--pink);text-shadow:none;margin-top:8px}
-.search{position:sticky;top:-22px;background:var(--side);padding:14px 0 10px;margin:0 -2px;z-index:2}
-.search input{width:100%;font:700 15px var(--ui);padding:11px 14px;border-radius:12px;border:2px solid #4a3a52;background:#120c16;color:#fff;outline:none}.search input:focus{border-color:var(--gold)}
-.search small{display:block;color:#9a8a9e;font-size:12px;margin:6px 4px 0;min-height:16px}
-.ng p{margin:16px 8px 4px;font-size:11px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#8a7a92}
-.ng a{display:block;padding:6px 10px;border-radius:8px;color:#e8dcd0;text-decoration:none;font-weight:700;font-size:14.5px}.ng a:hover{background:#ffffff12}.ng a.on{background:var(--gold);color:#2a1a10}.ng a.hide{display:none}
-main{margin-left:270px;padding:0 44px 80px;max-width:1240px}
-.hero{padding:46px 0 18px;border-bottom:3px solid var(--ink);margin-bottom:10px}
-.hero h1{font-family:var(--disp);font-size:clamp(40px,6vw,68px);line-height:1;margin:0;color:var(--ink);letter-spacing:.01em}
-.hero h1 span{color:#c0402a}
-.hero p{max-width:760px;font-size:18px;color:var(--muted);margin:12px 0 0}
-.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.stats b{display:inline-block;padding:6px 12px;border:2px solid var(--ink);border-radius:999px;font-size:13px;background:var(--card)}
-section{padding:34px 0 8px;border-bottom:1px dashed var(--line)}
-h2{font-family:var(--disp);font-size:34px;margin:0 0 10px;letter-spacing:.01em}
-h3{font-size:18px;font-weight:900;margin:22px 0 8px}.cb h3{margin:0 0 6px}
-.lead{font-size:17px;color:var(--muted);margin:0 0 16px;max-width:820px}
-.k{color:var(--muted);font-size:14px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.card{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 2px 0 var(--line)}.card.wide{margin-bottom:12px}
-.card p{margin:4px 0;font-size:14.5px}.cb{flex:1;min-width:0}
-.ic{width:24px;height:24px;image-rendering:pixelated;vertical-align:middle;margin-right:6px}.ic.big{width:48px;height:48px;flex:none;background:#efe4d0;border-radius:10px;padding:4px;margin:0}
-.por{width:48px;height:78px;image-rendering:pixelated;flex:none;background:radial-gradient(circle at 50% 70%,#f5c66a55,transparent 70%);border-radius:10px}
-.car{width:120px;height:66px;image-rendering:pixelated;flex:none;background:#efe4d0;border-radius:10px}
-.tag{display:inline-block;font-size:11.5px;font-weight:900;letter-spacing:.04em;padding:2px 9px;border-radius:999px;color:#fff;background:var(--c);margin:0 4px 6px 0}
-.perks{margin:0;padding-left:0;list-style:none}.perks li{font-size:14px;padding:3px 0;border-bottom:1px dotted var(--line)}.perks b{display:inline-block;min-width:44px;color:#c0402a}
-.tw{overflow-x:auto;border:2px solid var(--line);border-radius:14px;background:var(--card);margin:8px 0 14px}
-table{border-collapse:collapse;width:100%;font-size:14.5px}th{text-align:left;background:#efe4d0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:9px 12px;white-space:nowrap}td{padding:8px 12px;border-top:1px solid var(--line);vertical-align:middle}tr:hover td{background:#fdf3e0}
-details.guide,details.spoil{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 16px;margin:8px 0}details.spoil{background:#f3e8d6;border-style:dashed;margin-top:10px}
-details summary{cursor:pointer;font-weight:900;font-size:16px}details[open] summary{margin-bottom:8px}
-.guide{font-size:15px}.guide kbd,kbd{font:800 12px var(--ui);background:#2a1f24;color:#fff;padding:2px 7px;border-radius:6px;margin:0 1px}.guide table{font-size:14px}
-div.guide{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 18px;margin:10px 0}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}.chip{font:800 13px var(--ui);border:2px solid var(--ink);background:var(--card);border-radius:999px;padding:5px 12px;cursor:pointer;color:var(--ink)}.chip small{opacity:.6}.chip.on{background:var(--ink);color:#fff}
+{{SITE_CSS}}
+/* this page only */
+html{scroll-padding-top:calc(var(--bar) + 14px)}
+.site{position:sticky;top:0;z-index:6}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1340px;margin:0 auto}
+/* section nav: a sticky sidebar on wide screens, a sticky search + "jump to" bar on narrow ones */
+.side{position:sticky;top:var(--bar);height:calc(100vh - var(--bar));overflow-y:auto;padding:16px 12px 40px 16px;border-right:1px solid var(--line)}
+.side input,.side select{width:100%;min-width:0;height:42px;padding:0 12px;font:700 15px var(--ui);color:var(--ink);background:var(--btn);border:1px solid var(--edge);border-radius:10px}
+.side input::placeholder{color:var(--dim)}
+.side input:focus,.side select:focus{outline:none;border-color:var(--cyan)}
+.side select{display:none}
+#qn{display:block;min-height:20px;margin:4px 4px 0;font-size:13px;color:var(--dim)}
+.side nav p{margin:14px 8px 4px;font-size:11.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.side nav a{display:block;padding:6px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:700;font-size:14.5px}
+.side nav a:hover{background:var(--btn)}
+.side nav a.on{background:var(--btn);color:var(--amber);box-shadow:inset 3px 0 0 var(--amber)}
+.side nav a.off{display:none}
+main{min-width:0;padding:28px 32px 80px}
+.intro{margin:0 0 8px;max-width:760px;color:var(--dim)}
+.intro b{color:var(--ink);font-weight:700}
+section{padding:28px 0 12px;border-top:1px solid var(--line);margin-top:20px}
+.lead{margin:0 0 14px;max-width:820px;color:var(--dim)}
+p{margin:8px 0}
+ul,ol{margin:8px 0;padding-left:22px}
+li{margin:3px 0}
+/* cards (the .card box itself is shared) */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+.grid.small{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.stack{display:grid;gap:12px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:0 20px;align-items:start}
+.card{display:flex;gap:14px;align-items:flex-start}
+.cb{flex:1;min-width:0}
+.cb h3{margin:0 0 4px}
+.card p{margin:4px 0;font-size:15px}
+.ic{width:24px;height:24px;image-rendering:pixelated;vertical-align:middle;margin-right:6px}
+.ic.big,.por,.car{flex:none;margin:0;background:var(--slot);border:1px solid var(--line);border-radius:9px;image-rendering:pixelated}
+.ic.big{width:48px;height:48px;padding:4px}
+.por{width:48px;height:78px}
+.car{width:120px;height:66px}
+.tag{display:inline-block;margin:0 10px 4px 0;font-size:13px;font-weight:800;color:var(--ink)}
+.tag::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:var(--c)}
+.perks{margin:0;padding:0;list-style:none}
+.perks li{margin:0;padding:4px 0;font-size:14.5px;border-top:1px solid var(--line)}
+.perks li:first-child{border-top:0}
+.perks b{display:inline-block;min-width:46px;margin-right:6px;color:var(--amber)}
+@media(max-width:640px){.tw td:has(.perks){display:block;text-align:left}.tw td:has(.perks)::before{display:block;max-width:none}}
+/* tables scroll inside their own box */
+.tw{overflow-x:auto;margin:8px 0 14px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{padding:9px 12px;text-align:left;font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);background:var(--panel2);white-space:nowrap}
+td{padding:8px 12px;border-top:1px solid var(--line);vertical-align:middle}
+/* text from the in-game Guide */
+.guide{font-size:15.5px}
+div.guide:not(.card){max-width:860px}
+.guide table{width:auto}
+.guide td{border:0;padding:4px 14px 4px 0}
+details{margin:8px 0;padding:10px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+details.spoil{margin:10px 0 2px;background:var(--panel2);border-style:dashed;border-color:var(--edge)}
+summary{cursor:pointer;font-weight:800}
+details.guide summary{font-size:16.5px;font-weight:900;color:#fff}
+details[open]>summary{margin-bottom:8px}
+ol.two{columns:2 220px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.chip{padding:6px 12px;font:800 13.5px var(--ui);color:var(--ink);background:var(--btn);border:1px solid var(--edge);border-radius:10px;cursor:pointer}
+.chip:hover{border-color:var(--cyan)}
+.chip small{color:var(--dim)}
+.chip.on{color:var(--amber);border-color:var(--amber)}
 .hid{display:none!important}
-.empty{display:none;padding:40px;text-align:center;color:var(--muted);font-size:18px}
-#menuBtn{display:none}
-.out{display:flex;gap:8px;margin:14px 4px 0}.out a{flex:1;text-align:center;padding:8px 6px;border-radius:10px;font-weight:900;font-size:13.5px;text-decoration:none;color:#2a1a10;background:var(--gold)}.out a+a{background:#ffffff14;color:#e8dcd0;border:1px solid #4a3a52}.out a:hover{filter:brightness(1.1)}
-.heroLinks{margin:14px 0 0;font-weight:900}.heroLinks a{margin-right:18px}
-@media(max-width:860px){aside{transform:translateX(-100%);transition:transform .25s;width:85vw;max-width:320px}aside.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.5)}main{margin:0;padding:0 16px 60px}
- #menuBtn{display:flex;position:fixed;right:14px;bottom:14px;z-index:6;font:900 15px var(--ui);background:var(--ink);color:#fff;border:0;border-radius:999px;padding:13px 18px;box-shadow:0 6px 16px rgba(0,0,0,.3)}
- .grid2{grid-template-columns:1fr}h2{font-size:28px}}
-</style></head><body>
-<aside id="side"><div class="logo">DIRT<br>DOGS<small>PLAYER WIKI</small></div>
-<div class="out"><a href="../">▶ Play</a><a href="../patch-notes/">Patch notes</a></div>
-<div class="search"><input id="q" type="search" placeholder="Search items, fish, cars, people…" autocomplete="off"><small id="qn"></small></div>
-<nav>{{NAV}}</nav></aside>
-<button id="menuBtn">☰ Menu</button>
+#empty{display:none;padding:40px 0;text-align:center;color:var(--dim);font-size:18px}
+@media(max-width:900px){
+  html{scroll-padding-top:72px}
+  .site{position:static}
+  .wrap{display:block}
+  .side{top:0;z-index:6;height:auto;overflow:visible;display:flex;flex-wrap:wrap;gap:0 8px;padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));background:var(--panel2);border-right:0;border-bottom:1px solid var(--line)}
+  .side input{flex:1 1 0}
+  .side select{display:block;flex:0 1 44%}
+  .side nav{display:none}
+  #qn{flex-basis:100%;min-height:0;margin:0 4px}
+  #qn:not(:empty){margin-top:4px}
+  main{padding:20px max(14px,env(safe-area-inset-right)) 60px max(14px,env(safe-area-inset-left))}
+  .grid,.grid.small,.cols{grid-template-columns:minmax(0,1fr)}
+}
+/* on a phone, a table row becomes a small block: the first cell is its title, the rest are "label: value" lines */
+@media(max-width:640px){
+  .tw table,.tw tbody,.tw tr,.tw td{display:block}
+  .tw thead{display:none}
+  .tw tr{padding:8px 12px;border-top:1px solid var(--line)}
+  .tw tr:first-child{border-top:0}
+  .tw td{display:flex;gap:12px;justify-content:space-between;padding:2px 0;border:0;text-align:right}
+  .tw td::before{content:attr(data-l);flex:none;max-width:45%;text-align:left;color:var(--dim);font-size:13.5px}
+  .tw td:first-child{display:block;text-align:left;font-weight:800}
+  .tw td:first-child::before{content:none}
+  .car{width:84px;height:46px}
+}
+</style>
+</head>
+<body>
+{{HEADER}}
+<div class="wrap">
+<aside class="side">
+<input id="q" type="search" placeholder="Search the wiki" aria-label="Search the wiki" autocomplete="off">
+<select id="jump" aria-label="Jump to a section">{{JUMP}}</select>
+<small id="qn" aria-live="polite"></small>
+<nav aria-label="Sections">{{NAV}}</nav>
+</aside>
 <main>
-<header class="hero"><h1>Dirt<span>dogs</span></h1><p>Everything in Port Paloma: how to play, every item and what it's for, fish, cars, crew, the casino, the stock market, and the full story (spoilers are hidden until you tap).</p>
-<p class="heroLinks"><a href="../">▶ Back to the game</a><a href="../patch-notes/">Patch notes</a></p>
-<div class="stats"><b>{{NITEMS}} items</b><b>7 story chapters</b><b>6 skills</b><b>38 fish</b><b>8 cars</b><b>4 casino games</b></div></header>
+<h1>Player wiki</h1>
+<p class="intro">Everything in Port Paloma, straight from the game's own data: <b>{{COUNTS}}</b>. Story steps stay hidden until you tap them.</p>
 {{MAIN}}
-<div class="empty" id="empty">Nothing matches that search.</div>
+<p id="empty">Nothing matches that search.</p>
 </main>
+</div>
 <script>
-const q=document.getElementById('q'),qn=document.getElementById('qn');let cat='';
-const secs=[...document.querySelectorAll('[data-sec]')];
-function apply(){const t=q.value.trim().toLowerCase();let total=0;
-  for(const s of secs){let n=0;const units=s.querySelectorAll('[data-s]');
-    if(!units.length){const hit=!t||s.textContent.toLowerCase().includes(t);s.classList.toggle('hid',!hit);n=hit?1:0;}
-    else{for(const u of units){let ok=!t||u.dataset.s.includes(t)||u.textContent.toLowerCase().includes(t);if(cat&&u.dataset.cat!==undefined&&u.dataset.cat!==cat)ok=false;u.classList.toggle('hid',!ok);if(ok){n++;if(t&&u.tagName==='DETAILS')u.open=true;}}
-      s.classList.toggle('hid',!!t&&n===0);s.querySelectorAll('.tw').forEach(w=>w.classList.toggle('hid',!!t&&!w.querySelector('tbody tr:not(.hid)')));}
-    const a=document.querySelector(`[data-nav="${s.id}"]`);if(a)a.classList.toggle('hide',s.classList.contains('hid'));if(t)total+=n;}
-  qn.textContent=t?`${total} match${total===1?'':'es'}`:'';document.getElementById('empty').style.display=t&&!total?'block':'none';
-  if(!t)document.querySelectorAll('details.spoil').forEach(d=>d.open=false);}
-q.addEventListener('input',apply);
-document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{cat=c.dataset.cat;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));apply();});
-const side=document.getElementById('side');document.getElementById('menuBtn').onclick=()=>side.classList.toggle('open');
-document.querySelectorAll('.ng a').forEach(a=>a.onclick=()=>side.classList.remove('open'));
-const links=[...document.querySelectorAll('.ng a')];
-const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.dataset.nav===e.target.id));}},{rootMargin:'-20% 0px -70% 0px'});secs.forEach(s=>io.observe(s));
-</script></body></html>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const q = $('q'), jump = $('jump');
+const secs = [...document.querySelectorAll('[data-sec]')];
+const links = [...document.querySelectorAll('.side nav a')];
+const linkOf = (s) => links.find((a) => a.hash === '#' + s.id);
+const optOf = (s) => jump.querySelector(`option[value="${s.id}"]`);
+const text = (el) => el._t || (el._t = el.textContent.toLowerCase());
+let cat = ''; // item type picked with the chips
+
+// Search: hide every card, table row and guide topic that doesn't match, then every section left empty.
+function apply() {
+  const t = q.value.trim().toLowerCase();
+  let total = 0;
+  for (const s of secs) {
+    let n = 0;
+    for (const u of s.querySelectorAll('[data-u]')) {
+      const ok = (!t || text(u).includes(t)) && (!cat || u.dataset.cat === undefined || u.dataset.cat === cat);
+      u.classList.toggle('hid', !ok);
+      if (ok) n++;
+      if (u.matches('details.guide')) u.open = !!t && ok;
+    }
+    const gone = !!t && !n;
+    s.classList.toggle('hid', gone);
+    for (const w of s.querySelectorAll('.tw')) w.classList.toggle('hid', !w.querySelector('tbody tr:not(.hid)'));
+    linkOf(s).classList.toggle('off', gone);
+    optOf(s).disabled = gone;
+    if (t) total += n;
+  }
+  $('qn').textContent = t ? `${total} match${total === 1 ? '' : 'es'}` : '';
+  $('empty').style.display = t && !total ? 'block' : 'none';
+}
+// Typing a search jumps back to the top, where the first match is.
+q.addEventListener('input', () => {
+  apply();
+  scrollTo(0, 0);
+  mark();
+});
+for (const c of document.querySelectorAll('.chip'))
+  c.addEventListener('click', () => {
+    cat = c.dataset.cat;
+    for (const x of document.querySelectorAll('.chip')) x.classList.toggle('on', x === c);
+    apply();
+  });
+
+// Section nav: the select jumps (narrow screens), and both it and the sidebar follow the scroll.
+jump.addEventListener('change', () => $(jump.value).scrollIntoView());
+function mark() {
+  const line = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + 40;
+  const shown = secs.filter((s) => !s.classList.contains('hid'));
+  const cur = shown.filter((s) => s.getBoundingClientRect().top <= line).pop() || shown[0];
+  if (!cur) return;
+  for (const a of links) a.classList.toggle('on', a === linkOf(cur));
+  jump.value = cur.id;
+}
+let queued = false;
+addEventListener('scroll', () => {
+  if (queued) return;
+  queued = true;
+  requestAnimationFrame(() => { queued = false; mark(); });
+}, { passive: true });
+mark();
+</script>
+</body>
+</html>

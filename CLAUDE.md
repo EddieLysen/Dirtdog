@@ -66,6 +66,7 @@ Staging runs on the same origin as the live game, so the workflow renames the de
 - `tests/README.md`: running tests and what each one covers.
 - `docs/deploy-setup.md`: one-time GitHub settings for the live and staging deploys.
 - `docs/releasing.md`: versions, changesets, patch notes and tagging releases.
+- `tools/pages/README.md`: the header and styles shared by the wiki and the patch notes page; regenerate both pages after changing them.
 - `docs/audio.md`: the recorded sounds and music, the manifest, and how to add a sound.
 - `docs/firebase-setup.md`: cloud saves, Firestore layout, the admin whitelist, emulator testing.
 - `firestore.rules`: who can read and write what. Deploy with `firebase deploy --only firestore --project gutter-glory-9fab9`, only with the go-ahead of a person; that one project serves dev and live.

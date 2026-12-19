@@ -70,6 +70,7 @@ exactly which build a player had.
 | `.github/workflows/ship.yml` | When the release PR is merged and its tests passed, merges the new version into `main` and starts the deploy |
 | `tools/release/changelog.mjs` | Keeps commit hashes out of the notes |
 | `tools/release/sync.mjs` | Builds `js/data/patch-notes.js` and `patch-notes/index.html` from `CHANGELOG.md`. Run it after editing `CHANGELOG.md` by hand (`npm run release:notes`) |
+| `tools/pages/` | The header and styles the patch notes page shares with the wiki. After changing them, regenerate both pages (`tools/pages/README.md`) |
 | `js/ui/patch-notes.js` | The title screen version line and the in-game patch notes |
 | `tests/test_release_patch_notes.py` | Fails if the generated files don't match `CHANGELOG.md` |
 
