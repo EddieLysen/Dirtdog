@@ -279,7 +279,10 @@ async function play(o = {}) {
         const why = r.pause;
         if (!why) break;
         let done;
-        if (why === 'pit') done = { pitWins: await mg.pit(sim) };
+        // 'page:name': a skill's own in-page player (window.__ap.name(), a promise driven by frames, like
+        // fightAgent), run on the fake clock until it settles
+        if (String(why).startsWith('page:')) done = { page: [why.slice(5), await settle(sim, 'window.__ap.' + why.slice(5) + '()')] };
+        else if (why === 'pit') done = { pitWins: await mg.pit(sim) };
         else if (why === 'fight') done = { fight: await mg.bout(sim) };
         else if (why === 'hold') {
           mg.holdGame(sim);
