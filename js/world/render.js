@@ -48,6 +48,31 @@ function drawRod(x, y) {
   vx.lineTo(x + dx * 12, y - 22);
   vx.stroke();
 }
+// Pickpocket cue: a black burglar mask in a bubble whose rim is the mark's tier color (20x18, tail tip at 10,16).
+const maskCache = new Map();
+function maskBubble(col) {
+  if (maskCache.has(col)) return maskCache.get(col);
+  const [c, g] = mk(20, 18),
+    R = (x, y, w, h, k) => {
+      g.fillStyle = k;
+      g.fillRect(x, y, w, h);
+    };
+  R(1, 1, 18, 13, '#140c14');
+  R(2, 2, 16, 11, col);
+  R(3, 3, 14, 9, '#f3ead8');
+  R(8, 14, 4, 2, '#140c14');
+  R(9, 13, 2, 2, col);
+  R(4, 6, 12, 3, '#1a1420');
+  R(5, 5, 4, 5, '#1a1420');
+  R(11, 5, 4, 5, '#1a1420');
+  R(4, 5, 1, 1, '#1a1420');
+  R(15, 5, 1, 1, '#1a1420');
+  R(6, 7, 2, 1, '#f3ead8');
+  R(12, 7, 2, 1, '#f3ead8');
+  R(5, 5, 3, 1, '#3a3044');
+  maskCache.set(col, c);
+  return c;
+}
 function bubble(x, y, glyph, col) {
   x = Math.round(x);
   y = Math.round(y);
@@ -83,10 +108,94 @@ function drawPotAt(x, y, p, indoor) {
     }
   }
 }
+// Pot sprites (24x40, the pot's 16px tile at (4, 20)): chunky terracotta with a rim and visible soil;
+// the pot upgrade turns it slate gray with a steel band and a drip line. Cached by watered/upgraded.
+const potCache = new Map();
+function potSprite(watered, upgraded) {
+  const key = (watered ? 'w' : 'd') + (upgraded ? 'u' : 'c');
+  if (potCache.has(key)) return potCache.get(key);
+  const [c, g] = mk(24, 40),
+    P = (x, y, col) => {
+      g.fillStyle = col;
+      g.fillRect(x, y, 1, 1);
+    },
+    R = (x, y, w, h, col) => {
+      g.fillStyle = col;
+      g.fillRect(x, y, w, h);
+    };
+  const base = upgraded ? '#5a6470' : '#c0663f',
+    lt = shade(base, 0.25),
+    hl = shade(base, 0.45),
+    dk = shade(base, -0.28),
+    dd = shade(base, -0.45);
+  for (let y = 30; y <= 37; y++) {
+    const inset = Math.floor((y - 30) / 3);
+    for (let x = 6 + inset; x <= 17 - inset; x++) {
+      const t = (x - 6 - inset) / (11 - inset * 2);
+      P(x, y, t < 0.2 ? lt : t > 0.78 ? dk : base);
+    }
+  }
+  R(8, 37, 8, 1, dd);
+  R(5, 27, 14, 3, base);
+  R(5, 27, 14, 1, hl);
+  R(5, 29, 14, 1, dk);
+  R(5, 27, 1, 3, lt);
+  R(18, 27, 1, 3, dk);
+  R(6, 28, 12, 1, watered ? '#2a1a12' : '#4a3020');
+  if (watered) {
+    P(8, 28, '#6a8ab8');
+    P(14, 28, '#4a6a98');
+  }
+  if (upgraded) {
+    R(6, 33, 12, 1, '#8a96a2');
+    R(16, 22, 1, 6, '#2a2a30');
+    P(15, 22, '#2a2a30');
+  } else {
+    P(9, 33, dk);
+    P(10, 34, dk);
+  }
+  const o = artOutline(c),
+    [f, fg] = mk(24, 40);
+  fg.fillStyle = 'rgba(10,5,15,.32)';
+  for (let y = -1; y <= 1; y++) {
+    const w = y ? 6 : 8;
+    fg.fillRect(12 - w, 38 + y, w * 2, 1);
+  }
+  fg.drawImage(o, 0, 0);
+  potCache.set(key, f);
+  return f;
+}
+// "Needs water": an outlined drop that bobs above a dry plant.
+const DROP = (() => {
+  const [c, g] = mk(8, 9),
+    rows = [
+      '...k....',
+      '..kBk...',
+      '..kBk...',
+      '.kBBBk..',
+      'kBLBBBk.',
+      'kBLBBDk.',
+      'kBBBBDk.',
+      '.kDDDk..',
+      '..kkk...',
+    ],
+    col = { k: '#140c14', B: '#4aa0ff', L: '#b8e4ff', D: '#2a6ab8' };
+  rows.forEach((r, y) =>
+    [...r].forEach((ch, x) => {
+      if (ch === '.') return;
+      g.fillStyle = col[ch];
+      g.fillRect(x, y, 1, 1);
+    }),
+  );
+  return c;
+})();
+const PLANT_H = [4, 9, 15, 21, 25];
 function drawPotAt0(x, y, p, indoor) {
-  vx.fillStyle = 'rgba(10,5,15,.3)';
-  vx.fillRect(x + 2, y + 15, 13, 2);
-  if (indoor === 'bed') {
+  const bed = indoor === 'bed',
+    pot = bed ? null : potSprite(p && p.w, S.gear.pots);
+  if (bed) {
+    vx.fillStyle = 'rgba(10,5,15,.3)';
+    vx.fillRect(x + 2, y + 15, 13, 2);
     vx.fillStyle = '#140c14';
     vx.fillRect(x + 1, y + 8, 14, 8);
     vx.fillStyle = '#7a5a3a';
@@ -95,53 +204,49 @@ function drawPotAt0(x, y, p, indoor) {
     vx.fillRect(x + 3, y + 10, 10, 4);
     vx.fillStyle = '#9a7a4a';
     vx.fillRect(x + 2, y + 9, 12, 1);
-  } else if (S.gear.pots) {
-    vx.fillStyle = '#140c14';
-    vx.fillRect(x + 2, y + 7, 12, 9);
-    vx.fillStyle = '#2e2a32';
-    vx.fillRect(x + 3, y + 8, 10, 7);
-    vx.fillStyle = '#45404a';
-    vx.fillRect(x + 3, y + 8, 10, 1);
-    vx.fillStyle = '#1e1a22';
-    for (let k = 4; k < 13; k += 3) vx.fillRect(x + k, y + 12, 1, 1);
-  } else {
-    vx.fillStyle = '#140c14';
-    vx.fillRect(x + 2, y + 7, 12, 9);
-    vx.fillStyle = '#b5603e';
-    vx.fillRect(x + 3, y + 9, 10, 6);
-    vx.fillStyle = '#d07a52';
-    vx.fillRect(x + 2, y + 7, 12, 2);
-    vx.fillStyle = '#e8a070';
-    vx.fillRect(x + 3, y + 7, 6, 1);
-    vx.fillStyle = '#8f4a30';
-    vx.fillRect(x + 11, y + 9, 2, 6);
-    vx.fillStyle = '#6a3a24';
-    vx.fillRect(x + 6, y + 11, 1, 3);
-  }
-  vx.fillStyle = p && p.w ? '#2a1c14' : '#5a4030';
-  vx.fillRect(x + 4, y + 8, 8, 1);
-  if (p && p.w) {
-    vx.fillStyle = '#6a8ab8';
-    vx.fillRect(x + 6, y + 8, 1, 1);
-  }
+    vx.fillStyle = p && p.w ? '#2a1c14' : '#5a4030';
+    vx.fillRect(x + 4, y + 8, 8, 1);
+  } else vx.drawImage(pot, x - 4, y - 20);
   if (p) {
     const need = growDays(p.strain);
     const stage = p.days >= need ? 4 : Math.min(3, Math.floor((p.days / need) * 4));
-    vx.drawImage(plantSprite(p.strain, stage), x - 3, y + 8 - 25);
+    vx.drawImage(plantSprite(p.strain, stage), x - 4, y - 20);
+    // the pot's front rim goes back over the stem so the plant sits in the soil
+    if (pot) vx.drawImage(pot, 0, 29, 24, 11, x - 4, y + 9, 24, 11);
     if (stage === 4) {
       const sy = y - 16 + Math.round(Math.sin(anim * 4) * 1);
       vx.fillStyle = '#fff2b0';
       vx.fillRect(x + 13, sy, 1, 3);
       vx.fillRect(x + 12, sy + 1, 3, 1);
-    } else if (!p.w) {
-      vx.fillStyle = '#140c14';
-      vx.fillRect(x + 12, y - 1, 4, 6);
-      vx.fillStyle = '#6fd6ff';
-      vx.fillRect(x + 13, y, 2, 4);
-      vx.fillStyle = '#c0f0ff';
-      vx.fillRect(x + 13, y, 1, 1);
-    }
+    } else if (!p.w)
+      vx.drawImage(DROP, x + 4, y - 3 - PLANT_H[stage] - 9 + Math.round(Math.sin(anim * 3) * 1.5));
   }
+}
+// The stash chest: an iron-banded wooden footlocker with a brass lock (18x18).
+let chestSpr = null;
+function chestSprite() {
+  if (chestSpr) return chestSpr;
+  const [c, g] = mk(18, 18),
+    R = (x, y, w, h, col) => {
+      g.fillStyle = col;
+      g.fillRect(x, y, w, h);
+    };
+  const iron = '#4a4650';
+  R(1, 4, 16, 5, '#a8724a');
+  R(1, 4, 16, 1, '#c08a5e');
+  R(1, 9, 16, 7, '#7a4e2e');
+  R(1, 12, 16, 1, '#52321c');
+  R(1, 9, 16, 1, '#52321c');
+  for (const x of [1, 15]) {
+    R(x, 4, 2, 12, iron);
+    R(x, 4, 1, 1, '#7a7682');
+  }
+  R(1, 15, 16, 1, iron);
+  R(7, 8, 4, 4, '#c9a54a');
+  R(7, 8, 4, 1, '#f0d070');
+  R(8, 10, 2, 1, '#4a3a1a');
+  chestSpr = artOutline(c);
+  return chestSpr;
 }
 function drawHome(ox, oy) {
   const x = HOME.shelter.x * T - ox,
@@ -192,13 +297,8 @@ function drawHome(ox, oy) {
       vx.fillStyle = c;
       vx.fillRect(sx + a, sy + b, w, h);
     };
-  Q(1, 14, 14, 2, 'rgba(10,5,15,.35)');
-  Q(1, 4, 14, 11, '#140c14');
-  Q(2, 5, 12, 9, '#9a6a42');
-  Q(2, 5, 12, 2, '#c08a58');
-  Q(2, 9, 12, 1, '#6a4a2a');
-  Q(7, 5, 2, 9, '#6a4a2a');
-  Q(7, 8, 2, 2, '#c9a54a');
+  Q(1, 15, 16, 2, 'rgba(10,5,15,.35)');
+  vx.drawImage(chestSprite(), sx - 1, sy - 2);
   for (let i = 0; i < S.potsOwned; i++) {
     const [tx, ty] = HOME.pots[i];
     drawPotAt(tx * T - ox, ty * T - oy, S.plants.alley[i]);
@@ -551,12 +651,7 @@ function renderTown(dark) {
     if (n.type === 'contact' && n.id === 'jess' && S.family.owed > 0) bubble(x, y, '$', '#c03a3a');
     else if (n.type === 'civ' && !n.done && Math.hypot(n.x - S.px, n.y - S.py) < 56) {
       const M = MARKS[n.mark || 'local'];
-      vx.fillStyle = '#140c14';
-      vx.fillRect(Math.round(x) - 4, Math.round(y) + 3, 9, 7);
-      vx.fillStyle = M.col;
-      vx.fillRect(Math.round(x) - 3, Math.round(y) + 4, 7, 5);
-      vx.fillStyle = '#140c14';
-      vx.fillRect(Math.round(x) - 1, Math.round(y) + 5, 3, 1);
+      vx.drawImage(maskBubble(M.col), Math.round(x) - 10, Math.round(y) - 7);
       if (!n.moving) {
         vx.fillStyle = '#5ff2ff';
         vx.fillRect(Math.round(x) + 4, Math.round(y) + 24, 2, 3);
