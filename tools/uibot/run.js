@@ -467,6 +467,7 @@ async function main() {
       }
       if (a.ui && (r.step1 !== r.step0 || rows.length === 0)) r.ui = await uiPass(`d${r.d}`);
       const st = await ev('window.__uib.stats');
+      r.pct = await ev("typeof completion==='function'?+completion().toFixed(1):null"); // the game's own Completion %
       r.realSec = Math.round((Date.now() - td) / 1000);
       // this day's share of the walking and clicking counters
       r.walkSec = Math.round(st.walkedSec - prevSt.walkedSec);
@@ -485,7 +486,7 @@ async function main() {
       if (a.save)
         fs.writeFileSync(path.join(out, 'state.json'), await page.evaluate(() => window.__dev.exportState()));
       console.log(
-        `day ${r.d}: ${r.step0} -> ${r.step1}  dirty ${r.dirty} clean ${r.clean} heat ${r.heat} sold ${r.sold}  ${r.realSec}s real, walked ${r.walkSec}s` +
+        `day ${r.d}: ${r.step0} -> ${r.step1}  ${r.pct}%  dirty ${r.dirty} clean ${r.clean} heat ${r.heat} sold ${r.sold}  ${r.realSec}s real, walked ${r.walkSec}s` +
           (r.pause ? ' (left paused: ' + r.pause + ')' : '') +
           (errors.length ? `  ${errors.length} page errors` : ''),
       );
