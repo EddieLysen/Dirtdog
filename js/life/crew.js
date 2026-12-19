@@ -233,6 +233,7 @@ function crewDay() {
         S.heat = clamp(S.heat + 2, 0, 100);
         c.last = `sold ${sold} for ${fmt(cash - kept)}${kept ? ' (short)' : ''}`;
         gainXP('hustle', sold * 2);
+        if (BAL.runnerRep > 0) earnRep('crew', Math.round(sold * BAL.runnerRep), BAL.repCaps.crew);
       } else c.last = 'nothing to sell';
     }
     if (c.role === 'cook') {

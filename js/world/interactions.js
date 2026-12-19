@@ -766,7 +766,7 @@ function bust0() {
   sfx('busted');
   const vest = hasT('t_vest');
   let lost = 0;
-  const cash = Math.floor(S.dirty * (vest ? 0.3 : 0.6));
+  const cash = Math.floor(S.dirty * BAL.bustTake[vest ? 1 : 0]);
   const hardHeld = hardTotal() > 0;
   for (const id of PRODUCT_IDS) {
     const c = countItem(id),
@@ -776,7 +776,7 @@ function bust0() {
   }
   S.dirty -= cash;
   if (hardHeld) {
-    const ex = Math.floor(S.dirty * 0.3);
+    const ex = Math.floor(S.dirty * BAL.bustHardExtra);
     S.dirty -= ex;
   }
   S.heat = 25;

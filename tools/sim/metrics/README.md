@@ -47,4 +47,4 @@ days (default 30) on one step.
 `report.html` and CSVs: `runs.csv`, `steps.csv` (days on each step per run), `chapters.csv`,
 `bands.csv` (cash and heat p10, p50, p90 per persona per day) and `gates.csv` (days at the $5k,
 $25k, $100k, $90k mansion, drip and Chemist gates). Build one report per start: mixing starts blurs
-the day-by-day bands. `tests/test_sim_report.py` checks the numbers on two fake runs.
+the day-by-day bands. It also writes `targets.csv` and prints each chapter's median days against the tuning plan's bands in `report/targets.json` (and the median ending day), flagging any out of band. `tests/test_sim_report.py` checks the numbers on two fake runs.

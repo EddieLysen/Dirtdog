@@ -308,16 +308,23 @@ async function play(o = {}) {
         r.lab.push(k);
       }
       if (r.step1 === 'Deep water') r.fish = mg.fish(sim, 66, 51, "sIn('fishIn','harbor')");
-      // skills past level 4 need every other skill at 1+, so a player who never stole is capped: learn it
-      if (ev("Object.keys(SKILLS).some(k=>capOf(k))&&rawLvl('thief')<1&&S.energy>=10")) {
+      // A skill past level 4 needs every other skill at 1+, past 6 at 3+ (CAPS in js/state/skills.js). A player
+      // who wants their main skills higher rounds out the rest, so train whichever skill a cap names: Thief
+      // by pickpocketing on Fifth Street, Fisher by fishing at the pier. Without this the bot stopped every
+      // skill at 6 for good.
+      const gap = (k) =>
+        ev(`(()=>{let n=0;for(const j of Object.keys(SKILLS)){const c=capOf(j);if(c&&c.miss.includes('${k}'))n=Math.max(n,c.need);}return rawLvl('${k}')<n?n:0;})()`);
+      if (gap('thief') && ev('S.energy>=10')) {
+        const want = gap('thief');
         r.picks = 0;
         ev(`closeModal();S.scene='town';S.px=20*${T};S.py=12*${T};`);
         sim.advance(25); // stand on Fifth Street until people walk by
         for (let i = 0; i < 6; i++) {
-          if (ev("rawLvl('thief')>=1")) break;
+          if (ev(`rawLvl('thief')>=${want}`)) break;
           if (mg.pickPocket(sim)) r.picks++;
         }
       }
+      if (gap('fish') && ev('S.energy>=10')) r.fishTrain = mg.fish(sim);
       if (r.step1 === 'River run') {
         for (let i = 0; i < 3; i++) {
           if (ev("sIn('fishIn','river')") >= 3) break;

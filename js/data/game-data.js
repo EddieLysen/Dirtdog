@@ -1,13 +1,9 @@
 'use strict';
 // ---------- data ----------
-const RANKS = [
-  [0, 'Nobody'],
-  [30, 'Corner Kid'],
-  [100, 'Hustler'],
-  [250, 'Known Name'],
-  [600, 'Street Boss'],
-  [1500, 'Kingpin'],
-];
+// [rep needed, name]; the rep comes from BAL.rankRep so admins can tune it
+const RANKS = ['Nobody', 'Corner Kid', 'Hustler', 'Known Name', 'Street Boss', 'Kingpin'].map((name, i) =>
+  Object.defineProperty([0, name], 0, { get: () => BAL.rankRep[i], enumerable: true }),
+);
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const XPL = [0, 50, 150, 300, 500, 800, 1200, 1700, 2300, 3000, 99999];
 const SKILLS = {
@@ -174,7 +170,9 @@ const PROPS = {
   },
   mansion: {
     name: 'Hillcrest Mansion',
-    cost: 90000,
+    get cost() {
+      return BAL.mansionCost;
+    },
     d: 'Marble floors, a grand piano and a 10-pot grow wing. The final word in getting out of the gutter.',
   },
 };
