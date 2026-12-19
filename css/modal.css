@@ -359,3 +359,223 @@ button.st-chip:hover {
 #box *::-webkit-scrollbar-track {
   background: transparent;
 }
+/* ---------- buyer deal card ---------- */
+#modal.dealm #box,
+#modal.hgm #box {
+  width: min(560px, 96vw);
+}
+.deal {
+  display: flex;
+  gap: 16px;
+  align-items: stretch;
+}
+.dl-por {
+  flex: none;
+  width: 130px;
+  min-height: 170px;
+  background: #c98a4a;
+  border: 3px solid var(--wood);
+  border-radius: 10px;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  padding-bottom: 28px;
+}
+.dl-por canvas {
+  width: 96px;
+  image-rendering: pixelated;
+}
+.dl-mood {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  color: #fff3d8;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+  border-radius: 6px;
+  padding: 2px 0;
+}
+.dl-main {
+  flex: 1;
+  min-width: 0;
+}
+.dl-reg {
+  font-size: 14px;
+  margin-bottom: 4px;
+  color: var(--dim);
+}
+.dl-say {
+  font-size: 17px;
+}
+.dl-price {
+  font-family: var(--disp);
+  font-size: 40px;
+  color: var(--amber);
+  line-height: 1.1;
+  margin: 4px 0 2px;
+}
+.dl-price small {
+  font-family: var(--ui);
+  font-size: 14px;
+  color: var(--dim);
+}
+.dl-hag {
+  font-family: var(--ui);
+  font-size: 13px;
+  font-weight: 800;
+  border-radius: 6px;
+  padding: 2px 6px;
+  margin-left: 8px;
+  vertical-align: middle;
+  color: #fff3d8;
+}
+.dl-hag.good {
+  background: var(--green);
+}
+.dl-hag.bad {
+  background: var(--red);
+}
+.dl-tell {
+  font-size: 14px;
+  font-style: italic;
+  color: var(--dim);
+  margin-bottom: 6px;
+}
+.dl-lab {
+  font-size: 13px;
+  color: var(--dim);
+}
+.dl-pat {
+  display: flex;
+  gap: 4px;
+  margin: 2px 0 8px;
+}
+.dl-pat i,
+.hg-p i {
+  display: inline-block;
+  width: 26px;
+  height: 9px;
+  border-radius: 5px;
+  background: var(--paper2);
+  border: 1.5px solid var(--wood);
+}
+.dl-pat i.on,
+.hg-p i.pat {
+  background: var(--green);
+}
+.hg-p i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  vertical-align: -2px;
+}
+.hg-p i.on {
+  background: var(--amber);
+}
+.dl-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.deal .bad,
+.dl-meta .bad {
+  color: var(--red);
+}
+.dl-warn {
+  font-size: 13px;
+  margin-top: 6px;
+  color: var(--dim);
+}
+/* ---------- haggle ring ---------- */
+.hg {
+  display: grid;
+  grid-template-areas: 'say' 'ring' 'info';
+  justify-items: center;
+}
+.hg-say {
+  grid-area: say;
+}
+#hgC {
+  grid-area: ring;
+}
+.hg-info {
+  grid-area: info;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.hg-say {
+  background: var(--paper2);
+  border: 2px solid var(--wood);
+  border-radius: 10px;
+  padding: 4px 12px;
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+#hgC {
+  width: 240px;
+  height: 240px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.hg-row {
+  display: flex;
+  gap: 24px;
+  font-size: 14px;
+}
+.hg-shake {
+  animation: hgShake 0.25s;
+}
+@keyframes hgShake {
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+/* a phone held sideways: ring beside the words, smaller portrait */
+@media (max-height: 480px) {
+  .hg {
+    grid-template-areas: 'ring say' 'ring info';
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 18px;
+  }
+  #hgC {
+    width: 170px;
+    height: 170px;
+  }
+  .dl-por {
+    width: 100px;
+    min-height: 0;
+    padding-bottom: 26px;
+  }
+  .dl-por canvas {
+    width: 60px;
+  }
+  .dl-price {
+    font-size: 30px;
+  }
+  .dl-tell {
+    margin-bottom: 2px;
+  }
+  .dl-pat {
+    margin-bottom: 4px;
+  }
+}
+@media (max-width: 520px) {
+  .dl-por {
+    width: 96px;
+    min-height: 140px;
+  }
+  .dl-price {
+    font-size: 32px;
+  }
+}

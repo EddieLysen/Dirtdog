@@ -4,8 +4,8 @@ the title screen buttons show without scrolling, menus keep their title bar and
 don't show keyboard hints turned into words. Also: the backpack grid fits the width,
 the journal's tabs sit in a side column with the open tab in view, the stash menu's
 cash controls leave room for the items, and closing a scrolled menu doesn't leave
-the next one scrolled. Conversation scenes (story dialogue and selling to a buyer) keep the
-portrait, text and every choice on screen, with the number badge beside the choice text."""
+the next one scrolled. Story dialogue keeps the portrait, text and every choice on screen, with the number badge beside
+the choice text. The buyer deal card and the haggle ring fit without scrolling."""
 import asyncio,sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from fonts import setup, GAME
@@ -63,14 +63,21 @@ async def check(p,dev):
     por=await rect('.scn-por'); bd=await rect('#body'); nm=await rect('.scn-nm')
     assert por[1]>=0 and por[3]<=nm[1], (dev,'portrait off screen or over the text',por,nm)
     assert bd[3]<=vh and bd[0]>=0, (dev,'dialogue text off screen',bd)
-    await ev(f"{g}.closeModal();addItem('bag_kush',6);buyerMenu({{x:{g}.S.px+30,y:{g}.S.py,want:'kush',price:40}})"); await pg.wait_for_timeout(1400)
+    await ev(f"{g}.closeModal();addItem('bag_kush',6);buyerMenu({{x:{g}.S.px+30,y:{g}.S.py,want:'kush',price:40,look:randLook(false)}})"); await pg.wait_for_timeout(800)
     n=await pg.locator('#foot button').count(); assert n==4, n
+    vw=await ev('innerWidth')
     for i in range(n):
-        cb=await ev(f"(()=>{{const b=document.querySelectorAll('#foot button')[{i}],r=b.getBoundingClientRect(),k=b.querySelector('.scn-k').getBoundingClientRect(),l=b.querySelector('.scn-l').getBoundingClientRect();return [r.left,r.top,r.right,r.bottom,k.right,l.left]}})()")
+        cb=await ev(f"(()=>{{const r=document.querySelectorAll('#foot button')[{i}].getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]}})()")
         assert cb[0]>=0 and cb[1]>=0 and cb[2]<=vw and cb[3]<=vh, (dev,"sell choice off screen",i,cb)
-        assert cb[5]>=cb[4], (dev,"number badge covers the choice text",i,cb)
-    bd=await rect('#body'); ft=await rect('#foot')
-    assert bd[2]<=ft[0], (dev,'sell text under the choices',bd,ft)
+    # the deal card fits without scrolling: portrait, buyer type and price all in view
+    for sel in ['.dl-por','.dl-mood','.dl-price']:
+        r=await rect(sel); ft=await rect('#foot')
+        assert r[1]>=0 and r[3]<=ft[1]+2, (dev,sel+' cut off',r,ft)
+    # the haggle ring fits whole beside its words
+    await ev("document.querySelector('#foot button').click()"); await pg.wait_for_timeout(400)
+    r=await rect('#hgC'); ft=await rect('#foot')
+    assert r[1]>=0 and r[3]<=ft[1]+2, (dev,'haggle ring cut off',r,ft)
+    await ev("dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))"); await pg.wait_for_timeout(200)
     await ev(f"{g}.closeModal()"); await pg.wait_for_timeout(200)
     # full HUD: goals panel is wide enough to read
     await pg.tap('#tStrip'); await pg.wait_for_timeout(300)

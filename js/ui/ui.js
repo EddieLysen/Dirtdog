@@ -9,7 +9,7 @@ function openModal(title, html, btns = [], acts = [], sc = null) {
   for (const b of btns) if (b && typeof b.l === 'string') b.l = gx(b.l);
   if (phoneOn) return phoneApp(title, html, btns, acts);
   sceneReset();
-  $('modal').classList.remove('jr', 'pm', 'chest');
+  $('modal').classList.remove('jr', 'pm', 'chest', 'dealm', 'hgm');
   const wasOpen = modalOpen;
   modalOpen = true;
   panelOpen = false;
@@ -58,7 +58,7 @@ function closeModal() {
   // Reset now: a hidden box ignores scrollTop, so the next menu would open scrolled
   $('box').scrollTop = 0;
   $('modal').style.display = 'none';
-  $('modal').classList.remove('jr', 'pm', 'shopm', 'casm', 'chest', 'mapm');
+  $('modal').classList.remove('jr', 'pm', 'shopm', 'casm', 'chest', 'mapm', 'dealm', 'hgm');
   sceneReset();
   hotSig = '';
 }
