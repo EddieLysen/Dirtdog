@@ -36,8 +36,9 @@ is about what is inside it.
 All of them are in `js/state/migrate.js`, in the order they run:
 
 - `migrate(saved)` works on the raw save before the defaults are merged: the small one-off fixes,
-  then one call per system (`migrateLawMoney`, `migrateRewards`, `migrateHome`; each lives in its
-  system's file). New calls go at the end.
+  then one call per system, each defined in its system's file: `migrateLawMoney`
+  (`js/systems/stocks.js`), `migrateRewards` (`js/systems/hooks.js`), `migrateHome`
+  (`js/systems/family-life.js`) and `migrateMenus` (`js/systems/lessons.js`). New calls go at the end.
 - `migrateLoaded(s, saved)` works on the merged state: the very old inventory format, story
   position, skills, side stories, cars and court cases.
 
@@ -56,7 +57,7 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | `day`, `min` | number | Game day (from 1) and minute of the day (7:00 = 420). `day` is also stored next to the save in Firestore. |
 | `dirty`, `clean`, `chips` | number | Dirty cash, clean cash, casino chips. |
 | `stashCash` | number | Cash hidden in the stash. |
-| `energy`, `heat`, `rep`, `cred`, `karma` | number | Energy, police heat, reputation, street cred, karma. |
+| `energy`, `heat`, `rep`, `cred`, `karma` | number | Energy, police heat (0 to 100, the one law meter), reputation, Cred (the one reward currency) and karma (-100 to 100; players see it only as a path name, never the number). |
 | `px`, `py`, `face`, `dir`, `scene` | number, string | Position, facing and current scene (`town` or an interior key). |
 | `wear`, `hood`, `hair`, `skin`, `beard`, `looked` | object, boolean, string | Character look; `looked` is true once the character creator has run. |
 | `names` | object | Partner's and kid's names (`partner`, `kid`). |
@@ -141,8 +142,8 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 
 ### Daily and occasional fields
 
-These used to be created on first use. They now have defaults in `newState()` like everything
-else; `null` means "not yet" or "not today", and the code that owns the field fills it in.
+Fields a system fills in when it first needs them, or again each day. They have defaults in
+`newState()` like everything else; `null` means "not yet" or "not today".
 
 | Field | What it is |
 | --- | --- |

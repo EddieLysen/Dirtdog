@@ -67,9 +67,8 @@ function migrateLoaded(s, saved) {
   }
   // only brand-new games get the leftover plant and its cracked third pot
   if (saved && saved.potsOwned == null) s.potsOwned = 2;
-  // the tutorial was rebuilt: anyone part-way through the old one is past the basics
   if (!saved.inv) {
-    // migrate v2 save
+    // a very old save (format 2): seeds, bags and tools were counters, not backpack slots
     s.inv = emptyInv(36);
     S = s;
     addItem('can', 1);

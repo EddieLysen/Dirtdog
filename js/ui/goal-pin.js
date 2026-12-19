@@ -43,7 +43,7 @@ function goalCur() {
 }
 function goalSet(t) {
   S.pin = t ? { k: t.k, id: t.id, lv: t.k === 'gear' ? (S.gear[t.id] || 0) + 1 : 0, ready: false } : null;
-  // pinned for you during the tutorial: the bar shows up when the tutorial is done
+  // pinned for you during the first-day lessons: the bar shows up when they are done
   if (t && !lsnQuiet()) toast(`Pinned: ${t.name}. Watch the bar under your objective.`, 'good');
 }
 function goalMenu() {

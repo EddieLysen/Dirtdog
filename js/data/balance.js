@@ -21,7 +21,8 @@ const BAL = {
   // From chapter 8 on, all product sells for this much more (0.08: +8%), added with trinket and clothing
   // sale bonuses, so the last chapters keep their pace.
   lateSaleBonus: 0.08,
-  // Suspicion at home for a night you missed dinner (before you live in the house). Was 3.
+  // How much a missed dinner strains the family bond (before you live in the house): flStrain() in
+  // js/systems/family-life.js.
   missedDinner: 2,
   // The casino keeps this share of dirty money you turn into clean through chips. Chips bought with clean
   // cash are never charged.
@@ -64,8 +65,8 @@ const BAL = {
   lawyerPerSev: 400,
   priorsCap: 3,
   // Your record holds heat up: heat never drops below `per` for each conviction, up to `cap` (heatFloor() in
-  // js/life/court.js). This replaced the case file (floor 10 when half full, 20 at three quarters). Keep cap
-  // under 20: the story's "end a day with heat under 20" steps could not be done otherwise.
+  // js/life/court.js). Keep cap under 20: the story's "end a day with heat under 20" steps could not be
+  // done otherwise.
   recordFloor: { per: 5, cap: 15 },
   // Businesses (Errands → Businesses, js/systems/businesses.js): the chapter each one opens in (1-based, as
   // players see it), what it costs and what it makes. Car wash, stall and scanner cost dirty or clean as
@@ -94,7 +95,7 @@ const BAL = {
     cutPerDistrict: 400,
   },
   // Heat levels where things start to happen (0 to 100). heatBands below names the tiers players see.
-  //   lotRaid: cops may raid the vacant lot overnight; family: detectives visit and Jenn's suspicion grows
+  //   lotRaid: cops may raid the vacant lot overnight; family: detectives visit and the family bond takes strain
   //   each night; patrol: a sale with no cop in sight still calls a patrol over; homeHot: dinner calms less
   //   and the loop advice says heat is the problem.
   // Lined up with the named tiers below (Dec 2026; were 40, 40, 55, 60 and 70).

@@ -1,4 +1,4 @@
-# Full-UI playtest bot (M5)
+# Full-UI playtest bot
 
 Plays the real game in Chromium, at real speed, through real keys and clicks, with the same bot brain as the
 headless sim (`tools/playbot/playbot.js` plus the goal layer `tools/sim/planner.js`). Where the sim is for
@@ -60,7 +60,6 @@ The brain is the playbot's, so its own shortcuts stay: it opens some menus by ca
 the lab bench, the crew and property menus, the Pit), steps into its own grow rooms without walking through
 the door, washes money with the cage shortcut, buys a few things by changing the state, and sleeps with
 `endDay()`. Walking to people, pressing E, clicking every menu button it presses and all the minigames are
-real. Tell the "Build the fast headless playtest bot" thread if a shortcut should become a real action in
-the shared brain.
+real. To turn a shortcut into a real action, change the shared brain (`tools/playbot/playbot.js`).
 
 `node tools/uibot/selftest.js` checks the rewrite of the bot (no browser needed).

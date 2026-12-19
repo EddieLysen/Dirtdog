@@ -1,7 +1,7 @@
 # Sound and music
 
 All of the game's recorded sound lives in `audio/`. The code that plays it is `js/core/audio.js`
-(the mixer, settings, sound effects and the old synthesized music) and `js/core/audio-scape.js`
+(the mixer, settings, sound effects and the fallback synth) and `js/core/audio-scape.js`
 (ambience, distant events, footsteps and the recorded music).
 
 ## How it fits together

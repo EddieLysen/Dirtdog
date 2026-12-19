@@ -22,7 +22,7 @@ git fetch origin dev
 git checkout -b <short-topic> origin/dev     # Claude cloud sessions use the claude/... branch they were given
 ```
 
-Then follow "After every code change" in `CLAUDE.md`: Prettier, `python tests/run_all.py`,
+Then follow "After every code change" in `CLAUDE.md`: Prettier, `npm run lint`, `python tests/run_all.py`,
 rebuild the wiki if game data changed, and add a test for any new system. If players will
 notice the change, add a changeset (step 4).
 
@@ -43,7 +43,7 @@ notice the change, add a changeset (step 4).
 ## 3. Patch notes (changesets) and releases
 
 Full details: `docs/releasing.md`. The version lives in `package.json` (`"version"`), the notes in
-`CHANGELOG.md`, managed with Changesets. npm is only for release tools; the game has no build step.
+`CHANGELOG.md`, managed with Changesets. npm is only for the release tools and the lint check; the game has no build step.
 
 **Every player-facing PR into dev** adds a changeset (one patch note). People run
 `npm ci` once, then `npx changeset` and answer its prompts. Claude can't answer interactive

@@ -4,7 +4,7 @@ The game has a version number (`package.json`), patch notes players can read
 (`CHANGELOG.md`, shown on the title screen, in the pause menu and at
 `/patch-notes/`), and a GitHub release for every version that reaches players.
 [Changesets](https://github.com/changesets/changesets) does the bookkeeping.
-The game itself still has no build step: npm is only used by the release tools.
+The game itself has no build step: npm is only used by the release tools and the lint check.
 
 ## The flow
 
