@@ -1,15 +1,13 @@
-/* Admin page (js/ui/admin.js) and its balance editor, also shown in the Dev panel's Balance tab */
+/* Admin page (js/ui/admin.js) and its balance editor, also shown in the Dev panel's Balance tab.
+   Dark on both themes: .night (css/nav.css) gives both the neon noir colours. */
 #adminPage {
   position: fixed;
   inset: 0;
   z-index: 60;
   display: flex;
   flex-direction: column;
-  background: #120e16;
-  color: #eee4d0;
-  font:
-    15px/1.4 system-ui,
-    sans-serif;
+  background: var(--paper2);
+  font: 600 15px/1.45 var(--ui);
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);
 }
@@ -17,50 +15,32 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 14px;
-  border-bottom: 1px solid #3a3040;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--wood);
 }
 #adminPage header b {
-  color: #ffd77a;
-  font-size: 18px;
+  font: 900 20px var(--ui);
+  color: #fff;
 }
 #adminPage header span {
   flex: 1;
-  color: #b8a8c0;
+  color: var(--dim);
 }
 #adminPage main {
   flex: 1;
   overflow: auto;
-  padding: 10px 14px 40px;
+  padding: 12px 16px 0;
   max-width: 880px;
   width: 100%;
   margin: 0 auto;
-  box-sizing: border-box;
-}
-#adminPage button,
-.adm-bar button,
-.adm-row button {
-  background: #2a6a5a;
-  color: #fff;
-  border: 0;
-  border-radius: 6px;
-  padding: 7px 12px;
-  font-size: 14px;
-  cursor: pointer;
-}
-.adm-bar button.live {
-  background: #8a2a2a;
 }
 #adminPage h4,
 #devPanel .adm-rows h4 {
-  margin: 14px 0 4px;
-  color: #ffb347;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-#adminPage h4 {
-  font-size: 13px;
+  margin: 0;
+  font: 900 18px var(--ui);
+  letter-spacing: 0;
+  text-transform: none;
+  color: #fff;
 }
 .adm-bar,
 .adm-row {
@@ -68,93 +48,104 @@
   gap: 8px;
   align-items: center;
   flex-wrap: wrap;
-  margin: 6px 0;
+  margin: 8px 0;
+}
+.adm-bar button.live {
+  border-color: var(--red);
+  color: var(--red);
 }
 .adm-row {
-  padding: 2px 6px;
-  border-radius: 6px;
-}
-.adm-row.set {
-  background: #2a2410;
-}
-.adm-row label {
-  min-width: 130px;
-  color: #c8bccc;
+  padding: 8px 0;
+  margin: 0;
+  border-bottom: 1px solid rgba(128, 110, 170, 0.22);
 }
 .adm-grow {
   flex: 1;
 }
-.adm-row input,
+/* Every text box and select on the page */
 .adm-note,
-.adm-env {
-  background: #0e0b10;
-  color: #eee;
-  border: 1px solid #4a4050;
-  border-radius: 5px;
-  padding: 6px 8px;
-  font: 15px monospace;
+.adm-env,
+.adm-set input[data-p] {
+  background: var(--wood2);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font: 700 15px var(--ui);
+  min-height: 34px;
 }
-.adm-row input {
-  width: 120px;
+.adm-note:focus,
+.adm-env:focus,
+.adm-set input[data-p]:focus {
+  outline: none;
+  border-color: var(--cyan);
 }
 .adm-note {
-  width: 100%;
-  box-sizing: border-box;
+  flex: 1 1 220px;
+  min-width: 0;
 }
-.adm-row input.bad {
-  border-color: #ff5a5a;
+.adm-set input[data-p] {
+  width: 110px;
+}
+.adm-set.set input[data-p] {
+  border-color: var(--amber);
+}
+.adm-set input[data-p].bad {
+  border-color: var(--red);
 }
 .adm-head .bad,
+.adm-fx .bad,
+.adm-def .bad,
 .adm-say.err {
-  color: #ff8a8a;
+  color: var(--red);
 }
 .adm-say {
   white-space: pre-wrap;
-  color: #9fe;
-  min-height: 1.2em;
+  color: var(--green);
 }
-#adminPage .k {
-  color: #a898b0;
+.adm-say:empty {
+  display: none;
 }
 
-/* Setting cards: name and box, what it does, how the number works, a live preview */
+/* How the page works: closed until asked for, so the settings start at the top */
 .adm-intro {
-  background: #1c1622;
-  border: 1px solid #3a3040;
-  border-radius: 10px;
-  padding: 4px 14px;
-  margin: 6px 0 10px;
+  border: 1px solid var(--wood);
+  border-radius: 14px;
+  background: var(--paper);
+  padding: 0 14px;
+  margin-top: 10px;
+}
+.adm-intro summary {
+  padding: 10px 0;
+  font-weight: 800;
+  cursor: pointer;
 }
 .adm-intro p {
-  margin: 8px 0;
-  line-height: 1.45;
+  margin: 0 0 10px;
 }
-.adm-intro b {
-  color: #ffd77a;
+.adm-intro b,
+.adm-legend b,
+.adm-def b {
+  color: var(--amber);
 }
-.adm-rows section {
-  margin-top: 18px;
-}
-.adm-rows section > h4 {
-  font-size: 14px;
-  border-bottom: 1px solid #3a3040;
-  padding-bottom: 4px;
+/* Setting cards: name and box, what it does, how the number works, a live preview */
+.adm-rows section,
+.adm-hist {
+  margin-top: 26px;
 }
 .adm-sec {
-  margin: 4px 0 8px;
-  font-size: 13px;
+  margin: 2px 0 10px;
+  font-size: 13.5px;
 }
 .adm-set {
-  background: #1a1520;
-  border: 1px solid #2e2636;
-  border-left: 3px solid #2e2636;
-  border-radius: 8px;
-  padding: 10px 12px;
+  background: var(--paper);
+  border: 1px solid var(--wood);
+  border-radius: 14px;
+  padding: 12px 14px;
   margin: 8px 0;
 }
 .adm-set.set {
-  border-left-color: #ffb347;
-  background: #221b14;
+  border-color: var(--amber);
 }
 .adm-top {
   display: flex;
@@ -170,64 +161,51 @@
   min-width: 0;
 }
 .adm-name b {
-  font-size: 15px;
-  color: #fff3dc;
+  font-size: 16px;
+  font-weight: 800;
+  color: #fff;
 }
 .adm-name code {
   font-size: 11px;
-  color: #7f7088;
+  color: var(--dim);
 }
 .adm-tag {
   align-self: flex-start;
   font-size: 11px;
-  color: #ffb0b0;
-  border: 1px solid #6a3a3a;
+  font-weight: 800;
+  color: var(--pink);
+  border: 1px solid var(--pink);
   border-radius: 10px;
   padding: 0 7px;
 }
 .adm-in {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
 }
 .adm-in i {
   font-style: normal;
-  color: #a898b0;
+  color: var(--dim);
   font-size: 13px;
-}
-.adm-set input[data-p] {
-  background: #0e0b10;
-  color: #eee;
-  border: 1px solid #4a4050;
-  border-radius: 5px;
-  padding: 6px 8px;
-  font: 15px monospace;
-  width: 110px;
-}
-.adm-set input[data-p].bad {
-  border-color: #ff5a5a;
-}
-.adm-set.set input[data-p] {
-  border-color: #ffb347;
 }
 .adm-what,
 .adm-how {
   margin: 6px 0 0;
-  font-size: 13.5px;
-  line-height: 1.45;
-  color: #d8ccdc;
+  font-size: 14px;
+}
+.adm-how {
+  color: var(--dim);
 }
 .adm-how span {
-  color: #ffb347;
+  font-weight: 800;
 }
 .adm-fx {
-  margin-top: 8px;
-  padding: 6px 10px;
-  border-radius: 6px;
-  background: #10201c;
-  color: #bfeee0;
-  font-size: 13.5px;
-  line-height: 1.45;
+  margin-top: 10px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border-left: 3px solid var(--green);
+  background: rgba(124, 240, 160, 0.08);
+  font-size: 14px;
 }
 .adm-fx:empty {
   display: none;
@@ -235,28 +213,18 @@
 .adm-fx b {
   color: #fff;
 }
-.adm-fx .bad,
-.adm-def .bad {
-  color: #ff8a8a;
-}
 .adm-def {
-  margin-top: 5px;
+  margin-top: 6px;
   font-size: 12px;
-  color: #8f8098;
-}
-.adm-def b {
-  color: #ffd77a;
+  color: var(--dim);
 }
 .adm-legend {
-  font-size: 13px;
-  color: #c8bccc;
-  margin-bottom: 6px;
+  font-size: 13.5px;
+  color: var(--dim);
+  margin-bottom: 8px;
 }
 .adm-legend p {
   margin: 4px 0;
-}
-.adm-legend b {
-  color: #ffd77a;
 }
 .adm-fields {
   display: flex;
@@ -269,31 +237,36 @@
   flex-direction: column;
   gap: 3px;
   font-size: 13px;
-  color: #c8bccc;
+  color: var(--dim);
 }
 .adm-field .adm-def {
   margin-top: 0;
 }
+/* Unsaved changes, the note and Save: stays at the bottom of the page while the settings scroll */
 .adm-savebar {
   position: sticky;
-  bottom: -40px;
-  background: #120e16;
-  border-top: 1px solid #3a3040;
-  padding: 8px 0 46px;
-  margin-top: 16px;
+  bottom: 0;
   z-index: 1;
+  margin-top: 16px;
+  padding: 8px 0 10px;
+  background: var(--paper2);
+  border-top: 1px solid var(--wood);
+}
+.adm-savebar .adm-bar {
+  margin: 6px 0 0;
 }
 #devPanel .adm-savebar {
-  background: inherit;
-  position: static;
-}
-@media (max-height: 560px) {
-  .adm-savebar {
-    position: static;
-    padding-bottom: 6px;
-  }
+  background: var(--paper);
 }
 .adm-sum {
   font-size: 13px;
-  margin-bottom: 6px;
+}
+.adm-hist {
+  padding-bottom: 40px;
+}
+/* A short screen has no room for a bar that stays put */
+@media (max-height: 560px) {
+  .adm-savebar {
+    position: static;
+  }
 }

@@ -18,7 +18,7 @@ function guestChip() {
   if (!el) {
     document.body.insertAdjacentHTML(
       'beforeend',
-      '<button id="guestChip" type="button"><b>Guest</b> · not saved <u>Sign in to save</u></button>',
+      '<button id="guestChip" type="button"><b>Guest</b><span> · not saved</span> <u>Sign in to save</u></button>',
     );
     el = $('guestChip');
     el.onclick = guestMenu;

@@ -170,6 +170,9 @@ function titleButtons() {
   show('btnGuest', !inn);
   show('btnLoad', inn && saved);
   if (!(CLOUD && Cloud.user)) show('btnAdmin', false);
+  // One button stands out: Continue when there is a game to continue, else the way to start one.
+  const cta = !inn ? 'btnSignIn' : saved ? 'btnLoad' : 'btnNew';
+  for (const id of ['btnSignIn', 'btnNew', 'btnLoad']) $(id).classList.toggle('cta', id === cta);
   const a = $('acct');
   a.style.display = CLOUD && Cloud.user ? '' : 'none';
   if (CLOUD && Cloud.user) {
@@ -181,7 +184,6 @@ function titleButtons() {
       const b = document.createElement('a');
       b.href = '#';
       b.textContent = t;
-      b.style.color = 'inherit';
       b.onclick = (e) => {
         e.preventDefault();
         f();

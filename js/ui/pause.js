@@ -191,10 +191,10 @@ function pmPage(page, acts) {
   return `<h3>Day ${S.day} · ${seasonName()} ${seasonDay()}</h3>
     <div class="pm-card"><div class="pm-por"></div><div>
       <b class="pm-big">${RANKS[rankIdx()][1]}</b>
-      <div class="pm-st"><span>Dirty</span><b style="color:var(--dirty)">${fmt(S.dirty)}</b><span>Clean</span><b style="color:var(--green)">${fmt(S.clean)}</b><span>Completion</span><b>${pct}</b><span>Path</span><b>${karmaName()}</b></div>
+      <div class="pm-st"><span>Dirty</span><b class="dirty">${fmt(S.dirty)}</b><span>Clean</span><b class="clean">${fmt(S.clean)}</b><span>Completion</span><b>${pct}</b><span>Path</span><b>${karmaName()}</b></div>
     </div></div>
     ${t ? `<div class="pm-g">Up next</div><div class="pm-row"><div><b>${t.label}</b><small>${t.kind}${t.place ? ' · ' + t.place : ''}</small></div></div>` : ''}
-    <p class="k" style="margin-top:14px">Progress saves every time you sleep. Esc closes this menu.</p>`;
+    <p class="k pm-note">Progress saves every time you sleep. Esc closes this menu.</p>`;
 }
 function pauseMenu(page = 'home') {
   const acts = [];

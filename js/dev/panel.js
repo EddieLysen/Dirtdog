@@ -9,47 +9,54 @@
   if (!D || !B || document.getElementById('devPanel')) return;
   const g = (n) => B(n);
 
+  // Dark on both themes: .night (css/nav.css) gives the panel and badge the neon noir colours.
   const css = `
-#devBadge{position:fixed;left:8px;bottom:8px;z-index:9998;font:700 12px/1 monospace;padding:6px 8px;border-radius:6px;background:#1a1418;color:#5ff2ff;border:1px solid #5ff2ff;cursor:pointer;opacity:.85}
-#devBadge.touched{color:#ff5a5a;border-color:#ff5a5a}
-body.t-modal #devBadge{left:auto;right:8px;right:max(8px,env(safe-area-inset-right))}
-body.touch #devPanel{width:min(400px,calc(100vw - 16px))}
-body.touch #devPanel nav button{padding:6px 9px;font-size:13px}
-#devPanel{position:fixed;top:8px;right:8px;bottom:8px;width:400px;z-index:9999;display:none;flex-direction:column;background:#16121a;color:#e8e0d0;border:1px solid #5ff2ff;border-radius:10px;font:13px/1.35 system-ui,sans-serif;box-shadow:0 8px 30px #000a}
-#devPanel.open{display:flex}
-#devPanel header{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #333}
-#devPanel header b{color:#5ff2ff;font-family:monospace}
-#devPanel header span{flex:1;color:#aaa;font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#devPanel nav{display:flex;flex-wrap:wrap;gap:4px;padding:6px 10px;border-bottom:1px solid #333}
-#devPanel nav button{background:#241e2a;color:#ccc;border:1px solid #3a3440;border-radius:5px;padding:3px 7px;cursor:pointer;font-size:12px}
-#devPanel nav button.on{background:#5ff2ff;color:#111;border-color:#5ff2ff}
-#devPanel main{flex:1;overflow:auto;padding:8px 10px}
-#devPanel h4{margin:10px 0 4px;color:#ffb347;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
-#devPanel .row{display:flex;gap:6px;align-items:center;margin:4px 0;flex-wrap:wrap}
-#devPanel .row label{min-width:70px;color:#bbb}
-#devPanel input,#devPanel select,#devPanel textarea{background:#0e0b10;color:#eee;border:1px solid #444;border-radius:4px;padding:3px 5px;font:12px monospace}
+#devBadge{position:fixed;left:8px;bottom:8px;z-index:9998;font:800 11px/1 var(--ui);letter-spacing:1px;padding:7px 9px;border-radius:8px;background:var(--paper);color:var(--cyan);border:1px solid var(--cyan);cursor:pointer}
+body:has(#adminPage) #devBadge{display:none}
+#devBadge.touched{color:var(--red);border-color:var(--red)}
+body.t-modal #devBadge{left:auto;bottom:auto;top:16px;right:calc(max(calc(max(8px,env(safe-area-inset-right)) + 10px),calc(50vw - 410px)) + 44px)}
+#devPanel{position:fixed;top:8px;right:8px;bottom:8px;width:min(460px,calc(100vw - 16px));z-index:9999;display:none;grid-template:auto 1fr auto/auto 1fr;background:var(--paper);border:1px solid var(--wood);border-radius:14px;font:600 13px/1.4 var(--ui);box-shadow:0 10px 28px #0008;overflow:hidden}
+#devPanel.open{display:grid}
+#devPanel header{grid-column:1/3;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-bottom:1px solid var(--wood)}
+#devPanel header b{color:var(--cyan);font-weight:900;letter-spacing:1px}
+#devPanel header span{flex:1;color:var(--dim);font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#devPanel nav{grid-row:2/4;display:flex;flex-direction:column;overflow-y:auto;padding:6px 0;border-right:1px solid var(--wood)}
+#devPanel nav button{flex:none;min-height:30px;padding:2px 12px;text-align:left;font-size:13px;color:var(--dim);background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;text-shadow:none}
+#devPanel nav button:hover,#devPanel nav button.on{color:var(--ink);transform:none;box-shadow:inset 3px 0 0 var(--pink)!important}
+#devPanel main{overflow:auto;padding:10px 12px;min-width:0}
+#devPanel main>:first-child{margin-top:0}
+#devPanel h4{margin:14px 0 4px;font:800 11px var(--ui);letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+#devPanel .row{display:flex;gap:6px;align-items:center;margin:5px 0;flex-wrap:wrap}
+#devPanel .row label{min-width:70px;color:var(--dim)}
+#devPanel .grow{flex:1;min-width:120px}
+#devPanel input,#devPanel select,#devPanel textarea{background:var(--wood2);color:var(--ink);border:1px solid var(--edge);border-radius:8px;padding:4px 7px;min-height:28px;font:700 13px var(--ui);max-width:100%}
+#devPanel input:focus,#devPanel select:focus,#devPanel textarea:focus{outline:none;border-color:var(--cyan)}
 #devPanel input[type=number]{width:80px}
-#devPanel textarea{width:100%;height:160px;box-sizing:border-box}
-#devPanel button.go{background:#2a6a5a;color:#fff;border:0;border-radius:4px;padding:4px 9px;cursor:pointer;font-size:12px}
-#devPanel button.go:hover{background:#3a8a74}
-#devPanel button.bad{background:#7a2a2a}
-#devPanel .sc{display:block;width:100%;text-align:left;margin:4px 0;background:#241e2a;color:#eee;border:1px solid #3a3440;border-radius:6px;padding:6px 8px;cursor:pointer}
-#devPanel .sc b{color:#5ff2ff}
-#devPanel .sc small{display:block;color:#aaa}
-#devPanel .k{color:#999;font-size:12px}
-#devPanel footer{border-top:1px solid #333;padding:6px 10px;max-height:150px;overflow:auto;font:11px/1.35 monospace;white-space:pre-wrap;color:#9fe}
-#devPanel footer.err{color:#ff8a8a}`;
+#devPanel input[type=checkbox]{min-height:0;vertical-align:-2px}
+#devPanel textarea{width:100%;height:160px;font:12px/1.35 monospace}
+#devPanel button.go,#devPanel .adm-bar button,#devPanel .adm-row button{min-height:28px;padding:3px 10px;font-size:13px}
+#devPanel button.bad{border-color:var(--red);color:var(--red)}
+#devPanel .sc{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 10px;font-size:13px}
+#devPanel .sc b{color:var(--cyan)}
+#devPanel .sc small{display:block;color:var(--dim);font-weight:600}
+#devPanel .k{font-size:12px}
+#devPanel footer{border-top:1px solid var(--wood);padding:6px 12px;max-height:120px;overflow:auto;font:11px/1.35 monospace;white-space:pre-wrap;color:var(--green)}
+#devPanel footer.err{color:var(--red)}
+body.touch #devPanel nav button,body.touch #devPanel button.go,body.touch #devPanel input,body.touch #devPanel select{min-height:32px}
+@media (max-height:520px){#devPanel{top:4px;bottom:4px}#devPanel footer{max-height:44px}}`;
   const st = document.createElement('style');
   st.textContent = css;
   document.head.appendChild(st);
 
   const badge = document.createElement('div');
   badge.id = 'devBadge';
+  badge.className = 'night';
   badge.textContent = 'DEV';
   badge.title = 'Dev panel (`)';
   document.body.appendChild(badge);
   const P = document.createElement('div');
   P.id = 'devPanel';
+  P.className = 'night';
   P.innerHTML = `<header><b>DEV</b><span id="devWhere"></span><button class="go" data-x="close">✕</button></header><nav></nav><main></main><footer>Ready. Every button here is a __dev command; try __dev.help() in the console.</footer>`;
   document.body.appendChild(P);
   // Keys typed in the panel must not move the player or trigger hotkeys.
@@ -180,7 +187,7 @@ body.touch #devPanel nav button{padding:6px 9px;font-size:13px}
       g('RANKS').map((r) => r[1]),
       g('S') ? g('RANKS')[g('rankIdx')()][1] : '',
     )}</select><button class="go" data-x="rank">Set</button></div>
-    <h4>Items</h4><div class="row"><input id="dItem" list="dItems" placeholder="item id" style="width:170px"><input id="dQty" type="number" value="10"><button class="go" data-x="give">Give</button></div>
+    <h4>Items</h4><div class="row"><input id="dItem" class="grow" list="dItems" placeholder="item id"><input id="dQty" type="number" value="10"><button class="go" data-x="give">Give</button></div>
     <div class="row"><label>Fill bag</label><select id="dFill">${opts([
       ['all', 'All product'],
       ['weed', 'Weed'],
@@ -192,7 +199,7 @@ body.touch #devPanel nav button{padding:6px 9px;font-size:13px}
     <div class="row"><select id="dCar">${opts(g('CARS').map((c) => [c.id, c.name]))}</select><button class="go" data-x="car">Get car</button></div>
     <div class="row"><select id="dCrew">${opts(Object.keys(g('CREW_ROLES')))}</select><button class="go" data-x="crew">Hire</button>
       <select id="dPet">${opts(Object.keys(g('PET_TYPES')))}</select><button class="go" data-x="pet">Adopt</button></div>
-    <div class="row"><select id="dTrink" style="width:200px">${opts(Object.keys(g('TRINKETS')).map((k) => [k, g('TRINKETS')[k].name]))}</select><button class="go" data-x="trinket">Equip</button></div>
+    <div class="row"><select id="dTrink" class="grow">${opts(Object.keys(g('TRINKETS')).map((k) => [k, g('TRINKETS')[k].name]))}</select><button class="go" data-x="trinket">Equip</button></div>
     <div class="row"><label>Drip</label><input id="dDrip" type="number" value="6"><button class="go" data-x="drip">Dress up</button></div>
     <h4>Family</h4><div class="row"><label>Bond</label><input id="dLove" type="number" value="${s.home ? s.home.love : 40}"><label><input id="dMoved" type="checkbox"${s.flags && s.flags.movedIn ? ' checked' : ''}> moved in</label><button class="go" data-x="family">Set</button></div>
     <h4>Law</h4>${num('dHeat', 'Heat', s.heat)}${num('dRecord', 'Record', s.record)}
@@ -273,7 +280,7 @@ body.touch #devPanel nav button{padding:6px 9px;font-size:13px}
     State() {
       return [
         `<p class="k">Read or replace any part of the save. Path like <code>home</code>, <code>story</code> or <code>side.duke</code>; empty for everything.</p>
-    <div class="row"><input id="dPath" placeholder="path" style="width:200px"><button class="go" data-x="read">Read</button><button class="go" data-x="write">Write</button><button class="go" data-x="check">Check save</button></div>
+    <div class="row"><input id="dPath" class="grow" placeholder="path"><button class="go" data-x="read">Read</button><button class="go" data-x="write">Write</button><button class="go" data-x="check">Check save</button></div>
     <textarea id="dJson" spellcheck="false"></textarea>`,
         {
           read: () =>
@@ -306,7 +313,7 @@ body.touch #devPanel nav button{padding:6px 9px;font-size:13px}
       const cloud = !!(window.Cloud && Cloud.enabled && Cloud.user);
       return [
         `<p class="k">${cloud ? 'Shared with every admin through Firestore.' : 'Kept in this browser.'} A snapshot is a named copy of the whole save.</p>
-    <div class="row"><input id="dSnap" placeholder="name, e.g. before-duke" style="width:200px"><button class="go" data-x="snap">Save current</button></div>
+    <div class="row"><input id="dSnap" class="grow" placeholder="name, e.g. before-duke"><button class="go" data-x="snap">Save current</button></div>
     <div id="dSnaps" class="k">Loading…</div>
     <h4>Export / import</h4><div class="row"><button class="go" data-x="exp">Export to box</button><button class="go" data-x="imp">Load from box</button></div><textarea id="dBox" spellcheck="false" placeholder="save JSON"></textarea>`,
         {
@@ -341,7 +348,7 @@ body.touch #devPanel nav button{padding:6px 9px;font-size:13px}
                 ? e
                     .map(
                       ([id, d]) =>
-                        `<div class="row"><span style="flex:1">${esc(d)}</span><button class="go" data-x="load:${esc(id)}">Load</button><button class="go bad" data-x="del:${esc(id)}">✕</button></div>`,
+                        `<div class="row"><span class="grow">${esc(d)}</span><button class="go" data-x="load:${esc(id)}">Load</button><button class="go bad" data-x="del:${esc(id)}">✕</button></div>`,
                     )
                     .join('')
                 : 'No snapshots yet.';
@@ -359,7 +366,7 @@ body.touch #devPanel nav button{padding:6px 9px;font-size:13px}
       return [
         cloud
           ? `<p class="k">Load any player's save, read-only, into your sandbox to reproduce a bug. Their save is never changed.</p>
-    <div class="row"><input id="dWho" placeholder="player's Google email or uid" style="width:230px"></div>
+    <div class="row"><input id="dWho" class="grow" placeholder="player's Google email or uid"></div>
     <div class="row"><button class="go" data-x="pl:main">Load their save</button><button class="go" data-x="pl:prev">Load their backup</button></div>`
           : '<p class="k">Sign in with an admin Google account (on the live site or /dev/) to load player saves.</p>',
         { pl: (w) => run(() => D.player(val('dWho'), w)) },
