@@ -566,7 +566,7 @@
       },
     },
     payday: {
-      d: "Tonight's Payday summary card (money, sales, XP, big score).",
+      d: "Tonight's Payday summary card (money, sales, XP).",
       f: () => {
         const s = S();
         s.dlog = s.dlog || { day: s.day, dirty: 0, clean: 0, sold: 0, fished: 0, xp: 0, ach: 0 };
@@ -574,7 +574,7 @@
       },
     },
     crate: {
-      d: 'Get a rare loot crate (open it in Journal → Crates).',
+      d: 'Get a rare loot crate (open it in Journal → Rewards).',
       f: () => g('giveCrate')('rare', 'From the Dev panel.'),
     },
     questBoard: {

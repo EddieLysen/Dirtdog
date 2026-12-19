@@ -99,8 +99,7 @@ function navTarget() {
 const navRewards = () => {
   if ((NAV.rwT = (NAV.rwT || 0) - 1) > 0) return NAV.rw;
   NAV.rwT = 60;
-  NAV.rwC = cratesOpenable();
-  NAV.rw = NAV.rwC + collReady();
+  NAV.rw = cratesOpenable();
   return NAV.rw;
 };
 function navEls() {
@@ -109,7 +108,7 @@ function navEls() {
     'beforeend',
     '<div id="navBar" class="pnl"><span class="nv-i">▶</span><div><small id="navK"></small><b id="navL"></b></div><span id="navD" class="nv-d"></span></div><div id="navMark"><div class="nv-a"></div><span id="navMN"></span></div><button id="navRw" type="button"><span class="nv-b nv-key">J</span><b id="navRn"></b><small>Press J or click here</small></button>',
   );
-  $('navRw').onclick = () => journal(NAV.rwC ? 'crates' : 'coll');
+  $('navRw').onclick = () => journal('rewards');
 }
 // Every frame: place the bar, marker and rewards pill.
 function navFrame() {
@@ -133,12 +132,7 @@ function navFrame() {
   const n = tq ? 0 : navRewards();
   rw.style.display = hide || !n || TOUCH ? 'none' : 'flex';
   if (TOUCH && $('tMenu')) $('tMenu').classList.toggle('rw', !!n);
-  setText(
-    $('navRn'),
-    NAV.rwC
-      ? `${NAV.rwC} crate${NAV.rwC > 1 ? 's' : ''} to open`
-      : `${n} reward${n > 1 ? 's' : ''} to collect`,
-  );
+  setText($('navRn'), `${n} crate${n > 1 ? 's' : ''} to open`);
   if (navOff || !g) {
     mk.style.display = 'none';
     return;

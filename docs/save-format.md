@@ -75,7 +75,7 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | `flags` | object | One-off story and tutorial flags. |
 | `cs` | object | Cutscenes already seen. |
 | `home`, `family`, `fam` | object | Home life (love, dinners, gifts), family payments, and family missions. |
-| `board`, `boardDay`, `active`, `chal` | array, number, array, object | Job board, the day it was dealt, accepted jobs, challenges. |
+| `board`, `boardDay`, `active` | array, number, array | Job board, the day it was dealt, accepted jobs. One board job a day has `feat: true` and `rw.crate` (the featured job). |
 | `crew`, `orders` | array | Crew members and delivery orders. |
 | `texts`, `unread` | array, number | Phone messages, newest first. Bounded: last 40. |
 | `case`, `record`, `courtDebt` | object, number | Open court case, criminal record, unpaid court costs. The record also sets the heat floor (`heatFloor()` in `js/life/court.js`, `BAL.recordFloor`). |
@@ -86,7 +86,7 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | `pack` | object or null | Unused. Left over from the removed stash-packing game; old saves may still carry it. |
 | `drops`, `regText` | array, object | Crew drops out overnight (`{name, bags, day}`), and the day each regular was last texted to meet. |
 | `runs` | object | The Tunnels: `smug` runs delivered, `heists` pulled, `best` heist cut, `last` day each route or target was last done. A save made mid-run loads in town (`scene` `run` is never kept). |
-| `keys`, `scrap`, `pity`, `cfound`, `csets` | number, number, object, object, object | Crates: keys for street crates, Scrap from duplicates, bad-luck counters `{e, l}`, best condition found per crate item (`id: quality + 1`), and which rarity sets have paid out. `crates` also has a `street` count. |
+| `ach`, `cfound`, `rwV` | object, object, number | Achievements: tiers already paid, by id (`ACH` in `js/systems/hooks.js`; old challenges and collections are in this list, collections as `c_<set>`). Crate items found (`id: 1`). `rwV: 1` marks a save already converted by `migrateRewards()`: older saves had `chal`, `collect`, `bs`, `bsBest`, `keys`, `scrap`, `pity`, `csets` and `crates.street`, which it folds into `ach`, `stats.featured`, `cred` (4 Scrap = 1 Cred) and `crates.common`. |
 | `celLog` | array | Journal → Unlocks: the last 60 level-ups and medals, newest first: `{d, k ('lvl'/'ach'), kicker, title, sub, list, next, col, seen}`. |
 | `pin`, `bulk`, `bulkLast` | object or null, object or null, number | Pinned goal `{k ('prop'/'gear'/'car'), id, lv, ready}`; the open big order from a regular `{reg, item, n, pay, due}`; and the day the last one ended. `laundry.up` counts laundry upgrades bought (0–3). |
 | `beats`, `cst` | object, object | Story threads: which one-off scenes have played (`id: day`) and contact stories `{active, st: {key: step}, day}`. |
@@ -119,7 +119,7 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | `today`, `dirtyChipsOut` | object, number | Today's casino totals and dirty chips not yet cashed. |
 | `bank` | object | Bank balance and interest earned. |
 | `stats` | object | Lifetime counters (planted, sold, fished...) and per-place and per-species maps. |
-| `seen`, `collect`, `hit` | object | Items seen, collection log, and one-time hit markers. |
+| `seen`, `hit` | object | Items seen (what the collection achievements count), and one-time hit markers. |
 | `dev` | object or `null` | Set by the admin dev tools: marks a save they changed. |
 
 ### Created on first use
@@ -129,7 +129,7 @@ get no default from `fromSave()`, so code reading them must handle them missing.
 
 | Field | What it is |
 | --- | --- |
-| `ach`, `crates`, `bs`, `bsBest`, `dlog` | Achievements, loot crates, the daily big score and its best streak, the day's log for payday. |
+| `crates`, `dlog` | Loot crates by rarity (`common`, `rare`, `epic`, `legendary`), the day's log for payday (a new one starts each morning). |
 | `tut` | Tutorial progress. |
 | `fishRec`, `fspots`, `fmkt`, `cpots`, `baitSel`, `frenzy` | Fishing records, today's fishing spots and fish market, crab pots, chosen bait, feeding frenzy. |
 | `pit`, `tav`, `tavE`, `lb`, `tickets`, `jp` | Act II pit rank, today's tavern visit and event, arcade leaderboard, arcade tickets, casino jackpot. |

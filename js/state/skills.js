@@ -72,10 +72,12 @@ const yieldBonus = () =>
 const PRICE_SOFT = 3;
 const priceSoft = (m) => (m > PRICE_SOFT ? PRICE_SOFT + (m - PRICE_SOFT) / 2 : m);
 const priceMult = () => priceSoft(priceRaw());
+// From chapter 8 on, product sells for a little more (BAL.lateSaleBonus).
+const lateSale = () => (S.story.ch >= 7 ? BAL.lateSaleBonus : 0);
 const priceRaw = () =>
   frenzyMult() *
   (1 + petFx('price')) *
-  (1 + trFx('price') + masteryPrice() + wearFx('price')) *
+  (1 + trFx('price') + lateSale() + wearFx('price')) *
   (typeof festToday === 'function' && festToday() && festToday().n === 'Boardwalk Festival' ? 1.2 : 1) *
   (hasT('t_signet') ? 1.1 : 1) *
   (1 + rankIdx() * 0.08) *

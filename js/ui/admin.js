@@ -319,6 +319,15 @@ const TUNE_INFO = {
     fx: (v) =>
       `A $40 Mackerel sells for <b>${money(40 * (1 + v * 5))}</b> in chapter 6 and ${money(40 * (1 + v * lastCh()))} in the last chapter (before the daily market).`,
   },
+  'BAL.lateSaleBonus': {
+    sec: 'jobs',
+    label: 'Late-game sale bonus',
+    f: 'x',
+    what: 'From chapter 8 on, every product sells for this much more. It keeps the last chapters moving.',
+    how: 'Share added to sale prices: 0.08 means +8%. It adds to trinket and clothing sale bonuses, and the usual cap on stacked bonuses still applies. 0 turns it off.',
+    fx: (v) =>
+      `A bag that sold for $500 in chapter 7 sells for about <b>${money(500 * (1 + v))}</b> from chapter 8 on.`,
+  },
   'BAL.casinoFee': {
     sec: 'wash',
     label: 'Casino laundering fee',

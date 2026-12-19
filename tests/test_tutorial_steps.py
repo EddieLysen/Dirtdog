@@ -31,9 +31,9 @@ async def main():
         assert [o['t'] for o in obj]==['Pick the plant','Sell 3 bags','Plant your seeds','Do a board job'] and await ev("STORY[0].steps.length")==5
         # old saves still land on the same steps
         assert await ev("fromSave({day:3,xp:{},inv:[],story:{ch:0,st:2}}).story.st")==await ev("STORY[0].steps.findIndex(s=>s.t==='Sell 3 bags')")
-        # while it runs: no big score row, no key list, no story bar next to the tutorial's own arrow, no rewards pill
+        # while it runs: no key list, no story bar next to the tutorial's own arrow, no rewards pill
         vis="(id)=>{const e=document.getElementById(id);return !!e&&getComputedStyle(e).display!=='none'}"
-        assert await ev("tutQuiet()") and 'big score' not in (await pg.inner_text('#quests')).lower()
+        assert await ev("tutQuiet()")
         assert not await ev(f"({vis})('help')") and not await ev(f"({vis})('navBar')") and not await ev(f"({vis})('navRw')")
         assert await ev("document.querySelectorAll('#quests .q').length")==1
         await pg.keyboard.down('d'); await pg.wait_for_timeout(900); await pg.keyboard.up('d'); await pg.wait_for_timeout(300)
@@ -61,9 +61,9 @@ async def main():
         await ev(f"{G}.tut.dog=true;{G}.stats.harvested=1;{G}.plants.alley[2]=null;{G}.potsOwned=2;{G}.stats.sold=1"); await pg.wait_for_timeout(400)
         assert await ev(f"{G}.tut.i")==6 and await ev("TUT[6].tg()") is None and not await ev("tutNavOff()") and await ev(f"{G}.flags.dinTxt")
         m0=await ev(f"{G}.min"); await ev(f"{G}.min=18*60"); assert await ev("TUT[6].tg()") and await ev("tutNavOff()"); await ev(f"{G}.min={m0}")
-        # a big score finished during the tutorial: the streak counts now, the crate waits; pinning a goal says nothing yet
-        await ev("hookTick()")
-        assert await ev(f"{G}.bs.done") and await ev(f"{G}.flags.tutCrate")=='common' and not await ev(f"({G}.crates||{{}}).common")
+        # a featured job finished during the tutorial: it counts now, the crate waits; pinning a goal says nothing yet
+        await ev(f"(()=>{{genBoard();const q={G}.board.find(q=>q.feat);baseline(q);{G}.active.push(q);completeQuest(q)}})()")
+        assert await ev(f"{G}.stats.featured")==1 and await ev(f"{G}.flags.tutCrate")=='common' and not await ev(f"({G}.crates||{{}}).common")
         await ev("document.getElementById('toasts').innerHTML='';goalSet(goalTargets().find(x=>x.k==='gear'&&x.id==='bag'))")
         assert await ev(f"{G}.pin.id")=='bag' and 'Pinned' not in await pg.inner_text('#toasts')
         assert not await ev(f"({vis})('goalPin')")
@@ -87,6 +87,6 @@ async def main():
         assert await ev(f"{G}.crates.common")==1 and not await ev(f"{G}.flags.tutCrate") and not await ev(f"({vis})('newcard')")
         await ev("tutEndAt=performance.now()-13000"); await pg.wait_for_timeout(700)
         assert await ev(f"({vis})('newcard')")
-        assert 'big score' in (await pg.inner_text('#quests')).lower() and await ev(f"({vis})('goalPin')") and not await ev("document.body.classList.contains('tutq')")
+        assert await ev(f"{G}.crates.common")==1 and not await ev(f"{G}.flags.tutCrate") and await ev(f"({vis})('goalPin')") and not await ev("document.body.classList.contains('tutq')")
         print('errs',errs); await b.close()
 asyncio.run(main())

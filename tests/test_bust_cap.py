@@ -35,7 +35,7 @@ async def main():
         need(await ev("bustTakeOf(10000,false,false)") == 500, 'floor (bustCapMin) not used with no income')
         need(await ev("bustTakeOf(300,false,false)") == 180, 'floor should not take more than the share')
         # day rollover books yesterday's street and crew sales
-        await ev("S.earnLog=[1,2,3,4,5,6,7];S.dlog={day:S.day-1,led:{sales:900,crew:150,jobs:400}};S.bs=S.bs||{};S.bs.day=-1;hookTick()")
+        await ev("S.earnLog=[1,2,3,4,5,6,7];S.dlog={day:S.day-1,led:{sales:900,crew:150,jobs:400}};hookTick()")
         log = await ev("S.earnLog")
         need(log == [2, 3, 4, 5, 6, 7, 1050], f'earnLog not updated: {log}')
         # the bust screen names the full amount, hard-product extra included

@@ -134,10 +134,9 @@ sec('casino', 'Tidewater Casino', 'Money', '''<div class="grid2">
 <div class="card"><div class="cb"><h3>Dirt Dog Link slots</h3><p>5 reels, 243 ways, $25–$500 a spin. Six or more golden paw coins start Hold &amp; Spin: coins lock, you get 3 respins and every new coin resets them to 3. Coins carry cash or the MINI (10× bet) and MINOR (25× bet) jackpots, and rarely the MAJOR. Fill all 15 spots for the GRAND. MAJOR and GRAND are progressives (start at $50,000 and $250,000 at max bet; smaller bets win their share). Three bowls on reels 2–4: 6 free games on richer reels.</p></div></div>
 </div><p class="k">Dirty chips wash into clean money at the cage (up to a limit). Player levels earn comps every morning.</p>''')
 
-# ---------- Challenges
-ch = table(['Challenge', 'Tracks', 'Tiers', 'Skill XP'], [[f'<b>{E(c["name"])}</b>', E(c['unit']), ' / '.join(str(t) for t in c['tiers']), SK.get(c['sk'], '')] for c in D['chals']])
-coll = table(['Collection', 'Items', 'Reward'], [[E(c['name']), c['n'], E(c['rw'])] for c in D['coll']])
-sec('challenges', 'Challenges and collections', 'Money', ch + '<h3>Collections</h3>' + coll)
+# ---------- Achievements
+ach = table(['Achievement', 'Tracks', 'Tiers', 'Rewards, tier by tier'], [[f'<b>{E(a["name"])}</b>', E(a['d']), ' / '.join(a['tiers']), '<br>'.join(E(r) for r in a['rw'])] for a in D['ach']])
+sec('challenges', 'Achievements', 'Money', '<p>One list of long-term goals, in the Journal under Rewards. Every tier pays out the moment you reach it. Crates give an item or cash; an item you already have pays Cred instead, and Sly sells the crate items you are missing for Cred.</p>' + ach)
 cs = ', '.join(n for _, n in D['cs'])
 sec('cutscenes', 'Cutscenes', 'Story', f'<p>Big moments play as short cutscenes (Space to continue, Esc to skip) and can be replayed from the Memories app: {E(cs)}.</p>')
 

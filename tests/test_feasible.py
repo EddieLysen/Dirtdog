@@ -1,4 +1,4 @@
-"""Goals and prizes fit where you are: big scores and board jobs never ask for more than you could do today, and crate cash is sized from a day's income."""
+"""Goals and prizes fit where you are: board jobs never ask for more than you could do today, and crate cash is sized from a day's income."""
 import asyncio,sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from fonts import setup, GAME
@@ -18,21 +18,17 @@ async def main():
         # (the cracked pot is gone, so story step 1 pays out its bag of Kush: hand it back)
         await ev("storyCheck();removeItem('bag_kush',countItem('bag_kush'))")
         assert await ev("canSellToday()")==0
-        kinds=set(); jobs=set()
+        jobs=set()
         for i in range(40):
-            await ev(f"{S}.board=[];{g}.genBoard();bsNewDay()")
-            kinds.add(await ev(f"{S}.bs.k")); jobs|=set(await ev(f"{S}.board.map(q=>q.type)"))
-            assert await ev(f"{S}.board.length")>=1
-        assert kinds<= {'quests'}, kinds
+            await ev(f"{S}.board=[];{g}.genBoard()")
+            jobs|=set(await ev(f"{S}.board.map(q=>q.type)"))
+            assert await ev(f"{S}.board.length")>=1 and await ev(f"{S}.board.filter(q=>q.feat&&q.rw.crate).length")==1
         assert jobs<= {'water','lowheat'}, jobs
         # with 5 bags and one plant ready: targets stay inside what you have
         await ev(f"{g}.addItem('bag_kush',5);{S}.plants.alley[0].days=9")
         assert await ev("canSellToday()")==8
         for i in range(40):
-            await ev(f"{S}.board=[];{g}.genBoard();bsNewDay()")
-            bs=await ev(f"{S}.bs")
-            if bs['k']=='sell': assert 2<=bs['target']<=6, bs
-            if bs['k']=='harvest': assert bs['target']==1, bs
+            await ev(f"{S}.board=[];{g}.genBoard()")
             for q in await ev(f"{S}.board"):
                 if q['type']=='sell': assert q['n']<=6, q
                 if q['type']=='harvest': assert q['n']==1, q

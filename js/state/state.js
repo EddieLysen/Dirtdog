@@ -108,11 +108,10 @@ function newState() {
     },
     cserv: null,
     pack: null,
-    keys: 0,
-    scrap: 0,
-    pity: { e: 0, l: 0 },
+    ach: {},
     cfound: {},
-    csets: {},
+    // rewards were merged into one list (migrateRewards in js/systems/hooks.js); 1 = this save is converted
+    rwV: 1,
     celLog: [],
     pin: null,
     bulk: null,
@@ -161,7 +160,6 @@ function newState() {
       fishIn: {},
       violetIn: {},
     },
-    chal: {},
     board: [],
     boardDay: 0,
     active: [],
@@ -205,7 +203,6 @@ function newState() {
       duke: { st: -1 },
     },
     seen: {},
-    collect: {},
     hit: {},
     shares: {},
     basis: {},
@@ -264,6 +261,7 @@ function fromSave(saved) {
     saved.capsV = 1;
   }
   migrateLawMoney(saved);
+  migrateRewards(saved);
   mergeDefaults(s, saved);
   // only brand-new games get the leftover plant and its cracked third pot
   if (saved && saved.potsOwned == null) s.potsOwned = 2;

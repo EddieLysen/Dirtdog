@@ -28,7 +28,7 @@ async def main():
         assert await ev("STORY[0].steps[1].chk.toString().includes('>= 3')")
         # the story opens on the plant, the tutorial is the first day, and day one can't be failed
         assert await ev("STORY[0].steps[0].t")=="Pick the plant" and await ev("TUT.length")==10 and await ev("TUT[2].t")=='Somebody left you a plant'
-        assert await ev(f"{S}.bs.target")==1 and await ev(f"{S}.board.every(q=>['deliver','water','lowheat'].includes(q.type))")
+        assert await ev(f"{S}.board.every(q=>['deliver','water','lowheat'].includes(q.type))")
         assert await ev("hudSkills().length")<=1
         # the stray is there on day one and takes the sandwich
         await ev(f"{S}.min=9*60"); assert await ev("strayHere()")

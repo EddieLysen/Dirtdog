@@ -24,9 +24,9 @@ async def main():
         assert await ev(f"{S}.pin") is None
         await pg.wait_for_timeout(300)
         # chapter payout: cash, cred, a key, and what's next
-        k0=await ev(f"{S}.keys"); await ev(f"{S}.story.st=STORY[0].steps.length-1;storyAdvance()"); await pg.wait_for_timeout(300)
-        assert await ev(f"{S}.story.ch")==1 and await ev(f"{S}.keys")==k0+1
-        log=await ev(f"JSON.stringify({S}.celLog.find(e=>e.k==='ch'))"); assert 'CHAPTER 1 COMPLETE' in log and 'crate key' in log and 'Gutter Glue' in log, log
+        k0=await ev(f"{S}.cred"); await ev(f"{S}.story.st=STORY[0].steps.length-1;storyAdvance()"); await pg.wait_for_timeout(300)
+        assert await ev(f"{S}.story.ch")==1 and await ev(f"{S}.cred")==k0+3
+        log=await ev(f"JSON.stringify({S}.celLog.find(e=>e.k==='ch'))"); assert 'CHAPTER 1 COMPLETE' in log and 'crate key' not in log and '3 Cred' in log and 'Gutter Glue' in log, log
         # laundry upgrades cost dirty cash and raise the nightly cap
         c0=await ev("laundryCap()"); await ev(f"{S}.dirty=20000;laundryMenu()"); await pg.wait_for_timeout(200)
         await pg.locator('#foot button', has_text='Upgrade').click(); await pg.wait_for_timeout(200)

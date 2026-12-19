@@ -152,7 +152,7 @@ const LESSONS = [
     ok: () => S.day >= 2 || ($('navRw') && $('navRw').style.display !== 'none'),
     at: () => ($('navRw') && $('navRw').style.display !== 'none' ? lsnBox([$('navRw')]) : null),
     key: 'J',
-    say: "Keep a journal. Crates you've earned, rewards to collect, what your skills do. When something's waiting in there, the game tells you.",
+    say: "Keep a journal. Crates you've earned, your achievements, what your skills do. When something's waiting in there, the game tells you.",
   },
   {
     id: 'pack',

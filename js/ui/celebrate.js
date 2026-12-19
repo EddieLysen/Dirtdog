@@ -157,18 +157,18 @@ function celLevel(k, lv, from = lv - 1) {
     sub: lv - from > 1 ? `Up ${lv - from} levels at once` : '',
     col: '#ffd56a',
     list: got,
-    next: nx ? `Next at Lv ${nx[0]}: ${nx[1]}` : lv >= 10 ? 'Maxed. XP now earns mastery stars.' : '',
+    next: nx ? `Next at Lv ${nx[0]}: ${nx[1]}` : lv >= 10 ? 'Maxed.' : '',
   });
 }
-const TIER_COL = ['#d89a5a', '#d8dde8', '#ffd56a'];
-function celAch(a, tier, reward) {
+// tier: ' II' and so on ('' for a one-tier medal); col: bronze, silver or gold
+function celAch(a, tier, col, reward) {
   celebrate({
     kind: 'ach',
-    kicker: `ACHIEVEMENT · ${TIERN[tier].toUpperCase()}`,
+    kicker: `ACHIEVEMENT${tier ? ' ·' + tier : ''}`,
     title: a.n,
     sub: a.d,
-    col: TIER_COL[tier] || '#ffd56a',
-    cols: [TIER_COL[tier] || '#ffd56a', '#ffffff', '#ff4fae'],
+    col,
+    cols: [col, '#ffffff', '#ff4fae'],
     list: reward ? [reward] : [],
     listHead: 'REWARD',
     sound: 'rare',
