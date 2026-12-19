@@ -88,6 +88,9 @@ function wikiData() {
       deliv: DELIV,
       racers: RACERS,
       famM: FAM_M,
+      apps: Object.entries(APPS).map(([name, a]) => ({ name, need: a.need || 0 })),
+      bal: { finePerSev: BAL.finePerSev, lawyerPerSev: BAL.lawyerPerSev, priorsCap: BAL.priorsCap },
+      crates: { odds: CRATE_ODDS, item: CR_ITEM_CHANCE, dupe: CRED_DUPE, buy: LOOT_CRED },
     }),
   );
 }

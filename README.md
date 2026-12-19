@@ -81,6 +81,7 @@ patch-notes/          the patch notes page (generated)
 docs/                 architecture, save format, releasing, deploy, Firebase and audio notes
 tests/                browser tests (see tests/README.md)
 tools/wiki/           wiki generator (export_data.py, gen.py, tpl.html)
+tools/pages/          header and styles shared by the wiki and the patch notes page (README.md)
 tools/sim/            headless harness: the game in Node, a day in about 0.2 s, many seeds at once (README.md)
 tools/playbot/        the playtest bot's brain, and a browser runner for it (README.md)
 tools/uibot/          the same bot playing the real page with real keys and clicks (README.md)
