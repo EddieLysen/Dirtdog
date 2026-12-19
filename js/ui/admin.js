@@ -708,27 +708,26 @@ function balanceEditor(root, say) {
     const strains = Object.keys(TUNE_DEFAULTS.STRAINS)
       .map((s) => [s, list.filter((r) => r.path.startsWith(`STRAINS.${s}.`))])
       .filter(([, rows]) => rows.length);
-    root.innerHTML = `<div class="adm-intro">
-      <p><b>What this page does.</b> Every number here has a default in the game's code. Type a value to override it for everyone; leave a box blank to use the default. Each card says what the setting changes in the game, how the number works, and previews what your value means for a player.</p>
-      <p><b>When it takes effect.</b> Players get a change the next time they load the game. Try it on <b>config/dev</b> (staging) first, then use <b>Fill from dev</b> on live. The small grey name on each card is the same path the sim's <code>--set</code> takes, so you can test a value in the sim before saving it.</p>
-      <p class="k">This page loaded rev ${TUNE.rev} of config/${esc(C.env)} with ${applied} override${applied === 1 ? '' : 's'}${refused.length ? ', refused: ' + esc(refused.join(', ')) : ''}.</p></div>
-    <div class="adm-bar"><label>Editing</label><select class="adm-env">${[
+    root.innerHTML = `<div class="adm-bar"><label>Editing</label><select class="adm-env">${[
       ['dev', 'config/dev (staging)'],
       ['live', 'config/live (players!)'],
     ]
       .map(([v, l]) => `<option value="${v}"${v === st.env ? ' selected' : ''}>${l}</option>`)
       .join('')}</select>${st.env === 'live' ? '<button data-a="copy">Fill from dev</button>' : ''}</div>
     <div class="adm-head k">Loading…</div>
+    <details class="adm-intro"><summary>How this page works</summary>
+      <p><b>What this page does.</b> Every number here has a default in the game's code. Type a value to override it for everyone; leave a box blank to use the default. Each card says what the setting changes in the game, how the number works, and previews what your value means for a player.</p>
+      <p><b>When it takes effect.</b> Players get a change the next time they load the game. Try it on <b>config/dev</b> (staging) first, then use <b>Fill from dev</b> on live. The small grey name on each card is the same path the sim's <code>--set</code> takes, so you can test a value in the sim before saving it.</p>
+      <p class="k">This page loaded rev ${TUNE.rev} of config/${esc(C.env)} with ${applied} override${applied === 1 ? '' : 's'}${refused.length ? ', refused: ' + esc(refused.join(', ')) : ''}.</p></details>
     <div class="adm-rows">${secs}${other.length ? `<section><h4>Other</h4>${other.map(card).join('')}</section>` : ''}
       <section><h4>Strains</h4><p class="adm-sec k">Each crop's seed price, street price and grow time. The line under each one works out what a single pot earns at the values in the boxes.</p>
       <div class="adm-legend">${Object.values(TUNE_STRAIN_INFO)
         .map((i) => `<p><b>${esc(i.label)}:</b> ${esc(i.what)} ${esc(i.how)}</p>`)
         .join('')}</div>${strains.map(([s, rows]) => strainCard(s, rows)).join('')}</section></div>
     <div class="adm-savebar"><div class="adm-sum k"></div>
-    <input class="adm-note" placeholder="What and why, e.g. kush 35 to 40 per sim sweep">
-    <div class="adm-bar"><button data-a="save" class="${st.env === 'live' ? 'live' : ''}">Save to config/${st.env}</button><button data-a="clear">Clear all boxes</button></div>
+    <div class="adm-bar"><input class="adm-note" placeholder="What and why, e.g. kush 35 to 40 per sim sweep"><button data-a="save" class="${st.env === 'live' ? 'live' : ''}">Save to config/${st.env}</button><button data-a="clear">Clear all boxes</button></div>
     <div class="adm-say k"></div></div>
-    <h4>History</h4><p class="k">Load an old revision into the boxes, then Save to roll back to it.</p><div class="adm-log k">Loading…</div>`;
+    <div class="adm-hist"><h4>History</h4><p class="adm-sec k">Load an old revision into the boxes, then Save to roll back to it.</p><div class="adm-log k">Loading…</div></div>`;
     q('.adm-env').onchange = (e) => {
       st.env = e.target.value;
       paint();
@@ -813,6 +812,7 @@ function adminOpen() {
   if ($('adminPage')) return;
   const p = document.createElement('div');
   p.id = 'adminPage';
+  p.className = 'night';
   p.innerHTML = `<header><b>Admin</b><span>Balance settings</span><button data-close>Close</button></header><main></main>`;
   for (const t of ['keydown', 'keyup', 'keypress']) p.addEventListener(t, (e) => e.stopPropagation());
   p.querySelector('[data-close]').onclick = () => p.remove();
