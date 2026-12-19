@@ -744,6 +744,7 @@ function pawsApp() {
     acts,
   );
 }
+onNight(() => petNight(), 20);
 // nightly upkeep
 function petNight() {
   if (!S.pets || !S.pets.length) return;

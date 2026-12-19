@@ -33,6 +33,7 @@ function offWire(a) {
   toast(`Wired ${fmt(a)} offshore. It lands in ${OFF.nights} nights.`, 'good');
   return true;
 }
+onMorning(() => offNight(), 100);
 // Every night: wires that have waited long enough land in the account, less the fee.
 function offNight() {
   if (!S.off && !offOpen()) return;

@@ -831,10 +831,7 @@ function bust0() {
 }
 function endDay(where) {
   if (S.fam && famOut()) famSendHome();
-  flNight(where);
-  petNight();
-  tavNight();
-  paydayQueue(where);
+  runNight(where);
   if (S.heat < 20) S.stats.coolDays = (S.stats.coolDays || 0) + 1;
   for (const q of [...S.active]) if (q.type === 'lowheat' && !q.failed && where !== 'jail') completeQuest(q);
   if (S.active.length)
@@ -934,29 +931,7 @@ function endDay(where) {
       toast("Couldn't cover rent. The motel kicked you out.", 'bad');
     }
   }
-  overnightStocks();
-  genBoard();
-  bulkDay();
-  openingDay();
-  promDay(S.day);
-  restNight(where);
-  slowDayNote();
-  festNight(hadOpener, wasAtOpener);
-  bizDay();
-  offNight();
-  homeDay();
-  pestNight();
-  demandDay();
-  potsOvernight();
-  bankDay();
-  debtDay();
-  deliveryDay();
-  crewDay();
-  dukeNight();
-  courtDay();
-  flMorning();
-  dropsMorning();
-  seasonMorning();
+  runMorning(where, { hadOpener, wasAtOpener });
   if (S.driving) {
     S.driving = false;
     S.car.px = S.px;

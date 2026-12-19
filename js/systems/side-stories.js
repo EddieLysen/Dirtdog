@@ -217,6 +217,7 @@ function sideWanted() {
     w.push({ key: 'kane', tx: 101, ty: 44, look: LK.kane, label: 'Confront Kane', fn: kaneFight, red: true });
   return w;
 }
+onTick(() => syncSide(), 40);
 function syncSide() {
   if (S.scene !== 'town') return;
   const w = sideWanted(),
@@ -514,6 +515,7 @@ const sideWants = (id) =>
   (id === 'dre' && SIDE.vipers.avail() && (sq('vipers').st <= 0 || sq('vipers').st === 3)) ||
   (id === 'sal' && SIDE.heist.avail() && sq('heist').st <= 1) ||
   (id === 'coop' && sq('heist').st === 3);
+onTick(() => sideCheck(), 30);
 function sideCheck() {
   genCheck();
   const hz = sq('heist');

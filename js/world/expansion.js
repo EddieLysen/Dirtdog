@@ -1,4 +1,5 @@
 'use strict';
+onTick(() => expSync(), 50);
 // ---------- expansion: new districts, ferry, Teal's Tavern, new shops ----------
 function expSync() {
   if (S.story.ch >= 5) S.unlock.rail = true;

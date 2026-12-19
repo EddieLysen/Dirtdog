@@ -30,8 +30,7 @@ function update(dt) {
       0,
       100,
     );
-    maybeMugger();
-    bedtimeWarn(Math.floor(S.min / 60));
+    runHour(Math.floor(S.min / 60));
   }
   // 2am ends the day. Anything between 2am and 6am counts, so a ride or a cook that jumps
   // the clock past 2:00 can't skip it. Only a bed of your own (or the family home) is a real
@@ -48,12 +47,7 @@ function update(dt) {
   checkAcc += dt;
   if (checkAcc > 0.5) {
     checkAcc = 0;
-    checkQuests();
-    storyCheck();
-    sideCheck();
-    syncSide();
-    expSync();
-    hookTick();
+    runChecks();
     if (S.scene === 'town') {
       const d = districtAt(S.px, S.py);
       if (S._dist !== d.id) {
@@ -293,6 +287,7 @@ function update(dt) {
   );
 }
 
+onHour((h) => bedtimeWarn(h), 20);
 // The day ends at 2am whether you are in bed or not. Say so before it happens: a full explanation the
 // first night, then short reminders at 10pm, midnight and 1am.
 function bedtimeWarn(h) {

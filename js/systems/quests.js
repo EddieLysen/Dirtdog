@@ -11,6 +11,7 @@ function jobFits(q) {
     );
   return true;
 }
+onMorning(() => genBoard(), 20);
 function genBoard() {
   const ok = SKEYS.filter(strainOK);
   const rk = rankIdx();
@@ -279,6 +280,7 @@ function completeQuest(q) {
 // Minutes since 6am, so a deadline is still "passed" after midnight or after a jump of the clock
 const dayMin = (m) => (m - 360 + 1440) % 1440;
 const pastDue = (dl) => dayMin(S.min) >= dayMin(dl);
+onTick(() => checkQuests(), 10);
 function checkQuests() {
   for (const q of [...S.active]) {
     if (q.type === 'lowheat') {

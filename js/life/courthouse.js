@@ -79,6 +79,7 @@ function courtSkip() {
   addKarma(-2);
   toast('Bench warrant issued. Cops are looking for you.', 'bad');
 }
+onTick(() => courtTick(), 80);
 // every half second: closing time on court day
 function courtTick() {
   const C = S.case;
@@ -274,6 +275,7 @@ function startService(n, days) {
   S.cserv = { need: n, done: 0, due: S.day + days, spots };
   if (S.case) S.case = null;
 }
+onTick(() => serviceTick(), 90);
 function serviceTick() {
   const c = S.cserv;
   if (!c) return;

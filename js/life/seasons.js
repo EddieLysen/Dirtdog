@@ -30,6 +30,7 @@ function seasonFishMult(f) {
   ][s];
   return pref.test(id) ? 1.7 : 1;
 }
+onMorning(() => seasonMorning(), 230);
 function seasonMorning() {
   const f = festToday();
   if (f) setTimeout(() => toast(`${f.n} today! ${f.t}`, 'lvl'), 1800);

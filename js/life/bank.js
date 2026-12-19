@@ -46,6 +46,7 @@ function bankMenu() {
     ],
   );
 }
+onMorning(() => bankDay(), 150);
 function bankDay() {
   if (S.bank && S.bank.bal > 0) {
     const i = S.bank.bal * 0.001;

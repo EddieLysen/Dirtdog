@@ -68,6 +68,7 @@ function stepStocks(dt) {
     }
   });
 }
+onMorning(() => overnightStocks(), 10);
 function overnightStocks() {
   stocksSync();
   const crash = rnd('market') < 0.025,

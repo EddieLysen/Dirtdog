@@ -115,6 +115,7 @@ function lawyerMenu() {
   h += `<details class="howto"><summary>How court works</summary><p>Every bust sets a court date 4 days later. Severity runs 1 to 7: base charge 1, hard product +2, a weapon +1, each prior conviction +1 (up to +3), an open warrant +2, probation +2, unpaid court debt +1, and a second bust before court stacks on the first.</p><p>Fines are $300 × severity ($600 × severity if you lose at trial). Marisol costs $400 × severity, or 25% more on credit. Fines come out of clean cash, then dirty, then savings. Anything you can't cover becomes court debt.</p><p>Priors only go up when you're found guilty. Winning a trial or skipping court doesn't add one.</p></details>`;
   openModal('Marisol Vega, Attorney', h, [{ l: 'Back', f: phoneMenu }], acts);
 }
+onMorning(() => courtDay(), 200);
 function courtDay() {
   const C = S.case;
   if (!C || S.day < C.day || C.heard) return;
@@ -142,6 +143,7 @@ function payFine(f) {
   }
 }
 const COURT_FLOOR = 150;
+onMorning(() => debtDay(), 160);
 function debtDay() {
   if (!(S.courtDebt > 0)) return;
   // the court never takes your last $150, and the debt doesn't grow on a day it can't collect

@@ -1304,6 +1304,7 @@ function storyAdvance() {
   const ns = curStep();
   if (ns && ns.onStart) ns.onStart();
 }
+onTick(() => storyCheck(), 20);
 function storyCheck() {
   const s = curStep();
   if (s && !s.talk && s.chk && s.chk()) storyAdvance();

@@ -226,6 +226,7 @@ function epilogue() {
     [{ l: 'Home', f: closeModal }],
   );
 }
+onMorning(() => homeDay(), 110);
 // Overnight: a comfortable home lifts the bond on days you were there; staying away wears it down.
 // Nothing moves while Jenn and Nathan are at her\u2063 mom's.
 function homeDay() {

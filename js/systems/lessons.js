@@ -372,7 +372,8 @@ const lsnBusy = () =>
   (typeof phoneOn !== 'undefined' && phoneOn) ||
   (typeof CEL !== 'undefined' && CEL && !CEL.done) ||
   $('title').style.display !== 'none';
-// Twice a second from hookTick: is there something worth saying right now?
+onTick(() => lessonTick(), 130);
+// Twice a second (a tick hook): is there something worth saying right now?
 function lessonTick() {
   if (!lsnOn()) return;
   const L0 = S.learn;

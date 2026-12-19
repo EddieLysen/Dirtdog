@@ -789,6 +789,7 @@ function flSchedule() {
     setTimeout(() => sms(ev.intro[0], ev.intro[1]), 2600);
   } else F.pend = { id: ev.id, until: S.day + 2, home: true };
 }
+onNight((where) => flNight(where), 10);
 // Called overnight from endDay.
 function flNight(where) {
   const F = S.fl;
@@ -834,6 +835,7 @@ function flNight(where) {
   if (F.pend && F.pend.home && S.day + 1 > F.pend.until) F.pend = null;
 }
 const H_dinner = () => S.home.dinner === S.day;
+onMorning(() => flMorning(), 210);
 // Morning: they come back, she leaves, or a moment is queued.
 function flMorning() {
   const F = S.fl;
@@ -913,6 +915,7 @@ function flHome() {
     if (ev && (!ev.cond || ev.cond())) setTimeout(() => flPlay(ev), 600);
   }
 }
+onTick(() => flTick(), 100);
 // Every tick: a timed moment whose hour has come.
 function flTick() {
   const F = S && S.fl;

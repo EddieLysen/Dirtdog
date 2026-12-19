@@ -107,6 +107,7 @@ function festRow() {
 }
 const cap1 = (s) => s[0].toUpperCase() + s.slice(1);
 let festT = 0;
+onTick(() => festTick(), 150);
 // About twice a second: Opening Day's first pitch happens when you're at the park in the window.
 function festTick() {
   if (++festT % 4) return;
@@ -144,6 +145,7 @@ function festTick() {
     });
   go(0);
 }
+onMorning((where, ctx) => festNight(ctx.hadOpener, ctx.wasAtOpener), 80);
 // Night: a missed first pitch is remembered. Morning: tomorrow's festival is on the news.
 function festNight(yesterdayHadOpener, wasThere) {
   if (yesterdayHadOpener && !wasThere && !flAway()) {

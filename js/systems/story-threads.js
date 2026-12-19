@@ -316,7 +316,8 @@ function beatPlay(b, i = 0) {
   });
 }
 let beatT = 0;
-// Called about twice a second from hookTick(): plays a due scene when you're just walking around in daylight.
+onTick(() => beatTick(), 110);
+// Called about twice a second (a tick hook): plays a due scene when you're just walking around in daylight.
 function beatTick() {
   if (++beatT % 4) return;
   // automated tests drive scenes themselves

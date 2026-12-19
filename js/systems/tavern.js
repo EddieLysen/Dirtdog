@@ -304,6 +304,7 @@ function tavRegister() {
     ],
   );
 }
+onNight(() => tavNight(), 30);
 function tavNight() {
   if (!S.flags.tealOwner) return;
   const share = 250 + Math.round((S.rep || 0) * 2);

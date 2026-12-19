@@ -48,6 +48,7 @@ function deliveryMenu() {
     acts,
   );
 }
+onMorning(() => deliveryDay(), 170);
 function deliveryDay() {
   if (!S.orders || !S.orders.length) return;
   const txt = S.orders.map((o) => o[1] + '× ' + ITEMS[o[0]].name).join(', ');

@@ -134,6 +134,7 @@ function crewMenu() {
 const wageMult = () => (1 + 0.5 * rankIdx()) * (cstPerk('dre') ? 0.85 : 1);
 // The Dogfather coat (a worn perk) takes a tenth off.
 const crewWage = (c) => Math.round((c.wage * wageMult() * (1 - wearFx('wage'))) / 5) * 5;
+onMorning(() => crewDay(), 180);
 function crewDay() {
   if (!S.crew || !S.crew.length) return;
   const rep = [];

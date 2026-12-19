@@ -271,6 +271,7 @@ function crewDrop(c) {
   sms(c.name, `Got ${n}. I'll hit you tomorrow.`);
   crewJobs();
 }
+onMorning(() => dropsMorning(), 220);
 // Morning: drops come back as cash, or don't.
 function dropsMorning() {
   if (!S.drops || !S.drops.length) return;

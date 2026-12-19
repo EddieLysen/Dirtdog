@@ -30,6 +30,7 @@ const PROM_LINES = {
 const prom = () => S.prom;
 const promDef = (id) => PROMS.find((p) => p.id === id);
 const promLook = (who) => (who === 'nathan' ? NATHAN : JENN);
+onMorning(() => promDay(S.day), 50);
 // Night: settle today's promise, then maybe set up tomorrow's ask.
 function promDay(today) {
   const P = prom(),
@@ -70,6 +71,7 @@ function promDay(today) {
   P.lastId = D.id;
 }
 let promT = 0;
+onTick(() => promTick(), 140);
 // About twice a second: when you're out and about, the text comes in and you answer it.
 function promTick() {
   if (++promT % 5) return;

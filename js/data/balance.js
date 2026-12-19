@@ -137,6 +137,7 @@ const heatBand = (h = S.heat) => BAL.heatBands.find((b) => h >= b[0]);
 const baseYield = (strain) => (strain === 'kush' ? pick(BAL.kushYield) : 3 + (rnd() < 0.5 ? 1 : 0));
 // Say when heat moves into a new band, and name a big jump nothing else explained.
 let heatSeen = null;
+onTick(() => heatWatch(), 60);
 function heatWatch() {
   if (!S) return;
   const h = S.heat;

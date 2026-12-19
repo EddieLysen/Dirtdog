@@ -310,6 +310,7 @@ const demand = (d, w) => (S.demand && S.demand[dmKey(d, w)]) || 1;
 function demandHit(d, w, q) {
   S.demand[dmKey(d, w)] = Math.max(0.5, demand(d, w) - 0.035 * q);
 }
+onMorning(() => demandDay(), 130);
 function demandDay() {
   if (!S.demand) return;
   const r = lvl('hustle') >= 4 ? 0.2 : 0.1;

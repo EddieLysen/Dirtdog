@@ -55,6 +55,7 @@ const REST_GOOD = 60,
   REST_COMFORT = 10,
   REST_XP = 1.1;
 const bondCounts = () => !!(S.home && S.flags.metFamily && !flAway());
+onMorning((where) => restNight(where), 60);
 // Called as a new day starts.
 function restNight(where) {
   S.rest = null;
@@ -125,6 +126,7 @@ function slowDayWays() {
     w.push('a $25 rod from Sterling at the end of the pier, then fish for clean cash');
   return w;
 }
+onMorning(() => slowDayNote(), 70);
 // One note each slow morning (called when a day starts).
 function slowDayNote() {
   if (!slowDay() || S.flags.slowNote === S.day) return;

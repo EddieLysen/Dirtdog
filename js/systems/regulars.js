@@ -138,6 +138,7 @@ const bulkItems = () =>
     .map((k) => 'bag_' + k)
     .concat(hardOpen().map((k) => 'hd_' + k));
 const bulkBase = (id) => (id.startsWith('hd_') ? HARD[id.slice(3)].base : STRAINS[id.slice(4)].base);
+onMorning(() => bulkDay(), 30);
 function bulkDay() {
   const B = S.bulk;
   if (B && S.day > B.due) {

@@ -239,6 +239,7 @@ function fight(en, cb) {
   );
   if (!en.run && !en.leave && !en.rob) lockModal = true;
 }
+onHour(() => maybeMugger(), 10);
 // muggers
 function maybeMugger() {
   if (famOut()) return;

@@ -594,22 +594,9 @@ function achList() {
   }).join('');
   return `<div class="lbl" style="margin-top:14px">Achievements · ${achDone(true)} of ${achTotal(true)} medals</div><p class="k">Every medal pays out the moment you earn it: crates, clean cash, Cred, XP or a one-of-a-kind item.</p>${rows}`;
 }
+// Twice a second: start the day's log on a new day, then pay out any medal that is due.
+onTick(() => hookTick(), 160);
 function hookTick() {
-  if (S) {
-    heatWatch();
-    if (S.flags.drawing === 'owed') {
-      S.flags.drawing = '';
-      drawingGive();
-    }
-    courtTick();
-    serviceTick();
-    flTick();
-    beatTick();
-    openingTick();
-    lessonTick();
-    promTick();
-    festTick();
-  }
   if (!S) return;
   if (!S.dlog || S.dlog.day !== S.day) {
     // yesterday's dirty income, for the bust cap (recentIncome in balance.js)
@@ -646,6 +633,7 @@ function led(k, n) {
   if (S && S.dlog && S.dlog.led && n) S.dlog.led[k] = (S.dlog.led[k] || 0) + Math.round(n);
 }
 const netWorth = () => Math.round(S.dirty + S.clean + ((S.bank && S.bank.bal) || 0));
+onNight((where) => paydayQueue(where), 40);
 // payday summary after you sleep
 function paydayQueue(where) {
   if (where === 'jail' || !S.dlog) return;

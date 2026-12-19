@@ -14,6 +14,7 @@ The game is `index.html` (markup only) plus the styles in `css/` and the scripts
   - `main.js` starts the game. It loads last.
 - `css/theme-noir.css` is generated from the parchment CSS by `python tools/theme/gen_noir.py` (hand-written noir rules live in `tools/theme/noir-base.css`). Rerun it after changing colors in `css/`; `test_ui_theme` fails if it's stale.
 - Load order matters only for code that runs as a file loads (top-level statements). A function can call anything, but top-level code can only use files listed before it.
+- A system that needs to hear about bedtime, the new morning, each hour or the twice-a-second check registers from its own file with `onNight(fn, order)`, `onMorning(fn, order)`, `onHour(fn, order)` or `onTick(fn, order)` (`js/core/helpers.js`); `endDay()` and `update()` run the lists. The order numbers are part of the game (the hooks share the seeded random streams): give a new hook its own number and add it to `tests/test_day_hooks.py`.
 - New file: start it with `'use strict';` and add a `<script src>` line to `index.html` in the right place. `tests/test_file_layout.py` fails if a file isn't linked.
 
 ## After every code change
