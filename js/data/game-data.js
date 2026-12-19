@@ -1231,6 +1231,16 @@ const STORY = [
         fn: (done) => ratChoice(done),
       },
       {
+        t: 'Cold case',
+        need: 'manual',
+        d: "Benny's gone, but Hollis still has your picture on the board. End 4 more days with heat under 20.",
+        chk: () => stt('coolDays') - (S.flags.a2cool1 || 0) >= 4,
+        onStart: () => {
+          S.flags.a2cool1 = stt('coolDays');
+        },
+        rw: () => 'Hollis moves your photo to the bottom corner of the board.',
+      },
+      {
         t: 'Word on the boardwalk',
         need: { talk: 'teal' },
         d: "Tell Teal it's handled.",
@@ -1272,9 +1282,9 @@ const STORY = [
       },
       {
         t: 'Boardwalk business',
-        need: { sell: ['any', 20], in: 'board' },
-        d: 'Sell 20 product on the Boardwalk.',
-        chk: () => sIn('soldIn', 'board') - (S.flags.a2board0 || 0) >= 20,
+        need: { sell: ['any', 30], in: 'board' },
+        d: 'Sell 30 product on the Boardwalk.',
+        chk: () => sIn('soldIn', 'board') - (S.flags.a2board0 || 0) >= 30,
         onStart: () => {
           S.flags.a2board0 = sIn('soldIn', 'board');
         },
@@ -1353,8 +1363,8 @@ const STORY = [
       {
         t: 'Make time for home',
         need: 'manual',
-        d: "Do 3 family outings (talk to Jenn for today's plan).",
-        chk: () => stt('famOutings') - (S.flags.a2fam0 || 0) >= 3,
+        d: "Do 4 family outings (talk to Jenn for today's plan).",
+        chk: () => stt('famOutings') - (S.flags.a2fam0 || 0) >= 4,
         onStart: () => {
           S.flags.a2fam0 = stt('famOutings');
         },
@@ -1414,8 +1424,11 @@ const STORY = [
   },
 ];
 // Story steps added after the step layout settled (storyV 2), so fromSave() can keep old saves in place.
-const STEP_ADDS = [[3, 5, 'Down payment']];
-const STORY_V = 3;
+const STEP_ADDS = [
+  [3, 5, 'Down payment'],
+  [4, 8, 'Cold case'],
+];
+const STORY_V = 4;
 const OLD_STEPS = [
   ['Plant your seeds', 'Patience', 'Sell 3 bags', 'Do a board job', 'Big Mo'],
   ['Tools of the trade', 'Gone fishing', 'Wash it', 'Off the street', "Mo's connect"],
