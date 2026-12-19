@@ -193,11 +193,16 @@ async function boot(o = {}) {
     ev,
     /** Step the simulation by sec of game time, calling update() directly (nothing is drawn). */
     advance(sec, step = 0.5) {
-      const update = w.update;
+      const update = w.update,
+        hook = w.__simStep; // a page-side per-step hook for bot skills (tools/sim/skills/street.js)
       let owed = 0; // ms of clock time not yet ticked: the clock catches up in chunks, which is much cheaper
-      for (let t = 0; t < sec - 1e-9; t += step) {
-        const dt = Math.min(step, sec - t);
+      let st = (hook && hook(0)) || step;
+      for (let t = 0; t < sec - 1e-9; ) {
+        const dt = Math.min(st, sec - t);
         update(dt);
+        t += dt;
+        // the hook may ask for smaller steps for a while (a chase is decided in fractions of a second)
+        st = (hook && hook(dt)) || step;
         owed += dt * 1000;
         // with a timer waiting, keep the clock within 100 ms of the game; with none, catch up every 5 s
         if (owed >= (clock.countTimers() ? 100 : 5000)) {
