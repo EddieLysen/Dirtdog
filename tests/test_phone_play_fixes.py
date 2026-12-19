@@ -28,14 +28,16 @@ async def check(p, dev):
     pg.on('pageerror', lambda e: errs.append(str(e)))
     await setup(pg)
     await pg.goto(GAME)
-    await pg.wait_for_timeout(900)
+    await pg.wait_for_function('window.__g&&document.getElementById("btnNew")')
+    await pg.wait_for_timeout(300)
     ev = pg.evaluate
     vw, vh = await ev('innerWidth'), await ev('innerHeight')
     await ev("document.getElementById('btnNew').click()")
-    await pg.wait_for_timeout(500)
+    await pg.wait_for_function('window.__g.S&&window.__g.S.day>=1')
+    await pg.wait_for_timeout(1200)  # let the new-game popups open first
     # character creator: Man/Woman and the first quick looks show without scrolling
     await ev('__g.csEnd();__g.closeModal();__g.creator(true)')
-    await pg.wait_for_timeout(300)
+    await pg.wait_for_selector('.cre-opts .cre-pre')
     cre = await ev(RECT, '.cre-opts .cre-pre')
     assert cre[3] <= vh - 60 and cre[0] > 0, (dev, 'creator choices below the fold', cre, vh)
     await ev('__g.closeModal()')
@@ -48,18 +50,21 @@ async def check(p, dev):
         assert inside(s, [st[2], 0, use[0], vh]), (dev, 'hotbar slot hidden or under a control', s, st, use)
     # phone apps all inside the phone screen
     await ev('__g.phoneMenu()')
+    await pg.wait_for_selector('.ph-grid .ph-ic')
     await pg.wait_for_timeout(400)
     scr = await ev(RECT, '.ph-scr')
     for r in await ev(ALL, '.ph-grid .ph-ic'):
         assert inside(r, scr), (dev, 'phone app clipped', r, scr)
     # map: the key beside the map, all on the first screen
     await ev('__g.closeModal();worldMap()')
+    await pg.wait_for_selector('.wm-key span')
     await pg.wait_for_timeout(300)
     for r in await ev(ALL, '.wm-key span'):
         assert r[3] <= vh - 50, (dev, 'map key cut off', r)
     # notification in a menu stays in the title bar, clear of the title and the ×
     await ev("__g.closeModal();booneMenu();toast('Fifth Street')")
-    await pg.wait_for_timeout(500)
+    await pg.wait_for_selector('#toasts .toast')
+    await pg.wait_for_function("[...document.querySelectorAll('#toasts .toast')].every(e=>e.getAnimations().every(a=>a.playState!=='running'))", timeout=3000)
     t, mt, x = (await ev(ALL, '#toasts .toast'))[-1], await ev(RECT, '#mt'), await ev(RECT, '#tClose')
     assert t[1] >= mt[1] and t[3] <= mt[3] and t[2] <= x[0], (dev, 'menu notification outside the title bar', t, mt, x)
     # fight: tap buttons include Run, no keyboard line
