@@ -1,5 +1,18 @@
 # dirtdogs
 
+## 0.7.0 - 2026-12-19
+
+### Minor Changes
+
+- Fresh look for your grow: chunky terracotta pots with real soil (slate gray once you upgrade them), fuller plants with proper fan leaves and fat buds at harvest, and a bobbing water drop over any plant that's thirsty. The watering can and your stash footlocker got redrawn, people you can pickpocket now show a thief's mask in their tier color, and items in your backpack and hotbar are bigger and outlined, with rare, epic and legendary gear framed in its color.
+- The streets look lived in. Buildings and trees cast soft shadows, sidewalks have curbs, cracks and weeds, and every district has its own clutter: litter and graffiti in the Flats, ropes and crates at the Harbor, logs and pinecones in Pinewood Canyon, and trimmed hedges and flowerbeds in Hillcrest. The light now changes through the day, from warm late afternoons to a purple dusk and deep blue nights, with apartment windows lighting up one by one and warm pools of light under street lamps and in front of shops.
+- Everyone in Port Paloma stands taller now, with clothes you can actually read: hoodie drawstrings and pockets, jacket zippers and lapels, the long Dogfather coat, a crowned Kingpin cap, caps with brims, gold chains and shades. The wardrobe (C) has a big mirror you can turn with the arrow buttons or keys, and pointing at (or tapping) clothes in your backpack shows them on you, with the drip change and any perk, before you put them on.
+
+### Patch Changes
+
+- On phones, the arcade cabinets now have tap controls (arrows, Fire, Pause and Quit), so you can play Maze Muncher and Star Swarm and leave when you're done. Street fights have a Run button, and the fight and arcade screens no longer list keyboard keys.
+- Phone layout fixes: all 12 hotbar slots now show (two rows on small phones), the character creator shows its choices without scrolling, the map's key sits beside the map, every phone app fits on the home screen, and shops show more items at once. Notifications in menus sit in the title bar instead of over the buttons. While you reel in a fish, the meter stays clear of the status bar and buttons, and the hotbar, New item card and notifications step aside. Cooking buttons drop their keyboard hints, and the blackjack table's printing is easier to read.
+
 ## 0.6.1 - 2026-12-19
 
 ### Patch Changes
