@@ -1,4 +1,4 @@
-"""Conversation scenes: story scene, in-world bubble and phone chat all render, keys pick choices, and closing resets."""
+"""Conversation scenes: subtitle bars (story and street talks, with a face that changes mood) and phone chat render, keys pick choices, and closing resets."""
 import asyncio,sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from fonts import setup, GAME
@@ -12,7 +12,8 @@ async def main():
         g='window.__g'; S=g+'.S'; ev=pg.evaluate
         # story scene with portrait, chips and meter
         await ev(f"window.__picked=0;talk({{style:'scene',look:JENN,name:'Jenn',tag:'AT HOME',title:'Test',text:'<p>Hello there.</p>',meter:{{label:'Bond',v:40}},choices:[{{l:'One',fx:[['Bond +1','up']],f:()=>{{window.__picked=1;closeModal()}}}},{{l:'Two',f:()=>{{window.__picked=2;closeModal()}}}}]}})")
-        assert await ev("document.getElementById('modal').className")=='scn scn-scene'
+        assert await ev("document.getElementById('modal').className")=='scn scn-subs'
+        assert await pg.locator('.scn-bar-t').count()==1 and await pg.locator('.scn-bar-b').count()==1
         assert await pg.locator('.scn-por canvas').count()==1 and await pg.locator('.scn-meter').count()==1
         assert 'Bond +1' in await pg.inner_text('#foot')
         assert await ev("document.body.classList.contains('scn-on')")
@@ -22,10 +23,13 @@ async def main():
         # a normal menu right after has no scene styling left over
         await ev(f"{g}.cookMenu()"); assert await ev("document.getElementById('modal').className")==''
         await ev(f"{g}.closeModal()")
-        # in-world bubble zooms the camera and places choices on screen
+        # the face follows the line's mood tag; the tag itself isn't shown
+        await ev("talk({style:'scene',look:JENN,name:'Jenn',text:'<p>[angry] Where were you.</p>',choices:[{l:'Sorry',f:closeModal}]})")
+        assert await ev("SCN.face.mood")=='angry' and '[angry]' not in await pg.inner_text('#body')
+        await ev("closeModal()")
+        # a street talk uses the bars too and keeps choices on screen
         await ev(f"talk({{style:'bubble',name:'Buyer',at:{{x:{S}.px+30,y:{S}.py}},text:'<p>Yo.</p>',choices:[{{l:'A',f:closeModal}},{{l:'B',f:closeModal}},{{l:'C',f:closeModal}}]}})")
-        assert await ev("document.getElementById('modal').className")=='scn scn-bubble'
-        assert 'scale' in await ev("document.getElementById('c').style.transform")
+        assert await ev("document.getElementById('modal').className")=='scn scn-subs scn-noface'
         for i in range(3):
             bx=await pg.locator('#foot button').nth(i).bounding_box(); assert 0<bx['x']<1280 and 0<bx['y']<800,bx
         await pg.keyboard.press('1'); await pg.wait_for_timeout(100)

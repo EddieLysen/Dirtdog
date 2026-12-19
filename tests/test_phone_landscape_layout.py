@@ -61,7 +61,7 @@ async def check(p,dev):
     vw=await ev('innerWidth')
     await ev("dialog('Rosa',['\"Mo sent you? Ha. Look at those sad little Kush plants.\"','b'],0,()=>{})"); await pg.wait_for_timeout(1400)
     por=await rect('.scn-por'); bd=await rect('#body'); nm=await rect('.scn-nm')
-    assert por[1]>=0 and por[3]<=nm[1], (dev,'portrait off screen or over the text',por,nm)
+    assert por[1]>=0 and por[3]<=vh and por[2]<=nm[0], (dev,'portrait off screen or over the text',por,nm)
     assert bd[3]<=vh and bd[0]>=0, (dev,'dialogue text off screen',bd)
     await ev(f"{g}.closeModal();addItem('bag_kush',6);buyerMenu({{x:{g}.S.px+30,y:{g}.S.py,want:'kush',price:40,look:randLook(false)}})"); await pg.wait_for_timeout(800)
     n=await pg.locator('#foot button').count(); assert n==4, n
