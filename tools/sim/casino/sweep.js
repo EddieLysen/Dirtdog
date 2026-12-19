@@ -127,7 +127,15 @@ async function runArm(arm, seed, o) {
         clock.tick(o.step);
         await flush();
       }
-      if (++guard > 200000) throw new Error(`${arm.game} stuck: ${ev('JSON.stringify(TB&&TB.kind)')}`);
+      if (++guard > 200000) {
+        const st =
+          arm.game === 'dl'
+            ? ev(
+                'JSON.stringify({spin:!!DL.spin,hs:DL.hs&&{left:DL.hs.left,go:DL.hs.go,spin:!!DL.hs.spin,n:DL.hs.cells.filter(c=>c).length},fs:DL.fs,fsReady:DL.fsReady,wait:DL.wait,auto:DL.auto,cel:DL.celebrate&&DL.celebrate.kind,msg:DL.msg,timers:0})',
+              )
+            : ev('JSON.stringify(TB&&TB.kind)');
+        throw new Error(`${arm.game} stuck after round ${r}: ${st} timers=${clock.countTimers()}`);
+      }
     }
     const cur = snap();
     const net = cur[0] - prev[0],
@@ -174,31 +182,47 @@ async function rules() {
 const pct = (x, d = 1) => (x * 100).toFixed(d) + '%';
 const money = (x) => '$' + Math.round(x).toLocaleString('en-US');
 
-// Run every (arm, seed) pair, o.jobs at a time, each in its own Node process.
-function runAll(arms, o) {
+// Run every (arm, seed) pair, o.jobs at a time, each in its own Node process. Each result is kept in
+// <out>/jobs/, so a killed sweep picks up where it stopped (delete the folder to start over). A failed
+// job is reported and left out; the others still finish.
+const jobKey = (arm, seed) => `${arm.game}-${arm.strat.replace(/\W+/g, '_')}-${arm.bet}-r${arm.n}-s${seed}`;
+function runAll(arms, o, out) {
+  const dir = path.join(out, 'jobs');
+  fs.mkdirSync(dir, { recursive: true });
   const jobs = [];
-  for (const arm of arms) for (const seed of o.seeds) jobs.push([ARMS.indexOf(arm), seed]);
-  const res = new Map();
+  for (const arm of arms) for (const seed of o.seeds) jobs.push([arm, seed]);
+  const res = new Map(),
+    failed = [];
+  const todo = jobs.filter(([arm, seed]) => {
+    const f = path.join(dir, jobKey(arm, seed) + '.json');
+    if (fs.existsSync(f)) res.set(jobKey(arm, seed), JSON.parse(fs.readFileSync(f, 'utf8')));
+    return !res.has(jobKey(arm, seed));
+  });
   let next = 0,
     done = 0;
   const pass = process.argv.slice(2).filter((a, i, all) => a !== '-j' && all[i - 1] !== '-j');
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
+    if (!todo.length) return resolve({ res, failed });
     const launch = () => {
-      if (next >= jobs.length) return;
-      const [ai, seed] = jobs[next++];
-      const ch = fork(__filename, pass.concat(['--job', ai + ',' + seed]));
-      ch.on('message', (r) => res.set(ai + ',' + seed, r));
+      if (next >= todo.length) return;
+      const [arm, seed] = todo[next++];
+      const k = jobKey(arm, seed);
+      const ch = fork(__filename, pass.concat(['--job', ARMS.indexOf(arm) + ',' + seed]));
+      ch.on('message', (r) => {
+        res.set(k, r);
+        fs.writeFileSync(path.join(dir, k + '.json'), JSON.stringify(r));
+      });
       ch.on('exit', (code) => {
-        if (code) return reject(new Error(`job ${ARMS[ai].game} seed ${seed} exited ${code}`));
+        if (code || !res.has(k)) failed.push(k);
         done++;
-        process.stderr.write(`\r  ${done}/${jobs.length} runs done   `);
-        if (done === jobs.length) {
+        process.stderr.write(`\r  ${done}/${todo.length} runs done${failed.length ? `, ${failed.length} failed` : ''}   `);
+        if (done === todo.length) {
           process.stderr.write('\n');
-          resolve(res);
+          resolve({ res, failed });
         } else launch();
       });
     };
-    for (let i = 0; i < Math.min(o.jobs, jobs.length); i++) launch();
+    for (let i = 0; i < Math.min(o.jobs, todo.length); i++) launch();
   });
 }
 
@@ -213,20 +237,24 @@ async function main() {
   const out = o.out || path.join('runs', 'casino'); // runs/ is git-ignored
   fs.mkdirSync(out, { recursive: true });
   const R = await rules();
-  const all = await runAll(arms, o);
+  for (const arm of arms) arm.n = o.rounds || (o.quick ? Math.ceil(arm.rounds / 20) : arm.rounds);
+  const { res: all, failed } = await runAll(arms, o, out);
+  if (failed.length) console.warn('failed (left out of the report):', failed.join(', '));
   const rows = [];
   for (const arm of arms) {
     const acc = { n: 0, sNet: 0, sNet2: 0, sWag: 0, sXp: 0, sMs: 0, sPress: 0, hits: 0, big: 0, worst: 0, cpu: 0 };
-    const feat = { hs: 0, fg: 0 };
+    const feat = { hs: 0, fg: 0, stall: 0 };
     const per = [];
     for (const seed of o.seeds) {
-      const r = all.get(ARMS.indexOf(arm) + ',' + seed);
+      const r = all.get(jobKey(arm, seed));
+      if (!r) continue;
       if (r.errors.length) console.warn(`  page errors (${arm.game} seed ${seed}):`, r.errors);
       for (const k in acc) acc[k] = k === 'worst' ? Math.min(acc.worst, r.worst) : acc[k] + r[k];
-      if (r.extra) (feat.hs += r.extra.hs), (feat.fg += r.extra.fg);
+      if (r.extra) for (const k in feat) feat[k] += r.extra[k] || 0;
       per.push(1 + r.sNet / r.sWag);
     }
     const n = acc.n;
+    if (!n) continue;
     const mean = acc.sNet / n / arm.bet;
     const sd = Math.sqrt(Math.max(0, acc.sNet2 / n - mean * mean)); // per round, in base bets
     const wagPerRound = acc.sWag / n;
@@ -257,6 +285,7 @@ async function main() {
       xpPer100: (acc.sXp / acc.sWag) * 100,
       hsPerSpin: arm.game === 'dl' ? feat.hs / n : undefined,
       fgPerSpin: arm.game === 'dl' ? feat.fg / n : undefined,
+      fgStalls: arm.game === 'dl' ? feat.stall : undefined,
       cpuSec: acc.cpu / 1000,
     };
     rows.push(row);
@@ -310,7 +339,7 @@ function report(o, R, rows, wash) {
     );
   const dl = rows.filter((r) => r.game === 'dl');
   if (dl.length) {
-    L.push('', 'Dirt Dog Link features per paid spin: ' + dl.map((r) => `${money(r.bet)}: Hold & Spin 1 in ${Math.round(1 / r.hsPerSpin)}, free games 1 in ${Math.round(1 / r.fgPerSpin)}`).join('; ') + '.');
+    L.push('', 'Dirt Dog Link features per paid spin: ' + dl.map((r) => `${money(r.bet)}: Hold & Spin 1 in ${Math.round(1 / r.hsPerSpin)}, free games 1 in ${Math.round(1 / r.fgPerSpin)}, free games that sat still after the start tap ${r.fgStalls}`).join('; ') + '.');
   }
   L.push('', `Dirt Dog Link, the game's own dlSim(300000) at $100 with progressives at base: payback ${pct(R.dlSim.rtp, 2)}, Hold & Spin 1 in ${Math.round(1 / R.dlSim.hs)}, free games 1 in ${Math.round(1 / R.dlSim.fg)}.`);
   L.push('', `Classic slots, exact payback from the game's reel weights: 1 coin ${pct(R.classicRtp.one, 2)}, 3 coins ${pct(R.classicRtp.max, 2)}.`);

@@ -159,7 +159,7 @@
       if (!TB || TB.kind !== 'dl') tblOpen('dl');
       DL.bi = DL_BETS.indexOf(o.bet);
       if (DL.bi < 0) throw new Error('Dirt Dog Link bet must be one of ' + DL_BETS);
-      dl.feat = { hs: 0, fg: 0, grand: 0, major: 0 };
+      dl.feat = { hs: 0, fg: 0, stall: 0 };
     },
     act() {
       if (DL.hs && !DL.hs.go) {
@@ -167,12 +167,23 @@
         dlKey(' ');
         return 'press';
       }
-      if (DL.fsReady && !DL.hs) {
+      const celebrating = DL.celebrate && performance.now() - DL.celebrate.t0 < 1500;
+      if (DL.fsReady && !DL.hs && !celebrating) {
         dl.feat.fg++;
         dlKey(' ');
         return 'press';
       }
-      if (DL.spin || DL.hs || DL.fs > 0 || DL.wait) return 'wait';
+      // Free games that sit still for 3 s (a start tap the game swallowed) get another tap, and are counted
+      if (DL.fs > 0 && !DL.spin && !DL.hs && !DL.fsReady && !celebrating) {
+        dl.idle = dl.idle || performance.now();
+        if (performance.now() - dl.idle > 3000) {
+          dl.idle = 0;
+          dl.feat.stall++;
+          dlKey(' ');
+          return 'press';
+        }
+      } else dl.idle = 0;
+      if (DL.spin || DL.hs || DL.fs > 0 || DL.wait || DL.fsReady) return 'wait';
       if (DL.celebrate && performance.now() - DL.celebrate.t0 < 1500) return 'wait';
       if (dl.pending) return (dl.pending = false), 'end';
       dlKey(' ');
