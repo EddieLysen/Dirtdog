@@ -17,7 +17,7 @@ const CREW_ROLES = {
     name: 'Runner',
     wage: 80,
     req: { hustle: 4 },
-    d: 'Sells up to 6 bags a day from a stash chest you pick, at 75% street price. Adds a little heat, and can get arrested.',
+    d: 'Sells up to 6 bags a day from a stash chest you pick, at 75% street price. Builds your name a little (rep for every 2 bags, capped each day). Adds a little heat, and can get arrested.',
   },
   cook: {
     name: 'Cook',

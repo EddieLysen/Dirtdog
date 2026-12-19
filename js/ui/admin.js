@@ -52,6 +52,17 @@ const TUNE_INFO = {
         .map((n, i) => `${n} <b>${v[i] ?? '?'}</b>`)
         .join(' · '),
   },
+  'BAL.highSocietyRank': {
+    sec: 'rank',
+    label: 'Rank needed for "High society"',
+    f: 'pts',
+    what: 'The chapter 6 step "High society" (sell Velvet Violet in Hillcrest) also asks for this rank, so a player builds rep before the mansion step instead of during it.',
+    how: 'A rank number: 0 = no rank needed, 1 Corner Kid, 2 Hustler, 3 Known Name, 4 Street Boss, 5 Kingpin.',
+    fx: (v) =>
+      v > 0
+        ? `Needs <b>${['Nobody', 'Corner Kid', 'Hustler', 'Known Name', 'Street Boss', 'Kingpin'][v] || '?'}</b>.`
+        : 'No rank needed.',
+  },
   'BAL.repCaps.home': {
     sec: 'rank',
     label: 'Daily rep cap: family',
@@ -98,11 +109,28 @@ const TUNE_INFO = {
     sec: 'rank',
     label: 'Runner rep a bag',
     what: "Rep the player earns for each bag their runners sell, up to the runners' daily cap above.",
-    how: 'Rep per bag, rounded per drop. 0 (the default) means runners earn money but no rep.',
+    how: 'Rep per bag, rounded per runner. 0 means runners earn money but no rep. Selling by hand earns 1 to 4 a bag.',
     fx: (v, cur) =>
       v > 0
         ? `10 bags sold by runners give <b>${Math.min(Math.round(10 * v), cur('BAL.repCaps.crew'))} rep</b> (capped at ${cur('BAL.repCaps.crew')} a day).`
         : 'Runners earn <b>no rep</b>.',
+  },
+  'BAL.repLate.ch': {
+    sec: 'rank',
+    label: 'Late-game side rep: from chapter',
+    f: 'ch',
+    what: 'From this chapter on, fishing, board jobs, home, business and cooking give more rep (the multiplier below), so a day off the corner still moves the rank. Runners are not included.',
+    how: 'Chapter number, 1 for the first chapter. Chapter 6 is Kingpin.',
+    fx: (v) => `From chapter <b>${v}</b> on.`,
+  },
+  'BAL.repLate.mult': {
+    sec: 'rank',
+    label: 'Late-game side rep: multiplier',
+    f: 'x',
+    what: 'From the chapter above, each side-path reward and its daily cap are multiplied by this and rounded (so a 1-rep reward becomes 2 at 1.5). 1 changes nothing.',
+    how: 'A multiplier. 2 doubles both the rep per action and the daily cap.',
+    fx: (v, cur) =>
+      `Fishing cap ${cur('BAL.repCaps.fish')} becomes <b>${Math.round(cur('BAL.repCaps.fish') * v)}</b> a day; a 1-rep job gives <b>${Math.round(v)}</b>.`,
   },
   'BAL.bustTake': {
     sec: 'law',

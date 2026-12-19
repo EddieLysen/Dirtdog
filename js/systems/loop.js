@@ -20,6 +20,11 @@ const REP_SRC = {
 function earnRep(src, n, cap) {
   if (BAL.repCaps[src] !== undefined) cap = BAL.repCaps[src]; // admin-tunable; the caller's cap is the old default
   if (!S || n <= 0) return 0;
+  // late game: side paths give more and cap higher (BAL.repLate); runners keep their own rate
+  if (src !== 'crew' && S.story.ch + 1 >= BAL.repLate.ch && BAL.repLate.mult !== 1) {
+    n = Math.round(n * BAL.repLate.mult);
+    cap = Math.round(cap * BAL.repLate.mult);
+  }
   if (!S.repCap || S.repCap.day !== S.day) S.repCap = { day: S.day };
   const had = S.repCap[src] || 0,
     give = Math.max(0, Math.min(n, cap - had));
