@@ -332,6 +332,7 @@ function peteMenu() {
         removeItem('fish_' + pf.id, 1);
         S.pp.done = true;
         S.clean += ppPay;
+        led('fish', ppPay);
         gainXP('fish', 25);
         S.stats.peteP = (S.stats.peteP || 0) + 1;
         toast(`Sterling grins. "That's the one." +${fmt(ppPay)} clean.`, 'good');

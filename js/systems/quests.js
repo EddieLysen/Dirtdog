@@ -686,6 +686,7 @@ function sellFish(who) {
   if (!total) return toast('No fish to sell.');
   for (const i of idx) S.inv[i] = null;
   S.clean += total;
+  led('fish', total);
   // the fish market talks: a good haul builds your name too
   earnRep('fish', Math.max(1, Math.round(total / 80)), 6);
   gainXP('fish', Math.ceil(total / 40));

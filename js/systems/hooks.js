@@ -516,6 +516,7 @@ function hookTick() {
 const LED = [
   ['sales', 'Street sales'],
   ['jobs', 'Jobs and orders'],
+  ['fish', 'Fish sales'],
   ['biz', 'Businesses'],
   ['crew', 'Crew'],
   ['family', 'Family'],

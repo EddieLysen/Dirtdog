@@ -262,6 +262,7 @@ function updateFishing(dt) {
       if (tier === 3) {
         const b = ITEMS[id].p * 2;
         S.dirty += b;
+        led('fish', b);
         S.stats.trophies = (S.stats.trophies || 0) + 1;
         extra.push(`Trophy! Sterling pays ${fmt(b)} for the photo`);
       }
