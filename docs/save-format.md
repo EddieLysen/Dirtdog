@@ -84,8 +84,8 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 
 | Field | Type | What it is |
 | --- | --- | --- |
-| `story` | object | Main story position: chapter `ch`, step `st`. |
-| `storyV`, `capsV` | number | Markers that old-save fixes in `js/state/migrate.js` have run. `storyV` 3 adds the "Down payment" step and 4 the "Cold case" step (`STEP_ADDS` in `js/data/game-data.js`); older saves keep their place. |
+| `story` | object | Main story position: chapter `ch`, step `st`, and in the save text `id`, the current step's id (made from its title, see `stepSlug` in `js/data/game-data.js`). On load the id decides the position, so adding or moving a step needs no save fix; a save with no id or an unknown one uses `ch`/`st`. `stateText()` writes the id; the state in play doesn't carry it. |
+| `storyV`, `capsV` | number | Markers that old-save fixes in `js/state/migrate.js` have run. `storyV` 3 adds the "Down payment" step and 4 the "Cold case" step (`STEP_ADDS` in `js/data/game-data.js`); older saves keep their place. Steps added from now on need no entry there (saves carry `story.id`). |
 | `side` | object | Side stories by key, each with step `st` (-1 = not started) and its own fields. |
 | `flags` | object | One-off story and tutorial flags. |
 | `cs` | object | Cutscenes already seen. |

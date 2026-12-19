@@ -293,8 +293,12 @@ function storeBackup(t) {
 }
 // The game being played right now as save text. Everything that writes a save, a backup or the
 // guest's game goes through here, so there is one place that decides what a save holds.
+// The story position is also written as the current step's id, so the save survives steps being added
+// or moved (see storyFind in js/data/game-data.js); a finished story has no current step and no id.
 function stateText() {
-  return JSON.stringify(S);
+  const c = STORY[S.story.ch],
+    step = c && c.steps[S.story.st];
+  return JSON.stringify(step ? { ...S, story: { ...S.story, id: step.id } } : S);
 }
 // The stored save (what Load would open), or the game in play if nothing is stored yet.
 function saveText() {

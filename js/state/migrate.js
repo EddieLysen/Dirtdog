@@ -132,6 +132,14 @@ function migrateLoaded(s, saved) {
       if (i >= 0 && s.story.st >= i) s.story.st++;
     }
   s.storyV = STORY_V;
+  // A save that names its step (story.id, see stepSlug in js/data/game-data.js) loads at that step, wherever
+  // the step is now. An id that no longer exists keeps the chapter and step numbers. The id is only in the
+  // save text: in play the position is story.ch and story.st.
+  if (s.story && s.story.id != null) {
+    const at = storyFind(s.story.id);
+    if (at) [s.story.ch, s.story.st] = at;
+    delete s.story.id;
+  }
   if (s.scene === 'run' || (s.scene !== 'town' && !INTERIORS[s.scene])) {
     if (s.scene === 'run') {
       s.px = 178 * T + 8;

@@ -1206,7 +1206,27 @@ const STORY = [
     ],
   },
 ];
-// Story steps added after the step layout settled (storyV 2), so fromSave() can keep old saves in place.
+// Every main-story step has a stable id, and a save stores the id of the step the player is on
+// (`story.id`, written by stateText() in js/state/state.js). On load the id decides the position, so a
+// step can be added, moved or removed without any save bookkeeping. The id is made from the title; if you
+// reword a title, give the step `id: '<its old id>'` so saves made on that step still find it.
+// tests/test_story_step_ids.py checks the ids are unique.
+const stepSlug = (t) =>
+  t
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+for (const c of STORY) for (const s of c.steps) if (!s.id) s.id = stepSlug(s.t);
+// [chapter, step] of the step with this id, or null.
+function storyFind(id) {
+  for (let ch = 0; ch < STORY.length; ch++) {
+    const st = STORY[ch].steps.findIndex((s) => s.id === id);
+    if (st >= 0) return [ch, st];
+  }
+  return null;
+}
+// Story steps added after the step layout settled (storyV 2) and before saves carried a step id, so
+// migrateLoaded() can keep those older saves in place. A new step does not need an entry here.
 const STEP_ADDS = [
   [3, 5, 'Down payment'],
   [4, 8, 'Cold case'],
