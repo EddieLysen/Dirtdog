@@ -24,8 +24,162 @@ const TUNE_SECTIONS = [
     'Turning dirty cash into clean cash, which is what property, cars and the house need.',
   ],
   ['home', 'Family', 'Pressure at home before you move into the house on the hill.'],
+  ['rank', 'Rep and ranks', 'Rep is your name on the street. It sets your rank from Nobody to Kingpin.'],
+  [
+    'law',
+    'Busts and court',
+    'What getting caught costs: the bust itself, then the fine, the lawyer and priors in court.',
+  ],
 ];
 const TUNE_INFO = {
+  'BAL.mansionCost': {
+    sec: 'wash',
+    label: 'Hillcrest Mansion price',
+    f: '$',
+    what: 'What the Hillcrest Mansion costs, the last house a player can buy. Paid in clean cash, so it is the end goal for laundering.',
+    how: 'Dollars of clean cash.',
+    fx: (v) => `<b>${money(v)}</b> clean, about <b>${(v / 28000).toFixed(1)}x</b> the $28,000 log cabin.`,
+  },
+  'BAL.rankRep': {
+    sec: 'rank',
+    label: 'Rep needed for each rank',
+    list: true,
+    f: 'pts',
+    what: 'How much rep each rank takes: Nobody, Corner Kid, Hustler, Known Name, Street Boss, Kingpin, in that order. Rank gates districts, contacts and story beats.',
+    how: 'A list of six totals, lowest first. The first should stay 0 (Nobody). Each must be bigger than the one before.',
+    fx: (v) =>
+      ['Nobody', 'Corner Kid', 'Hustler', 'Known Name', 'Street Boss', 'Kingpin']
+        .map((n, i) => `${n} <b>${v[i] ?? '?'}</b>`)
+        .join(' · '),
+  },
+  'BAL.highSocietyRank': {
+    sec: 'rank',
+    label: 'Rank needed for "High society"',
+    f: 'pts',
+    what: 'The chapter 6 step "High society" (sell Velvet Violet in Hillcrest) also asks for this rank, so a player builds rep before the mansion step instead of during it.',
+    how: 'A rank number: 0 = no rank needed, 1 Corner Kid, 2 Hustler, 3 Known Name, 4 Street Boss, 5 Kingpin.',
+    fx: (v) =>
+      v > 0
+        ? `Needs <b>${['Nobody', 'Corner Kid', 'Hustler', 'Known Name', 'Street Boss', 'Kingpin'][v] || '?'}</b>.`
+        : 'No rank needed.',
+  },
+  'BAL.repCaps.home': {
+    sec: 'rank',
+    label: 'Daily rep cap: family',
+    f: 'pts',
+    what: 'Most rep a player can earn in one day from home life (dinners, family moments and outings). Street selling has no cap, so caps keep it the fastest way up.',
+    how: 'Rep points per day. 0 means home life gives no rep.',
+  },
+  'BAL.repCaps.jobs': {
+    sec: 'rank',
+    label: 'Daily rep cap: board jobs',
+    f: 'pts',
+    what: 'Most rep a player can earn in one day from quest board jobs.',
+    how: 'Rep points per day. 0 means board jobs give no rep.',
+  },
+  'BAL.repCaps.fish': {
+    sec: 'rank',
+    label: 'Daily rep cap: fishing',
+    f: 'pts',
+    what: 'Most rep a player can earn in one day from fishing and crabbing.',
+    how: 'Rep points per day. 0 means fishing gives no rep.',
+  },
+  'BAL.repCaps.biz': {
+    sec: 'rank',
+    label: 'Daily rep cap: businesses',
+    f: 'pts',
+    what: 'Most rep a player can earn in one day from owned businesses (the laundromat, the family business).',
+    how: 'Rep points per day. 0 means businesses give no rep.',
+  },
+  'BAL.repCaps.cook': {
+    sec: 'rank',
+    label: 'Daily rep cap: cooking',
+    f: 'pts',
+    what: 'Most rep a player can earn in one day from cooking meals.',
+    how: 'Rep points per day. 0 means cooking gives no rep.',
+  },
+  'BAL.repCaps.crew': {
+    sec: 'rank',
+    label: 'Daily rep cap: runners',
+    f: 'pts',
+    what: "Most rep a player can earn in one day from their runners' sales. Only matters when runner rep a bag (below) is above 0.",
+    how: 'Rep points per day.',
+  },
+  'BAL.runnerRep': {
+    sec: 'rank',
+    label: 'Runner rep a bag',
+    what: "Rep the player earns for each bag their runners sell, up to the runners' daily cap above.",
+    how: 'Rep per bag, rounded per runner. 0 means runners earn money but no rep. Selling by hand earns 1 to 4 a bag.',
+    fx: (v, cur) =>
+      v > 0
+        ? `10 bags sold by runners give <b>${Math.min(Math.round(10 * v), cur('BAL.repCaps.crew'))} rep</b> (capped at ${cur('BAL.repCaps.crew')} a day).`
+        : 'Runners earn <b>no rep</b>.',
+  },
+  'BAL.repLate.ch': {
+    sec: 'rank',
+    label: 'Late-game side rep: from chapter',
+    f: 'ch',
+    what: 'From this chapter on, fishing, board jobs, home, business and cooking give more rep (the multiplier below), so a day off the corner still moves the rank. Runners are not included.',
+    how: 'Chapter number, 1 for the first chapter. Chapter 6 is Kingpin.',
+    fx: (v) => `From chapter <b>${v}</b> on.`,
+  },
+  'BAL.repLate.mult': {
+    sec: 'rank',
+    label: 'Late-game side rep: multiplier',
+    f: 'x',
+    what: 'From the chapter above, each side-path reward and its daily cap are multiplied by this and rounded (so a 1-rep reward becomes 2 at 1.5). 1 changes nothing.',
+    how: 'A multiplier. 2 doubles both the rep per action and the daily cap.',
+    fx: (v, cur) =>
+      `Fishing cap ${cur('BAL.repCaps.fish')} becomes <b>${Math.round(cur('BAL.repCaps.fish') * v)}</b> a day; a 1-rep job gives <b>${Math.round(v)}</b>.`,
+  },
+  'BAL.bustTake': {
+    sec: 'law',
+    label: 'Bust: share of dirty cash taken',
+    list: true,
+    f: '%',
+    frac: true,
+    what: "Share of the player's dirty cash the cops take when they're busted. The second number applies while wearing the vest trinket.",
+    how: 'Two fractions: [normal, with vest]. 0.6 means 60% of dirty cash is taken.',
+    fx: (v) =>
+      `Busted with $1,000 dirty: lose <b>${money(1000 * v[0])}</b>, or <b>${money(1000 * v[1])}</b> with the vest.`,
+  },
+  'BAL.bustHardExtra': {
+    sec: 'law',
+    label: 'Bust: extra take when holding hard product',
+    f: '%',
+    frac: true,
+    what: 'If the player was holding hard product, the cops take this extra share of whatever dirty cash is left after the normal take.',
+    how: 'A fraction of the remaining dirty cash. 0.3 means another 30%.',
+    fx: (v, cur) => {
+      const left = 1000 * (1 - cur('BAL.bustTake')[0]);
+      return `Busted with $1,000 dirty and hard product: lose <b>${money(1000 - left + left * v)}</b> in all.`;
+    },
+  },
+  'BAL.finePerSev': {
+    sec: 'law',
+    label: 'Court fine per severity point',
+    f: '$',
+    what: 'The fine a judge hands down, per point of case severity (1 to 7). Unpaid fines become court debt.',
+    how: 'Dollars per severity point.',
+    fx: (v) =>
+      `Severity 1: <b>${money(v)}</b> · severity 4: <b>${money(4 * v)}</b> · severity 7: <b>${money(7 * v)}</b>.`,
+  },
+  'BAL.lawyerPerSev': {
+    sec: 'law',
+    label: 'Lawyer fee per severity point',
+    f: '$',
+    what: "What hiring Marisol costs for a case, per point of severity. The lawyer raises the player's odds at trial.",
+    how: 'Dollars per severity point.',
+    fx: (v) =>
+      `Severity 1: <b>${money(v)}</b> · severity 4: <b>${money(4 * v)}</b> · severity 7: <b>${money(7 * v)}</b>.`,
+  },
+  'BAL.priorsCap': {
+    sec: 'law',
+    label: 'Most priors counted',
+    f: 'pts',
+    what: "Each past conviction adds a point to a new case's severity, up to this many. Higher punishes repeat offenders harder.",
+    how: 'Whole severity points. Severity itself never goes above 7.',
+  },
   'BAL.kushYield': {
     sec: 'grow',
     label: 'Alley Kush bags per plant',
@@ -135,6 +289,25 @@ const TUNE_INFO = {
       v > 0
         ? `About <b>${Math.ceil(50 / v)} missed dinners</b> to reach a confrontation (50), ${Math.ceil(85 / v)} to the leaving point (85), if nothing else adds or calms it.`
         : 'Missing dinner costs nothing.',
+  },
+  'BAL.bustCapDays': {
+    sec: 'law',
+    label: 'Bust cap: days of income',
+    f: 'days',
+    what: 'The most one bust can take, counted in days of the player’s recent dirty income (street and crew sales, averaged over the last 7 days). Keeps a late bust from wiping out weeks of saving.',
+    how: '0 turns the cap off. 3 means a bust never takes more than about 3 days of sales. Never below the minimum below.',
+    fx: (v, cur) =>
+      v > 0
+        ? `Earning $1,500 a day, a bust takes at most <b>${money(Math.max(cur('BAL.bustCapMin'), 1500 * v))}</b>, however much the player carries.`
+        : 'No cap: a bust always takes its full share.',
+  },
+  'BAL.bustCapMin': {
+    sec: 'law',
+    label: 'Bust cap: minimum',
+    f: '$',
+    what: 'The cap above never drops below this, so a player with little recent income still loses something real.',
+    how: 'Dollars. Only used while the cap is on.',
+    fx: (v) => `A bust can always take up to <b>${money(v)}</b> (if the share allows it).`,
   },
 };
 // Strain fields, the same for every strain. s is the strain id.

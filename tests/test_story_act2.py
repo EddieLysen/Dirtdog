@@ -30,11 +30,12 @@ async def main():
         await ev(f"{g}.chopMenu()"); await through(); await settle()
         await ev(f"{g}.chopMenu()"); await through(); await pg.click("#foot button:has-text('bus ticket')",force=True); await settle()
         assert await ev(f"{S}.karma")==15
+        await ev(f"{S}.stats.coolDays=({S}.flags.a2cool1||0)+4"); await settle()   # Cold case
         await ev(f"{g}.tealMenu()"); await through(); await settle(); assert await step()==[9,0],await step()
         # Chapter 10
         await ev(f"{S}.min=22*60;{g}.pitMenu()"); await through(); await settle()
         await ev(f"{S}.stats.pitWins=({S}.flags.a2pit0||0)+3"); await settle()
-        await ev(f"{S}.stats.soldIn.board=({S}.flags.a2board0||0)+20"); await settle()
+        await ev(f"{S}.stats.soldIn.board=({S}.flags.a2board0||0)+30"); await settle()
         assert await step()==[9,3],await step()
         # The ladder's first fight shows "Fight (5%)", so pin the roll to a win (rnd() reads Math.random) while each fight resolves.
         for i in range(25):
@@ -58,7 +59,7 @@ async def main():
         assert await ev(f"{S}.flags.rookMet")
         # Chapter 12
         await ev(f"{g}.familyMenu('jenn')"); await through(); await settle()
-        await ev(f"{S}.stats.famOutings=({S}.flags.a2fam0||0)+3"); await settle()
+        await ev(f"{S}.stats.famOutings=({S}.flags.a2fam0||0)+4"); await settle()
         await ev(f"{S}.day=6;{S}.min=10*60;{g}.familyMenu('nathan')"); await through(); await settle()
         await ev(f"{S}.stats.cruises=1"); await settle(); assert await step()==[12,0],await step()
         # Chapter 13: the sit-down and the family ending

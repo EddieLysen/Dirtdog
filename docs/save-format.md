@@ -70,7 +70,7 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | Field | Type | What it is |
 | --- | --- | --- |
 | `story` | object | Main story position: chapter `ch`, step `st`. |
-| `storyV`, `capsV` | number | Markers that old-save fixes in `fromSave()` have run. |
+| `storyV`, `capsV` | number | Markers that old-save fixes in `fromSave()` have run. `storyV` 3 adds the "Down payment" step and 4 the "Cold case" step (`STEP_ADDS` in `js/data/game-data.js`); older saves keep their place. |
 | `side` | object | Side stories by key, each with step `st` (-1 = not started) and its own fields. |
 | `flags` | object | One-off story and tutorial flags. |
 | `cs` | object | Cutscenes already seen. |
@@ -79,6 +79,7 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | `crew`, `orders` | array | Crew members and delivery orders. |
 | `texts`, `unread` | array, number | Phone messages, newest first. Bounded: last 40. |
 | `case`, `record`, `courtDebt` | object, number | Open court case, criminal record, unpaid court costs. |
+| `earnLog` | array | Dirty income (street and crew sales) for each of the last 7 days, newest last. Read by the bust cap (`BAL.bustCapDays`). |
 | `regs` | object | Regular buyers by id (`<district>_<n>`): `{name, dist, look, deals, burned, gone, met, last}`. |
 | `fl` | object | Family life: Jenn's suspicion `sus` (0-100), `knows`, `away` (day they return from her mom's), `left`, the queued moment `pend`, `seen` counts per moment, choice `flags`, `lies`, `nightsOut`. |
 | `pack` | object or null | Unused. Left over from the removed stash-packing game; old saves may still carry it. |

@@ -6,7 +6,8 @@
 //   node tools/sim/report/ab.js runs/kush40        -> runs/kush40/ab.html, ab.csv
 //
 // Measures: days spent in each chapter (pairs where both runs finished it), cash (dirty + clean) on day N
-// of the run, stuck rate, ending rate and the last chapter reached.
+// of the run, stuck rate, ending rate and the last chapter reached, where chapter 6's rep came from
+// (runners, side paths, the street), and what arrests cost (busts, cash taken, fines).
 const fs = require('fs');
 const path = require('path');
 
@@ -56,9 +57,43 @@ function measures(run, o) {
     // a scenario start drops the run partway into its first chapter
     if (finished && !(o.scenario && ch === first)) m[`days.ch${ch}`] = byCh[k];
   }
+  // where rank progress came from in a chapter (default 6, Kingpin): runners, the other capped side paths
+  // (home, jobs, fish, biz, cook) and the rest (the street: hand sales, fights, story), as % of the rep gained,
+  // and side-path rep per day. Needs rows with repBy (planner.js); older runs leave these out.
+  for (const c of o.repCh || [6]) {
+    const i0 = rows.findIndex((r) => r.ch === c);
+    if (i0 < 0 || !rows.some((r) => r.ch === c && r.repBy)) continue;
+    let crew = 0,
+      side = 0,
+      n = 0;
+    for (const r of rows)
+      if (r.ch === c) {
+        n++;
+        for (const k in r.repBy || {}) (k === 'crew' ? (crew += r.repBy[k]) : (side += r.repBy[k]));
+      }
+    const lastRow = rows.filter((r) => r.ch === c).pop(),
+      startRep = i0 ? rows[i0 - 1].rep || 0 : 0,
+      gained = (lastRow.rep || 0) - startRep;
+    if (gained > 0) {
+      m[`rep.ch${c}.crew`] = (100 * crew) / gained;
+      m[`rep.ch${c}.side`] = (100 * side) / gained;
+      m[`rep.ch${c}.street`] = (100 * Math.max(0, gained - crew - side)) / gained;
+    }
+    if (n) m[`repday.ch${c}.side`] = side / n;
+  }
   for (const n of o.moneyDays || []) {
     const r = rows[n - 1];
     if (r) m[`cash.d${n}`] = (r.dirty || 0) + (r.clean || 0);
+  }
+  // what arrests cost over the run (rows[].law, totals so far): busts, dirty cash they took, fines paid,
+  // and arrests per 100 days played
+  const law = last.law;
+  if (law) {
+    m['law.busts'] = law.busts;
+    m['law.took'] = law.took;
+    m['law.fines'] = law.fines;
+    m['law.cost'] = law.took + law.fines;
+    m['law.per100'] = rows.length ? (100 * law.busts) / rows.length : 0;
   }
   return m;
 }
@@ -79,15 +114,23 @@ function loadArm(dir) {
 const ORDER = (k) => {
   const [g, rest] = k.split('.');
   const n = rest ? Number(rest.replace(/\D/g, '')) : 0;
-  return ({ days: 0, cash: 1 }[g] ?? 2) * 1000 + n;
+  return ({ days: 0, cash: 1, law: 2 }[g] ?? 3) * 1000 + n;
 };
 const NAMES = {
   stuck: 'Stuck rate',
   ending: 'Reached an ending',
   lastChapter: 'Last chapter reached',
+  'law.busts': 'Arrests per run',
+  'law.took': 'Cash taken in busts',
+  'law.fines': 'Fines paid',
+  'law.cost': 'Busts + fines',
+  'law.per100': 'Arrests per 100 days',
 };
+const REP_NAMES = { crew: 'from runners', side: 'from side paths', street: 'from the street' };
 const nameOf = (k) =>
   NAMES[k] ||
+  (k.startsWith('rep.ch') && `% of chapter ${k.split('.')[1].slice(2)} rep ${REP_NAMES[k.split('.')[2]]}`) ||
+  (k.startsWith('repday.ch') && `Side-path rep a day in chapter ${k.split('.')[1].slice(2)}`) ||
   (k.startsWith('days.ch')
     ? `Days in chapter ${k.slice(7)}`
     : k.startsWith('cash.d')

@@ -1030,8 +1030,11 @@ const STORY = [
       {
         t: 'High society',
         need: { sell: ['violet', 10], in: 'hill' },
-        d: 'Sell 10 bags of Velvet Violet in Hillcrest.',
-        chk: () => sIn('violetIn', 'hill') >= 10,
+        get d() {
+          const r = BAL.highSocietyRank;
+          return `Sell 10 bags of Velvet Violet in Hillcrest${r ? ` and make the ${RANKS[r][1]} rank` : ''}.`;
+        },
+        chk: () => sIn('violetIn', 'hill') >= 10 && rankIdx() >= BAL.highSocietyRank,
       },
       {
         t: 'Something stronger',
@@ -1070,6 +1073,20 @@ const STORY = [
           ['kush', 'glue', 'violet', 'hd_white', 'hd_tar', 'hd_blue', 'hd_pink'].every(
             (k) => sIn('soldBy', k) >= 1,
           ),
+      },
+      {
+        // a checkpoint halfway to the mansion (tuning plan 1.3): draft text, for Eddie to edit
+        t: 'Down payment',
+        need: {
+          get clean() {
+            return Math.round(BAL.mansionCost / 2);
+          },
+        },
+        get d() {
+          return `Victoria knows the realtor. Have ${fmt(Math.round(BAL.mansionCost / 2))} clean on hand and she'll hold the Hillcrest Mansion for you.`;
+        },
+        chk: () => S.clean >= Math.round(BAL.mansionCost / 2),
+        rw: () => 'The realtor takes your call now. The house on the hill is held in your name.',
       },
       {
         t: 'Kingpin',
@@ -1214,6 +1231,16 @@ const STORY = [
         fn: (done) => ratChoice(done),
       },
       {
+        t: 'Cold case',
+        need: 'manual',
+        d: "Benny's gone, but Hollis still has your picture on the board. End 4 more days with heat under 20.",
+        chk: () => stt('coolDays') - (S.flags.a2cool1 || 0) >= 4,
+        onStart: () => {
+          S.flags.a2cool1 = stt('coolDays');
+        },
+        rw: () => 'Hollis moves your photo to the bottom corner of the board.',
+      },
+      {
         t: 'Word on the boardwalk',
         need: { talk: 'teal' },
         d: "Tell Teal it's handled.",
@@ -1255,9 +1282,9 @@ const STORY = [
       },
       {
         t: 'Boardwalk business',
-        need: { sell: ['any', 20], in: 'board' },
-        d: 'Sell 20 product on the Boardwalk.',
-        chk: () => sIn('soldIn', 'board') - (S.flags.a2board0 || 0) >= 20,
+        need: { sell: ['any', 30], in: 'board' },
+        d: 'Sell 30 product on the Boardwalk.',
+        chk: () => sIn('soldIn', 'board') - (S.flags.a2board0 || 0) >= 30,
         onStart: () => {
           S.flags.a2board0 = sIn('soldIn', 'board');
         },
@@ -1336,8 +1363,8 @@ const STORY = [
       {
         t: 'Make time for home',
         need: 'manual',
-        d: "Do 3 family outings (talk to Jenn for today's plan).",
-        chk: () => stt('famOutings') - (S.flags.a2fam0 || 0) >= 3,
+        d: "Do 4 family outings (talk to Jenn for today's plan).",
+        chk: () => stt('famOutings') - (S.flags.a2fam0 || 0) >= 4,
         onStart: () => {
           S.flags.a2fam0 = stt('famOutings');
         },
@@ -1396,6 +1423,12 @@ const STORY = [
     ],
   },
 ];
+// Story steps added after the step layout settled (storyV 2), so fromSave() can keep old saves in place.
+const STEP_ADDS = [
+  [3, 5, 'Down payment'],
+  [4, 8, 'Cold case'],
+];
+const STORY_V = 4;
 const OLD_STEPS = [
   ['Plant your seeds', 'Patience', 'Sell 3 bags', 'Do a board job', 'Big Mo'],
   ['Tools of the trade', 'Gone fishing', 'Wash it', 'Off the street', "Mo's connect"],

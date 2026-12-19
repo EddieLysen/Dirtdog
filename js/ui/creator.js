@@ -280,6 +280,13 @@ function creator(isNew, back) {
           if (D.sex === v) return;
           D.sex = v;
           if (v === 'f') D.beard = null;
+          // flip the partner to the opposite sex by default (a woman gets a husband, a man a wife);
+          // "At home" can still be changed afterwards for any combination
+          const ms = v === 'f' ? 'm' : 'f';
+          if (D.ms !== ms) {
+            if (!D.p.trim() || D.p.trim() === MATE_DEF[D.ms]) D.p = MATE_DEF[ms];
+            D.ms = ms;
+          }
           // a new game starts from the first look for that choice
           if (hairFree) {
             const pr = (v === 'f' ? LOOK_PRESETS_F : LOOK_PRESETS)[0];

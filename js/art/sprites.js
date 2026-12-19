@@ -8,6 +8,9 @@ const DARK = '#231a2a';
 const CHAR_W = 18,
   CHAR_H = 34,
   CHAR_TOP = 27,
+  // Nathan is 5-8 years old: he's drawn at this size everywhere (home, outings, cutscenes) so he stands
+  // about chest-high to the grown-ups
+  KID_SCALE = 0.66,
   CH_INK = '#1a1220',
   CH_SHINE = '#f3ead8';
 function drawChar(L, dir, fr) {

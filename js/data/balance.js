@@ -20,17 +20,32 @@ const BAL = {
   casinoFee: 0.12,
   // Jeret's Laundry keeps less than the casino: that is what owning it buys you. [normal, at Player 5]
   laundryFee: [0.06, 0.03],
-  // Kingpin: what the Hillcrest Mansion costs (PROPS.mansion.cost reads this).
-  mansionCost: 90000,
+  // Kingpin: what the Hillcrest Mansion costs (PROPS.mansion.cost reads this). Was 90000; the bot spent
+  // about a third of the game on this one step (tuning plan phase 1).
+  mansionCost: 60000,
   // Rep needed for each rank, Nobody to Kingpin (RANKS reads this; names stay in game-data.js).
-  rankRep: [0, 30, 100, 250, 600, 1500],
+  rankRep: [0, 30, 100, 250, 600, 1200],
+  // Rank the "High society" step also asks for (index into RANKS; 0 = none), so rep builds while the
+  // money for the mansion does, instead of all at Kingpin. 4 = Street Boss.
+  highSocietyRank: 4,
   // Daily rep caps for each path that isn't street selling (earnRep in loop.js), so the street stays the
-  // fast lane. crew = runners' sales, at runnerRep a bag (0: runners earn no rep).
-  repCaps: { home: 4, jobs: 4, fish: 6, biz: 4, cook: 3, crew: 0 },
-  runnerRep: 0,
+  // fast lane. crew = runners' sales, at runnerRep a bag (0: runners earn no rep). 0.5 a bag, cap 6 (PR 2.1
+  // sweep): runners make about 17% of Kingpin-chapter rep and hand-selling about 78%.
+  repCaps: { home: 4, jobs: 4, fish: 6, biz: 4, cook: 3, crew: 6 },
+  runnerRep: 0.5,
+  // From chapter repLate.ch on (1 = the first chapter), the side paths (every repCaps source but crew) give
+  // repLate.mult times the rep, up to repLate.mult times their cap, so a day spent fishing, on board jobs or
+  // at home still moves the rank in the long late chapters. 1.5 (PR 2.2 sweep, 15 paired games): side rep a
+  // day in Kingpin 0.9 -> 1.5, hand-selling still about 75% of that chapter's rep, chapter lengths unchanged.
+  repLate: { ch: 6, mult: 1.5 },
   // A bust: share of dirty cash taken [normal, with the vest], and the extra share when holding hard product.
   bustTake: [0.6, 0.3],
   bustHardExtra: 0.3,
+  // Cap on what one bust takes, in days of your recent dirty income (street and crew sales, averaged over
+  // the last 7 days), never below bustCapMin. 0 = no cap. 1 picked from a sweep (Dec 2026): aggressive play
+  // lost about half as much to busts, careful play about the same.
+  bustCapDays: 1,
+  bustCapMin: 500,
   // Court: fine and lawyer fee per point of severity (1 to 7), and how many priors count toward it.
   finePerSev: 300,
   lawyerPerSev: 400,
@@ -51,6 +66,20 @@ const propSplit = (id) => {
   return { dirty, clean: p.cost - dirty, ok: S.clean >= p.cost - dirty };
 };
 const laundryFee = () => BAL.laundryFee[lvl('player') >= 5 ? 1 : 0];
+// Dirty income per day lately: street and crew sales over the last days kept in S.earnLog (7 at most).
+const recentIncome = () => {
+  const a = S.earnLog || [];
+  return a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+};
+// What a bust takes from dirty cash: a share (less with the vest), more when holding hard product, and
+// no more than bustCapDays of recent income when that cap is on.
+function bustTakeOf(dirty, vest, hard) {
+  let take = Math.floor(dirty * BAL.bustTake[vest ? 1 : 0]);
+  if (hard) take += Math.floor((dirty - take) * BAL.bustHardExtra);
+  if (BAL.bustCapDays > 0)
+    take = Math.min(take, Math.max(BAL.bustCapMin, Math.round(BAL.bustCapDays * recentIncome())));
+  return Math.max(0, Math.min(Math.floor(dirty), take));
+}
 const heatBand = (h = S.heat) => BAL.heatBands.find((b) => h >= b[0]);
 // base bags from one plant, before fertilizer, perks and pets
 const baseYield = (strain) => (strain === 'kush' ? pick(BAL.kushYield) : 3 + (rnd() < 0.5 ? 1 : 0));

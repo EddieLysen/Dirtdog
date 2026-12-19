@@ -548,8 +548,10 @@ function csFrame(now) {
           g.beginPath();
           g.ellipse(Math.round(x - ox), Math.round(y - oy + 5), 6, 2, 0, 0, 7);
           g.fill();
+          const sc = a.L === 'nathan' ? KID_SCALE : 1;
           g.save();
-          g.translate(Math.round(x - ox), Math.round(y - oy - CHAR_TOP + bob));
+          g.translate(Math.round(x - ox), Math.round(y - oy + 5 - (CHAR_TOP + 5) * sc + bob));
+          if (sc !== 1) g.scale(sc, sc);
           if (a.dir === 'side' && (a.face || 1) < 0) g.scale(-1, 1);
           g.drawImage(spr, -9, 0);
           g.restore();
