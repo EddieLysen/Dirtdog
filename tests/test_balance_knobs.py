@@ -24,8 +24,8 @@ async def main():
         paths = await ev("tuneList().map(r=>r.path)")
         for k in KNOBS:
             need(k in paths, f'{k} not tunable')
-        # defaults (phase 1 tuning: mansion 60k, Kingpin 1,200 rep, Street Boss for High society)
-        need(await ev("PROPS.mansion.cost===60000 && JSON.stringify(RANKS.map(r=>r[0]))==='[0,30,100,250,600,1200]' && BAL.highSocietyRank===4"), 'defaults changed')
+        # defaults (phase 1 tuning: mansion 70k, Kingpin 1,200 rep, Street Boss for High society)
+        need(await ev("PROPS.mansion.cost===70000 && JSON.stringify(RANKS.map(r=>r[0]))==='[0,30,100,250,600,1200]' && BAL.highSocietyRank===4"), 'defaults changed')
         need('Kingpin' in (await ev("JSON.stringify(RANKS)")), 'RANKS no longer serialises')
         # overrides flow through
         r = await ev("""(()=>{applyTuning({'BAL.mansionCost':70000,'BAL.rankRep':[0,30,100,250,600,1000],'BAL.repCaps.crew':5,'BAL.runnerRep':0.5});

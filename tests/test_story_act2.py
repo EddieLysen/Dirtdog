@@ -35,7 +35,7 @@ async def main():
         # Chapter 10
         await ev(f"{S}.min=22*60;{g}.pitMenu()"); await through(); await settle()
         await ev(f"{S}.stats.pitWins=({S}.flags.a2pit0||0)+3"); await settle()
-        await ev(f"{S}.stats.soldIn.board=({S}.flags.a2board0||0)+30"); await settle()
+        await ev(f"{S}.stats.soldIn.board=({S}.flags.a2board0||0)+20"); await settle()
         assert await step()==[9,3],await step()
         # The ladder's first fight shows "Fight (5%)", so pin the roll to a win (rnd() reads Math.random) while each fight resolves.
         for i in range(25):
@@ -54,7 +54,7 @@ async def main():
         await ev(f"{S}.min=12*60;{g}.tealMenu()"); await through(); await settle()
         await ev(f"{S}.flags.yachtIn=true;{S}.stats.soldIn.bay=8"); await settle(); await settle()
         await ev(f"{g}.hangarMenu()"); await through(); await pg.wait_for_timeout(9000); await settle()
-        await ev(f"{S}.clean=120000"); await settle()
+        await ev(f"{S}.clean=180000"); await settle()
         assert await step()==[11,0],await step()
         assert await ev(f"{S}.flags.rookMet")
         # Chapter 12
