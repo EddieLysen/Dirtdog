@@ -48,6 +48,9 @@ async def main():
         assert await ev(tick)=='d_rico' and 'BOONE' in (await pg.inner_text('#lsnWho')).upper()
         await ev("LSN.t0=0;lessonDone()"); assert await ev(tick)!='d_rico'
         if await ev("!!LSN"): await ev("LSN.t0=0;lessonDone()")
+        # the people behind the counters have faces too
+        assert await ev("['Boone','Megan','Logan','Adel','Jeret','Michael','Cashier'].every(n=>lsnPortrait(n).includes('<img'))")
+        assert await ev("LESSONS.filter(l=>l.door).every(l=>lsnPortrait(l.who).includes('<img'))")
         # the swap for a different household still applies to the lines
         assert await ev("typeof gx==='function'")
         # Skip the tips ends them for good and drops any errand
@@ -59,6 +62,24 @@ async def main():
         assert await ev("newState().learn.done===false")
         assert await ev("(()=>{const j=JSON.parse(JSON.stringify(window.__g.S));delete j.learn;j.day=9;return fromSave(j).learn.done===true})()")
         assert await ev("(()=>{const j=JSON.parse(JSON.stringify(window.__g.S));delete j.learn;j.day=2;const s=fromSave(j);return s.learn.done===false&&typeof s.learn.seen==='object'})()")
+        await b.close()
+        # touch screens: the panels are one strip and three buttons, so the lit box and the wording follow
+        ctx=await (b2:=await p.chromium.launch()).new_context(viewport={'width':844,'height':390},has_touch=True,is_mobile=True)
+        pg=await ctx.new_page(); pg.on('pageerror',lambda e:errs.append(str(e)))
+        await setup(pg); await pg.goto(GAME+'?touch=1'); await pg.wait_for_timeout(900)
+        await pg.click('#btnNew'); await pg.wait_for_timeout(600); ev=pg.evaluate
+        await ev(f"{g}.closeModal();window.__lessonsOn=true;if({S}.tut){S}.tut.on=false;{S}.flags.op1=1;{S}.flags.op2=1;{S}.stats.sold=1;{S}.learn.seen.hotbar=1"); await pg.wait_for_timeout(400)
+        assert await ev("(()=>{lsnT=1;lsnLast=-1e9;lessonTick();return LSN?LSN.L.id:null})()")=='money', 'the money lesson is given on a phone'
+        await pg.wait_for_timeout(300)
+        fit=await ev("(()=>{const c=document.getElementById('lsnCard').getBoundingClientRect(),h=document.getElementById('lsnHole').getBoundingClientRect(),s=document.getElementById('tStrip').getBoundingClientRect();return {in:c.left>=0&&c.top>=0&&c.right<=innerWidth&&c.bottom<=innerHeight,strip:Math.abs(h.left-s.left)<12&&h.width>40,clear:c.right<h.left||c.left>h.right||c.bottom<h.top||c.top>h.bottom}})()")
+        assert fit['in'] and fit['strip'] and fit['clear'], fit
+        await ev("LSN.t0=0"); await pg.tap('#lsnOk'); assert await ev("LSN===null")
+        for lid,el,word in [('phone','tPhone','Tap Phone'),('pack','tBag','Tap Bag'),('heat','tStrip','up top')]:
+            await ev(f"lessonShow(LESSONS.find(l=>l.id==='{lid}'))"); await pg.wait_for_timeout(250)
+            assert word in await pg.inner_text('#lsnSay'), lid
+            assert await ev(f"(()=>{{const h=document.getElementById('lsnHole').getBoundingClientRect(),s=document.getElementById('{el}').getBoundingClientRect();return Math.abs(h.left-s.left)<12&&h.width>20}})()"), lid
+            assert 'Press' not in await pg.inner_text('#lsnSay')
+            await ev("LSN.t0=0;lessonDone()")
         assert not errs, errs
-        await b.close(); print('ok lessons')
+        await b2.close(); print('ok lessons')
 asyncio.run(main())
