@@ -262,6 +262,25 @@ const TUNE_INFO = {
         ? `About <b>${Math.ceil(50 / v)} missed dinners</b> to reach a confrontation (50), ${Math.ceil(85 / v)} to the leaving point (85), if nothing else adds or calms it.`
         : 'Missing dinner costs nothing.',
   },
+  'BAL.bustCapDays': {
+    sec: 'law',
+    label: 'Bust cap: days of income',
+    f: 'days',
+    what: 'The most one bust can take, counted in days of the player’s recent dirty income (street and crew sales, averaged over the last 7 days). Keeps a late bust from wiping out weeks of saving.',
+    how: '0 turns the cap off. 3 means a bust never takes more than about 3 days of sales. Never below the minimum below.',
+    fx: (v, cur) =>
+      v > 0
+        ? `Earning $1,500 a day, a bust takes at most <b>${money(Math.max(cur('BAL.bustCapMin'), 1500 * v))}</b>, however much the player carries.`
+        : 'No cap: a bust always takes its full share.',
+  },
+  'BAL.bustCapMin': {
+    sec: 'law',
+    label: 'Bust cap: minimum',
+    f: '$',
+    what: 'The cap above never drops below this, so a player with little recent income still loses something real.',
+    how: 'Dollars. Only used while the cap is on.',
+    fx: (v) => `A bust can always take up to <b>${money(v)}</b> (if the share allows it).`,
+  },
 };
 // Strain fields, the same for every strain. s is the strain id.
 const TUNE_STRAIN_INFO = {

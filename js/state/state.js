@@ -191,6 +191,7 @@ function newState() {
     case: null,
     record: 0,
     courtDebt: 0,
+    earnLog: [],
     buffs: {},
     side: {
       teal: { st: -1 },

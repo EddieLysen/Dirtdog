@@ -487,6 +487,11 @@ function hookTick() {
   }
   if (!S) return;
   if (!S.bs || S.bs.day !== S.day) {
+    // yesterday's dirty income, for the bust cap (recentIncome in balance.js)
+    if (S.dlog && S.dlog.led && S.dlog.day < S.day) {
+      const L = S.dlog.led;
+      S.earnLog = (S.earnLog || []).concat(Math.max(0, (L.sales || 0) + (L.crew || 0))).slice(-7);
+    }
     bsNewDay();
     S.dlog = {
       day: S.day,
