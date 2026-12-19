@@ -1,4 +1,4 @@
-"""Navigation bar and marker, rewards pill, level-up/achievement celebrations, and the grouped journal sidebar."""
+"""Navigation bar and marker, rewards pill, level-up/achievement celebrations, and the journal sidebar."""
 import asyncio,sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from fonts import setup, GAME
@@ -32,8 +32,8 @@ async def main():
         assert await ev("getComputedStyle(document.getElementById('navRw')).display")=='flex'
         await pg.click('#navRw'); await pg.wait_for_timeout(200)
         assert 'They come from achievements' in await pg.inner_text('#body')
-        # sidebar: groups, badges, the active tab
-        assert await pg.locator('#foot .jr-g').count()==4
+        # sidebar: six tabs, badges, the active tab
+        assert await pg.locator('#foot button:not(.jr-close)').count()==6 and await pg.locator('#foot .jr-g').count()==0
         assert await pg.locator('#foot button.on', has_text='Rewards').count()==1
         assert await pg.locator('#foot .jr-b.hot').count()>=1
         await pg.locator('#foot button',has_text='Skills').click(); await pg.wait_for_timeout(150)
@@ -46,11 +46,11 @@ async def main():
         assert (await ev("document.getElementById('cel').className")).startswith('show')
         assert 'LEVEL' in await pg.inner_text('#cel')
         await pg.screenshot(path='nav_celebrate.png')
-        # it says what you got and is saved in Journal -> Unlocks
+        # it says what you got and is saved in Journal -> Skills -> Unlocks (the Skills tab carries the badge)
         assert 'YOU GOT' in await pg.inner_text('#cel')
         log=await ev(f"JSON.stringify({S}.celLog[0])")
         assert '"LEVEL' in log and '"seen":false' in log, log
-        await ev("journal('unlk')"); await pg.wait_for_timeout(150)
+        await ev("journal('skills','unlk')"); await pg.wait_for_timeout(150)
         assert 'LEVEL' in await pg.inner_text('#modal #body')
         assert await ev(f"{S}.celLog[0].seen")
         assert not await ev("document.getElementById('cel').classList.contains('show')") or await ev("document.getElementById('cel').style.visibility")=='hidden'

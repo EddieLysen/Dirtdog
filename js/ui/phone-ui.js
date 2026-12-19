@@ -3,21 +3,13 @@
 let phoneOn = false;
 const SV = (inner, extra = '') => `<svg viewBox="0 0 24 24" ${extra}>${inner}</svg>`;
 const APPS = {
-  Texts: {
+  Messages: {
     bg: 'linear-gradient(#5be07a,#22a24a)',
     svg: () =>
       SV(
         '<path fill="#fff" d="M5 5h14a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 19 17h-7l-5 3.5V17H5a2.5 2.5 0 0 1-2.5-2.5v-7A2.5 2.5 0 0 1 5 5z"/>',
       ),
-    f: () => textsApp(),
-  },
-  Alerts: {
-    bg: 'linear-gradient(#ffb04a,#e8602a)',
-    svg: () =>
-      SV(
-        '<path fill="#fff" d="M12 3.2a1.4 1.4 0 0 1 1.4 1.4v.6a5.6 5.6 0 0 1 4.2 5.4v3.8l1.8 2.4v1H4.6v-1l1.8-2.4v-3.8a5.6 5.6 0 0 1 4.2-5.4v-.6A1.4 1.4 0 0 1 12 3.2z"/><path fill="#fff" d="M9.8 18.6h4.4a2.2 2.2 0 0 1-4.4 0z"/>',
-      ),
-    f: () => alertsApp(),
+    f: () => messagesApp(),
   },
   Map: {
     bg: 'linear-gradient(#6ad8e8,#2a8aa8)',
@@ -46,6 +38,8 @@ const APPS = {
       ),
     f: () => bankMenu(),
     need: 1,
+    // the offshore account lives in here, and it does not need the burner
+    open: () => offOpen(),
   },
   Crew: {
     bg: 'linear-gradient(#b07ae8,#6a3ab0)',
@@ -94,18 +88,6 @@ const APPS = {
       stkView = !ok;
     },
   },
-  Offshore: {
-    bg: 'linear-gradient(#2ac8b0,#0a5a6a)',
-    svg: () =>
-      SV(
-        '<circle cx="12" cy="12" r="8.5" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M3.5 12h17M12 3.5c-3 3.2-3 13.8 0 17M12 3.5c3 3.2 3 13.8 0 17" fill="none" stroke="#fff" stroke-width="1.4"/><text x="12" y="15.4" text-anchor="middle" font-size="9" font-weight="900" font-family="Nunito,sans-serif" fill="#f5c66a">$</text>',
-      ),
-    f: () => {
-      phoneExit();
-      offMenu();
-    },
-    show: () => offOpen(),
-  },
   Memories: {
     bg: 'linear-gradient(135deg,#ffcf5a,#ff5a8a 55%,#7a5aff)',
     svg: () =>
@@ -121,17 +103,6 @@ const APPS = {
         '<g fill="#fff"><ellipse cx="12" cy="15.5" rx="4.6" ry="3.8"/><circle cx="6.6" cy="10.4" r="2"/><circle cx="17.4" cy="10.4" r="2"/><circle cx="9.4" cy="6.6" r="2"/><circle cx="14.6" cy="6.6" r="2"/></g>',
       ),
     f: pawsApp,
-  },
-  Journal: {
-    bg: 'linear-gradient(#e8c070,#a8743a)',
-    svg: () =>
-      SV(
-        '<rect x="5" y="3" width="14" height="18" rx="2" fill="#fff"/><rect x="5" y="3" width="3" height="18" fill="#7a4a2a"/><path d="M10.5 8h6M10.5 11h6M10.5 14h4" stroke="#a8743a" stroke-width="1.5"/>',
-      ),
-    f: () => {
-      phoneExit();
-      journal('story');
-    },
   },
   Errands: {
     bg: 'linear-gradient(#ffb84a,#e0602a)',
@@ -153,21 +124,8 @@ const APPS = {
     },
   },
 };
-const PH_GRID = [
-    'Alerts',
-    'Calendar',
-    'Bank',
-    'Crew',
-    'Garage',
-    'Lawyer',
-    'DropBox',
-    'Offshore',
-    'Paws',
-    'Memories',
-    'Errands',
-    'Guide',
-  ],
-  PH_DOCK = ['Texts', 'Map', 'Stocks', 'Journal'];
+const PH_GRID = ['Bank', 'Crew', 'Garage', 'Lawyer', 'DropBox', 'Paws', 'Memories', 'Errands', 'Guide'],
+  PH_DOCK = ['Messages', 'Map', 'Stocks', 'Calendar'];
 const PH_WALL = [
   'linear-gradient(180deg,#2a1a4a 0%,#8a3a7a 38%,#ff8a5a 62%,#ffd27a 70%,#2a6a8a 71%,#123048 100%)',
   'linear-gradient(180deg,#7ac8f0 0%,#bfe8ff 55%,#f5e0a0 66%,#2a8aa8 67%,#145a7a 100%)',
@@ -176,7 +134,7 @@ const PH_WALL = [
 ];
 function phoneAppOK(n) {
   const A = APPS[n];
-  return !A.need || (S.gear.phone || 0) >= A.need;
+  return !A.need || (S.gear.phone || 0) >= A.need || (!!A.open && A.open());
 }
 function phoneStatus() {
   const b = Math.max(8, 100 - Math.floor((S.min - 390) / 12));
@@ -185,7 +143,7 @@ function phoneStatus() {
 function phoneIcon(n, dock) {
   const ok = phoneAppOK(n),
     A = APPS[n];
-  const cnt = n === 'Texts' ? S.unread : n === 'Alerts' ? notesUnseen : 0;
+  const cnt = n === 'Messages' ? (S.unread || 0) + notesUnseen : 0;
   const badge = cnt ? `<em>${cnt}</em>` : '';
   return `<button class="ph-ic${ok ? '' : ' lock'}" data-app="${n}"><span class="ph-sq" style="background:${A.bg}">${A.svg()}${ok ? '' : '<i class="ph-lk">🔒</i>'}${badge}</span>${dock ? '' : `<small>${n}</small>`}</button>`;
 }
@@ -207,9 +165,7 @@ function phoneMenu() {
         : `<div class="ph-wid"><b>${fmt(Math.floor(S.dirty))} dirty · ${fmt(Math.floor(S.clean))} clean</b><span>${S.bank && S.bank.bal >= 1 ? 'Savings ' + fmt(Math.floor(S.bank.bal)) + ' · ' : ''}Heat ${Math.round(S.heat)}%</span></div>`;
   $('phScreen').innerHTML = `<div class="ph-home" style="background:${PH_WALL[seasonI()]}">${phoneStatus()}
     <div class="ph-clock">${clockStr().replace(/(am|pm)/, '<small>$1</small>')}</div><div class="ph-date">${DAYS[(S.day - 1) % 7]} · ${seasonName()} ${seasonDay()}</div>${widget}
-    <div class="ph-grid">${PH_GRID.filter((n) => !APPS[n].show || APPS[n].show())
-      .map((n) => phoneIcon(n))
-      .join('')}</div>
+    <div class="ph-grid">${PH_GRID.map((n) => phoneIcon(n)).join('')}</div>
     <div class="ph-dock">${PH_DOCK.map((n) => phoneIcon(n, true)).join('')}</div></div>`;
   $('phScreen')
     .querySelectorAll('[data-app]')
@@ -245,38 +201,47 @@ function phoneApp(title, html, btns, acts) {
   sc.querySelectorAll('[data-b]').forEach((el) => (el.onclick = () => rest[+el.dataset.b].f()));
   sc.querySelectorAll('[data-a]').forEach((el) => (el.onclick = () => acts[+el.dataset.a]()));
 }
-// The last 40 notifications of this session, newest first. Tap a text to open its thread.
-function alertsApp() {
-  notesUnseen = 0;
-  $('toasts').innerHTML = ''; // everything on screen is in this list now
+// Messages: texts from people, and alerts (the last 40 notifications of this session, newest first).
+// Opening a section marks it read. With no section named it opens on whichever has something new.
+function messagesApp(sec) {
+  if (!sec) sec = !S.unread && notesUnseen ? 'alerts' : 'texts';
+  const acts = [() => messagesApp('texts'), () => messagesApp('alerts')];
+  let rows;
+  if (sec === 'alerts') {
+    notesUnseen = 0;
+    $('toasts').innerHTML = ''; // everything on screen is in this list now
+    const ic = { bad: '!', good: '✓', lvl: '★' };
+    rows =
+      NOTES.map((m) => {
+        const go = m.from && (S.texts || []).some((x) => x.from === m.from);
+        if (go) acts.push(() => textThread(m.from));
+        const esc = String(m.msg).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+        return `<${go ? `button data-a="${acts.length - 1}"` : 'div'} class="ph-note ${m.cls}"><span class="tic">${ic[m.cls] || '•'}</span><span>${esc}${m.n > 1 ? ` <b>×${m.n}</b>` : ''}</span><em>Day ${m.day} · ${clockStr(m.t)}</em></${go ? 'button' : 'div'}>`;
+      }).join('') ||
+      '<p class="k" style="text-align:center;margin-top:40px">Nothing yet. Notifications show up here.</p>';
+  } else {
+    S.unread = 0;
+    const th = {};
+    for (const t of S.texts || []) (th[t.from] = th[t.from] || []).push(t);
+    rows =
+      Object.keys(th)
+        .map((k) => {
+          acts.push(() => textThread(k));
+          const m = th[k][0];
+          return `<button class="ph-thr" data-a="${acts.length - 1}"><span class="ph-av" style="background:hsl(${([...k].reduce((a, c) => a + c.charCodeAt(0), 0) * 37) % 360},55%,55%)">${k[0]}</span><span><b>${k}</b><small>${m.msg}</small></span><em>Day ${m.day}</em></button>`;
+        })
+        .join('') || '<p class="k" style="text-align:center;margin-top:40px">No messages yet.</p>';
+  }
   noteBadge();
-  const acts = [];
-  const ic = { bad: '!', good: '✓', lvl: '★' };
-  const rows =
-    NOTES.map((m) => {
-      const go = m.from && (S.texts || []).some((x) => x.from === m.from);
-      if (go) acts.push(() => textThread(m.from));
-      const esc = String(m.msg).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
-      return `<${go ? `button data-a="${acts.length - 1}"` : 'div'} class="ph-note ${m.cls}"><span class="tic">${ic[m.cls] || '•'}</span><span>${esc}${m.n > 1 ? ` <b>×${m.n}</b>` : ''}</span><em>Day ${m.day} · ${clockStr(m.t)}</em></${go ? 'button' : 'div'}>`;
-    }).join('') ||
-    '<p class="k" style="text-align:center;margin-top:40px">Nothing yet. Notifications show up here.</p>';
-  openModal('Alerts', rows, [{ l: 'Back', f: phoneMenu }], acts);
-}
-function textsApp() {
-  S.unread = 0;
-  noteBadge();
-  const th = {};
-  for (const t of S.texts || []) (th[t.from] = th[t.from] || []).push(t);
-  const acts = [];
-  const rows =
-    Object.keys(th)
-      .map((k) => {
-        acts.push(() => textThread(k));
-        const m = th[k][0];
-        return `<button class="ph-thr" data-a="${acts.length - 1}"><span class="ph-av" style="background:hsl(${([...k].reduce((a, c) => a + c.charCodeAt(0), 0) * 37) % 360},55%,55%)">${k[0]}</span><span><b>${k}</b><small>${m.msg}</small></span><em>Day ${m.day}</em></button>`;
-      })
-      .join('') || '<p class="k" style="text-align:center;margin-top:40px">No messages yet.</p>';
-  openModal('Messages', rows, [{ l: 'Back', f: phoneMenu }], acts);
+  const n = sec === 'alerts' ? S.unread || 0 : notesUnseen;
+  const tab = (i, id, l) =>
+    `<button data-a="${i}" class="${sec === id ? 'on' : ''}">${l}${sec !== id && n ? `<em>${n}</em>` : ''}</button>`;
+  openModal(
+    'Messages',
+    `<div class="ph-seg">${tab(0, 'texts', 'Texts')}${tab(1, 'alerts', 'Alerts')}</div>${rows}`,
+    [{ l: 'Back', f: phoneMenu }],
+    acts,
+  );
 }
 function textThread(k) {
   const ms = (S.texts || [])
@@ -286,7 +251,7 @@ function textThread(k) {
   openModal(
     k,
     `<div class="ph-chat">${ms.map((t) => `<div class="ph-msg"><span>${t.msg}</span><small>Day ${t.day} · ${clockStr(t.t)}</small></div>`).join('')}</div>`,
-    [{ l: 'Back', f: textsApp }],
+    [{ l: 'Back', f: () => messagesApp('texts') }],
   );
 }
 function memoriesApp() {

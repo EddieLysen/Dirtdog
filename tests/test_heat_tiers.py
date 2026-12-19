@@ -21,7 +21,7 @@ async def main():
         await pg.goto(GAME); await pg.wait_for_timeout(600)
         await pg.click('#btnNew'); await pg.wait_for_timeout(500)
         ev = pg.evaluate
-        await ev("closeModal();if(S.tut)S.tut.on=false")
+        await ev("closeModal()")
         paths = await ev("tuneList().map(r=>r.path)")
         for k in KEYS:
             need(f'BAL.heatAt.{k}' in paths, f'{k} not tunable')

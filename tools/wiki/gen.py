@@ -31,7 +31,7 @@ start_keys = ['Controls', 'Your first week']
 body = ''.join(f'<div class="guide"><h3>{E(t)}</h3>{h}</div>' for t, h in g if t in start_keys)
 sec('start', 'Getting started', 'Basics', body, 'Everything a new player needs for the first few days in Port Paloma.')
 body = ''.join(f'<details class="guide" data-s="{E(re.sub("<[^>]+>"," ",h).lower()+" "+t.lower())}"><summary>{E(t)}</summary>{h}</details>' for t, h in g if t not in start_keys)
-sec('guide', 'How everything works', 'Basics', body, 'The full in-game guide (press J, then Guide). Tap a topic to open it.')
+sec('guide', 'How everything works', 'Basics', body, 'The full in-game guide (pause menu → Help, or the Guide app on the phone). Tap a topic to open it.')
 
 # ---------- Skills
 rows = ''

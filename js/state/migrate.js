@@ -54,6 +54,7 @@ function migrate(saved) {
   migrateLawMoney(saved); // js/systems/stocks.js: shorts, removed tickers, the old case file
   migrateRewards(saved); // js/systems/hooks.js: challenges, collections, keys and Scrap into achievements
   migrateHome(saved); // js/systems/family-life.js: one bond meter, one family, one rested state
+  migrateMenus(saved); // js/systems/lessons.js: the tutorial became first-day lessons
   // --- add new migrateX(saved) calls here, at the end ---
 }
 
@@ -67,7 +68,6 @@ function migrateLoaded(s, saved) {
   // only brand-new games get the leftover plant and its cracked third pot
   if (saved && saved.potsOwned == null) s.potsOwned = 2;
   // the tutorial was rebuilt: anyone part-way through the old one is past the basics
-  if (s.tut && s.tut.on && s.tut.v !== 2) s.tut.on = false;
   if (!saved.inv) {
     // migrate v2 save
     s.inv = emptyInv(36);

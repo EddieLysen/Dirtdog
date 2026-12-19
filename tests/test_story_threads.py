@@ -51,7 +51,7 @@ async def main():
         await pg.locator('#foot button', has_text='school').click(); await pg.wait_for_timeout(200); await pg.keyboard.press('1'); await pg.wait_for_timeout(300)
         assert await ev("cstPerk('mo')") and await ev(f"{S}.karma")==k0+2 and await ev(f"{S}.cst.active") is None
         assert await ev("cstWants('rosa')")
-        await ev("journal('side')"); await pg.wait_for_timeout(150); t=(await pg.inner_text('#body')).lower(); assert 'contact stories' in t and 'deliveries pay 15% more' in t, t[-400:]
+        await ev("journal('story','side')"); await pg.wait_for_timeout(150); t=(await pg.inner_text('#body')).lower(); assert 'contact stories' in t and 'deliveries pay 15% more' in t, t[-400:]
         assert errs==[],errs
         print('ok'); await b.close()
 asyncio.run(main())

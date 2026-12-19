@@ -3,7 +3,7 @@
 //
 //   const { boot } = require('./harness');
 //   const sim = await boot({ seed: 3 });
-//   sim.newGame();                  // title screen -> new game, like a player (skips the tutorial)
+//   sim.newGame();                  // title screen -> new game, like a player (skips the first-day tips)
 //   sim.ev('S.day');                // evaluate in the game's global scope
 //   sim.advance(60);                // 60 s of game time (about 3 game hours) with nothing drawn
 //   sim.realtime(2000, () => done); // run the browser loop (frames, timers) for 2 s of virtual time
@@ -244,11 +244,11 @@ async function boot(o = {}) {
       if (b) b.click();
       return !!b;
     },
-    /** Title screen -> a new game, the way playbot.py starts one (the tutorial is skipped). */
+    /** Title screen -> a new game, the way playbot.py starts one (the first-day tips are skipped). */
     newGame() {
       w.document.getElementById('btnNew').click();
       sim.realtime(500);
-      // the intro cutscene, then the tutorial offer
+      // the intro cutscene, then the first-day tips offer
       ev("typeof CS!=='undefined'&&CS&&csEnd()");
       sim.realtime(500);
       sim.click(/know what/i);

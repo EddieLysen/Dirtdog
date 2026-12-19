@@ -69,7 +69,7 @@ function celNext() {
   box.innerHTML = celHtml(o);
   box.onclick = () => {
     CEL.done = true;
-    journal('unlk');
+    journal('skills', 'unlk');
   };
   const learn = popLearning();
   box.querySelector('.cel-ok').onclick = (e) => {

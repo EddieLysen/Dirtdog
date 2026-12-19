@@ -76,7 +76,7 @@ function wikiData() {
       ach: ACH.map((a) => ({
         name: a.n,
         d: a.d,
-        tiers: achT(a).map((t) => achNum(a, t)),
+        tiers: a.path ? ['Three steps along the path'] : achT(a).map((t) => achNum(a, t)),
         rw: a.rw.map((r) => achRwTxt(r)),
       })),
       stocks: STOCKS2,

@@ -269,8 +269,8 @@ function completeQuest(q) {
   S.stats.quests++;
   if (r.crate) {
     S.stats.featured = (S.stats.featured || 0) + 1;
-    // earned during the tutorial: the crate is handed over when the tutorial is done (tutRelease)
-    if (tutQuiet()) S.flags.tutCrate = r.crate;
+    // earned on the quiet first day: the crate is handed over when the first-day tips are done (lsnRelease)
+    if (lsnQuiet()) S.flags.firstCrate = r.crate;
     else giveCrate(r.crate, 'Featured job done.');
   }
   gainXP(q.xp[0], q.xp[1]);

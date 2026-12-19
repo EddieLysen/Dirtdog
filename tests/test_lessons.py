@@ -13,11 +13,11 @@ async def main():
         await setup(pg); await pg.goto(GAME); await pg.wait_for_timeout(900)
         await pg.click('#btnNew'); await pg.wait_for_timeout(600)
         g='window.__g'; S=g+'.S'; ev=pg.evaluate
-        await ev(f"{g}.closeModal();if({S}.tut){S}.tut.on=false")
+        await ev(f"{g}.closeModal()")
         tick="(()=>{lsnT=1;lsnLast=-1e9;lessonTick();return LSN?LSN.L.id:null})()"
         # off under automation unless asked; every lesson has a speaker and a short line
         assert await ev(f"{S}.flags.op1=1;{S}.flags.op2=1;"+tick) is None
-        assert await ev("LESSONS.every(l=>l.id&&l.who&&l.say&&l.say.split(' ').length<=45&&typeof l.ok==='function')")
+        assert await ev("LESSONS.filter(l=>!l.first).every(l=>l.id&&l.who&&l.say&&l.say.split(' ').length<=45&&typeof l.ok==='function')")
         assert await ev("new Set(LESSONS.map(l=>l.id)).size===LESSONS.length")
         await ev("window.__lessonsOn=true")
         # nobody met yet: nothing is said
@@ -68,7 +68,7 @@ async def main():
         pg=await ctx.new_page(); pg.on('pageerror',lambda e:errs.append(str(e)))
         await setup(pg); await pg.goto(GAME+'?touch=1'); await pg.wait_for_timeout(900)
         await pg.click('#btnNew'); await pg.wait_for_timeout(600); ev=pg.evaluate
-        await ev(f"{g}.closeModal();window.__lessonsOn=true;if({S}.tut){S}.tut.on=false;{S}.flags.op1=1;{S}.flags.op2=1;{S}.stats.sold=1;{S}.learn.seen.hotbar=1"); await pg.wait_for_timeout(400)
+        await ev(f"{g}.closeModal();window.__lessonsOn=true;{S}.flags.op1=1;{S}.flags.op2=1;{S}.stats.sold=1;{S}.learn.seen.hotbar=1"); await pg.wait_for_timeout(400)
         assert await ev("(()=>{lsnT=1;lsnLast=-1e9;lessonTick();return LSN?LSN.L.id:null})()")=='money', 'the money lesson is given on a phone'
         await pg.wait_for_timeout(300)
         fit=await ev("(()=>{const c=document.getElementById('lsnCard').getBoundingClientRect(),h=document.getElementById('lsnHole').getBoundingClientRect(),s=document.getElementById('tStrip').getBoundingClientRect();return {in:c.left>=0&&c.top>=0&&c.right<=innerWidth&&c.bottom<=innerHeight,strip:Math.abs(h.left-s.left)<12&&h.width>40,clear:c.right<h.left||c.left>h.right||c.bottom<h.top||c.top>h.bottom}})()")

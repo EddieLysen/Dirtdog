@@ -381,7 +381,7 @@
     animation: none;
   }
 }
-/* Journal (js/ui/journal.js): the tab row becomes a grouped sidebar */
+/* Journal (js/ui/journal.js): the tab row becomes a sidebar */
 #modal.jr #box {
   width: min(1000px, 96vw);
   display: grid;
@@ -444,16 +444,24 @@
   justify-content: center;
   border: 1px solid rgba(128, 110, 170, 0.4);
 }
-.jr-g {
-  margin: 12px 10px 4px;
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
-  color: var(--dim);
+/* a page of sections: jump buttons that stay at the top, then each section under its heading */
+.jr-jump {
+  position: sticky;
+  top: -16px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -16px -22px 4px;
+  padding: 10px 22px 8px;
+  background: var(--paper);
+  border-bottom: 1px solid rgba(128, 110, 170, 0.25);
 }
-.jr-g:first-child {
-  margin-top: 2px;
+.jr-sec {
+  margin: 18px 0 8px;
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--ink);
 }
 .jr-b {
   min-width: 20px;
@@ -488,9 +496,6 @@
   #modal.jr #foot button {
     width: auto;
     white-space: nowrap;
-  }
-  .jr-g {
-    display: none;
   }
   #modal.jr #body {
     grid-column: 1;
@@ -1251,6 +1256,18 @@ body #body .crtile b {
   margin: 4px 0 10px;
   font-size: 17px;
   line-height: 1.4;
+}
+/* a first-day step: its title over the line, keys as key caps */
+.lsn-t {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 19px;
+  color: #fff;
+}
+#lsnSay kbd {
+  margin-right: 2px;
+  padding: 0 5px 1px;
+  font-size: 13px;
 }
 .lsn-key {
   float: right;

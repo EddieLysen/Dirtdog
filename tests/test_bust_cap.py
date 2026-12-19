@@ -20,7 +20,7 @@ async def main():
         await pg.goto(GAME); await pg.wait_for_timeout(600)
         await pg.click('#btnNew'); await pg.wait_for_timeout(500)
         ev = pg.evaluate
-        await ev("closeModal();if(S.tut)S.tut.on=false")
+        await ev("closeModal()")
         # off: 60%, 30% with the vest, +30% of the rest with hard product
         need(await ev("BAL.bustCapDays") == 1, 'default cap should be 1 day')
         await ev("BAL.bustCapDays=0")

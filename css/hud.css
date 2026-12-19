@@ -350,8 +350,8 @@
 #help {
   pointer-events: auto;
 }
-/* the tutorial names each key as it comes up: the full key list waits until it is done */
-body.tutq #help {
+/* the first-day tips name each key as it comes up: the full key list waits until they are done */
+body.lsnq #help {
   display: none !important;
 }
 .stars {

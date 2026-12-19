@@ -24,19 +24,19 @@ Each release has patch notes: on the title screen, in the pause menu and at [/pa
 | E / click | Interact |
 | Space / Enter / E | Next line in a conversation (arrows pick between choices) |
 | 1–0, -, = | Pick hotbar slot |
-| P | Phone |
+| P | Phone (Messages, Map, Stocks, Calendar, Bank, Crew, Garage, Lawyer, DropBox, Paws, Memories, Errands, Guide) |
 | V | Get in or out of your car |
 | M | Map |
 | I / Tab | Backpack |
 | C | Wardrobe |
-| J | Journal |
+| J | Journal (Story, Jobs, Skills, Property, Family, Rewards) |
 | H | Hide the HUD |
 | N | Music on/off (volume in Esc → Sound) |
-| Esc | Menu |
+| Esc | Menu (Journal, Map, Backpack, Wardrobe, Settings, Help with the how-to-play guide, Save) |
 
 Fights: A/D or ←/→ dodge, S/↓ duck (hold to block), Q head jab, E head hook, Z body jab, C body hook, Space star punch, Esc to run.
 
-On a phone (held sideways) the game shows a joystick, Use, Menu, Phone and Bag buttons and a tap hotbar. Fights, the arcade cabinets, casino tables and cooking have their own tap buttons, including ◀ ▼ ▶, a HEAD JAB / HEAD HOOK / BODY JAB / BODY HOOK grid, ★ and Run in fights, and Pause and Quit in the arcade.
+On a phone (held sideways) the game shows a joystick, Use, Menu, Phone and Bag buttons and a tap hotbar. Menu opens the pause menu, which has the Journal. Fights, the arcade cabinets, casino tables and cooking have their own tap buttons, including ◀ ▼ ▶, a HEAD JAB / HEAD HOOK / BODY JAB / BODY HOOK grid, ★ and Run in fights, and Pause and Quit in the arcade.
 
 ## Saves
 

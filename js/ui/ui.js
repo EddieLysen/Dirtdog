@@ -68,7 +68,7 @@ const uiTheme = () => (AU.set.theme === 'parchment' ? 'parchment' : 'noir');
 function applyTheme() {
   document.body.classList.toggle('noir', uiTheme() === 'noir');
 }
-// Every notification also goes into the phone's Alerts app (this session only, not saved).
+// Every notification also goes into the Alerts section of the phone's Messages app (this session only, not saved).
 // On a phone they are small, sit under the status strip, and at most 2 show at once;
 // tap one to open it (a text opens its thread), swipe it sideways to dismiss it.
 let NOTES = [],
@@ -160,7 +160,7 @@ function toastTouch(t, from) {
     t.style.opacity = '';
   });
 }
-// Open what a notification is about: a text's thread, otherwise the Alerts app
+// Open what a notification is about: a text's thread, otherwise the alerts in Messages
 function noteOpen(from) {
   if (typeof running !== 'undefined' && !running) return;
   if (CS || TB || lockModal) return;
@@ -172,7 +172,7 @@ function noteOpen(from) {
     S.unread = Math.max(0, (S.unread || 0) - 1); // that text is read now
     noteBadge();
     textThread(from);
-  } else alertsApp();
+  } else messagesApp('alerts');
 }
 function pay(n) {
   if (S.dirty >= n) {
@@ -245,7 +245,7 @@ function uiApply() {
 }
 function drawHUD() {
   uiApply();
-  tutTick();
+  lessonHud();
   const pc = completion();
   setHTML(
     'hud',
@@ -298,7 +298,7 @@ function drawHUD() {
           : 'Head right. Stay out of the flashlights. Running is loud.',
       ) + q;
   {
-    const fr = tutQuiet() ? null : festRow();
+    const fr = lsnQuiet() ? null : festRow();
     if (fr) q += row('Festival today', '#ffd56a', fr.t, fr.d);
   }
   {

@@ -11,7 +11,7 @@ async def main():
         await setup(pg); await pg.goto(GAME); await pg.wait_for_timeout(900)
         await pg.click('#btnNew'); await pg.wait_for_timeout(500)
         g='window.__g'; S=g+'.S'; ev=pg.evaluate
-        await ev(f"{g}.closeModal();if({S}.tut){S}.tut.on=false")
+        await ev(f"{g}.closeModal()")
         find="(()=>{for(let i=0;i<400;i++){genBoard();const d=window.__g.S.board.find(x=>x.type==='cook');if(d)return d}return null})()"
         # never offered before the lab opens, or with nothing to cook
         assert await ev("labCanCook()")==0 and await ev(find) is None

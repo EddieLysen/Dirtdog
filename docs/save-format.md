@@ -90,7 +90,7 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | `story` | object | Main story position: chapter `ch`, step `st`, and in the save text `id`, the current step's id (made from its title, see `stepSlug` in `js/data/game-data.js`). On load the id decides the position, so adding or moving a step needs no save fix; a save with no id or an unknown one uses `ch`/`st`. `stateText()` writes the id; the state in play doesn't carry it. |
 | `storyV`, `capsV` | number | Markers that old-save fixes in `js/state/migrate.js` have run. `storyV` 3 adds the "Down payment" step and 4 the "Cold case" step (`STEP_ADDS` in `js/data/game-data.js`); older saves keep their place. Steps added from now on need no entry there (saves carry `story.id`). |
 | `side` | object | Side stories by key, each with step `st` (-1 = not started) and its own fields. |
-| `flags` | object | One-off story and tutorial flags. |
+| `flags` | object | One-off story and first-day flags (`firstCrate`: a featured-job crate earned on the quiet first day, handed over when the first-day tips end; old saves' `tutCrate` is renamed on load). |
 | `cs` | object | Cutscenes already seen. |
 | `home`, `fam` | object | Home life (`love` is the family bond, 0 to 100, the only family meter; dinners, gifts) and family missions. Old saves may carry `family` (Jess and Mia, removed); `migrateHome()` drops it. |
 | `board`, `boardDay`, `active` | array, number, array | Job board, the day it was dealt, accepted jobs. One board job a day has `feat: true` and `rw.crate` (the featured job). |
@@ -104,14 +104,14 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | `drops`, `regText` | array, object | Crew drops out overnight (`{name, bags, day}`), and the day each regular was last texted to meet. |
 | `runs` | object | The Tunnels: `smug` runs delivered, `heists` pulled, `best` heist cut, `last` day each route or target was last done. A save made mid-run loads in town (`scene` `run` is never kept). |
 | `ach`, `cfound`, `rwV` | object, object, number | Achievements: tiers already paid, by id (`ACH` in `js/systems/hooks.js`; old challenges and collections are in this list, collections as `c_<set>`). Crate items found (`id: 1`). `rwV: 1` marks a save already converted by `migrateRewards()`: older saves had `chal`, `collect`, `bs`, `bsBest`, `keys`, `scrap`, `pity`, `csets` and `crates.street`, which it folds into `ach`, `stats.featured`, `cred` (4 Scrap = 1 Cred) and `crates.common`. |
-| `celLog` | array | Journal → Unlocks: the last 60 level-ups and medals, newest first: `{d, k ('lvl'/'ach'), kicker, title, sub, list, next, col, seen}`. |
+| `celLog` | array | Journal → Skills → Unlocks: the last 60 level-ups and medals, newest first: `{d, k ('lvl'/'ach'), kicker, title, sub, list, next, col, seen}`. |
 | `pin`, `bulk`, `bulkLast` | object or null, object or null, number | Pinned goal `{k ('prop'/'gear'/'car'), id, lv, ready}`; the open big order from a regular `{reg, item, n, pay, due}`; and the day the last one ended. `laundry.up` counts laundry upgrades bought (0–3). |
 | `beats`, `cst` | object, object | Story threads: which one-off scenes have played (`id: day`) and contact stories `{active, st: {key: step}, day}`. |
 | `prom` | object | Promises: `{cur: {id, day, st ('ask'/'seen'/'yes')} or null, last, lastId, mem: {who: {kept, day, used}}}`. |
 | `biz` | object | Businesses (unlock chapters and prices in `BAL.biz`): `{wash, scanner, stall, stock: {item: n}, fam (name or ''), exp: {item, n, pay, due} or null, expLast}`. |
 | `off` | object | Offshore account (Chapter 11): `{wires: [{a, day}], cash (wired, stock only), clean (sale proceeds, can go home), sh: {sym: n}, basis: {sym: $}, held: {sym: day bought}, wk (week of the last withdrawal), out (sent home that week), intro}`. |
 | `laborDay` | number | The day you last worked day labor (Errands, once a day). `dlog.led` holds the day's ledger by source for the payday screen, and crew members carry `iou` (unpaid days in a row). |
-| `learn` | object | Showing you the ropes (`js/systems/lessons.js`): `seen` maps lesson id to the day it was given, `done` is true once the player skips the tips (or for saves already past day 3 when the lessons were added), `go`/`goDay` hold today's errand so its route arrow survives a reload, `day`/`n` count today's lessons for the daily cap. |
+| `learn` | object | Showing you the ropes (`js/systems/lessons.js`): `seen` maps lesson id to the day it was given, `done` is true once the player skips the tips (or for saves already past day 3 when the lessons were added), `go`/`goDay` hold today's errand so its route arrow survives a reload, `day`/`n` count today's lessons for the daily cap. `f` is the first-day step you are on (index into the lessons marked `first`; unset or -1 when they are not running, 10 once finished) and `dog` is set once you have met the stray. Neither is in `newState()`. Old saves with the separate tutorial (`tut`) part-way through are converted by `migrateMenus()`: `f` takes the tutorial's step and earlier steps are marked seen; `tut` is dropped. |
 | `laborWk` | object | `{wk, n}`: slow-day labor shifts worked this week (capped at 3). Reset when the week number changes. `case.remDay/remNoon/rem3` mark which court reminders have been sent. |
 | `repCap` | object or null | Rep earned today from off-street sources (`{ day, fish, jobs, home, biz, cook }`), so each has a daily cap. |
 | `jobLog` | array | Board jobs finished or failed today and yesterday (`{ t, st: 'done' or 'failed', why, day }`), shown on the quest board. |
@@ -147,7 +147,6 @@ else; `null` means "not yet" or "not today", and the code that owns the field fi
 | Field | What it is |
 | --- | --- |
 | `crates`, `dlog` | Loot crates by rarity (`common`, `rare`, `epic`, `legendary`), the day's log for payday (a new one starts each morning). |
-| `tut` | Tutorial progress (`null` until the tutorial is offered). |
 | `legacyLv` | Skill levels a very old save already had when level caps were added (`null` otherwise). |
 | `fishRec`, `fspots`, `fmkt`, `cpots`, `baitSel`, `frenzy` | Fishing records, today's fishing spots and fish market, crab pots, chosen bait, feeding frenzy. |
 | `pit`, `tav`, `tavE`, `tav2`, `lb`, `tickets`, `jp` | Act II pit rank, today's tavern visit and event, cash in the tavern register, arcade leaderboard, arcade tickets, casino jackpot. |

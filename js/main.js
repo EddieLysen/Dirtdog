@@ -76,10 +76,10 @@ function startNew() {
 }
 function startNew2() {
   begin();
-  csPlay('intro', () => setTimeout(tutOffer, 200));
-  // with the tutorial running, Jenn's text waits for the dinner step (tutTick)
+  csPlay('intro', () => setTimeout(lessonOffer, 200));
+  // with the first-day tips running, Jenn's text waits for the dinner step (lsnFirstTick)
   setTimeout(() => {
-    if (!(S.tut && S.tut.on && S.tut.i < 6)) dinnerText();
+    if (!lsnFirstBefore(6)) dinnerText();
   }, 25000);
 }
 buildWorld();

@@ -24,7 +24,7 @@ async def main():
         g='window.__g'; S=g+'.S'; ev=pg.evaluate
         # build an old-shape save: a real state with the new marker removed and the old fields put back
         await ev(f"""(()=>{{const o=JSON.parse(JSON.stringify({S}));delete o.rwV;Object.assign(o,{json.dumps(OLD)});
-          o.day=9;if(o.tut)o.tut.on=false;o.clean=1000;o.inv[5]={{id:'t_trophy',n:1}};
+          o.day=9;o.clean=1000;o.inv[5]={{id:'t_trophy',n:1}};
           Object.assign(o.stats,{{harvested:160,fished:520,sold:30,laundered:12000,picks:70,perfectFish:20,chipsWon:900,cars:6}});
           o.stats.species={{bass:1,perch:1,trout:1,tuna:1,salmon:1,eel:1,squid:1,herring:1,halibut:1,catfish:1}};
           o.xp.fish=3000+1500*5;

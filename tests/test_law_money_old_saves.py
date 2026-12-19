@@ -12,7 +12,7 @@ async def main():
         await setup(pg); await pg.goto(GAME); await pg.wait_for_timeout(900)
         await pg.click('#btnNew'); await pg.wait_for_timeout(500)
         ev=pg.evaluate
-        await ev("if(CS)csEnd(); closeModal(); if(S.tut)S.tut.on=false; document.getElementById('toasts').style.display='none'")
+        await ev("if(CS)csEnd(); closeModal(); document.getElementById('toasts').style.display='none'")
 
         # ----- one heat floor -----
         assert await ev("BAL.recordFloor.cap")<20, 'a record floor of 20 would block the "end days with heat under 20" steps'

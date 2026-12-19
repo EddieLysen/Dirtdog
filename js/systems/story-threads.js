@@ -368,14 +368,14 @@ const CST = {
         pick: [
           {
             l: 'Send him back to school',
-            fx: [['Karma +2', 'up']],
+            fx: [['Path: good', 'up']],
             k: 2,
             line: '"Good. His mother\'s gonna thank you. Eventually, maybe he will too."',
           },
           {
             l: 'Put him on a corner',
             fx: [
-              ['Karma −2', 'dn'],
+              ['Path: ruthless', 'dn'],
               ['+$400', 'up'],
             ],
             k: -2,
@@ -423,7 +423,7 @@ const CST = {
           {
             l: 'Cover the rest ($800)',
             fx: [
-              ['Karma +2', 'up'],
+              ['Path: good', 'up'],
               ['−$800', 'dn'],
             ],
             k: 2,
@@ -433,7 +433,7 @@ const CST = {
           {
             l: 'Have a word with him yourself',
             fx: [
-              ['Karma −1', 'dn'],
+              ['Path: ruthless', 'dn'],
               ['Heat +8', 'dn'],
             ],
             k: -1,
@@ -480,14 +480,14 @@ const CST = {
         pick: [
           {
             l: 'Tell him to walk away',
-            fx: [['Karma +2', 'up']],
+            fx: [['Path: good', 'up']],
             k: 2,
             line: '"You\'re sure? Alright." Dre heads to Tasha\'s orientation.',
           },
           {
             l: 'Tell him she will get over it',
             fx: [
-              ['Karma −2', 'dn'],
+              ['Path: ruthless', 'dn'],
               ['+$500', 'up'],
             ],
             k: -2,
@@ -534,14 +534,14 @@ const CST = {
         pick: [
           {
             l: 'Let him go and be done',
-            fx: [['Karma +1', 'up']],
+            fx: [['Path: good', 'up']],
             k: 1,
             line: '"Thirty years I waited for this. Turns out I\'m just glad he\'s gone."',
           },
           {
             l: 'Tip the cops about his trunk',
             fx: [
-              ['Karma −1', 'dn'],
+              ['Path: ruthless', 'dn'],
               ['Heat −15', 'up'],
             ],
             k: -1,
@@ -588,14 +588,14 @@ const CST = {
         pick: [
           {
             l: 'Leave it with the fund',
-            fx: [['Karma +2', 'up']],
+            fx: [['Path: good', 'up']],
             k: 2,
             line: '"A plaque. How refreshing. I\'ll tell them you\'re in imports."',
           },
           {
             l: 'Take the cash',
             fx: [
-              ['Karma −1', 'dn'],
+              ['Path: ruthless', 'dn'],
               ['+$2,500 clean', 'up'],
             ],
             k: -1,
@@ -724,11 +724,11 @@ function cstTalk(k) {
   cstPages(C.name, C.look, Q.t, stp.lines, adv);
   return true;
 }
-// Journal → Side: the contact stories under the side stories.
+// Journal → Story: the contact stories under the side stories.
 function cstTab() {
   const a = cst().active;
   return (
-    `<div class="lbl" style="margin-top:14px">Contact stories · one at a time</div>` +
+    `<p class="k">One at a time.</p>` +
     CST_KEYS.map((k) => {
       const Q = CST[k],
         done = cstDone(k),

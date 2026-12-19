@@ -47,18 +47,18 @@ function flTruth() {
 }
 const LIE_FX = () => [
   [`Lie · ${Math.round(flLieOdds() * 100)}% she\u2063 buys it`, 'wa'],
-  ['Karma −1', 'dn'],
+  ['Path: ruthless', 'dn'],
 ];
 const TRUTH_FX = () =>
   S.fl.knows
     ? [
         ['Bond +8', 'up'],
-        ['Karma +2', 'up'],
+        ['Path: good', 'up'],
       ]
     : [
         ['She\u2063 knows from now on', 'wa'],
         ['Bond +5', 'up'],
-        ['Karma +2', 'up'],
+        ['Path: good', 'up'],
       ];
 const flMoney = (n) => {
   if (S.dirty >= n) S.dirty -= n;
@@ -80,7 +80,7 @@ const FL_EVENTS = [
       {
         fx: [
           ['Bond +10', 'up'],
-          ['Karma +1', 'up'],
+          ['Path: good', 'up'],
           ['2 hrs', 'wa'],
         ],
         l: 'Go to the play (2 hrs)',
@@ -173,7 +173,7 @@ const FL_EVENTS = [
       {
         fx: [
           ['Bond +3', 'up'],
-          ['Karma +1', 'up'],
+          ['Path: good', 'up'],
         ],
         l: 'Tell him fighting is never the answer',
         f: () => {
@@ -184,7 +184,7 @@ const FL_EVENTS = [
       },
       {
         fx: [
-          ['Karma −1', 'dn'],
+          ['Path: ruthless', 'dn'],
           ["Jenn won't like it", 'wa'],
         ],
         l: 'Teach him to throw a real punch',
@@ -195,7 +195,7 @@ const FL_EVENTS = [
       },
       {
         fx: [
-          ['Karma −3', 'dn'],
+          ['Path: ruthless', 'dn'],
           ['Heat +6', 'dn'],
           ['Bond −3', 'dn'],
         ],
@@ -205,7 +205,7 @@ const FL_EVENTS = [
           S.heat = clamp(S.heat + 6, 0, 100);
           loveUp(-3);
           S.fl.flags.scaredDad = true;
-          return '<p>You find the dad washing his truck. You hold the hose for him while you talk. Nobody at that school says anything about Nathan\'s dad\u2061 again.</p><p class="k">Karma down, heat +6. Jenn hears about it. Family bond down.</p>';
+          return '<p>You find the dad washing his truck. You hold the hose for him while you talk. Nobody at that school says anything about Nathan\'s dad\u2061 again.</p><p class="k">Your path leans ruthless, heat +6. Jenn hears about it. Family bond down.</p>';
         },
       },
     ],
@@ -395,7 +395,7 @@ const FL_EVENTS = [
     ch: [
       {
         fx: [
-          ['Karma −2', 'dn'],
+          ['Path: ruthless', 'dn'],
           ['35% Jenn hears', 'wa'],
         ],
         l: '"That\'s Daddy\u2061\'s medicine"',
@@ -403,32 +403,32 @@ const FL_EVENTS = [
           addKarma(-2);
           const caught = rnd() < 0.35;
           if (caught) loveUp(-5);
-          return `<p>He hands it back and runs off. ${caught ? 'Jenn is standing in the doorway.' : ''}</p><p class="k">Karma down.${caught ? ' Family bond down.' : ''}</p>`;
+          return `<p>He hands it back and runs off. ${caught ? 'Jenn is standing in the doorway.' : ''}</p><p class="k">Your path leans ruthless.${caught ? ' Family bond down.' : ''}</p>`;
         },
       },
       {
         fx: [
-          ['Karma +2', 'up'],
+          ['Path: good', 'up'],
           ['Bond −2', 'dn'],
         ],
         l: "Sit him down and tell him it's bad stuff",
         f: () => {
           addKarma(2);
           loveUp(-2);
-          return '<p>You tell him not to touch it and throw it away. He tells Jenn at dinner.</p><p class="k">Karma up. Family bond down a little.</p>';
+          return '<p>You tell him not to touch it and throw it away. He tells Jenn at dinner.</p><p class="k">Your path leans good. Family bond down a little.</p>';
         },
       },
       {
         fx: [
           ['−1 bag', 'dn'],
-          ['Karma +1', 'up'],
+          ['Path: good', 'up'],
         ],
         l: 'Flush it (lose 1 bag)',
         f: () => {
           const id = PRODUCT_IDS.find((i) => countItem(i) > 0);
           if (id) removeItem(id, 1);
           addKarma(1);
-          return '<p>You dispose of the bag while Nathan watches.</p><p class="k">One bag gone. Karma up.</p>';
+          return '<p>You dispose of the bag while Nathan watches.</p><p class="k">One bag gone. Your path leans good.</p>';
         },
       },
     ],

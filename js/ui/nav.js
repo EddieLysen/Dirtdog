@@ -81,8 +81,11 @@ function navFromTalk(id) {
   if (id === 'jenn' || id === 'nathan') return navBuilding('home');
   return null;
 }
-// The objective to point at: the story first, then the side story.
+// The objective to point at: a first-day step, a pinned place, the story, then the side story.
 function navTarget() {
+  // a first-day step comes before everything else
+  const f = lsnFirstNav();
+  if (f) return f;
   // A stash picked with "Show the way" wins until you get there
   if (NAV.pin) return { ...NAV.pin, kind: NAV.pin.kind || 'Stash', pin: true };
   const cands = [];
@@ -118,9 +121,9 @@ function navFrame() {
     mk = $('navMark'),
     rw = $('navRw');
   const hide = modalOpen || UI.all || UI.nonav || CS || (typeof RUN !== 'undefined' && RUN) || fishing;
-  // during the tutorial its own arrow leads, and rewards and the goal bar wait (js/ui/tutorial.js)
-  const tq = tutQuiet(),
-    navOff = hide || tutNavOff();
+  // on the quiet first day, rewards and the goal bar wait (js/systems/lessons.js)
+  const tq = lsnQuiet(),
+    navOff = hide;
   NAV.t -= 1;
   if (NAV.t <= 0) {
     NAV.t = 20;
@@ -168,7 +171,8 @@ function navFrame() {
     $('navD').textContent = here ? 'here' : dist == null ? '' : `${Math.max(1, dist * 2)} m`;
     $('navD').style.display = dist == null && !here ? 'none' : '';
   }
-  if (tx == null || here || dist < 2) {
+  // (a first-day marker stays on its target however close you are)
+  if (tx == null || here || (dist < 2 && !g.first)) {
     mk.style.display = 'none';
     return;
   }

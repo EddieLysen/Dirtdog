@@ -19,7 +19,7 @@ async def main():
         await ev(f"{S}.dirty=9000;{S}.clean=100"); assert await adv()=='Dirty cash is piling up'
         await ev(f"{S}.home.love=10"); assert await adv()=='Home is slipping'
         await ev(f"{S}.heat=70"); assert await adv()=='Heat is holding you back'
-        await ev("journal('prog')"); await pg.wait_for_timeout(200); t=await pg.inner_text('#body'); assert 'holding you back' in t.lower() and 'Heat is holding you back' in t
+        await ev("journal('skills','prog')"); await pg.wait_for_timeout(200); t=await pg.inner_text('#body'); assert 'holding you back' in t.lower() and 'Heat is holding you back' in t
         await pg.screenshot(path='loop_advice.png'); await ev(f"{g}.closeModal();{S}.heat=0;{S}.home.love=50;{S}.dirty=0;{S}.clean=0")
         # 2. rep from other paths, capped per day
         r0=await ev(f"{S}.rep"); assert await ev("earnRep('fish',4,6)")==4 and await ev("earnRep('fish',4,6)")==2 and await ev("earnRep('fish',4,6)")==0

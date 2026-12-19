@@ -12,7 +12,7 @@ async def main():
         await setup(pg); await pg.goto(GAME); await pg.wait_for_timeout(900)
         await pg.click('#btnNew'); await pg.wait_for_timeout(500)
         g='window.__g'; S=g+'.S'; ev=pg.evaluate
-        await ev(f"{g}.closeModal();if({S}.tut){S}.tut.on=false")
+        await ev(f"{g}.closeModal()")
         # Glue: $75, and Kush earns clearly less per pot per day (about 75%), Violet clearly more
         assert await ev("STRAINS.glue.base")==75
         r=await ev("(()=>{const f=(k,u)=>(u*STRAINS[k].base-STRAINS[k].seed)/STRAINS[k].days;return [f('kush',4),f('glue',3.5),f('violet',3.5)]})()")
