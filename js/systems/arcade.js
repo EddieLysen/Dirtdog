@@ -17,7 +17,7 @@ function arcadePlay(k) {
     nm,
     `<p>${k === 'swarm' ? 'Alien bugs swoop down from a starfield. Shoot them before they get you.' : 'Eat every dot in the maze. Four ghosts want you dead. Eat a big dot and the tables turn.'}</p>
    <p class="k">$1 a game. Prize tickets for every point (spend them at the counter). Your best: <b>${best.toLocaleString()}</b>.</p>
-   <p class="k">${k === 'swarm' ? 'Controls: A/D or arrows to move, Space to fire.' : 'Controls: WASD or arrows to steer.'} P pauses, Esc quits.</p>
+   <p class="k">${TOUCH ? (k === 'swarm' ? 'Controls: hold ◀ ▶ to move, Fire to shoot.' : 'Controls: tap the arrows to steer.') + ' Pause and Quit sit on the right.' : (k === 'swarm' ? 'Controls: A/D or arrows to move, Space to fire.' : 'Controls: WASD or arrows to steer.') + ' P pauses, Esc quits.'}</p>
    ${top.length ? `<div class="lbl">Your top scores</div>${top.map((r, i) => `<div class="item" style="padding:4px 0"><div>${i + 1}. <b>${r.s.toLocaleString()}</b> <span class="k">· day ${r.d}</span></div></div>`).join('')}` : ''}`,
     [
       {
@@ -39,11 +39,31 @@ function arcStart(k) {
   if (!el) {
     el = document.createElement('div');
     el.id = 'arc';
-    el.innerHTML =
-      '<div class="arcbox"><canvas id="arcc"></canvas><div class="arch">Esc quit · P pause</div></div>';
     document.body.appendChild(el);
   }
+  // Buttons for phones (and mouse): a pad on the left, fire/pause/quit on the right.
+  const pad =
+    k === 'swarm'
+      ? '<button data-h="arrowleft" aria-label="Left">◀</button><button data-h="arrowright" aria-label="Right">▶</button>'
+      : '<button class="up" data-d="u" aria-label="Up">▲</button><button data-d="l" aria-label="Left">◀</button><button data-d="r" aria-label="Right">▶</button><button class="dn" data-d="d" aria-label="Down">▼</button>';
+  el.innerHTML = `<div class="arcbox${TOUCH ? ' arct' : ''}"><div class="arcl arcpad${k === 'swarm' ? ' sw' : ''}">${pad}</div><div class="arcmid"><canvas id="arcc"></canvas><div class="arch">${TOUCH ? '' : 'Esc quit · P pause'}</div></div><div class="arcr">${k === 'swarm' ? '<button class="fire" data-h=" ">Fire</button>' : ''}<button data-a="pause">Pause</button><button data-a="quit">Quit</button></div></div>`;
+  el.querySelectorAll('button').forEach((b) => {
+    const h = b.dataset.h,
+      d = b.dataset.d,
+      a = b.dataset.a;
+    b.onpointerdown = (e) => {
+      e.preventDefault();
+      if (!ARC) return;
+      if (ARC.over && a !== 'quit') return arcEnd(false);
+      if (h) ARC.keys[h] = true;
+      if (d && ARC.mz) ARC.mz.want = d;
+      if (a === 'pause') ARC.paused = !ARC.paused;
+      if (a === 'quit') arcEnd(true);
+    };
+    if (h) b.onpointerup = b.onpointerleave = b.onpointercancel = () => ARC && (ARC.keys[h] = false);
+  });
   const c = $('arcc');
+  c.onpointerdown = () => ARC && ARC.over && arcEnd(false);
   c.width = W;
   c.height = H;
   el.style.display = 'flex';
@@ -147,7 +167,7 @@ function arcHud() {
     g.fillStyle = '#fff';
     g.font = 'bold 10px monospace';
     g.fillText(`${ARC.score} pts · +${ARC.tix} tickets`, ARC.W / 2, ARC.H / 2 + 4);
-    g.fillText('ENTER to continue', ARC.W / 2, ARC.H / 2 + 22);
+    g.fillText(TOUCH ? 'TAP to continue' : 'ENTER to continue', ARC.W / 2, ARC.H / 2 + 22);
   }
 }
 function arcGameOver() {

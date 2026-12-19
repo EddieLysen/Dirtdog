@@ -1,0 +1,19 @@
+{
+  "_": "Target bands for the tuning plan (2026-12-18): median days per chapter over all fresh runs that finished it, and median day of the ending. First guesses from the baseline; change them here as the plan settles.",
+  "chapters": {
+    "1": [1, 4],
+    "2": [5, 12],
+    "3": [5, 12],
+    "4": [7, 16],
+    "5": [5, 12],
+    "6": [35, 55],
+    "7": [5, 12],
+    "8": [18, 35],
+    "9": [5, 12],
+    "10": [5, 12],
+    "11": [12, 25],
+    "12": [7, 12],
+    "13": [15, 35]
+  },
+  "ending": [150, 180]
+}

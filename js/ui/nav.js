@@ -204,4 +204,13 @@ function navFrame() {
     $('navMN').style.transform =
       `translateX(${Math.cos(a) > 0.3 ? '-90%' : Math.cos(a) < -0.3 ? '-10%' : '-50%'})`;
   }
+  // Keep the marker off the New item card (it sits above it and would hide the card's ×)
+  const nc = $('newcard');
+  if (nc && nc.getClientRects().length && getComputedStyle(nc).visibility !== 'hidden') {
+    const r = nc.getBoundingClientRect(),
+      mx = parseFloat(mk.style.left),
+      my = parseFloat(mk.style.top);
+    if (mx > r.left - 34 && mx < r.right + 34 && my > r.top - 34 && my < r.bottom + 34)
+      mk.style.left = r.right + 40 + 'px';
+  }
 }

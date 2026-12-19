@@ -256,8 +256,9 @@ kbd {
   align-items: center;
 }
 .por {
-  width: 72px;
-  height: 112px;
+  width: 66px;
+  height: 116px;
+  object-fit: contain;
   image-rendering: pixelated;
   background: radial-gradient(#fff6dc, #e8c890);
   border: 3px solid var(--wood2);
@@ -286,4 +287,18 @@ kbd {
 .tips {
   font-size: 13px;
   color: var(--dim);
+}
+
+/* World map on a short screen: the key in a column beside the map */
+.wm-top.side {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.wm-top.side .wm-key {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 4px !important;
+  margin-top: 0 !important;
+  font-size: 12.5px !important;
 }

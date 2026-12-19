@@ -153,7 +153,7 @@ function attachApi(sim) {
   }
 
   /** Walk to (x, y) in town. Stops early if a menu opens on the way (a cop, a mugger) or the day ends. */
-  function goto(x, y) {
+  function goto(x, y, depth = 0) {
     const S = ev('S'); // the game's state object (a let binding, so not on window)
     if (S.scene !== 'town') {
       // inside a building: step out (interiors are small) and carry on from the door
@@ -186,6 +186,12 @@ function attachApi(sim) {
       if (owed >= 0.5) {
         sim.advance(owed);
         owed = 0;
+        if (ev('!!(window.__ap&&__ap.chased&&__ap.chased())')) {
+          // a cop is chasing: the street skill runs from the cop; wait it out, then walk on from wherever we are
+          for (let i = 0; i < 40 && S.day === day && ev('__ap.chased()'); i++) sim.advance(0.5);
+          if (S.day !== day || depth > 2) return false;
+          return goto(x, y, depth + 1);
+        }
         if (S.day !== day || ev('modalOpen')) {
           S.px = x;
           S.py = y;

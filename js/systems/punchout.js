@@ -169,7 +169,7 @@ function brawl(en, c, w, done) {
     el = document.createElement('div');
     el.id = 'brw';
     el.innerHTML =
-      '<div class="arcbox"><canvas id="brc"></canvas><div class="pkb pob"><button data-k="left">◀ Slip</button><button data-k="duck">Duck</button><button data-k="right">Slip ▶</button><button data-k="block">Block</button><button data-k="jab">Jab</button><button data-k="hook">Hook</button><button data-k="star">★</button></div><div class="arch" id="brh"></div></div>';
+      '<div class="arcbox"><canvas id="brc"></canvas><div class="pkb pob"><button data-k="left">◀ Slip</button><button data-k="duck">Duck</button><button data-k="right">Slip ▶</button><button data-k="block">Block</button><button data-k="jab">Jab</button><button data-k="hook">Hook</button><button data-k="star">★</button><button data-k="run" class="porun">Run</button></div><div class="arch" id="brh"></div></div>';
     document.body.appendChild(el);
     el.querySelectorAll('.pob button').forEach((b) => {
       const k = b.dataset.k;
@@ -183,6 +183,7 @@ function brawl(en, c, w, done) {
         b.onpointerdown = (e) => {
           e.preventDefault();
           if (PO && PO.res && PO.over > 1.2) return poEnd();
+          if (k === 'run') return PO && !PO.res && PO.en.run !== false && poRun();
           poAct(k);
         };
     });
@@ -193,8 +194,10 @@ function brawl(en, c, w, done) {
   el.style.display = 'flex';
   modalOpen = true;
   for (const k in keys) keys[k] = false;
-  $('brh').textContent =
-    `A/D slip · S duck · W or L block · J jab · K hook · Space star punch${en.run !== false ? ' · Esc run' : ''}`;
+  $('brh').textContent = TOUCH
+    ? ''
+    : `A/D slip · S duck · W or L block · J jab · K hook · Space star punch${en.run !== false ? ' · Esc run' : ''}`;
+  el.querySelector('.porun').style.display = en.run !== false ? '' : 'none';
   const sk = poStyleFor(en),
     ST = PO_STYLES[sk];
   const pMax = 100 + lvl('hustle') * 6,

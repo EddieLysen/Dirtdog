@@ -13,8 +13,8 @@
   padding: 10px;
 }
 .cre-prev img {
-  width: 96px;
-  height: 150px;
+  width: 90px;
+  height: 170px;
   image-rendering: pixelated;
 }
 .cre-opts {
@@ -40,8 +40,8 @@
   min-width: 64px;
 }
 .cre-pre img {
-  width: 40px;
-  height: 62px;
+  width: 36px;
+  height: 68px;
   image-rendering: pixelated;
 }
 .cre-pre span {
@@ -67,4 +67,168 @@
   border-radius: 6px;
   background: #fffaf0;
   width: 150px;
+}
+
+/* Phones held sideways: keep the preview beside the options so the choices show on the first screen */
+@media (max-height: 500px) {
+  .cre {
+    flex-wrap: nowrap;
+    gap: 12px;
+  }
+  .cre-prev {
+    position: sticky;
+    top: 0;
+    flex: none;
+    padding: 6px;
+    gap: 4px;
+  }
+  .cre-prev img {
+    width: 58px;
+    height: 90px;
+  }
+  .cre-opts {
+    min-width: 0;
+  }
+  .cre-opts .lbl:first-child {
+    margin-top: 0;
+  }
+}
+
+/* Wardrobe: a big turnable mirror beside the outfit list (js/data/wardrobe.js) */
+.wd {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+.wd-l {
+  position: sticky;
+  top: 8px;
+  flex: none;
+  width: 172px;
+  text-align: center;
+}
+.wd-r {
+  flex: 1;
+  min-width: 0;
+}
+.wd-frame {
+  padding: 8px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #a8743e, #7a4a24 45%, #5a3418);
+  border: 2px solid #2a1608;
+  box-shadow:
+    inset 0 0 0 2px #c99a5a,
+    0 6px 14px rgba(0, 0, 0, 0.35);
+}
+.wd-mirror {
+  border-radius: 4px;
+  border: 2px solid #2a1608;
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 38%),
+    linear-gradient(#4a5468, #2a3040 70%, #1e2230);
+  padding: 6px 0 2px;
+}
+.wd-mirror canvas {
+  display: block;
+  margin: 0 auto;
+  width: 132px;
+  height: 216px;
+  image-rendering: pixelated;
+}
+.wd-rot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 8px;
+}
+.wd-rot span {
+  white-space: nowrap;
+}
+.wd-rot button.mini {
+  min-width: 40px;
+}
+.wd-drip {
+  margin: 8px 0 0 !important;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.wd-try {
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.35;
+  min-height: 84px;
+}
+.wd-it {
+  cursor: pointer;
+  border-radius: 6px;
+}
+.wd-it:hover,
+.wd-it:focus-visible,
+.wd-it.on {
+  background: rgba(90, 200, 216, 0.16);
+  outline: none;
+}
+@media (max-width: 620px) {
+  .wd {
+    gap: 12px;
+  }
+  .wd-l {
+    width: 104px;
+  }
+  .wd-frame {
+    padding: 5px;
+  }
+  .wd-mirror canvas {
+    width: 88px;
+    height: 144px;
+  }
+  .wd-rot button.mini {
+    min-width: 30px;
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+  .wd-try {
+    font-size: 13px;
+  }
+}
+/* phones (landscape): the title bar is sticky, so the mirror sticks just under it, and it is smaller */
+body.phone .wd-l {
+  top: 50px;
+  width: 112px;
+}
+body.phone .wd-frame {
+  padding: 5px;
+}
+body.phone .wd-mirror canvas {
+  width: 88px;
+  height: 144px;
+}
+body.phone .wd-rot {
+  margin-top: 4px;
+}
+body.phone .wd-rot button.mini {
+  min-width: 30px;
+  padding: 2px 4px;
+}
+body.phone .wd-drip {
+  font-size: 11px;
+  margin-top: 4px !important;
+}
+body.phone .wd-l.trying .wd-drip {
+  display: none;
+}
+body.phone .wd-try {
+  font-size: 12px;
+  min-height: 0;
+  margin-top: 4px;
+}
+@media (max-height: 640px) {
+  .wd-mirror canvas {
+    width: 88px;
+    height: 144px;
+  }
+  .wd-l {
+    width: 124px;
+  }
 }

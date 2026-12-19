@@ -40,12 +40,19 @@ const tuneDefault = (path) => {
   const s = tuneSlot(path, TUNE_DEFAULTS);
   return s ? s.o[s.k] : undefined;
 };
+// Hard crops (Snow Leaf, Red Poppy) have a street price of 0 because they are never sold as bags; a price
+// there would make the game count them as sellable, so it stays locked.
+const tuneLocked = (path) => {
+  const m = /^STRAINS\.(\w+)\.base$/.exec(path);
+  return !!(m && TUNE_DEFAULTS.STRAINS[m[1]] && TUNE_DEFAULTS.STRAINS[m[1]].hard);
+};
 // Why a value can't be used for this path, or '' if it can.
 function tuneProblem(path, v) {
   const d = tuneDefault(path),
     kind = tuneKind(d);
   if (d === undefined) return 'no such setting';
   if (!kind) return 'not a tunable number';
+  if (tuneLocked(path)) return 'not used: this crop is cooked, not sold as bags';
   if (tuneKind(v) !== kind) return kind === 'num' ? 'needs a number' : 'needs a list of numbers';
   if ((kind === 'num' ? [v] : v).some((x) => !Number.isFinite(x) || x < 0)) return 'must be 0 or more';
   return '';
@@ -56,7 +63,7 @@ function tuneList() {
   const walk = (o, path, group) => {
     for (const [k, v] of Object.entries(o)) {
       const p = `${path}.${k}`;
-      if (tuneKind(v)) out.push({ path: p, group, def: v });
+      if (tuneKind(v) && !tuneLocked(p)) out.push({ path: p, group, def: v });
       else if (v && typeof v === 'object' && !Array.isArray(v)) walk(v, p, group);
     }
   };
@@ -81,6 +88,9 @@ function applyTuning(overrides, rev) {
     s.o[s.k] = Array.isArray(v) ? v.slice() : v;
     TUNE.applied[path] = v;
   }
+  // seed sell-back prices were worked out from the defaults when items.js loaded
+  for (const k of Object.keys(STRAINS))
+    if (ITEMS['seed_' + k]) ITEMS['seed_' + k].p = Math.floor(STRAINS[k].seed / 2);
   const n = Object.keys(TUNE.applied).length;
   if (n || Object.keys(TUNE.refused).length)
     console.info(`Balance overrides rev ${TUNE.rev}: ${n} applied`, TUNE.applied, TUNE.refused);

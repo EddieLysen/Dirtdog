@@ -43,7 +43,7 @@ function titleScene() {
     g.beginPath();
     g.ellipse(3.2 * T - ox, 8.6 * T - oy + 5, 7, 2, 0, 0, 7);
     g.fill();
-    g.drawImage(me, Math.round(3.2 * T - ox - 9), Math.round(8.6 * T - oy - 21));
+    g.drawImage(me, Math.round(3.2 * T - ox - 9), Math.round(8.6 * T - oy - CHAR_TOP));
     const dog = petSprite(STRAY_P, Math.floor(t * 0.8) % 6 === 0 ? 1 : 0);
     g.drawImage(dog, Math.round(4.3 * T - ox - 8), Math.round(8.8 * T - oy - 8));
     g.drawImage(canopy, ox, oy, 320, 180, 0, 0, 320, 180);

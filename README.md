@@ -34,6 +34,8 @@ Each release has patch notes: on the title screen, in the pause menu and at [/pa
 | N | Music on/off (volume in Esc → Sound) |
 | Esc | Menu |
 
+On a phone (held sideways) the game shows a joystick, Use, Menu, Phone and Bag buttons and a tap hotbar. Fights, the arcade cabinets, casino tables and cooking have their own tap buttons, including Run in fights and Pause and Quit in the arcade.
+
 ## Saves
 
 Players sign in with Google and their progress is saved to their account in Firestore, so one game carries across devices. A save left in the browser from before cloud saves (localStorage key `g2g_save`) moves into the account on first sign-in. The game saves at the end of each day, after cutscenes and story steps, and whenever the tab is hidden or closed. A copy of the game opened from disk has no cloud and saves in the browser instead.
@@ -69,7 +71,9 @@ tools/sim/            headless harness: the game in Node, a day in about 0.2 s, 
 tests/                browser tests (see tests/README.md)
 ```
 
-There are no image files: all art is drawn in code (`js/art/`). Sound is recorded (`audio/`, see
+There are no image files: all art is drawn in code (`js/art/`). The town is drawn once at load
+(`js/art/world-prerender.js`, street detail and shadows in `js/art/world-scenery.js`); the
+time-of-day colour and night lights are in `js/world/lighting.js`. Sound is recorded (`audio/`, see
 `docs/audio.md`), with synthesized fallbacks when the game is opened straight from disk.
 
 Code style is Prettier (`.prettierrc.json`): `npx prettier --write "css/**/*.css" "js/**/*.js"`.

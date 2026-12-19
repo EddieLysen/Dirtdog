@@ -63,7 +63,7 @@ function cgChop() {
      <div class="cgchop"><div class="cgring" id="cgr"></div><div class="cgdot" id="cgd"><img class="ic" alt="" src="${icon('groceries')}" style="width:40px;height:40px"></div></div>
      <p class="cgm" id="cgm">Tap when the ring hits the board. ${CG.R.beats} chops.</p>
      <div class="cgbeats" id="cgb">${'<i></i>'.repeat(CG.R.beats)}</div></div>`,
-    [{ l: 'Chop (Space)', f: () => cgPress() }],
+    [{ l: TOUCH ? 'Chop' : 'Chop (Space)', f: () => cgPress() }],
   );
   lockModal = true;
   CG.t0 = performance.now() + 600;
@@ -121,7 +121,7 @@ function cgHeat() {
     `<div class="cg"><div class="cgst"><span>1 · Chop</span><b>2 · Heat</b><span>3 · Season</span></div>
      <div class="lockbar" id="cgh"><div class="lkzone" style="left:${zs * 100}%;width:${z * 100}%;background:linear-gradient(#a8f07a,#4fa832)"></div><div class="lkmark" id="cgn"></div></div>
      <p class="cgm" id="cgm">Stop the heat in the green. One shot.</p></div>`,
-    [{ l: 'Stop (Space)', f: () => cgPress() }],
+    [{ l: TOUCH ? 'Stop' : 'Stop (Space)', f: () => cgPress() }],
   );
   lockModal = true;
   let last = performance.now();

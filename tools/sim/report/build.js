@@ -10,6 +10,7 @@
 //   node tools/sim/report/build.js sim-out/baseline [--out sim-out/baseline/report] [--start fresh]
 const fs = require('fs');
 const path = require('path');
+const { checkTargets } = require('./targets');
 
 // Story steps that wait on a number, not a task. Days on the step = days blocked by the gate.
 const GATES = [
@@ -464,7 +465,13 @@ function build(dir, out, start) {
   const A = aggregate(runs);
   const files = writeCsvs(A, out);
   fs.writeFileSync(path.join(out, 'report.html'), html(A, path.basename(path.resolve(dir))));
-  return { out, files: files.concat('report.html'), runs: runs.length, agg: A };
+  // the tuning plan's target bands (targets.json): median days per chapter and day of the ending
+  const targets = checkTargets(runs);
+  fs.writeFileSync(
+    path.join(out, 'targets.csv'),
+    csv([['what', 'runs', 'median', 'low', 'high', 'in band']].concat(targets.map((t) => [t.what, t.n, t.median, t.lo, t.hi, t.ok == null ? '' : t.ok ? 1 : 0]))),
+  );
+  return { out, files: files.concat('report.html', 'targets.csv'), runs: runs.length, agg: A, targets };
 }
 
 if (require.main === module) {
@@ -480,5 +487,7 @@ if (require.main === module) {
   }
   const r = build(dir, oi >= 0 ? a[oi + 1] : null, si >= 0 ? a[si + 1] : null);
   console.log(`${r.runs} runs -> ${r.out}: ${r.files.join(', ')}`);
+  for (const t of r.targets)
+    console.log(`  ${t.what.padEnd(11)} median ${t.median == null ? '-' : t.median} (target ${t.lo}-${t.hi})${t.ok == null ? '' : t.ok ? '' : '  OUT OF BAND'}`);
 }
 module.exports = { build, aggregate, quantile, stepSpans, GATES };

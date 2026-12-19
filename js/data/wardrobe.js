@@ -176,6 +176,7 @@ const WEAR = {
     top: '#f6f0e0',
     ts: 'jacket',
     inner: '#c8902a',
+    coat: true,
     p: 0,
     style: 11,
     crate: 'legendary',
@@ -195,6 +196,7 @@ const WEAR = {
     name: 'Kingpin cap',
     hat: 'cap',
     hatc: '#ffb020',
+    crown: true,
     p: 0,
     style: 8,
     crate: 'legendary',
@@ -273,10 +275,9 @@ const drip = () =>
   carDrip();
 const dripBonus = () => Math.min(0.15, drip() * 0.01);
 let plCache = { sig: '', L: null };
-function playerLook() {
-  const w = S.wear,
-    sig = JSON.stringify([w, S.hood, S.hair, S.skin, S.beard]);
-  if (sig === plCache.sig) return plCache.L;
+// The look for an outfit (S.wear, or a copy with one piece swapped in for the wardrobe's try-on).
+function lookFor(w, hood) {
+  const sig = JSON.stringify([w, hood, S.hair, S.skin, S.beard]);
   const top = WEAR[w.top] || WEAR.top_red_hoodie;
   const L = {
     id: 'pl' + sig,
@@ -291,11 +292,20 @@ function playerLook() {
     pants: (WEAR[w.pants] || WEAR.pants_jeans).pants,
     shoes: (WEAR[w.shoes] || WEAR.shoes_white).shoes,
   };
+  if (top.coat) L.coat = true;
   if (w.hat) {
     L.hat = WEAR[w.hat].hat;
     L.hatc = WEAR[w.hat].hatc;
-  } else if (top.ts === 'hoodie' && S.hood) L.hat = 'hood';
+    if (WEAR[w.hat].crown) L.crown = true;
+  } else if (top.ts === 'hoodie' && hood) L.hat = 'hood';
   if (w.acc) L.acc = WEAR[w.acc].acc;
+  return L;
+}
+function playerLook() {
+  const w = S.wear,
+    sig = JSON.stringify([w, S.hood, S.hair, S.skin, S.beard]);
+  if (sig === plCache.sig) return plCache.L;
+  const L = lookFor(w, S.hood);
   plCache = { sig, L };
   return L;
 }
@@ -322,8 +332,65 @@ function portrait() {
   const spr = charSprite(playerLook(), 'down', 0);
   return spr.toDataURL();
 }
+// ---- the wardrobe: a big mirror you can turn, and clothes you can try on before wearing them ----
+const WD_TURNS = [
+  ['down', 1, 'Front'],
+  ['side', 1, 'Right'],
+  ['up', 1, 'Back'],
+  ['side', -1, 'Left'],
+];
+let wdTurn = 0,
+  wdPin = null,
+  wdCur = null;
+const dripOf = (k) => (k && WEAR[k] ? WEAR[k].style + crateQDrip(k) : 0);
+// Your drip if you swapped this piece in for whatever is in its slot now.
+const dripWith = (id) => drip() - dripOf(S.wear[WEAR[id].slot]) + dripOf(id);
+function wdLook(id) {
+  return id && WEAR[id] ? lookFor({ ...S.wear, [WEAR[id].slot]: id }, S.hood) : playerLook();
+}
+function wdDraw(id) {
+  const cv = document.getElementById('wdCv');
+  if (!cv) return;
+  wdCur = id;
+  const g = cv.getContext('2d'),
+    [dir, face, name] = WD_TURNS[wdTurn];
+  g.clearRect(0, 0, cv.width, cv.height);
+  g.fillStyle = 'rgba(8,10,20,.35)';
+  g.fillRect(6, 34, 10, 1);
+  g.fillRect(5, 33, 12, 1);
+  g.save();
+  g.translate(11, 0);
+  if (face < 0) g.scale(-1, 1);
+  g.drawImage(charSprite(wdLook(id), dir, 0), -9, 1);
+  g.restore();
+  const lb = document.getElementById('wdDir');
+  if (lb) lb.textContent = name;
+  const info = document.getElementById('wdTry');
+  if (!info) return;
+  info.parentNode.classList.toggle('trying', !!id);
+  const d0 = drip();
+  if (id && WEAR[id]) {
+    const d1 = dripWith(id),
+      cls = d1 > d0 ? 'up' : d1 < d0 ? 'down' : 'k',
+      perk = wearPerkTxt(id);
+    info.innerHTML = `<span class="k">Trying on</span><br><b>${WEAR[id].name}</b> ${rarTag(id)}<br><span class="${cls}">Drip ${d0} \u2192 ${d1}</span>${perk ? `<br><span class="up">${perk}</span>` : ''}`;
+  } else
+    info.innerHTML = `<span class="k">${TOUCH ? 'Tap' : 'Point at'} clothes below to try them on.</span>`;
+}
+function wdTurnBy(n) {
+  wdTurn = (wdTurn + n + WD_TURNS.length) % WD_TURNS.length;
+  wdDraw(wdCur);
+}
+addEventListener('keydown', (e) => {
+  if (!modalOpen || !document.getElementById('wdCv')) return;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    wdTurnBy(e.key === 'ArrowLeft' ? -1 : 1);
+    e.preventDefault();
+  }
+});
 function wardrobe() {
   const acts = [];
+  wdPin = null;
   const slots = Object.keys(SLOT_NAMES)
     .map((sl) => {
       const id = S.wear[sl];
@@ -348,7 +415,7 @@ function wardrobe() {
         equip(id);
         wardrobe();
       });
-      return `<div class="item"><img class="ic" src="${icon(id)}" alt=""><div>${WEAR[id].name} ${rarTag(id)} <span class="k">(${SLOT_NAMES[WEAR[id].slot]} · +${WEAR[id].style + crateQDrip(id)} drip)</span>${wearPerkTxt(id) ? `<br><span class="up">${wearPerkTxt(id)}</span>` : ''}</div><button class="mini" data-a="${acts.length - 1}">Wear</button></div>`;
+      return `<div class="item wd-it" data-try="${id}" tabindex="0"><img class="ic" src="${icon(id)}" alt=""><div>${WEAR[id].name} ${rarTag(id)} <span class="k">(${SLOT_NAMES[WEAR[id].slot]} \u00b7 +${WEAR[id].style + crateQDrip(id)} drip)</span>${wearPerkTxt(id) ? `<br><span class="up">${wearPerkTxt(id)}</span>` : ''}</div><button class="mini" data-a="${acts.length - 1}">Wear</button></div>`;
     })
     .join('');
   const trs = S.trink
@@ -386,13 +453,20 @@ function wardrobe() {
     })
     .join('');
   const top = WEAR[S.wear.top];
+  acts.push(() => wdTurnBy(-1));
+  const aL = acts.length - 1;
+  acts.push(() => wdTurnBy(1));
+  const aR = acts.length - 1;
   openModal(
     'Wardrobe',
-    `<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start">
-    <div style="text-align:center"><img src="${portrait()}" alt="Your character" style="width:108px;height:168px;image-rendering:pixelated;background:#2a1e18;border:2px solid #1a100c;border-radius:4px;padding:6px"><p class="k" style="margin-top:6px">Drip ${drip()} · +${Math.round(dripBonus() * 100)}% sale prices${wearFx('price') ? `<br>Worn perks · +${Math.round(wearFx('price') * 100)}% more` : ''}</p></div>
-    <div style="flex:1;min-width:260px">${slots}</div></div>
-    <p class="k" style="margin-top:10px">Clothes in your backpack</p>${list || "<p>None. Megan's, at the south end of town, sells clothes and has a barber chair.</p>"}
-    <p class="k" style="margin-top:14px">Trinkets (3 slots)</p>${trs}${tlist ? '<p class="k" style="margin-top:8px">Trinkets in your backpack</p>' + tlist : ''}`,
+    `<div class="wd">
+    <div class="wd-l"><div class="wd-frame"><div class="wd-mirror"><canvas id="wdCv" width="22" height="36" role="img" aria-label="Your character in the mirror"></canvas></div></div>
+    <div class="wd-rot"><button class="mini" data-a="${aL}" aria-label="Turn left">\u25c0</button><span id="wdDir" class="k"></span><button class="mini" data-a="${aR}" aria-label="Turn right">\u25b6</button></div>
+    <p class="k wd-drip">Drip ${drip()} \u00b7 +${Math.round(dripBonus() * 100)}% sale prices${wearFx('price') ? `<br>Worn perks \u00b7 +${Math.round(wearFx('price') * 100)}% more` : ''}</p>
+    <p id="wdTry" class="wd-try"></p></div>
+    <div class="wd-r">${slots}
+    <p class="k" style="margin-top:10px">Clothes in your backpack</p><div class="wd-list">${list || "<p>None. Megan's, at the south end of town, sells clothes and has a barber chair.</p>"}</div>
+    <p class="k" style="margin-top:14px">Trinkets (3 slots)</p>${trs}${tlist ? '<p class="k" style="margin-top:8px">Trinkets in your backpack</p>' + tlist : ''}</div></div>`,
     [
       {
         l: S.hood ? 'Hood down' : 'Hood up',
@@ -407,6 +481,25 @@ function wardrobe() {
     ],
     acts,
   );
+  // Point at (or tap) a piece in the list to see it on you; tapping it again puts back what you have on.
+  document.querySelectorAll('.wd-it[data-try]').forEach((el) => {
+    const id = el.dataset.try;
+    el.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse') wdDraw(id);
+    });
+    el.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse') wdDraw(wdPin);
+    });
+    el.addEventListener('focus', () => wdDraw(id));
+    el.addEventListener('blur', () => wdDraw(wdPin));
+    el.addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      wdPin = wdPin === id ? null : id;
+      document.querySelectorAll('.wd-it').forEach((o) => o.classList.toggle('on', o.dataset.try === wdPin));
+      wdDraw(wdPin);
+    });
+  });
+  wdDraw(null);
   panelOpen = true;
 }
 function threadsMenu() {
@@ -459,7 +552,7 @@ function barberMenu() {
   }).join(' ');
   openModal(
     'Barber chair',
-    `<div style="display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap"><img src="${portrait()}" alt="Your character" style="width:108px;height:168px;image-rendering:pixelated;background:#2a1e18;border:2px solid #1a100c;border-radius:4px;padding:6px">
+    `<div style="display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap"><img src="${portrait()}" alt="Your character" style="width:108px;height:192px;object-fit:contain;image-rendering:pixelated;background:#2a1e18;border:2px solid #1a100c;border-radius:4px;padding:6px">
     <div style="flex:1"><p class="k">Cut ($20 each)</p><p>${st}</p><p class="k">Color ($20 each)</p><p>${co}</p><p class="k">Take your hood down (wardrobe) to show off the cut.</p></div></div>`,
     [{ l: 'Back', f: threadsMenu }, closeBtn],
     acts,

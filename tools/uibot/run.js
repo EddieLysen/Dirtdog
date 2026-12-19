@@ -40,7 +40,15 @@ const HELP = `Usage: node tools/uibot/run.js [options]
   --game URL        the page to play (default the index.html in this checkout)`;
 
 function parseArgs(argv) {
-  const a = { days: 1, seed: 1, persona: 'aggressive', skill: 'median', stuckDays: 10, shots: true, viewport: '1280x760' };
+  const a = {
+    days: 1,
+    seed: 1,
+    persona: 'aggressive',
+    skill: 'median',
+    stuckDays: 10,
+    shots: true,
+    viewport: '1280x760',
+  };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i],
       v = () => argv[++i];
@@ -73,7 +81,17 @@ function parseArgs(argv) {
 }
 
 // The dev panel's scenario for each chapter start (js/dev/dev.js), used by --chapter when there is no snapshot
-const CHAPTER_SCENARIO = { 1: 'fresh', 3: 'flats', 4: 'harbor', 5: 'pinewood', 6: 'hillcrest', 7: 'kingpin', 8: 'act2', 10: 'boardwalk', 13: 'finale' };
+const CHAPTER_SCENARIO = {
+  1: 'fresh',
+  3: 'flats',
+  4: 'harbor',
+  5: 'pinewood',
+  6: 'hillcrest',
+  7: 'kingpin',
+  8: 'act2',
+  10: 'boardwalk',
+  13: 'finale',
+};
 
 /** Where chapter N starts: a snapshot file (ch4.json, ch04.json, ch4-anything.json ...) or a dev scenario. */
 function chapterStart(dir, n) {
@@ -81,7 +99,9 @@ function chapterStart(dir, n) {
   const f = files.find((f) => new RegExp(`^ch0*${n}(\\D|$)`).test(f));
   if (f) return { load: path.join(dir, f) };
   if (CHAPTER_SCENARIO[n]) return { scenario: CHAPTER_SCENARIO[n] };
-  throw new Error(`no snapshot for chapter ${n} in ${dir} (have: ${files.join(', ') || 'none'}) and no dev scenario for it`);
+  throw new Error(
+    `no snapshot for chapter ${n} in ${dir} (have: ${files.join(', ') || 'none'}) and no dev scenario for it`,
+  );
 }
 
 const SCREENS = [
@@ -103,14 +123,17 @@ const SKIP_INTRO =
 
 async function main() {
   const a = parseArgs(process.argv.slice(2));
-  if (a.chapter != null) Object.assign(a, chapterStart(a.snapshots || path.join(__dirname, 'snapshots'), a.chapter));
+  if (a.chapter != null)
+    Object.assign(a, chapterStart(a.snapshots || path.join(__dirname, 'snapshots'), a.chapter));
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
   const out = path.resolve(a.out || path.join(__dirname, 'out', `${a.persona}-seed${a.seed}-${stamp}`));
   const shots = path.join(out, 'shots');
   fs.mkdirSync(shots, { recursive: true });
   const [vw, vh] = a.viewport.split('x').map(Number);
   if (!agentsAvailable())
-    console.warn('tools/sim/agents is missing (PR 126): minigames will be skipped until it is in this checkout');
+    console.warn(
+      'tools/sim/agents is missing (PR 126): minigames will be skipped until it is in this checkout',
+    );
 
   // a covered, minimized or unfocused window must keep running at full speed: Chromium otherwise slows its
   // timers and stops drawing frames, and the game (which runs on frames) stops with it
@@ -131,7 +154,9 @@ async function main() {
   const page = await context.newPage();
   await page.addInitScript(SKIP_INTRO);
   const errors = [];
-  page.on('pageerror', (e) => errors.push(String(e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e)));
+  page.on('pageerror', (e) =>
+    errors.push(String(e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e)),
+  );
   const ev = (src) => evIn(page, src);
 
   // ---------- real input for the page (page.js calls window.__uibInput) ----------
@@ -198,11 +223,18 @@ async function main() {
   let agentN = 0;
   const agent = async (g, extra = {}) => {
     if (!agentsAvailable()) return { error: 'no agents' };
+    let r;
     try {
-      return await playAgent(page, g, { skill: a.skill, seed: `${a.seed}:${agentN++}`, ...extra });
+      r = await playAgent(page, g, { skill: a.skill, seed: `${a.seed}:${agentN++}`, ...extra });
     } catch (e) {
-      return { error: String(e.message).split('\n')[0] };
+      r = { error: String(e.message).split('\n')[0] };
     }
+    // every minigame and how it went, with where the player stood, to find a minigame the bot keeps failing
+    const at = await ev(
+      "'d'+S.day+' '+Math.floor(S.min%1440/60)+'h '+S.scene+' '+Math.round(S.px/16)+','+Math.round(S.py/16)",
+    ).catch(() => '');
+    fs.appendFileSync(path.join(out, 'minigames.log'), `${at} ${g} ${JSON.stringify(r)}\n`);
+    return r;
   };
   const wait = (ms) => page.waitForTimeout(ms);
   const closeMenus = async () => {
@@ -226,7 +258,9 @@ async function main() {
     await ev(
       "(()=>{closeModal();if(!countItem('rod'))window.__ap.fetch('rod');if(!countItem('rod')){if(!S.gear.rod)pay(25);addItem('rod',1);}if(countItem('bait')<3)addItem('bait',3);})()",
     );
+    await closeMenus(); // a menu open on the way (the morning recap) would eat the walk and the number key
     await ev(`window.__ap.tp(${x}*16+8,${y}*16+8)`);
+    await closeMenus();
     await holdItem('rod');
     const n0 = await ev(done);
     for (let cast = 0; cast < 8; cast++) {
@@ -244,7 +278,9 @@ async function main() {
   }
 
   async function lab(key) {
-    await ev("(async()=>{closeModal();const n=npcs.find(n=>n.type==='contact'&&n.id==='sly');if(n)await window.__ap.tp(n.x-8,n.y+4);})()");
+    await ev(
+      "(async()=>{closeModal();const n=npcs.find(n=>n.type==='contact'&&n.id==='sly');if(n)await window.__ap.tp(n.x-8,n.y+4);})()",
+    );
     await ev('labMenu(true)');
     await wait(250);
     const idx = await ev(`window.__ap.labIndex(${JSON.stringify(key)})`);
@@ -253,7 +289,9 @@ async function main() {
       await ev('closeModal()');
       return false;
     }
-    await page.click(sel, { timeout: 1500 }).catch(() => page.evaluate((s) => document.querySelector(s).click(), sel));
+    await page
+      .click(sel, { timeout: 1500 })
+      .catch(() => page.evaluate((s) => document.querySelector(s).click(), sel));
     const r = await agent('hold');
     await wait(300);
     await ev('closeModal()');
@@ -268,7 +306,9 @@ async function main() {
     await closeMenus();
     await ev(`window.__ap.tp(${where[1] - 8},${where[2] + 2})`);
     // marks keep walking: pick the one in front of you (the menu shortcut, as the sim does)
-    const ok = await ev(`(()=>{const n=npcs[${where[0]}];if(!n||n.done)return false;pickpocket(n);return lockModal&&!!document.getElementById('lk')})()`);
+    const ok = await ev(
+      `(()=>{const n=npcs[${where[0]}];if(!n||n.done)return false;pickpocket(n);return lockModal&&!!document.getElementById('lk')})()`,
+    );
     if (!ok) return false;
     await agent('lock');
     await wait(300);
@@ -306,7 +346,9 @@ async function main() {
       return ev('window.__ap.juniorPick()');
     }
     const fightOffered = () =>
-      ev("!!document.querySelector('#foot button')&&/Fight /.test(document.getElementById('foot').textContent)");
+      ev(
+        "!!document.querySelector('#foot button')&&/Fight /.test(document.getElementById('foot').textContent)",
+      );
     for (let i = 0; i < 3; i++) {
       await ev("(()=>{closeModal();if(typeof CS!=='undefined'&&CS)csEnd();pitMenu();})()");
       await wait(250);
@@ -368,6 +410,7 @@ async function main() {
   fs.writeFileSync(ndjson, '');
   const t0 = Date.now();
   let same = 0,
+    logN = 0,
     last,
     prevSt = { walkedSec: 0, walks: 0, noPath: 0, stuck: 0, clickMiss: 0 };
   console.log(`playing ${a.days} day(s), ${a.persona}, seed ${a.seed}, ${a.skill} minigames -> ${out}`);
@@ -434,8 +477,13 @@ async function main() {
       prevSt = st;
       rows.push(r);
       fs.appendFileSync(ndjson, JSON.stringify(r) + '\n');
+      // the bot's own log for the day (what it tried and why), as it goes
+      const lines = await ev(`window.__ap.log.slice(${logN})`);
+      logN += lines.length;
+      fs.appendFileSync(path.join(out, 'bot.log'), lines.map((l) => l + '\n').join(''));
       if (a.trace) await context.tracing.stopChunk({ path: path.join(out, `trace-d${r.d}.zip`) });
-      if (a.save) fs.writeFileSync(path.join(out, 'state.json'), await page.evaluate(() => window.__dev.exportState()));
+      if (a.save)
+        fs.writeFileSync(path.join(out, 'state.json'), await page.evaluate(() => window.__dev.exportState()));
       console.log(
         `day ${r.d}: ${r.step0} -> ${r.step1}  dirty ${r.dirty} clean ${r.clean} heat ${r.heat} sold ${r.sold}  ${r.realSec}s real, walked ${r.walkSec}s` +
           (r.pause ? ' (left paused: ' + r.pause + ')' : '') +
@@ -458,7 +506,10 @@ async function main() {
       sum = require('../sim/run.js').summary({ rows, errors }, a, ms);
     } catch (e) {}
     if (sum) sum.realSecPerDay = rows.length ? Math.round(ms / 1000 / rows.length) : 0;
-    fs.writeFileSync(path.join(out, 'run.json'), JSON.stringify({ summary: sum, rows, errors, log, newStep }, null, 1));
+    fs.writeFileSync(
+      path.join(out, 'run.json'),
+      JSON.stringify({ summary: sum, rows, errors, log, newStep }, null, 1),
+    );
     if (a.trace) await context.tracing.stop().catch(() => {});
     await context.close();
     await browser.close();

@@ -22,7 +22,11 @@ function frame(now) {
           ? `Waiting for a bite... (${TOUCH ? 'Reel' : 'E'} to reel in)`
           : fishing.phase === 'bite'
             ? `! BITE! ${TOUCH ? 'Tap Reel' : 'Press E'} now!`
-            : 'Keep the fish in the green bar!',
+            : !TOUCH
+              ? 'Keep the fish in the green bar!'
+              : fishing.fish.diff >= 4
+                ? 'Hold Reel to raise the bar · let go when the line turns red'
+                : 'Hold Reel to keep the fish in the green bar!',
       );
     } else if (it) {
       pr.style.display = 'block';

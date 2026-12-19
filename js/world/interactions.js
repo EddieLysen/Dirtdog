@@ -480,7 +480,7 @@ function laundryMenu() {
   const nu = LAUNDRY_UP[S.laundry.up || 0];
   openModal(
     "Jeret's Laundry · Register",
-    `<p>Dirty cash in the register gets rung up as wash-and-fold overnight and comes out clean in the morning, minus a ${Math.round(laundryFee() * 100)}% fee (the casino keeps ${BAL.casinoFee * 100}%).</p>
+    `<p>Dirty cash in the register gets rung up as wash-and-fold overnight and comes out clean in the morning, minus a ${Math.round(laundryFee() * 100)}% fee (the casino keeps ${Math.round(BAL.casinoFee * 100)}%).</p>
   <p class="k">In the register tonight: ${fmt(S.laundry.dep)} of ${fmt(cap)} max (the cap grows with your Player skill and upgrades).${nu ? ` Next upgrade: <b>${nu[0]}</b>, +${fmt(nu[2])} a night.` : ' Fully upgraded.'}<br>Dirty cash on you: ${fmt(S.dirty)}</p>`,
     [
       {
@@ -766,7 +766,7 @@ function bust0() {
   sfx('busted');
   const vest = hasT('t_vest');
   let lost = 0;
-  const cash = Math.floor(S.dirty * (vest ? 0.3 : 0.6));
+  const cash = Math.floor(S.dirty * BAL.bustTake[vest ? 1 : 0]);
   const hardHeld = hardTotal() > 0;
   for (const id of PRODUCT_IDS) {
     const c = countItem(id),
@@ -776,7 +776,7 @@ function bust0() {
   }
   S.dirty -= cash;
   if (hardHeld) {
-    const ex = Math.floor(S.dirty * 0.3);
+    const ex = Math.floor(S.dirty * BAL.bustHardExtra);
     S.dirty -= ex;
   }
   S.heat = 25;

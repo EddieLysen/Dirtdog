@@ -154,7 +154,7 @@ function courtHearing() {
 }
 function hearingChoice(C) {
   const odds = trialOdds(C, C.lawyer).v,
-    fine = 300 * C.sev,
+    fine = BAL.finePerSev * C.sev,
     svc = C.sev <= 4;
   talk({
     style: 'scene',

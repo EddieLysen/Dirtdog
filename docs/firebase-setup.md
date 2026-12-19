@@ -64,7 +64,7 @@ What admins can do, all enforced by `firestore.rules`:
 - Play scenarios and edit state in `players/{uid}/saves/sandbox`. The real save (`main`) is never written while the tools are in use; reload the page to go back to it.
 - Save and load shared snapshots in `devSnapshots/` (every admin sees them).
 - Read, never write, any player's profile and saves, to load a player's game into the sandbox and reproduce a bug (Players tab, by email).
-- Tune balance numbers without a deploy: the title screen shows admins an **Admin** button (on live and /dev/, no `?dev=1` needed) that opens the balance settings page (`js/ui/admin.js`). The Dev panel's Balance tab shows the same editor. See below.
+- Tune balance numbers without a deploy: the title screen shows admins an **Admin** button (on live and /dev/, no `?dev=1` needed) that opens the balance settings page (`js/ui/admin.js`). Each setting is a card that says what it changes in the game, how the number works, and previews what a value means for a player as you type (help text lives in `TUNE_INFO` in `js/ui/admin.js`; give any newly tunable number an entry there). The Dev panel's Balance tab shows the same editor. See below.
 
 ## Balance overrides (remote config)
 
