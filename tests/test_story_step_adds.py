@@ -1,6 +1,6 @@
 """Story steps added after the layout settled (STEP_ADDS in js/data/game-data.js): an old save keeps its place.
 A storyV 2 save that was at Kingpin is still at Kingpin after the "Down payment" step was added before it,
-one before it doesn't move, and a new game starts on the current storyV."""
+one before it doesn't move (same for "Cold case" in the Task Force, storyV 4), and a new game starts on the current storyV."""
 import asyncio, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fonts import setup, GAME
@@ -24,6 +24,14 @@ async def main():
         if r['before'] != STORY_BEFORE: bad.append(f'old save before the new step moved: {r}')
         if r['now'] != 'Down payment': bad.append(f'current save moved: {r}')
         if r['v'] != r['cur']: bad.append(f'new game storyV: {r}')
+        # storyV 4 added "Cold case" in the Task Force (chapter index 8), before "Word on the boardwalk"
+        r = await pg.evaluate("""(()=>{const st=STORY[8].steps,wi=st.findIndex(x=>x.t==='Word on the boardwalk'),ci=st.findIndex(x=>x.t==='Cold case');
+          const base=JSON.parse(JSON.stringify(S));const at=(v,i)=>{const o=JSON.parse(JSON.stringify(base));o.story={ch:8,st:i};o.storyV=v;const n=fromSave(o)||S;return STORY[8].steps[n.story.st].t;};
+          return {ci,wi,word:at(3,wi-1),rat:at(3,ci-1),now:at(STORY_V,ci)};})()""")
+        if r['ci'] < 0 or r['wi'] != r['ci'] + 1: bad.append(f'Cold case order: {r}')
+        if r['word'] != 'Word on the boardwalk': bad.append(f'old Task Force save moved: {r}')
+        if r['rat'] != 'The rat': bad.append(f'old save before Cold case moved: {r}')
+        if r['now'] != 'Cold case': bad.append(f'current Task Force save moved: {r}')
         await b.close()
         if errs: bad.append(f'page errors: {errs}')
         if bad:
