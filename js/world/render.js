@@ -10,7 +10,8 @@ function drawEnt(L, x, y, dir, face, moving, wd = 0, sc = 1) {
   vx.ellipse(Math.round(x), Math.round(y + 5), 6, 2, 0, 0, 7);
   vx.fill();
   vx.save();
-  vx.translate(Math.round(x), Math.round(y - CHAR_TOP * sc + bob));
+  // scaled sprites keep their soles on the shadow (canvas row 32 = y + 5)
+  vx.translate(Math.round(x), Math.round(y + 5 - (CHAR_TOP + 5) * sc + bob));
   if (sc !== 1) vx.scale(sc, sc);
   if (dir === 'side' && face < 0) vx.scale(-1, 1);
   vx.drawImage(spr, -9, 0);
@@ -767,7 +768,7 @@ function renderInterior(dark) {
           S.px < X ? -1 : 1,
           false,
           0,
-          pid === 'nathan' ? 0.78 : 1,
+          pid === 'nathan' ? KID_SCALE : 1,
         ),
     });
   }

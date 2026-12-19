@@ -126,8 +126,8 @@
   // rank, sell more in person.
   A.rankShort = () => {
     const st = curStep(),
-      m = st && /rankIdx\(\)\s*>=\s*(\d+)/.exec(String(st.chk));
-    return !!m && rankIdx() < +m[1];
+      m = st && /rankIdx\(\)\s*>=\s*([\w.]+)/.exec(String(st.chk));
+    return !!m && rankIdx() < Number(new Function('return ' + m[1])()); // a number or a BAL setting
   };
   const sell0 = A.sell;
   A.sell = (max = 6, want) => {

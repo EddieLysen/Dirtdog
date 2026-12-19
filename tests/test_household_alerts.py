@@ -36,6 +36,17 @@ async def main():
         for w in ['Man','Woman','Wife','Husband','Flannel dad','High Ponytail','Red Long']: assert w in t, w
         assert 'Facial hair' not in t
         await pg.screenshot(path='creator_household.png'); await ev(f"{g}.closeModal()")
+        # picking Woman flips the partner to a husband (stock name Eddie); Man flips it back to a wife
+        await ev(f"{S}.sex='m';{S}.mate={{sex:'f',look:0}};setNames('Jenn','Nathan');creator(true)"); await pg.wait_for_timeout(300)
+        await pg.click('#modal button.mini:text-is("Woman")'); await pg.wait_for_timeout(200)
+        assert await pg.input_value('#nmP')=='Eddie' and 'Husband' in await pg.inner_text('.cre-names')
+        await pg.click('#modal button:has-text("Start your story")'); await pg.wait_for_timeout(300)
+        assert await ev(f"{S}.sex")=='f' and await ev(f"{S}.mate.sex")=='m'
+        assert await ev(f"gx('my wife{P}')")=='my husband'
+        await ev(f"{g}.closeModal();creator(true)"); await pg.wait_for_timeout(300)
+        await pg.click('#modal button.mini:text-is("Man")'); await pg.wait_for_timeout(200)
+        assert await pg.input_value('#nmP')=='Jenn'
+        await ev(f"{g}.closeModal();{S}.sex='f';{S}.mate={{sex:'m',look:1}};setNames('Eddie','Nathan')")
         # every cutscene plays through without an error (the intro's car shot used to crash and lose its text)
         ids=await ev("Object.keys(CUTS)")
         for cid in ids:

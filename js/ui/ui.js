@@ -23,6 +23,7 @@ function openModal(title, html, btns = [], acts = [], sc = null) {
   const cards = $('body').querySelectorAll('.sc, .ct').length;
   $('modal').classList.toggle('shopm', !!$('body').querySelector('.sc'));
   $('modal').classList.toggle('casm', !!$('body').querySelector('.ct, .cas-floor'));
+  $('modal').classList.toggle('mapm', !!$('body').querySelector('.wm-stage'));
   const f = $('foot');
   f.innerHTML = '';
   btns.forEach((b, i) => {
@@ -57,7 +58,7 @@ function closeModal() {
   // Reset now: a hidden box ignores scrollTop, so the next menu would open scrolled
   $('box').scrollTop = 0;
   $('modal').style.display = 'none';
-  $('modal').classList.remove('jr', 'pm', 'shopm', 'casm', 'chest');
+  $('modal').classList.remove('jr', 'pm', 'shopm', 'casm', 'chest', 'mapm');
   sceneReset();
   hotSig = '';
 }
