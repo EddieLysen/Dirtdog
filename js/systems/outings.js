@@ -339,7 +339,7 @@ function famDraw(ents, ox, oy) {
     const L = w === 'jenn' ? JENN : nathanLook();
     ents.push({
       y: f.y,
-      f: () => drawEnt(L, f.x - ox, f.y - oy, f.dir, f.face, f.moving, f.wd, w === 'nathan' ? 0.78 : 1),
+      f: () => drawEnt(L, f.x - ox, f.y - oy, f.dir, f.face, f.moving, f.wd, w === 'nathan' ? KID_SCALE : 1),
     });
   }
 }
