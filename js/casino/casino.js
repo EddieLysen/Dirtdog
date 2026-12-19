@@ -107,9 +107,15 @@ function cageMenu() {
     return `<button class="ct chipb" data-a="${acts.length - 1}" ${dis ? 'disabled' : ''} style="--chip:${col}"><span class="chip"><b>${amt >= 1000 ? amt / 1000 + 'K' : amt}</b></span><span class="ct-t"><b>Buy ${fmt(amt)}</b><small>${money}</small></span>${num}</button>`;
   };
   const chips =
-    chip(50, `Dirty cash · ${BAL.casinoFee * 100}% fee`, '#d8303a', S.dirty < 50, () => buyChips(50)) +
-    chip(200, `Dirty cash · ${BAL.casinoFee * 100}% fee`, '#2a7ae0', S.dirty < 200, () => buyChips(200)) +
-    chip(1000, `Dirty cash · ${BAL.casinoFee * 100}% fee`, '#1a1626', S.dirty < 1000, () => buyChips(1000)) +
+    chip(50, `Dirty cash · ${Math.round(BAL.casinoFee * 100)}% fee`, '#d8303a', S.dirty < 50, () =>
+      buyChips(50),
+    ) +
+    chip(200, `Dirty cash · ${Math.round(BAL.casinoFee * 100)}% fee`, '#2a7ae0', S.dirty < 200, () =>
+      buyChips(200),
+    ) +
+    chip(1000, `Dirty cash · ${Math.round(BAL.casinoFee * 100)}% fee`, '#1a1626', S.dirty < 1000, () =>
+      buyChips(1000),
+    ) +
     chip(100, 'Clean cash · no fee', '#2a8a4a', S.clean < 100, () => {
       S.clean -= 100;
       S.chips += 100;
@@ -121,7 +127,7 @@ function cageMenu() {
     'Cashier cage',
     `<div class="cas-wallet"><span class="chips">Chips <b>${fmt(S.chips)}</b></span><span>Dirty <b class="d">${fmt(S.dirty)}</b></span><span>Clean <b class="c">${fmt(S.clean)}</b></span></div>
   <div class="cas-floor cage">
-    <p class="k">Chips bought with dirty cash come back clean, less a <b>${BAL.casinoFee * 100}% house fee</b> taken when you cash out${S.dirtyChipsOut > 0 ? ` (right now: about ${fmt(casinoFee(Math.min(S.chips, S.dirtyChipsOut)))})` : ''}. Chips bought with clean cash are never charged.</p>
+    <p class="k">Chips bought with dirty cash come back clean, less a <b>${Math.round(BAL.casinoFee * 100)}% house fee</b> taken when you cash out${S.dirtyChipsOut > 0 ? ` (right now: about ${fmt(casinoFee(Math.min(S.chips, S.dirtyChipsOut)))})` : ''}. Chips bought with clean cash are never charged.</p>
     <div class="cage-ms">${casMeter('Dirty cash bought in today', S.today.cageDirty, cageLimit(), S.today.cageDirty > cageLimit())}${casMeter('Wagered, to cash out clean', Math.min(S.today.wagered, need), need, false)}</div>
     <p class="cage-note">Buy in past the limit and the cashier gets curious. Cash out before you've wagered enough and they'll remember you.</p>
     <div class="chips-row">${chips}</div>${out}

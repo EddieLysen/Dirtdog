@@ -32,7 +32,7 @@
   flex: 1;
   overflow: auto;
   padding: 10px 14px 40px;
-  max-width: 760px;
+  max-width: 880px;
   width: 100%;
   margin: 0 auto;
   box-sizing: border-box;
@@ -115,4 +115,185 @@
 }
 #adminPage .k {
   color: #a898b0;
+}
+
+/* Setting cards: name and box, what it does, how the number works, a live preview */
+.adm-intro {
+  background: #1c1622;
+  border: 1px solid #3a3040;
+  border-radius: 10px;
+  padding: 4px 14px;
+  margin: 6px 0 10px;
+}
+.adm-intro p {
+  margin: 8px 0;
+  line-height: 1.45;
+}
+.adm-intro b {
+  color: #ffd77a;
+}
+.adm-rows section {
+  margin-top: 18px;
+}
+.adm-rows section > h4 {
+  font-size: 14px;
+  border-bottom: 1px solid #3a3040;
+  padding-bottom: 4px;
+}
+.adm-sec {
+  margin: 4px 0 8px;
+  font-size: 13px;
+}
+.adm-set {
+  background: #1a1520;
+  border: 1px solid #2e2636;
+  border-left: 3px solid #2e2636;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 8px 0;
+}
+.adm-set.set {
+  border-left-color: #ffb347;
+  background: #221b14;
+}
+.adm-top {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.adm-name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.adm-name b {
+  font-size: 15px;
+  color: #fff3dc;
+}
+.adm-name code {
+  font-size: 11px;
+  color: #7f7088;
+}
+.adm-tag {
+  align-self: flex-start;
+  font-size: 11px;
+  color: #ffb0b0;
+  border: 1px solid #6a3a3a;
+  border-radius: 10px;
+  padding: 0 7px;
+}
+.adm-in {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.adm-in i {
+  font-style: normal;
+  color: #a898b0;
+  font-size: 13px;
+}
+.adm-set input[data-p] {
+  background: #0e0b10;
+  color: #eee;
+  border: 1px solid #4a4050;
+  border-radius: 5px;
+  padding: 6px 8px;
+  font: 15px monospace;
+  width: 110px;
+}
+.adm-set input[data-p].bad {
+  border-color: #ff5a5a;
+}
+.adm-set.set input[data-p] {
+  border-color: #ffb347;
+}
+.adm-what,
+.adm-how {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #d8ccdc;
+}
+.adm-how span {
+  color: #ffb347;
+}
+.adm-fx {
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #10201c;
+  color: #bfeee0;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.adm-fx:empty {
+  display: none;
+}
+.adm-fx b {
+  color: #fff;
+}
+.adm-fx .bad,
+.adm-def .bad {
+  color: #ff8a8a;
+}
+.adm-def {
+  margin-top: 5px;
+  font-size: 12px;
+  color: #8f8098;
+}
+.adm-def b {
+  color: #ffd77a;
+}
+.adm-legend {
+  font-size: 13px;
+  color: #c8bccc;
+  margin-bottom: 6px;
+}
+.adm-legend p {
+  margin: 4px 0;
+}
+.adm-legend b {
+  color: #ffd77a;
+}
+.adm-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 8px;
+}
+.adm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+  color: #c8bccc;
+}
+.adm-field .adm-def {
+  margin-top: 0;
+}
+.adm-savebar {
+  position: sticky;
+  bottom: -40px;
+  background: #120e16;
+  border-top: 1px solid #3a3040;
+  padding: 8px 0 46px;
+  margin-top: 16px;
+  z-index: 1;
+}
+#devPanel .adm-savebar {
+  background: inherit;
+  position: static;
+}
+@media (max-height: 560px) {
+  .adm-savebar {
+    position: static;
+    padding-bottom: 6px;
+  }
+}
+.adm-sum {
+  font-size: 13px;
+  margin-bottom: 6px;
 }
