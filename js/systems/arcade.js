@@ -1,7 +1,6 @@
 'use strict';
 // Arcade cabinets: Star Swarm (space shooter) and Maze Muncher (maze chase), personal top scores.
 function lbSubmit(board, score) {
-  S.lb = S.lb || {};
   const L = (S.lb[board] = S.lb[board] || []);
   L.push({ s: score, d: S.day });
   L.sort((a, b) => b.s - a.s);

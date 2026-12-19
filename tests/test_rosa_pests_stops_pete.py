@@ -50,7 +50,7 @@ async def main():
         print('stops',await ev(f"JSON.stringify([{G}.stats.stops,{G}.stats.stopsPassed,{G}.heat])"))
         await ev("document.querySelectorAll('#foot button').length&&document.querySelector('#foot button').click()")
         await ev(f"{W}.journal('skills')"); await pg.wait_for_timeout(300); await pg.screenshot(path='q_skills.png')
-        await ev(f"{W}.journal('side')"); await pg.wait_for_timeout(300); await pg.screenshot(path='q_side.png')
+        await ev(f"{W}.journal('story','side')"); await pg.wait_for_timeout(300); await pg.screenshot(path='q_side.png')
         # pete quest
         await ev("document.querySelector('#foot button:last-child').click()")
         # a chapter cutscene may have queued up from the story jumps above: finish it so keys reach the dialog

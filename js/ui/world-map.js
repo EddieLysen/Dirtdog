@@ -214,7 +214,6 @@ function wmPlate(g, txt, x, y, bg, fg, px = 11) {
 }
 
 function worldMap() {
-  if (S.tut) S.tut.m = true;
   // Short screens (phones held sideways): the key sits in a column beside the map, so both fit
   const side = innerHeight < 500,
     W = Math.round(
@@ -427,7 +426,6 @@ function wmCollect() {
   const tg = [];
   const stp = curStep();
   if (stp && stp.talk) tg.push(stp.talk);
-  if (S.family.owed > 0) tg.push('jess');
   for (const q of S.active)
     if (q.type === 'deliver') tg.push(q.who);
     else if (q.type === 'bringfish') tg.push('pete');

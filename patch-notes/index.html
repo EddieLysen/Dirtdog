@@ -3,34 +3,200 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0812">
 <title>Dirtdogs patch notes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Pixelify+Sans:wght@500;600;700&display=swap">
 <style>
-html{background:#0b0712}
-body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#4a2a48,#0b0712 60%) fixed;color:#f3e2c0;font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:720px;margin:0 auto;padding:28px 20px 60px}
-h1{font-size:44px;margin:0;color:#ffd77a;letter-spacing:2px;text-shadow:0 3px 0 #b5601c,0 6px 0 #4a2812,0 0 22px #ff4fd8aa}
-.tag{margin:6px 0 26px;color:#ff8fd8;font-weight:800;text-transform:uppercase;letter-spacing:3px;font-size:13px}
-nav a{color:#5ac8d8;margin-right:16px;font-weight:700}
-section{background:#1c1024cc;border:2px solid #4a2a48;border-radius:10px;padding:6px 20px 14px;margin:18px 0}
-h2{color:#ffd77a;margin:12px 0 4px;font-size:26px}
-h2 small{color:#c9a8d8;font-size:15px;font-weight:600;margin-left:8px}
-h3{color:#ff8fd8;font-size:14px;text-transform:uppercase;letter-spacing:2px;margin:14px 0 4px}
-ul{margin:4px 0;padding-left:22px}li{margin:4px 0}
-a{color:#5ac8d8}code{background:#0006;padding:1px 5px;border-radius:4px}
+/* Shared look of the standalone pages (wiki and patch notes). Both generators inline this file, so
+   edit it here and regenerate: python tools/wiki/gen.py && node tools/release/sync.mjs
+   The values are the game's default "neon noir" theme: colors from `body.noir` in
+   tools/theme/noir-base.css, fonts from css/base.css, panel and button shapes from noir-base.css. */
+:root {
+  --bg: #0b0812; /* --wood2: behind everything */
+  --panel: #171026; /* --paper: cards and modals */
+  --panel2: #110b1d; /* --paper2: bars and table heads */
+  --slot: #211836; /* backpack slot: behind pixel art */
+  --btn: #241a3a;
+  --line: #34284f; /* panel borders */
+  --edge: #4a3a6a; /* button and input borders */
+  --ink: #efe8ff;
+  --dim: #a397c4;
+  --amber: #ffcf6a;
+  --pink: #ff4fae;
+  --cyan: #4ad6ff;
+  --green: #7cf0a0;
+  --ui: 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif;
+  --disp: 'Pixelify Sans', 'Nunito', sans-serif;
+  --bar: 52px; /* height of the site header */
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 500 16px/1.55 var(--ui);
+}
+a {
+  color: var(--cyan);
+}
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+/* the header both pages share */
+.site {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--bar);
+  padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+  background: var(--panel2);
+  border-bottom: 1px solid var(--line);
+}
+.site .name {
+  margin-right: auto;
+  font: 700 24px/1 var(--disp);
+  letter-spacing: 1px;
+  color: var(--amber);
+  text-decoration: none;
+}
+.site nav {
+  display: flex;
+  gap: 4px;
+}
+.site nav a {
+  padding: 7px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.2;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.site nav a:hover {
+  background: var(--btn);
+}
+.site nav a[aria-current] {
+  background: var(--btn);
+  border-color: var(--edge);
+  color: var(--amber);
+}
+/* type scale: page title, section, sub-heading, label, body, small */
+h1 {
+  margin: 0 0 6px;
+  font: 700 34px/1.1 var(--disp);
+  color: var(--amber);
+}
+h2 {
+  margin: 0 0 10px;
+  font: 700 26px/1.15 var(--disp);
+  color: #fff;
+}
+h3 {
+  margin: 20px 0 8px;
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1.3;
+  color: #fff;
+}
+.label {
+  margin: 16px 0 4px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--pink);
+}
+.k {
+  color: var(--dim);
+  font-size: 14.5px;
+}
+/* the one card style */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+code,
+kbd {
+  font: 800 12.5px var(--ui);
+  background: var(--btn);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  padding: 1px 6px;
+}
+@media (max-width: 480px) {
+  .site .name {
+    font-size: 20px;
+  }
+  .site nav a {
+    padding: 7px 8px;
+    font-size: 14px;
+  }
+  h1 {
+    font-size: 28px;
+  }
+  h2 {
+    font-size: 23px;
+  }
+}
+/* this page only */
+main{max-width:720px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-right)) 60px max(16px,env(safe-area-inset-left))}
+section{margin:14px 0}
+h2{margin:0}
+h2 small{margin-left:8px;font:700 14.5px var(--ui);color:var(--dim);white-space:nowrap}
+ul{margin:4px 0;padding-left:20px}
+li{margin:6px 0}
 </style>
 </head>
-<body><main>
-<h1>DIRTDOGS</h1>
-<p class="tag">Patch notes · now on v0.8.0</p>
-<nav><a href="../">Play</a><a href="../wiki/">Wiki</a></nav>
-<section id="v0.8.0">
-<h2>0.8.0 <small>December 19, 2026</small></h2>
-<h3>New</h3>
+<body>
+<header class="site"><a class="name" href="../">DIRTDOGS</a><nav aria-label="Dirtdogs"><a href="../">Play</a><a href="../wiki/" data-page="wiki">Wiki</a><a href="../patch-notes/" data-page="patch-notes" aria-current="page">Patch notes</a></nav></header>
+<main>
+<h1>Patch notes</h1>
+<section class="card" id="v0.9.0">
+<h2>v0.9.0 <small>December 19, 2026</small></h2>
+<p class="label">New</p>
+<ul>
+<li>The family business opens much sooner: from Chapter 7 you can let Nathan name a shop for $25,000 clean, and it pays $400 clean every day, so the money starts coming in from the middle of the story instead of near the end. The chapter payout screen now names every business that opens in the next chapter, even alongside a new product.</li>
+<li>Fewer menus. The Journal has six tabs: Story (with side and contact stories), Jobs, Skills (progress, perks, unlocks, gear and trinkets on one page), Property, Family and Rewards. The how-to-play guide moved to Help in the pause menu and the Guide app. The phone has 13 apps: Texts and Alerts are one Messages app, the offshore account is inside the Bank app, and the Journal opens with J or from the pause menu. The first-day tutorial is now part of the tips: one card at a time, and the bar at the top points the way. Your path shows as a name only, with no number.</li>
+<li>Fights have a new look and new controls. Every fighter is redrawn in a neon comic-noir style with a body type, face and outfit of their own, and you now see yourself from behind with your gloves up. Fights happen in the Pit's back room or a rainy alley. Every punch now has its own named button. On a keyboard: A/D dodge, S ducks (hold it to block), Q head jab, E head hook, Z body jab, C body hook, and Space for the star punch. On a phone it's ◀ ▼ ▶ on one side and a HEAD JAB / HEAD HOOK / BODY JAB / BODY HOOK grid on the other, with a ★ button that lights up when you have a star to spend. Opponents now guard high or low and move their guard, so hit where it isn't. Nicky's belly turns body shots away. Fighters also catch on if you always dodge the same way, and they get faster once they're hurt. Damage numbers are gone; hits land with impact, sweat and a camera punch instead.</li>
+<li>Selling and haggling got a new look. When a buyer walks up you now get a deal card with their portrait, their offer, what kind of buyer they are and how much patience they have. Haggling is a new minigame: a needle sweeps around the price tag, and every time you stop it in the green the price climbs. Land three hits for the full bonus, or take what you've got and stop while you're ahead. Miss too many times and they'll want 10% off. Buyers haggle differently: Easygoing, Jittery (fast needle, pays more), Cheapskate (small window, lots of patience) and Hard-nosed (one mistake and they're done, but the biggest bonus). Regulars always haggle the same way.</li>
+<li>Heat, stocks and the casino floor are simpler. Heat is now the one thing the law tracks: the case file is gone, and your criminal record is what holds heat up (5 for each conviction, up to 15, less if the clerk seals a prior). A warrant or probation still holds it higher for a few days, and the heat bar now tells you why it won't drop. The woman in the gray sedan still turns up, chapter by chapter. Your path (Good Heart, Gray Area, Ruthless...) is shown by name only. Adel's Exchange is buy and sell only with 7 tickers instead of 14: any short position was bought back and shares of the tickers that left were sold at their current price, with the cash in your clean money (or your offshore account). The Classic slot machine has left the Tidewater Casino; Tidewater Riches and Dirt Dog Link are still there.</li>
+<li>Chapter 11 now opens an offshore account for washing big money through the stock market. Wire dirty cash to Rook's banker (it lands two nights later, minus a 5% fee), buy shares with it, sell, and send the proceeds home clean: up to $50,000 a week, plus $10,000 for every Player level. Shares have to be held overnight, so the market can grow your money or eat it. Find it in Errands → Businesses or the new Offshore phone app.</li>
+<li>Home life is simpler. The family bond is now the only meter at home: lies, nights out, heat and getting busted lower it instead of raising a separate suspicion meter, and Jenn's three warnings and her leaving for her mom's come from a low bond, with days between each warning so there is time to turn it around. Jess, Mia and the weekly support payments are gone (anything you owed is forgiven, and Mia's Drawing is removed). The two overnight bonuses are one: sleep in a place of your own that has 10 or more comfort, or with a family bond of 60 or better, and you wake up Rested, with +10% XP and 15% lower energy costs all day. Passing out, or a bond under 25, means a rough night and 15% higher energy costs.</li>
+<li>Rewards are one thing now. Challenges and collections joined the achievements list, and the Journal has a single Rewards tab: your crates, your achievements, and the loot you have found. Everything you already earned is kept. Crates are simpler: four rarities, no keys, no conditions, no Scrap. An item you already have pays Cred, and Sly sells the crate items you are missing for Cred (your old Scrap became Cred, 4 for 1, and street crates became Common crates). The daily big score is now the featured job on the quest board, which pays a crate on top. Mastery stars are gone; from Chapter 8 on, product sells for 8% more instead.</li>
+<li>Side jobs keep up with the story: quest board jobs other than deliveries now pay more each chapter (about 50% more than before by Chapter 6), and fish sell for 5% more each chapter. The payday summary now shows your fish sales on their own line.</li>
+<li>Conversations got a new look: movie-style black bars top and bottom so you can still see the scene, the speaker's face at the bottom left (their mouth moves while they talk and they blink), the line typing out, and your choices stacked on the right. Click or press Space to finish a line early.</li>
+</ul>
+<p class="label">Fixes and tweaks</p>
+<ul>
+<li>Getting busted still hurts, but a single bust no longer wipes out weeks of saving: the cops take their usual share of the dirty cash you carry, up to about one day of your recent street sales.</li>
+<li>Conversation choices now sit in a centered row just above the bottom bar instead of off to the right.</li>
+<li>Cleaner title screen and pause menu: the title screen highlights the button you most likely want (Continue, or New game), and on a phone held sideways the pause menu lists its pages down the left like the Journal, so Settings, Help and Save get the full screen height. The &quot;Guest&quot; reminder no longer covers your cash on a phone.</li>
+<li>Heat tiers now mean what they say. At Under Suspicion (heat 50) every sale brings a patrol, cops raid the vacant lot overnight and Jenn hears about it. Before, these kicked in at scattered levels (40, 55 and 60), so the vacant lot and home are safe a little longer, while sales get riskier a little sooner.</li>
+<li>Court fines are lower: pleading guilty now costs $200 per point of severity instead of $300 (a lost trial still doubles it), so repeat arrests no longer drain a late-game bankroll. The Guide's court page shows the current fine, lawyer fee and priors limit.</li>
+<li>The wiki and the patch notes page now match the game's look and share one menu bar. The wiki is up to date with the simpler game, has a search and a section menu that stay on screen, and its tables fit a phone.</li>
+<li>The later chapters last a little longer. The Task Force has a new step, &quot;Cold case&quot;: after Benny, keep your heat under 20 for 4 more days. On the Boardwalk you now sell 30 product (was 20), and Family Ties asks for 4 family outings (was 3).</li>
+<li>A second balance pass after the bot's playtest. The Hillcrest Mansion costs $70,000. On the Boardwalk you sell 20 product again. &quot;Paper trail&quot; asks for $175,000 clean. The Boardwalk stall sells up to 5 a night at 70% of Boardwalk prices, and the family business pays $300 a day.</li>
+<li>Sounds are kept between updates: after a new version the game no longer downloads all its sounds and music again, only the ones that changed.</li>
+</ul>
+</section>
+<section class="card" id="v0.8.0">
+<h2>v0.8.0 <small>December 19, 2026</small></h2>
+<p class="label">New</p>
 <ul>
 <li>The road to Kingpin is shorter. The Hillcrest Mansion now costs $60,000 (was $90,000) and Kingpin takes 1,200 rep (was 1,500). &quot;High society&quot; now also asks you to reach Street Boss, and a new step, &quot;Down payment&quot;, has you save half the mansion price first, so the chapter has a checkpoint instead of one long wait.</li>
 </ul>
-<h3>Fixes and tweaks</h3>
+<p class="label">Fixes and tweaks</p>
 <ul>
 <li>From the Kingpin chapter on, fishing, board jobs, family time, your businesses and cooking all earn more rep, with higher daily limits. A day off the corner now still moves you up the ranks.</li>
 <li>The town map got a cleanup: it's bigger, your current objective is a bobbing gold pin with a dotted trail from you to it, you're marked with a pulsing ring, and locked districts show a padlock. Hover or tap any marker to see its name, and click the legend to hide shops, buses, buyers, cops or stashes.</li>
@@ -39,23 +205,23 @@ a{color:#5ac8d8}code{background:#0006;padding:1px 5px;border-radius:4px}
 <li>Choosing to play as a woman in the character creator now switches your family to a husband (named Eddie by default), so the story, texts and alerts say &quot;husband&quot; instead of &quot;wife&quot;. Choosing a man switches back to a wife. You can still pick either partner under &quot;At home&quot; for any combination.</li>
 </ul>
 </section>
-<section id="v0.7.0">
-<h2>0.7.0 <small>December 19, 2026</small></h2>
-<h3>New</h3>
+<section class="card" id="v0.7.0">
+<h2>v0.7.0 <small>December 19, 2026</small></h2>
+<p class="label">New</p>
 <ul>
 <li>Fresh look for your grow: chunky terracotta pots with real soil (slate gray once you upgrade them), fuller plants with proper fan leaves and fat buds at harvest, and a bobbing water drop over any plant that's thirsty. The watering can and your stash footlocker got redrawn, people you can pickpocket now show a thief's mask in their tier color, and items in your backpack and hotbar are bigger and outlined, with rare, epic and legendary gear framed in its color.</li>
 <li>The streets look lived in. Buildings and trees cast soft shadows, sidewalks have curbs, cracks and weeds, and every district has its own clutter: litter and graffiti in the Flats, ropes and crates at the Harbor, logs and pinecones in Pinewood Canyon, and trimmed hedges and flowerbeds in Hillcrest. The light now changes through the day, from warm late afternoons to a purple dusk and deep blue nights, with apartment windows lighting up one by one and warm pools of light under street lamps and in front of shops.</li>
 <li>Everyone in Port Paloma stands taller now, with clothes you can actually read: hoodie drawstrings and pockets, jacket zippers and lapels, the long Dogfather coat, a crowned Kingpin cap, caps with brims, gold chains and shades. The wardrobe (C) has a big mirror you can turn with the arrow buttons or keys, and pointing at (or tapping) clothes in your backpack shows them on you, with the drip change and any perk, before you put them on.</li>
 </ul>
-<h3>Fixes and tweaks</h3>
+<p class="label">Fixes and tweaks</p>
 <ul>
 <li>On phones, the arcade cabinets now have tap controls (arrows, Fire, Pause and Quit), so you can play Maze Muncher and Star Swarm and leave when you're done. Street fights have a Run button, and the fight and arcade screens no longer list keyboard keys.</li>
 <li>Phone layout fixes: all 12 hotbar slots now show (two rows on small phones), the character creator shows its choices without scrolling, the map's key sits beside the map, every phone app fits on the home screen, and shops show more items at once. Notifications in menus sit in the title bar instead of over the buttons. While you reel in a fish, the meter stays clear of the status bar and buttons, and the hotbar, New item card and notifications step aside. Cooking buttons drop their keyboard hints, and the blackjack table's printing is easier to read.</li>
 </ul>
 </section>
-<section id="v0.6.1">
-<h2>0.6.1 <small>December 19, 2026</small></h2>
-<h3>Fixes and tweaks</h3>
+<section class="card" id="v0.6.1">
+<h2>v0.6.1 <small>December 19, 2026</small></h2>
+<p class="label">Fixes and tweaks</p>
 <ul>
 <li><b>Talking to people flows.</b> When Rosa, Lil Dee or anyone else is talking, press Space, Enter or E (or click the text) to finish the line and move on. You no longer have to press 1 for Next.</li>
 <li>Rewrote about 550 lines of dialogue across the story, family scenes, side stories and texts: shorter, plainer, and every character sounds more like themselves.</li>
@@ -63,22 +229,22 @@ a{color:#5ac8d8}code{background:#0006;padding:1px 5px;border-radius:4px}
 <li>- <b>The guided opening now works on phones and tablets.</b> The lessons point at the top strip and the Menu, Phone and Bag buttons, and say &quot;tap&quot; instead of naming keys. Before this, the money, Heat, Energy, clock and objective lessons never appeared on a touch screen.<br>- <b>Shop owners have faces.</b> Boone, Megan, Logan, Adel, Jeret, Michael and the casino cashier each have a portrait when they tell you what their place is for.</li>
 </ul>
 </section>
-<section id="v0.6.0">
-<h2>0.6.0 <small>December 19, 2026</small></h2>
-<h3>New</h3>
+<section class="card" id="v0.6.0">
+<h2>v0.6.0 <small>December 19, 2026</small></h2>
+<p class="label">New</p>
 <ul>
 <li><b>People show you the ropes.</b> In your first few days the people you meet explain the game as it comes up, instead of leaving you to stumble on it.</li>
 </ul>
-<h3>Fixes and tweaks</h3>
+<p class="label">Fixes and tweaks</p>
 <ul>
 <li>Fixes from the playtest bot.</li>
 <li>- <b>New board job: Back-room order.</b> When you are carrying enough to cook, the board can ask for a batch or two at a lab bench. It pays cash and bonus Chemist XP, so the climb to Black Tar earns while you make it.<br>- <b>Home is a little more forgiving.</b> A missed dinner builds less suspicion than before. Money is as hard as ever.</li>
 <li>Music sits warmer and more even: every song plays at the same level, the boomy bass and sharp hi-hats in the busier songs are softened, and nights lean on the jazzy songs instead of synth and trap. City sounds, foghorns, sirens, rain and echoes are quieter under the music, and level-up chimes no longer pull the music down as far.</li>
 </ul>
 </section>
-<section id="v0.5.0">
-<h2>0.5.0 <small>December 18, 2026</small></h2>
-<h3>New</h3>
+<section class="card" id="v0.5.0">
+<h2>v0.5.0 <small>December 18, 2026</small></h2>
+<p class="label">New</p>
 <ul>
 <li>A balance pass on the early game.</li>
 <li>Chapters 8 to 13 now each open something new in Errands → Businesses: a car wash that cleans cash every night, a police scanner so cops notice you slower, a Boardwalk stall that sells what you stock overnight, export contracts with Rook paid in clean money, a family business that Nathan names, and the city's cut, a daily take from every district you've opened. The chapter payout screen tells you which one is next.</li>
@@ -101,7 +267,7 @@ a{color:#5ac8d8}code{background:#0006;padding:1px 5px;border-radius:4px}
 <li>The morning payday screen now shows where the money came from and went: street sales, jobs and orders, businesses, crew, family, rent and court, then your net for the day and net worth, plus what's coming up (your pinned goal, court dates, debts, big orders, festivals). Trouble is also harder to get trapped in: the court never takes your last $150 and your debt doesn't grow on a day it can't collect, an unpaid crew covers for you for two days before loyalty really drops, and when you're nearly broke Errands offers day labor for clean pay. Also fixed the payday numbers being unreadable on the dark theme.</li>
 <li>A calmer first day, and an opening that explains itself.</li>
 </ul>
-<h3>Fixes and tweaks</h3>
+<p class="label">Fixes and tweaks</p>
 <ul>
 <li>- <b>Bedtime is explained.</b> At 10pm on your first night the game tells you the day ends at 2am, where you can sleep, and what passing out on the street costs you. After that you get short reminders at 10pm, midnight and 1am.<br>- <b>A better opening.</b> The opening cutscene's lines were rewritten to show more and plead less.</li>
 <li>The chihuahua replaces the black lab at the adoption app. It's small, has huge ears, and is loud for its size: muggers jump you 40% less often while it walks with you. If you already have a black lab, it stays yours and keeps its trait.</li>
@@ -123,9 +289,9 @@ a{color:#5ac8d8}code{background:#0006;padding:1px 5px;border-radius:4px}
 <li>Tightened the writing across the cutscenes, chapter openings, family scenes and texts from home. Less pleading, more detail: the first dinner, coming home in Chapter 7 and the ending read differently now.</li>
 </ul>
 </section>
-<section id="v0.4.0">
-<h2>0.4.0 <small>December 18, 2026</small></h2>
-<h3>New</h3>
+<section class="card" id="v0.4.0">
+<h2>v0.4.0 <small>December 18, 2026</small></h2>
+<p class="label">New</p>
 <ul>
 <li>The Tidewater Casino menu is now the casino floor. Each game is its own lit-up table card with a picture and its stakes (the Tidewater Riches card shows the current jackpot), and the cashier cage up top shows how much dirty cash you've bought in today and how much you still need to wager to cash out clean. At the cage, chips are real chips you tap to buy. Your chips, dirty and clean cash sit at the top of both screens.</li>
 <li>Crates got a full rework.</li>
@@ -142,7 +308,7 @@ a{color:#5ac8d8}code{background:#0006;padding:1px 5px;border-radius:4px}
 <li>Never lose track of your stuff: the Backpack has a new Stashes screen that lists every stash, property chest, grow spot and your trunk, with the district each is in, what's inside and which plants are ready. Hit &quot;Show the way&quot; and the arrow walks you there. The map now tags every stash that holds something with how many items are in it, and marks where you parked. Item cards also say where the rest is stashed (&quot;Also stashed: 12 at Trap House, 4 in the trunk&quot;).</li>
 <li>Stashes and chests no longer move all or nothing. Pick All, Half, 1, 5, 10, 20, or type any number, and each click moves that many. Got 99 bags and only want to carry 20? Type 79 and click the stack.</li>
 </ul>
-<h3>Fixes and tweaks</h3>
+<p class="label">Fixes and tweaks</p>
 <ul>
 <li>Fixed the Collection badge in the journal and the &quot;Rewards to collect&quot; pill showing 5 when there was nothing to claim. They now count only finished sets you haven't claimed.</li>
 <li>Level-ups now stay on screen longer and list exactly what you got, including every perk when you jump several levels at once, plus what's next. After the big burst the banner tucks under the top bar with a timer, and it pauses while a menu is open so you never miss one. Every level-up and medal is saved in the new Journal → Unlocks tab. The pickpocket and lockpick bar shows its gold zone and white marker again on the dark theme, and the fishing treasure meter has a frame so it stands out on dark water. Mastery now shows one star and a number per skill instead of a row of stars. Teal is a man.</li>
@@ -159,9 +325,9 @@ a{color:#5ac8d8}code{background:#0006;padding:1px 5px;border-radius:4px}
 <li>The wiki now has Play and Patch notes links, so you can jump back into the game or read what's new without hunting for the address.</li>
 </ul>
 </section>
-<section id="v0.3.0">
-<h2>0.3.0 <small>December 17, 2026</small></h2>
-<h3>New</h3>
+<section class="card" id="v0.3.0">
+<h2>v0.3.0 <small>December 17, 2026</small></h2>
+<p class="label">New</p>
 <ul>
 <li>Conversations look like scenes now, not text boxes. Big moments (story talks, Jenn waiting up, cop stops, Judge Holloway) show a big portrait of who's talking, text that types out, and choice cards that tell you what each one costs. Quick talks with buyers and your family happen right in the world: the camera leans in, a speech bubble pops over their head, and your options appear around you. Anything that starts with a text, like Nathan's school play, plays out as a phone chat. Press a number or click to choose.</li>
 <li>Cooking is now a skill. Every dish is three quick steps: chop on the beat, stop the heat in the green, and pick the right three seasonings after a quick look at the recipe. You get 1 to 5 stars. 4 stars makes an extra portion, and 5 stars makes a gold version of the dish with more energy and a stronger buff. Cook up to 5 at once and one game sets the quality for the whole batch. Family dinner works the same way.</li>
@@ -174,14 +340,14 @@ a{color:#5ac8d8}code{background:#0006;padding:1px 5px;border-radius:4px}
 <li>Pack for a run: open any stash and choose &quot;Pack for a run&quot; to play a falling-block puzzle. Bags drop into a hidden compartment, and every line you clear hides 4 bags for the rest of the day (an empty board after a clear hides 10 more). If a cop stop goes bad, he only finds what didn't fit. You get 90 seconds, and it drops faster as your rank goes up.</li>
 <li>The Tunnels are open. Climb down the manhole in the Rail Yards for two new ways to make money underground:</li>
 </ul>
-<h3>Fixes and tweaks</h3>
+<p class="label">Fixes and tweaks</p>
 <ul>
 <li>Casino tables play better on phones. On roulette and craps, hold your finger on the felt to see the name of the bet under it in big letters, then slide to change it and lift to place it. The table controls now fit on small phones without scrolling, and the hints say &quot;tap&quot; instead of naming keyboard keys or right-clicks.</li>
 </ul>
 </section>
-<section id="v0.2.0">
-<h2>0.2.0 <small>December 17, 2026</small></h2>
-<h3>New</h3>
+<section class="card" id="v0.2.0">
+<h2>v0.2.0 <small>December 17, 2026</small></h2>
+<p class="label">New</p>
 <ul>
 <li>Achievements: 29 of them, each with Bronze, Silver and Gold medals that pay out loot crates (Common to Legendary) or trinkets with real effects. Also new: a daily big score with streaks for better crates, a payday summary each morning, and mastery stars past level 9 that raise your sale prices. Find them in Journal → Achievements.</li>
 <li>New things to do: two arcade cabinets (Star Swarm and Maze Muncher) with tickets and a prize counter, real-time brawls (or quick dice fights, set in the pause menu), batch cooking and bench upgrades, the Mesa farm, and more at Teal's Tavern with the Last Call side story.</li>
@@ -189,7 +355,7 @@ a{color:#5ac8d8}code{background:#0006;padding:1px 5px;border-radius:4px}
 <li>The game now has a version number and patch notes. Find them on the title screen and in the pause menu.</li>
 <li>Play on phones and tablets with touch controls, and install Dirtdogs from your browser to open it full screen like any other app.</li>
 </ul>
-<h3>Fixes and tweaks</h3>
+<p class="label">Fixes and tweaks</p>
 <ul>
 <li>If your saved game can't be loaded after signing in, the title screen now says why instead of staying stuck on &quot;Loading your game…&quot;.</li>
 <li>Tidier menus on phones held sideways: the title screen fits without scrolling, menus use the full height with a title bar and close button that stay put, the full HUD no longer squeezes your goals into a sliver, and the casino tables show plain Clear and Deal buttons.</li>
@@ -199,9 +365,9 @@ a{color:#5ac8d8}code{background:#0006;padding:1px 5px;border-radius:4px}
 <li>The title screen has a volume slider, and tapping the speaker mutes or unmutes the game. The same control is in the Sound menu. Sound now starts properly on phones and tablets, and plays on iPhones even with the silent switch on.</li>
 </ul>
 </section>
-<section id="v0.1.0">
-<h2>0.1.0 <small>December 16, 2026</small></h2>
-<h3>The first versioned build</h3>
+<section class="card" id="v0.1.0">
+<h2>v0.1.0 <small>December 16, 2026</small></h2>
+<p class="label">The first versioned build</p>
 <ul>
 <li>Grow, cook, sell and launder your way up from an alley off Fifth Street in Port Paloma.</li>
 <li>Five districts plus the Rail Yards, the Boardwalk, Mesa Airfield and Bayside Island.</li>
@@ -210,5 +376,6 @@ a{color:#5ac8d8}code{background:#0006;padding:1px 5px;border-radius:4px}
 <li>Character creator, custom family names, pets, music and sound effects.</li>
 </ul>
 </section>
-</main></body>
+</main>
+</body>
 </html>

@@ -21,19 +21,20 @@ async def main():
         assert await ev(f"{S}.prom.cur.st")=='yes' and 'dinner' in await ev("promRow().d")
         # broken: bond drops, it is remembered, and the next family scene opens with it
         l0=await ev(f"{S}.home.love"); await ev(f"{S}.day=3;promDay(3)")
-        assert await ev(f"{S}.home.love")==l0-7 and await ev(f"{S}.prom.broken")==1 and await ev(f"{S}.prom.mem.jenn.kept")is False
+        assert await ev(f"{S}.home.love")==l0-9 and await ev(f"{S}.prom.mem.jenn.kept")is False
         await ev("beatPlay(BEATS.find(b=>b.id==='f2'))"); await pg.wait_for_timeout(250)
         assert 'You said six. Next time, call me.' in await pg.inner_text('#modal'); await pg.screenshot(path='promise_memory.png')
         for i in range(4): await pg.keyboard.press('1'); await pg.wait_for_timeout(220)
         assert await ev("promMemory('jenn')") is None   # said once
         # keeping the next one with her makes it right (+8 instead of +5)
         await ev(f"{S}.prom.cur={{id:'dinner',day:5,st:'yes'}};{S}.home.dinner=5;{S}.day=6"); l1=await ev(f"{S}.home.love"); await ev("promDay(6)")
-        assert await ev(f"{S}.home.love")==l1+8 and await ev(f"{S}.prom.kept")==1 and await ev(f"{S}.prom.mem.jenn.kept")
+        assert await ev(f"{S}.home.love")==l1+8 and await ev(f"{S}.prom.mem.jenn.kept")
         # declining costs almost nothing and is not remembered as broken
         await ev(f"{S}.prom.cur={{id:'catch',day:6,st:'ask'}};promAsk()"); await pg.wait_for_timeout(200)
         await pg.locator('#foot button', has_text="can't promise").click(); await pg.wait_for_timeout(200)
-        assert await ev(f"{S}.prom.cur") is None and await ev(f"{S}.prom.broken")==1
-        await ev("journal('family')"); await pg.wait_for_timeout(150); assert 'Promises kept' in await pg.inner_text('#body')
+        assert await ev(f"{S}.prom.cur") is None and await ev(f"{S}.prom.mem.nathan") is None
+        await ev("journal('family')"); await pg.wait_for_timeout(150); assert 'Promises kept' not in await pg.inner_text('#body')   # no tally: the bond is the score
+        assert await ev("PROMS.map(p=>p.who).sort().join()")=='jenn,nathan'
         assert errs==[],errs
         print('ok'); await b.close()
 asyncio.run(main())

@@ -61,7 +61,7 @@ function loveUp(n, why) {
 const hr = () => S.min / 60;
 function homeLines(who) {
   const H = S.home,
-    heat = S.heat > 60;
+    heat = S.heat > BAL.heatAt.homeHot;
   if (who === 'jenn') {
     if (heat) return pick(['"Wash your hands and come eat."', '"Food\'s ready. Sit down, we\'ll talk."']);
     if (H.love >= 80)
@@ -108,7 +108,7 @@ function familyMenu(who) {
         S.energy = 100;
         S.min = Math.max(S.min, 19 * 60);
         S.heat = clamp(S.heat - 6, 0, 100);
-        loveUp((S.heat > 60 ? 3 : 7) * (H.feast === S.day ? 2 : 1));
+        loveUp((S.heat > BAL.heatAt.homeHot ? 3 : 7) * (H.feast === S.day ? 2 : 1));
         earnRep('home', 1, 4);
         const brought = dinnerMeal();
         closeModal();
@@ -213,10 +213,7 @@ function familyMenu(who) {
     at: spot ? { x: spot[1] * T + 8, y: spot[2] * T } : fol ? { x: fol.x, y: fol.y } : null,
     name: who === 'jenn' ? 'Jenn' : 'Nathan',
     title: who === 'jenn' ? 'Jenn' : 'Nathan',
-    meter:
-      who === 'jenn' && S.fl.sus >= 20
-        ? { label: S.fl.knows ? 'How worried she\u2063 is' : 'How much she\u2063 suspects', v: S.fl.sus }
-        : { label: 'Family bond', v: H.love },
+    meter: { label: 'Family bond', v: H.love },
     text: `<p>${homeLines(who)}</p><p class="k">${who === 'jenn' ? 'Dinner is 5pm-9pm. Coming home often keeps the bond strong.' : 'Catch every day, fishing every other day (you need a rod), little league on Saturdays, the beach on Sundays.'}</p>`,
     choices: btns,
   });
@@ -229,13 +226,15 @@ function epilogue() {
     [{ l: 'Home', f: closeModal }],
   );
 }
+onMorning(() => homeDay(), 110);
+// Overnight: a comfortable home lifts the bond on days you were there; staying away wears it down.
+// Nothing moves while Jenn and Nathan are at her\u2063 mom's.
 function homeDay() {
   const H = S.home;
-  {
-    const cf = comfortOf(S.flags.movedIn ? 'mansion' : 'home');
+  if (flAway()) return;
+  if (H.lastSeen < S.day - 1) H.love = Math.max(0, H.love - 2);
+  else {
+    const cf = comfortOf(homeScene());
     if (cf >= 4) H.love = Math.min(100, H.love + Math.min(4, Math.floor(cf / 4)));
-  }
-  if (H.lastSeen < S.day - 1) {
-    H.love = Math.max(0, H.love - 2);
   }
 }

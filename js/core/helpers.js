@@ -47,6 +47,34 @@ const randn = (k) => {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+// ---------- DAY HOOKS ----------
+// How a system hears that time has passed. Each system registers from its own file:
+//   onNight(fn, order)    bedtime, before the day number changes: fn(where)
+//   onMorning(fn, order)  the new day, after plants, heat and weather: fn(where, ctx)
+//   onHour(fn, order)     the clock passed an hour while playing: fn(hour)
+//   onTick(fn, order)     about twice a second while playing
+// endDay() (js/world/interactions.js) runs the night and morning lists; update() (js/world/update.js) runs
+// the other two. Hooks run from the lowest order number to the highest, whatever order the files load in.
+// THE ORDER MATTERS: hooks draw from the game's seeded random streams and read what earlier hooks
+// changed, so moving one changes how every seeded run plays out. Give a new hook a number of its own, after
+// the ones it depends on (tests/test_day_hooks.py lists the order and fails on a duplicate number).
+const DAY_HOOKS = { night: [], morning: [], hour: [], tick: [] };
+function hookAdd(list, fn, order) {
+  if (typeof fn !== 'function' || typeof order !== 'number')
+    throw new Error('hook needs a function and an order number');
+  const L = DAY_HOOKS[list];
+  let i = L.length;
+  while (i > 0 && L[i - 1].order > order) i--;
+  L.splice(i, 0, { fn, order });
+}
+const onNight = (fn, order) => hookAdd('night', fn, order);
+const onMorning = (fn, order) => hookAdd('morning', fn, order);
+const onHour = (fn, order) => hookAdd('hour', fn, order);
+const onTick = (fn, order) => hookAdd('tick', fn, order);
+const runNight = (where) => DAY_HOOKS.night.forEach((h) => h.fn(where));
+const runMorning = (where, ctx) => DAY_HOOKS.morning.forEach((h) => h.fn(where, ctx));
+const runHour = (h) => DAY_HOOKS.hour.forEach((x) => x.fn(h));
+const runChecks = () => DAY_HOOKS.tick.forEach((h) => h.fn()); // (runTick is the Tunnels' frame step)
 // One shared formatter: same output as toLocaleString(), but much cheaper (the HUD calls this every frame).
 const NUMFMT = new Intl.NumberFormat();
 const fmt = (n) => '$' + NUMFMT.format(Math.floor(n));

@@ -33,7 +33,7 @@ function deliveryMenu() {
         const c = price(id) * q;
         if (S.dirty + S.clean < c) return toast('Not enough cash.', 'bad');
         pay(c);
-        (S.orders = S.orders || []).push([id, q]);
+        S.orders.push([id, q]);
         toast(`Ordered ${q} ${ITEMS[id].name}. Arrives tomorrow morning.`, 'good');
         deliveryMenu();
       });
@@ -48,6 +48,7 @@ function deliveryMenu() {
     acts,
   );
 }
+onMorning(() => deliveryDay(), 170);
 function deliveryDay() {
   if (!S.orders || !S.orders.length) return;
   const txt = S.orders.map((o) => o[1] + '× ' + ITEMS[o[0]].name).join(', ');

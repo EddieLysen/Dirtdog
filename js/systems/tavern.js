@@ -277,7 +277,6 @@ function viseDarts(done) {
 }
 function tavRegister() {
   const cap = 1500 + lvl('player') * 400;
-  S.tav2 = S.tav2 || { dep: 0 };
   openModal(
     "Teal's register",
     `<p>Bar sales cover a lot of cash. Put dirty money in the register and it comes out clean tomorrow morning (85%), on top of your nightly share.</p><p class="k">In the register: ${fmt(S.tav2.dep)} of ${fmt(cap)} max. Your share of the bar: about ${fmt(250 + Math.round(S.rep * 2))} clean a night.</p>`,
@@ -305,6 +304,7 @@ function tavRegister() {
     ],
   );
 }
+onNight(() => tavNight(), 30);
 function tavNight() {
   if (!S.flags.tealOwner) return;
   const share = 250 + Math.round((S.rep || 0) * 2);
@@ -416,7 +416,10 @@ function trivia(i, right, qs) {
       cash = right * 150;
     S.tickets = (S.tickets || 0) + tx;
     S.dirty += cash;
-    if (right === qs.length) giveKey(1, 'A perfect trivia night.');
+    if (right === qs.length) {
+      S.cred += 2;
+      toast('A perfect trivia night. +2 Cred.', 'good');
+    }
     return openModal(
       'Trivia night',
       `<p style="font-size:18px">You got ${right} of ${qs.length}.</p><p class="k">+${tx} prize tickets, +${fmt(cash)}.</p>`,

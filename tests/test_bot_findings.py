@@ -12,7 +12,7 @@ async def main():
         await setup(pg); await pg.goto(GAME); await pg.wait_for_timeout(900)
         await pg.click('#btnNew'); await pg.wait_for_timeout(500)
         g='window.__g'; S=g+'.S'; ev=pg.evaluate
-        await ev(f"{g}.closeModal();if({S}.tut){S}.tut.on=false")
+        await ev(f"{g}.closeModal()")
         # family plans: with Pinewood open (7 plans) and without (6), a week shows more than two different plans
         plans="(()=>{const S=window.__g.S,d=S.day,o=[];S.fam=S.fam||{};S.fam.lastM=null;for(let i=0;i<7;i++){S.day=d+i;o.push(famToday().id);}S.day=d;return o})()"
         await ev(f"{S}.unlock.canyon=true"); w7=await ev(plans); assert len(set(w7))==7, w7

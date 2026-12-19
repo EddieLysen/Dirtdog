@@ -11,7 +11,7 @@ const { attachApi } = require('./api');
   const api = attachApi(sim);
 
   // menus: the board's quest notes show up as choices and can be pressed
-  ev('closeModal();jessMenu()');
+  ev("closeModal();openModal('Menu','<p>Pick one.</p>',[{l:'One',f:closeModal},closeBtn])");
   const c = api.choice();
   assert(c && c.title && c.options.length > 0, 'an open menu is visible as a choice: ' + JSON.stringify(c));
   assert(api.choose(c.options.length - 1) || true);

@@ -110,7 +110,8 @@ function openingPlay(b, i = 0) {
   });
 }
 let openT = 0;
-// About twice a second, from hookTick().
+onTick(() => openingTick(), 120);
+// About twice a second (a tick hook, see DAY HOOKS in js/core/helpers.js).
 function openingTick() {
   if (++openT % 3 || S.day > 4) return;
   if (typeof navigator !== 'undefined' && navigator.webdriver && !window.__beatsOn) return;
@@ -120,6 +121,7 @@ function openingTick() {
   S.flags[b.id] = S.day;
   openingPlay(b);
 }
+onMorning(() => openingDay(), 40);
 // Each morning: Dee settles up, one way or the other.
 function openingDay() {
   const f = S.flags.opFront;
@@ -150,6 +152,13 @@ function openingDinner() {
   csWant('dinner1');
 }
 
+// A save that is owed Nathan's drawing (see migrate() in js/state/migrate.js) gets it on the next tick.
+onTick(() => {
+  if (S.flags.drawing === 'owed') {
+    S.flags.drawing = '';
+    drawingGive();
+  }
+}, 70);
 // ---- Nathan's drawing ----
 // S.flags.drawing: 'kept' (in your jacket) then 'framed' (over the fireplace at Hillcrest).
 function drawingGive() {

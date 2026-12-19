@@ -1,7 +1,7 @@
 'use strict';
 // Fights (brawl in js/systems/punchout.js). The other boxer winds up (a "tell") and the cue says what beats
-// it: slip left (A), slip right (D) or duck (S). Dodge it and he is open for a counter: jab (J), hook (K) or a
-// star punch (Space) once you have stars. Ported from fightAgent in tools/playbot/playbot.js, which dodged
+// it: dodge left (A), dodge right (D) or duck (S). Dodge it and he is open for a counter: body jab (Z), body
+// hook (C) or a star punch (Space) once you have stars. Ported from fightAgent in tools/playbot/playbot.js, which dodged
 // 0.26 s before the punch landed and countered whenever he was open.
 // The agent notices a tell after its reaction time, so a fast tell can beat a slow agent. It aims the dodge
 // for 0.26 s before impact, off by its jitter, and with chance err picks the wrong way. Counters start once
@@ -12,7 +12,7 @@ const READ = `(()=>{if(typeof PO==='undefined'||!PO)return null;const e=PO.e,p=P
 es:e&&e.state,et:e&&e.t,tellT:e&&e.tellT,mv:e&&e.move&&e.move.name,hi:e&&e.hi,cue:e&&e.move&&e.state==='tell'?e.move.hits[e.hi][0]:null,
 act:p&&p.act,stun:p?p.stun:0,gas:p?p.gas:0,st:p?p.st:0,stars:p?p.stars:0,eHp:e?e.hp:0,pHp:p?p.hp:0}})()`;
 const DODGE_KEY = { left: 'a', right: 'd', duck: 's' };
-const PUNCH_KEY = { jab: 'j', hook: 'k', star: ' ' };
+const PUNCH_KEY = { jab: 'z', hook: 'c', star: ' ' };
 
 // The right answers to a cue, read from the game's own PO_AVOID table.
 function answers(sim, cue) {

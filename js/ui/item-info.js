@@ -138,7 +138,7 @@ function itemInfo(id) {
       I.where = "Press C (wardrobe) to wear it. Megan's and the Hillcrest Boutique sell more.";
       break;
     case 'furn':
-      I.help = `Comfort +${FURN[id].cf}. Comfort at home raises your family bond daily; 10+ comfort where you sleep gives +10% XP the next day.`;
+      I.help = `Comfort +${FURN[id].cf}. Comfort at home raises your family bond on days you come home; 10+ comfort where you sleep leaves you Rested the next day (+10% XP, 15% lower energy costs).`;
       I.where =
         'Hold it inside the family house, your motel room or a property you own, face open floor and press E.';
       break;
@@ -253,10 +253,10 @@ function itemInfoText(id, n) {
 let newQ = [],
   newShowing = false;
 function newItemCard(id) {
-  if (!ITEMS[id] || (S.tut && S.tut.on && S.tut.i < 3)) return;
+  if (!ITEMS[id] || lsnFirstBefore(3)) return;
   newQ.push(id);
-  // cards queue up while the tutorial runs; tutRelease() shows them afterwards
-  if (!newShowing && !tutQuiet()) nextNewCard();
+  // cards queue up on the quiet first day; lsnRelease() shows them afterwards
+  if (!newShowing && !lsnQuiet()) nextNewCard();
 }
 function nextNewCard() {
   const id = newQ.shift();

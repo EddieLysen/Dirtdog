@@ -1,4 +1,4 @@
-"""Story threads: the watcher's scenes and case file, one family scene per chapter, and the three-step contact stories with their perks."""
+"""Story threads: the watcher's scenes (by chapter, two of them reading your record), one family scene per chapter, and the three-step contact stories with their perks."""
 import asyncio,sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from fonts import setup, GAME
@@ -21,16 +21,19 @@ async def main():
         for i in range(3): await pg.keyboard.press('1'); await pg.wait_for_timeout(250)
         assert await ev(f"{S}.beats.f1")==3 and await ev("beatDue()") is None   # one a day
         await ev("window.__beatsOn=false")
-        # the watcher shows up from chapter 3 and opens the file; busts add pages; half full sets a heat floor
+        # the watcher shows up from chapter 3; her scenes come by chapter and two of them read your record
         await ev(f"{S}.story.ch=2;{S}.day=4"); bid=await ev("beatDue().id"); assert bid=='w1', bid
         await ev("beatPlay(BEATS.find(b=>b.id==='w1'))"); await pg.wait_for_timeout(200)
         assert 'woman in the suit' in await pg.inner_text('#modal'); await pg.screenshot(path='story_watcher.png')
         for i in range(3): await pg.keyboard.press('1'); await pg.wait_for_timeout(250)
-        assert await ev(f"{S}.caseFile")==5
         await ev(f"{S}.beats.w1=4;{S}.day=5"); assert await ev("beatDue().id")=='f2'
-        await ev("caseAdd(48)"); await ev(f"{S}.heat=0;caseDay()")
-        assert await ev(f"{S}.caseFile")==52 and await ev(f"{S}.heat")==10
-        await ev("journal('story')"); await pg.wait_for_timeout(150); assert "file on you" in await pg.inner_text('#body'); await ev(f"{g}.closeModal()")
+        line=lambda id,i: ev(f"BEATS.find(b=>b.id==='{id}').pages[{i}]()")
+        await ev(f"{S}.record=0"); assert 'shakes his head' in await line('w3',1) and 'jacket' in await line('w4',2)
+        await ev(f"{S}.record=1"); assert 'points in your direction' in await line('w3',1) and 'jacket' in await line('w4',2)
+        await ev(f"{S}.record=2"); assert 'Agent Hollis' in await line('w4',2)
+        await ev(f"{S}.record=0")
+        await ev("journal('story')"); await pg.wait_for_timeout(150); body=await pg.inner_text('#body'); await ev(f"{g}.closeModal()")
+        assert 'file on you' not in body and 'Your path: Gray Area' in body and '(0)' not in body, 'the journal shows the path name only'
         # contact story: locked until earned, then talk, hand over, choose; perk applies
         assert not await ev("cstWants('mo')")
         await ev(f"{S}.stats.sold=50"); assert await ev("cstWants('mo')") and not await ev("cstWants('rosa')")
@@ -48,7 +51,7 @@ async def main():
         await pg.locator('#foot button', has_text='school').click(); await pg.wait_for_timeout(200); await pg.keyboard.press('1'); await pg.wait_for_timeout(300)
         assert await ev("cstPerk('mo')") and await ev(f"{S}.karma")==k0+2 and await ev(f"{S}.cst.active") is None
         assert await ev("cstWants('rosa')")
-        await ev("journal('side')"); await pg.wait_for_timeout(150); t=(await pg.inner_text('#body')).lower(); assert 'contact stories' in t and 'deliveries pay 15% more' in t, t[-400:]
+        await ev("journal('story','side')"); await pg.wait_for_timeout(150); t=(await pg.inner_text('#body')).lower(); assert 'contact stories' in t and 'deliveries pay 15% more' in t, t[-400:]
         assert errs==[],errs
         print('ok'); await b.close()
 asyncio.run(main())

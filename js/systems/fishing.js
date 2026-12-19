@@ -224,7 +224,7 @@ function updateFishing(dt) {
         setTimeout(() => toast('Double catch! A second one came up with it.', 'good'), 400);
       }
       S.stats.fished++;
-      if (rnd('fishing') < 0.04) giveStreetCrate('It came up on your line.');
+      if (rnd('fishing') < 0.04) giveCrate('common', 'It came up on your line.');
       famFishHook();
       S.stats.fishIn[pl] = (S.stats.fishIn[pl] || 0) + 1;
       const nw = !S.stats.species[f.id];
@@ -247,7 +247,6 @@ function updateFishing(dt) {
         (0.55 + tier * 0.32 + rnd('fishing') * 0.25) *
         (leg ? 6 : 1)
       ).toFixed(1);
-      S.fishRec = S.fishRec || {};
       const rec = !S.fishRec[f.id] || wt > S.fishRec[f.id];
       if (rec) S.fishRec[f.id] = wt;
       let xp =
@@ -260,8 +259,9 @@ function updateFishing(dt) {
         extra.push('Perfect catch! +50% XP');
       }
       if (tier === 3) {
-        const b = ITEMS[id].p * 2;
+        const b = Math.round(ITEMS[id].p * 2 * fishChMult());
         S.dirty += b;
+        led('fish', b);
         S.stats.trophies = (S.stats.trophies || 0) + 1;
         extra.push(`Trophy! Sterling pays ${fmt(b)} for the photo`);
       }

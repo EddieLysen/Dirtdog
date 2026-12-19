@@ -30,6 +30,7 @@ async def main():
         await ev(f"{g}.chopMenu()"); await through(); await settle()
         await ev(f"{g}.chopMenu()"); await through(); await pg.click("#foot button:has-text('bus ticket')",force=True); await settle()
         assert await ev(f"{S}.karma")==15
+        await ev(f"{S}.stats.coolDays=({S}.flags.a2cool1||0)+4"); await settle()   # Cold case
         await ev(f"{g}.tealMenu()"); await through(); await settle(); assert await step()==[9,0],await step()
         # Chapter 10
         await ev(f"{S}.min=22*60;{g}.pitMenu()"); await through(); await settle()
@@ -53,12 +54,12 @@ async def main():
         await ev(f"{S}.min=12*60;{g}.tealMenu()"); await through(); await settle()
         await ev(f"{S}.flags.yachtIn=true;{S}.stats.soldIn.bay=8"); await settle(); await settle()
         await ev(f"{g}.hangarMenu()"); await through(); await pg.wait_for_timeout(9000); await settle()
-        await ev(f"{S}.clean=120000"); await settle()
+        await ev(f"{S}.clean=180000"); await settle()
         assert await step()==[11,0],await step()
         assert await ev(f"{S}.flags.rookMet")
         # Chapter 12
         await ev(f"{g}.familyMenu('jenn')"); await through(); await settle()
-        await ev(f"{S}.stats.famOutings=({S}.flags.a2fam0||0)+3"); await settle()
+        await ev(f"{S}.stats.famOutings=({S}.flags.a2fam0||0)+4"); await settle()
         await ev(f"{S}.day=6;{S}.min=10*60;{g}.familyMenu('nathan')"); await through(); await settle()
         await ev(f"{S}.stats.cruises=1"); await settle(); assert await step()==[12,0],await step()
         # Chapter 13: the sit-down and the family ending

@@ -1,4 +1,5 @@
-"""Fights: read the tell, slip/duck/block, counter while he's open; guards, stars, knockdowns, styles, run, quick option."""
+"""Fights: read the tell, dodge/duck/block (hold S), counter while he's open; moving guards (Q/E head, Z/C body), the belly,
+★ button, he reads a habit, he gets heated; stars, knockdowns, styles, run, quick option."""
 import asyncio,sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from fonts import setup, GAME
@@ -35,16 +36,16 @@ async def main():
         await pg.click('#foot button >> nth=0'); await ready()
         assert await ev(f"!!{P}") and await ev(f"{P}.style")=='swinger'
         # punching a raised guard is blocked and costs stamina (force the guard to hold)
-        await ev(f"Math.random=()=>0.01;{P}.e.state='idle';{P}.e.t=9"); hp=await ev(f"{P}.e.hp")
-        await pg.keyboard.press('j'); await until(f"{P}.p.hitDone")
+        await ev(f"Math.random=()=>0.01;{P}.e.state='idle';{P}.e.t=9;{P}.e.gz='low';{P}.e.gt=99"); hp=await ev(f"{P}.e.hp")
+        await pg.keyboard.press('z'); await until(f"{P}.p.hitDone")
         assert await ev(f"{P}.e.hp")==hp and await ev(f"{P}.p.st")<100
         # a left hook: getting hit hurts...
         await ready(); h0=await ev(f"{P}.p.hp"); await ev(tell('L')); await pg.screenshot(path='fight_tell.png')
         await until(f"{P}.p.hp<{h0}")
-        # ...blocking takes a quarter...
+        # ...holding S blocks a jab and takes a fifth...
         await ev(f"{P}.e.state='idle';{P}.e.t=9;{P}.p.stun=0"); await ready(); h1=await ev(f"{P}.p.hp")
-        await ev(f"{P}.freeze=99;"+tell('L',0.3)); await pg.keyboard.down('w'); await ev(f"{P}.freeze=0")
-        await until(f"{P}.e.state!='tell'"); await pg.keyboard.up('w')
+        await ev(f"{P}.freeze=99;"+tell('J',0.3)); await pg.keyboard.down('s'); await ev(f"{P}.freeze=0")
+        await until(f"{P}.e.state!='tell'"); await pg.keyboard.up('s')
         lost=h1-await ev(f"{P}.p.hp"); assert 0<lost<=4, lost
         # ...slipping the wrong way gets you hit, the right way opens him up
         await ev(f"{P}.e.state='idle';{P}.e.t=9;{P}.p.stun=0"); await ready(); h2=await ev(f"{P}.p.hp")
@@ -53,33 +54,68 @@ async def main():
         await read(tell('L',0.2),'d'); await until(f"{P}.e.state!='tell'")
         assert await ev(f"{P}.p.hp")==h3 and await ev(f"{P}.e.state")=='open'
         await pg.screenshot(path='fight_open.png')
+        # his guard: body shots get past a high guard, W+punch goes to the head and is caught by it
+        await ev(f"{P}.e.state='idle';{P}.e.t=9;{P}.e.gz='high';{P}.e.gt=99;{P}.p.act=null;{P}.p.st=100;{P}.p.gas=0"); await ready()
+        e0=await ev(f"{P}.e.hp"); await pg.keyboard.press('z'); await until(f"{P}.p.hitDone")
+        assert await ev(f"{P}.e.hp")<e0 and await ev(f"{P}.p.aim")=='body'
+        await ev(f"{P}.e.state='idle';{P}.e.t=9;{P}.e.gz='high';{P}.e.gt=99"); await ready()
+        e0=await ev(f"{P}.e.hp"); await pg.keyboard.press('q'); await until(f"{P}.p.hitDone")
+        assert await ev(f"{P}.e.hp")==e0 and await ev(f"{P}.p.aim")=='head'
+        # a punch that lands past the guard makes him answer quickly
+        assert await ev(f"{P}.e.t")<=9
+        # head hook (E) is a head shot; the ★ button spends a star
+        await ev(f"{P}.e.state='idle';{P}.e.t=9;{P}.e.gz='low';{P}.e.gt=99;{P}.p.act=null;{P}.p.st=100"); await ready()
+        await pg.keyboard.press('e'); assert await ev(f"{P}.p.act")=='hook' and await ev(f"{P}.p.aim")=='head'
+        await ev(f"{P}.p.act=null;{P}.e.state='idle';{P}.e.t=9;{P}.e.hp=999;{P}.p.stars=1;{P}.p.st=100"); await ready()
+        await pg.wait_for_function("document.querySelector('#brw .pob-star').classList.contains('on')")
+        await ev("document.querySelector('#brw .pob-star').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
+        assert await ev(f"{P}.p.act")=='star' and await ev(f"{P}.p.stars")==0
+        await until(f"{P}.e.hp<999")
+        # the touch grid: BODY HOOK is a body shot
+        await ev(f"{P}.p.act=null;{P}.e.state='idle';{P}.e.t=9;{P}.p.st=100"); await ready()
+        await ev("document.querySelector('#brw .pob-p button[data-k=hook][data-aim=body]').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
+        assert await ev(f"{P}.p.act")=='hook' and await ev(f"{P}.p.aim")=='body'
+        await ev(f"{P}.p.act=null")
+        # lean on one dodge and he reads it: a fake from the side you go to, then the real one
+        await ready(); await ev(f"{P}.adapt=1;{P}.p.hist=['left','left','left','left'];{P}.e.state='idle';{P}.e.t=0")
+        await until(f"{P}.e.state=='tell'"); assert await ev(f"{P}.e.move.read&&{P}.e.move.feint&&{P}.e.move.hits[1][0]=='L'")
+        assert await ev(f"{P}.reads")==1 and await ev(f"{P}.p.hist.length")==0
+        await ev(f"{P}.e.state='idle';{P}.e.t=9;{P}.e.move=null;{P}.p.stun=0;{P}.p.hp={P}.p.max")
+        # hurt below 40%, he gets heated: quicker
+        await ready(); sp=await ev(f"{P}.speed"); await ev(f"{P}.e.state='open';{P}.e.t=3;{P}.e.hp={P}.e.max*0.41;{P}.e.rage=false")
+        await pg.keyboard.press('c'); await until(f"{P}.e.rage"); assert await ev(f"{P}.speed")<sp
+        await ev(f"{P}.e.hp={P}.e.max;{P}.e.state='idle';{P}.e.t=9")
         # counter while he's open
-        await ready(); await ev(f"{P}.e.state='open';{P}.e.t=3"); e0=await ev(f"{P}.e.hp"); await pg.keyboard.press('k')
+        await ready(); await ev(f"{P}.e.state='open';{P}.e.t=3"); e0=await ev(f"{P}.e.hp"); await pg.keyboard.press('c')
         await until(f"{P}.e.hp<{e0}")
         # a clothesline must be ducked
         await ready(); await ev(f"{P}.e.state='idle';{P}.e.t=9"); h4=await ev(f"{P}.p.hp")
         await read(tell('H',0.2),'s'); await until(f"{P}.e.state!='tell'")
         assert await ev(f"{P}.p.hp")==h4 and await ev(f"{P}.e.state")=='open'
         # a cheap shot on a taunt earns a star; the star punch spends it
-        await ready(); await ev(f"{P}.e.state='taunt';{P}.e.t=2"); await pg.keyboard.press('j'); await until(f"{P}.p.stars==1")
+        await ready(); await ev(f"{P}.e.state='taunt';{P}.e.t=2"); await pg.keyboard.press('z'); await until(f"{P}.p.stars==1")
         await ready(); await ev(f"{P}.e.state='idle';{P}.e.t=9;{P}.e.hp=999"); await pg.keyboard.press(' ')
         await until(f"{P}.e.hp<999"); assert await ev(f"{P}.p.stars")==0
         # out of stamina: gassed, can't punch
-        await ready(); await ev(f"{P}.p.st=1;{P}.e.state='idle';{P}.e.t=9"); await pg.keyboard.press('k')
+        await ready(); await ev(f"{P}.p.st=1;{P}.e.state='idle';{P}.e.t=9"); await pg.keyboard.press('c')
         assert await ev(f"{P}.p.gas")>0
         # knockout wins
         await ev(f"{P}.p.gas=0;{P}.p.st=100"); await ready(); await ev(f"{P}.e.state='open';{P}.e.t=3;{P}.e.hp=1")
-        await pg.keyboard.press('j'); await until(f"{P}.res=='win'")
+        await pg.keyboard.press('z'); await until(f"{P}.res=='win'")
         await until(f"{P}.over>1.25"); await pg.keyboard.press('Enter')
         await until(f"window.__res=='win'&&!{P}")
         # a boss gets back up faster before he stays down
         await ev(start('Nicky Snorlax',0.7,',run:false')); await pg.click('#foot button >> nth=0'); await ready()
         assert await ev(f"{P}.e.maxKd")==3; sp=await ev(f"{P}.speed")
-        await ev(f"{P}.e.state='open';{P}.e.t=3;{P}.e.hp=1"); await pg.keyboard.press('j')
+        await ev(f"{P}.e.state='open';{P}.e.t=3;{P}.e.hp=1"); await pg.keyboard.press('z')
         await until(f"{P}.e.state=='down'"); assert not await ev(f"{P}.res")
         await until(f"{P}.speed<{sp}")
         assert await ev(f"{P}.e.hp")>0
         await pg.screenshot(path='fight_boss.png')
+        # the belly turns body shots away while he's set; the head is the way in
+        await ready(); await ev(f"{P}.e.state='idle';{P}.e.t=9;{P}.p.st=100;{P}.p.gas=0"); e0=await ev(f"{P}.e.hp")
+        await ev("Math.random=()=>0.99"); await pg.keyboard.press('z'); await until(f"{P}.p.hitDone")
+        assert await ev(f"{P}.e.hp")==e0 and await ev(f"{P}.G.belly")
         # losing
         await ready(); await ev(f"{P}.p.hp=1;{P}.p.stun=0;{P}.msgT=0"); await ev(tell('C'))
         await until(f"{P}.res=='lose'")

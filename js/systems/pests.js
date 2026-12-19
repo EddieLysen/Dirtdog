@@ -6,6 +6,7 @@ ITEMS.spray = {
   desc: 'Kills pests on a plant instantly. Or pick them off by hand.',
   p: 0,
 };
+onMorning(() => pestNight(), 120);
 function pestNight() {
   if (lvl('grow') >= 10) return;
   const base = 0.05 * (lvl('grow') >= 3 ? 0.5 : 1) * (1 - petFx('pests'));

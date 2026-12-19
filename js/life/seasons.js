@@ -30,6 +30,7 @@ function seasonFishMult(f) {
   ][s];
   return pref.test(id) ? 1.7 : 1;
 }
+onMorning(() => seasonMorning(), 230);
 function seasonMorning() {
   const f = festToday();
   if (f) setTimeout(() => toast(`${f.n} today! ${f.t}`, 'lvl'), 1800);
@@ -56,9 +57,11 @@ function drawSeasonFX() {
       w: Math.random() * 6,
     });
   const col = s === 3 ? '#ffffff' : s === 2 ? ['#e8903a', '#c8602a', '#e8c040'] : ['#ffc8e0', '#ffe0f0'];
+  // the speeds below were tuned per frame at 60 frames a second; k keeps them the same at any frame rate
+  const k = frameDt * 60;
   for (const p of FX) {
-    p.y += p.v * 0.016;
-    p.x += Math.sin(anim * 1.5 + p.w) * 0.3 + (s === 2 ? 0.25 : 0);
+    p.y += p.v * 0.016 * k;
+    p.x += (Math.sin(anim * 1.5 + p.w) * 0.3 + (s === 2 ? 0.25 : 0)) * k;
     if (p.y > VH) {
       p.y = -2;
       p.x = Math.random() * VW;

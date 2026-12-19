@@ -11,7 +11,7 @@ const ER_LIST = [
     'Seeds, groceries, bait and more to your door. 25% fee, arrives tomorrow morning.',
     () => deliveryMenu(),
   ],
-  ['Pay bills', "Jess's support, court costs, and money for the house.", () => billsMenu()],
+  ['Pay bills', 'Court costs, and money for the house.', () => billsMenu()],
   [
     'Contacts',
     'Your regulars and how much they trust you. Text a 3-star regular to meet up.',
@@ -25,7 +25,7 @@ const ER_LIST = [
   ['Big order', 'When a regular texts a big order, see it and hand it over here.', () => bulkMenu()],
   [
     'Businesses',
-    'The car wash, scanner, Boardwalk stall, exports and the rest. One opens each late chapter.',
+    'The car wash, scanner, Boardwalk stall, exports and the rest. More open as the story goes on.',
     () => bizMenu(),
   ],
   ['Crew jobs', 'Send your crew on a drop or have them bring product from a stash.', () => crewJobs()],
@@ -98,8 +98,7 @@ function errandsList(ER_LIST) {
 const erBack = { l: 'Back', f: () => errandsApp() };
 // ----- bills -----
 function billsMenu() {
-  const F = S.family,
-    acts = [],
+  const acts = [],
     rows = [];
   const line = (t, d, amt, f, dis) => {
     acts.push(f);
@@ -107,22 +106,6 @@ function billsMenu() {
       `<div class="item"><div><b>${t}</b><br><span class="k">${d}</span></div><button class="mini" data-a="${acts.length - 1}" ${dis || S.dirty + S.clean < amt ? 'disabled' : ''}>Pay ${fmt(amt)}</button></div>`,
     );
   };
-  if (F && F.owed > 0)
-    line(
-      "Mia's support (Jess)",
-      `Due Day ${F.due}${S.day >= F.due ? ', today or late' : ''}.`,
-      F.owed,
-      () => {
-        const late = S.day >= F.due;
-        if (!pay(F.owed)) return;
-        F.owed = 0;
-        F.paid = (F.paid || 0) + 1;
-        F.rel = Math.min(100, F.rel + (late ? 5 : 10));
-        sms('Jess', 'Got it. Thanks.');
-        checkDrawing();
-        billsMenu();
-      },
-    );
   if (S.courtDebt > 0)
     line('Court costs', 'Unpaid fines from the county.', S.courtDebt, () => {
       if (!pay(S.courtDebt)) return;
@@ -191,7 +174,7 @@ function regMeet(id) {
   n.dist = r.dist;
   n.life = 600;
   n.price = Math.round(n.price * (1 + 0.04 * regTrust(r)));
-  (S.regText = S.regText || {})[id] = S.day;
+  S.regText[id] = S.day;
   closeModal();
   if (phoneOn) phoneExit();
   sms(r.name, pick(['omw', 'be there in 5', 'same spot?', 'coming now, have it ready']));
@@ -248,7 +231,6 @@ const bagValue = (id) => {
   return Math.round((hard ? HARD[k].price || 200 : STRAINS[k].base) * priceMult());
 };
 function crewJobs() {
-  S.crew = S.crew || [];
   const acts = [];
   const held = PRODUCT_IDS.reduce((a, id) => a + countItem(id), 0);
   const rows = S.crew
@@ -285,10 +267,11 @@ function crewDrop(c) {
   const n = DROP_MAX - left;
   if (!n) return toast("You're not carrying anything to drop.", 'bad');
   c.job = S.day;
-  (S.drops = S.drops || []).push({ name: c.name, bags, day: S.day });
+  S.drops.push({ name: c.name, bags, day: S.day });
   sms(c.name, `Got ${n}. I'll hit you tomorrow.`);
   crewJobs();
 }
+onMorning(() => dropsMorning(), 220);
 // Morning: drops come back as cash, or don't.
 function dropsMorning() {
   if (!S.drops || !S.drops.length) return;

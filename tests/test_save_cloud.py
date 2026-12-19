@@ -1,5 +1,6 @@
 """Cloud saves: sign-in gate, moving an old browser save into the account,
 the pick-one prompt, saving to the cloud, and pausing when another device takes over.
+A save identical to the last one the cloud confirmed is not sent again.
 Runs against a fake window.Cloud (same methods as the real one in index.html),
 so it needs no network or Firebase project."""
 import asyncio,sys,os,json
@@ -48,6 +49,14 @@ async def main():
         await pg.evaluate("window.__g.closeModal();window.__g.S.dirty=1234;window.__g.save()"); await pg.wait_for_timeout(200)
         d=await pg.evaluate("JSON.parse(JSON.parse(localStorage.getItem('__fake')).main.data).dirty"); print('cloud dirty',d); assert d==1234
         assert await pg.evaluate("localStorage.getItem('g2g_save')") is None, 'wrote localStorage in cloud mode'
+        # Saving again with nothing changed since the cloud confirmed the last save sends nothing; a change does.
+        # (the checks run inside one script call, so the game clock doesn't move between the saves)
+        r=await pg.evaluate("""(async()=>{const g=window.__g,w=()=>JSON.parse(localStorage.getItem('__fake')).writes;
+          await g.save();const w0=w();const ok=await g.save();const same=w()-w0;
+          g.S.dirty=1235;await g.save();const changed=w()-w0;
+          g.S.dirty=1234;await g.save();const back=w()-w0;return {ok,same,changed,back}})()""")
+        assert r=={'ok':True,'same':0,'changed':1,'back':2}, r
+        d=await pg.evaluate("JSON.parse(JSON.parse(localStorage.getItem('__fake')).main.data).dirty"); assert d==1234
         print('status',await pg.inner_text('#cloudSt'))
         # Another device takes over: modal, and saves stop.
         await pg.evaluate("Cloud.takeover()"); await pg.wait_for_timeout(200)

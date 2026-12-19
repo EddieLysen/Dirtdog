@@ -1,10 +1,12 @@
 'use strict';
 // ---------- CONVERSATION SCENES ----------
-// talk() shows a conversation in one of three styles, reusing the modal's #mt / #body / #foot so the keyboard,
-// touch and tests work the same as any menu:
-//   'scene'  big moments: portrait, name plate, typed text, choice cards with what each one costs
-//   'bubble' quick talks in the world: camera leans in, speech bubble over the speaker, choices around you
+// talk() shows a conversation, reusing the modal's #mt / #body / #foot so the keyboard,
+// touch and tests work the same as any menu. Two looks:
+//   subtitle bars ('scene' and 'bubble'): black bars top and bottom, the speaker's face at the left of the
+//     bottom bar (mouth moves while the line types, eyes blink), name, typed text; choices in a centered row above the bar
 //   'chat'   anything that starts as a text: a phone chat with reply bubbles
+// A line can set the face with o.mood or a tag at the start of its text, e.g. "[angry] You're late."
+// Moods: angry, sad, happy, surprised. No tag means a plain face.
 // o = { style, look, name, tag, title, text, msgs, meter: {label, v}, at: {x, y} (world px), choices: [{l, fx, f, dis}] }
 // fx is a list of [text, 'up'|'dn'|'wa'] chips shown under a choice.
 let SCN = null;
@@ -14,7 +16,12 @@ function talk(o) {
   for (const k of ['text', 'title', 'name']) if (typeof o[k] === 'string') o[k] = gx(o[k]);
   for (const c of o.choices || []) if (typeof c.l === 'string') c.l = gx(c.l);
   for (const m of o.msgs || []) if (typeof m.t === 'string') m.t = gx(m.t);
-  const style = o.style === 'bubble' && (innerWidth < 760 || TOUCH) ? 'scene' : o.style || 'scene';
+  if (typeof o.text === 'string')
+    o.text = o.text.replace(MOOD_TAG, (m, k) => {
+      o.mood = k.toLowerCase();
+      return '';
+    });
+  const style = o.style === 'chat' ? 'chat' : 'subs';
   const btns = (o.choices || []).map((c) => ({ l: c.l, f: c.f, dis: c.dis, fx: c.fx }));
   const body =
     style === 'chat'
@@ -32,8 +39,9 @@ function sceneDecorate(style, o) {
   const M = $('modal'),
     box = $('box');
   M.className = 'scn scn-' + style;
-  // a speech bubble over the street leaves the HUD alone; full scenes and chats hide it
-  document.body.classList.toggle('scn-on', style !== 'bubble');
+  // conversations hide the HUD so the bars and the scene have the screen
+  document.body.classList.add('scn-on');
+  if (SCN && SCN.face) clearInterval(SCN.face.tick);
   SCN = { style, o };
   for (const el of M.querySelectorAll('.scn-x')) el.remove();
   const add = (cls, html, where) => {
@@ -48,11 +56,16 @@ function sceneDecorate(style, o) {
       'scn-meter',
       `<small>${o.meter.label}</small><div class="scn-bar"><i style="width:${clamp(o.meter.v, 0, 100)}%"></i></div>`,
     );
-  if (style === 'scene') {
+  if (style === 'subs') {
+    add('scn-bar-t', '');
+    add('scn-bar-b', '');
     if (o.tag) box.insertBefore(add('scn-tag', o.tag, box), $('mt'));
     if (o.look) {
       const p = add('scn-por', '');
-      p.appendChild(portraitCanvas(o.look));
+      SCN.face = { cv: sceneFaceCanvas(), look: o.look, mood: o.mood || 'neutral', blink: 0, n: 0 };
+      p.appendChild(SCN.face.cv);
+      sceneFaceDraw();
+      SCN.face.tick = setInterval(sceneFaceTick, 110);
     }
     if (o.name) $('body').insertAdjacentHTML('afterbegin', `<span class="scn-x scn-nm">${o.name}</span>`);
     M.classList.toggle('scn-noface', !o.look);
@@ -69,10 +82,6 @@ function sceneDecorate(style, o) {
     h.insertAdjacentHTML('beforeend', `<b>${o.name || ''}</b><small>${o.sub || ''}</small>`);
     const ms = $('body').querySelectorAll('.scn-m,.scn-tm');
     if (TYPE_ON) ms.forEach((m, i) => (m.style.animationDelay = i * 0.28 + 's'));
-  }
-  if (style === 'bubble') {
-    if (o.name) $('body').insertAdjacentHTML('afterbegin', `<span class="scn-x scn-who">${o.name}</span>`);
-    sceneBubble(o);
   }
   // A line with one way forward (Next, Got it, Leave) is a continue prompt: Space, Enter, E or a click
   // on the text moves on, like any story game. Real choices keep their number keys and cards.
@@ -101,8 +110,8 @@ function sceneDecorate(style, o) {
         }
       : null;
   body.onclick = SCN.contClick;
-  if (cont && style === 'bubble') sceneContBubble(bs[0]);
   if (TYPE_ON && style !== 'chat') sceneType();
+  else if (SCN.face) sceneFaceDraw();
 }
 // Keys in a conversation, called from the keyboard handler while a scene is open. Returns true when used.
 //   Space / Enter / E: finish the line or pick the one way forward, or press the choice you've moved to
@@ -125,15 +134,6 @@ function sceneKey(e, k) {
   const n = f < 0 ? (d > 0 ? 0 : bs.length - 1) : (f + d + bs.length) % bs.length;
   bs[n].focus();
   return true;
-}
-// In a speech bubble the continue prompt sits on the bubble's corner instead of beside you.
-function sceneContBubble(b) {
-  requestAnimationFrame(() => {
-    const r = $('box').getBoundingClientRect();
-    b.style.transform = 'translate(-100%, -50%)';
-    b.style.left = clamp(r.right - 6, 120, innerWidth - 12) + 'px';
-    b.style.top = clamp(r.bottom + 2, 30, innerHeight - 30) + 'px';
-  });
 }
 function portraitCanvas(look) {
   const c = charSprite(look, 'down', 0),
@@ -203,56 +203,123 @@ function worldToScreen(x, y) {
     k = r.width / cv.width;
   return [r.left + (x - cam.x) * SCALE * k, r.top + (y - cam.y) * SCALE * k];
 }
-function sceneBubble(o) {
-  const at = o.at || { x: S.px, y: S.py - 20 };
-  let [sx, sy] = worldToScreen(at.x, at.y - 36);
-  let [px, py] = worldToScreen(S.px, S.py);
-  const z = 1.35,
-    cx = (sx + px) / 2,
-    cy = (sy + py) / 2;
-  const cv = $('c');
-  cv.style.transformOrigin = `${cx}px ${cy}px`;
-  cv.style.transform = `scale(${z})`;
-  cv.classList.add('scn-zoom');
-  const t = (x, y) => [cx + (x - cx) * z, cy + (y - cy) * z];
-  [sx, sy] = t(sx, sy);
-  [px, py] = t(px, py);
-  const M = $('modal');
-  M.style.setProperty('--fx', cx + 'px');
-  M.style.setProperty('--fy', cy + 'px');
-  const box = $('box');
-  const bw = Math.min(380, innerWidth - 40);
-  box.style.left = clamp(sx - 60, 20, innerWidth - bw - 20) + 'px';
-  box.style.top = '';
-  box.style.width = bw + 'px';
-  requestAnimationFrame(() => {
-    const h = box.getBoundingClientRect().height;
-    box.style.top = clamp(sy - h - 26, 16, innerHeight - h - 16) + 'px';
-    box.style.setProperty('--tail', clamp(sx - box.getBoundingClientRect().left, 24, bw - 24) + 'px');
-  });
-  // choices fan out around the player: left, below, right, then above-left / above-right
-  const spots = [
-    [-210, 6],
-    [0, 110],
-    [210, 6],
-    [-170, -90],
-    [170, -90],
-    [0, 190],
+const MOOD_TAG = /\[(neutral|angry|sad|happy|surprised)\]\s*/i;
+// The face is the character's own sprite cropped to head and shoulders, with the brows and mouth redrawn
+// for the mood. The mouth moves while the line types out, and the eyes blink now and then.
+const FACE_W = 20,
+  FACE_H = 19;
+function sceneFaceCanvas() {
+  const c = document.createElement('canvas');
+  c.width = FACE_W;
+  c.height = FACE_H;
+  return c;
+}
+function sceneFaceTick() {
+  const f = SCN && SCN.face;
+  if (!f) return;
+  f.n++;
+  if (f.blink > 0) f.blink--;
+  else if (rnd() < 0.04) f.blink = 2;
+  sceneFaceDraw();
+}
+function sceneFaceDraw() {
+  const f = SCN && SCN.face;
+  if (!f) return;
+  const g = f.cv.getContext('2d');
+  g.clearRect(0, 0, FACE_W, FACE_H);
+  g.drawImage(charSprite(f.look, 'down', 0), 0, 0);
+  if (f.look.acc === 'shades') return;
+  const K = charCols(f.look);
+  const P = (x, y, col) => {
+    g.fillStyle = col;
+    g.fillRect(x, y, 1, 1);
+  };
+  // wipe the drawn eyes, brows and mouth back to skin (sprite pixels sit 2 right, 3 down of drawChar's grid)
+  for (const [x, y] of [
+    [7, 8],
+    [8, 8],
+    [11, 8],
+    [12, 8],
+    [7, 9],
+    [7, 10],
+    [12, 9],
+    [12, 10],
+    [9, 12],
+    [10, 12],
+  ])
+    P(x, y, K.sk);
+  const m = f.mood;
+  const talking = SCN.typing && f.n % 2;
+  // brows
+  const brow = {
+    angry: [
+      [7, 7],
+      [8, 8],
+      [12, 7],
+      [11, 8],
+    ],
+    sad: [
+      [7, 8],
+      [8, 7],
+      [12, 8],
+      [11, 7],
+    ],
+    surprised: [
+      [7, 7],
+      [8, 7],
+      [11, 7],
+      [12, 7],
+    ],
+  }[m] || [
+    [7, 8],
+    [8, 8],
+    [11, 8],
+    [12, 8],
   ];
-  const bs = $('foot').querySelectorAll('button');
-  const n = bs.length;
-  // up to four fan out around you; more stack in a column beside you, on the side away from the speaker
-  const side = sx > px ? -1 : 1;
-  bs.forEach((b, i) => {
-    let s;
-    if (n <= 4) s = n === 1 ? [0, 110] : n === 2 ? [i ? 170 : -170, 40] : spots[i];
-    else {
-      s = [side * 90, (i - (n - 1) / 2) * 52];
-      b.style.transform = side > 0 ? 'translate(0,-50%)' : 'translate(-100%,-50%)';
+  for (const [x, y] of brow) P(x, y, K.brow);
+  // eyes
+  if (f.blink > 0) {
+    P(7, 10, K.skd);
+    P(12, 10, K.skd);
+  } else {
+    for (const x of [7, 12]) {
+      P(x, 9, DARK);
+      P(x, 10, DARK);
     }
-    b.style.left = clamp(px + s[0], 120, innerWidth - 120) + 'px';
-    b.style.top = clamp(py + s[1], 40, innerHeight - 40) + 'px';
-  });
+    P(7, 9, CH_SHINE);
+    P(12, 9, CH_SHINE);
+  }
+  // mouth
+  if (talking || m === 'surprised') {
+    g.fillStyle = '#3a1418';
+    g.fillRect(9, 12, 2, talking && m !== 'surprised' ? 1 : 2);
+    if (!talking || m === 'surprised') (P(9, 13, '#3a1418'), P(10, 13, '#3a1418'));
+    return;
+  }
+  const mouth = {
+    happy: [
+      [8, 11, K.skd],
+      [9, 12, K.skd],
+      [10, 12, K.skd],
+      [11, 11, K.skd],
+    ],
+    sad: [
+      [8, 13, K.skd],
+      [9, 12, K.skd],
+      [10, 12, K.skd],
+      [11, 13, K.skd],
+    ],
+    angry: [
+      [8, 12, '#3a1418'],
+      [9, 12, '#3a1418'],
+      [10, 12, '#3a1418'],
+      [11, 12, '#3a1418'],
+    ],
+  }[m] || [
+    [9, 12, K.skd],
+    [10, 12, K.skd],
+  ];
+  for (const [x, y, c] of mouth) P(x, y, c);
 }
 // openModal and closeModal call this to clear scene styling.
 function sceneReset() {
@@ -270,5 +337,6 @@ function sceneReset() {
   cv.classList.remove('scn-zoom');
   $('foot').classList.remove('scn-wait');
   delete M.dataset.typing;
+  if (SCN && SCN.face) clearInterval(SCN.face.tick);
   SCN = null;
 }

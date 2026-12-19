@@ -5,6 +5,13 @@
 // nuisance by a few rules: one at a time, never during a sale, a scene or another pop-up, a real gap
 // between them, at most LSN_DAY a day, and "Skip the tips" ends them for good.
 //
+// A brand-new player's first day is taught here too (the entries marked `first`): move, meet the dog, pick
+// the plant somebody left, sell it, plant your own, water, get home for dinner, sleep. Those come in order,
+// one at a time. Each card asks for one thing in a sentence or two (tests hold each to 30 words) and names
+// the key; once it is read, the bar at the top points at the thing until it is done. S.learn.f is the one
+// you are on: unset or -1 when they are not running, FIRST.length once they are finished. While they run on
+// days 1 and 2 the screen stays quiet (lsnQuiet).
+//
 // All the lines are in LESSONS so they are easy to rewrite. Each entry:
 //   id    saved in S.learn.seen once shown
 //   who   the speaker's name (a portrait is shown for anyone in LOOKS())
@@ -16,6 +23,8 @@
 //         panels and keys (the lit box moves to match: see LSN_TOUCH)
 //   key   a key cap to show beside the line (touch screens show the menu button instead)
 //   go    an errand to pin afterwards: { b: building kind or prop, label }
+//   first a first-day step: t is its title, chk () => is it done (or ack: true when reading it is enough),
+//         tg () => the world spot [x, y] the bar points at, lead: true to let the story lead while tg is null
 const LSN_GAP = 40, // real seconds between two lessons
   LSN_DAY = 4, // at most this many a game day (door lines do not count)
   LSN_LAST_DAY = 5; // screen lessons stop after this day; anything still unseen is dropped
@@ -66,6 +75,7 @@ const lsnAtDoor = (k) => {
 const LSN_TOUCH = {
   money: 'tStrip',
   heat: 'tStrip',
+  f_heat: 'tStrip',
   energy: 'tStrip',
   clock: 'tStrip',
   e_clean: 'tStrip',
@@ -80,8 +90,127 @@ const lsnAt = (L) => {
   return L.at ? L.at() : null;
 };
 const lsnHasAt = (L) => !!L.at || (TOUCH && !!LSN_TOUCH[L.id]);
+// first-day helpers -------------------------------------------------------------------------------------
+const alleyPlants = () => S.plants.alley.map((p, i) => ({ p, i })).filter((o) => o.p);
+const potPx = (i) => {
+  const [x, y] = HOME.pots[i];
+  return [x * T + 8, y * T + 6];
+};
+const lsnBuyer = () => {
+  const b = npcs
+    .filter((n) => n.type === 'buyer' && !n.done && !n.want.startsWith('hd_'))
+    .sort((a, c) => Math.hypot(a.x - S.px, a.y - S.py) - Math.hypot(c.x - S.px, c.y - S.py))[0];
+  return b ? [b.x, b.y - 14] : null;
+};
+let lsnMoved = 0, // how far you have walked, for the first step
+  lsnPX = null,
+  lsnPY = null;
+// Jenn's dinner text arrives with the dinner step (or 25 seconds in, without the first-day tips).
+function dinnerText() {
+  if (!S || S.flags.dinTxt || S.day > 1) return;
+  S.flags.dinTxt = true;
+  toast(
+    'Jenn texts: "Dinner\'s at 6. Nathan made you something." Home is at the south end of Fifth Street.',
+    'lvl',
+  );
+}
 // the lessons -------------------------------------------------------------------------------------------
 const LESSONS = [
+  // --- your first day, in order ---
+  {
+    id: 'f_move',
+    first: true,
+    t: 'Look around',
+    say: 'Walk with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or the arrow keys.',
+    chk: () => lsnMoved > 40,
+  },
+  {
+    id: 'f_dog',
+    first: true,
+    t: 'You have company',
+    say: 'Walk up to the dog and press <kbd>E</kbd>.',
+    chk: () => S.learn.dog || S.flags.strayDone || !strayHere(),
+    tg: () => (strayHere() ? [STRAY.x, STRAY.y - 10] : null),
+  },
+  {
+    id: 'f_pick',
+    first: true,
+    t: 'Somebody left you a plant',
+    say: 'The bushy plant in the cracked pot is ready. Walk up to it and press <kbd>E</kbd> to pick it.',
+    chk: () => stt('harvested') >= 1 || !S.plants.alley.some((p) => p && p.left),
+    tg: () => {
+      const i = S.plants.alley.findIndex((p) => p && p.left);
+      return i < 0 ? null : potPx(i);
+    },
+  },
+  {
+    id: 'f_sell',
+    first: true,
+    t: 'Make your first sale',
+    say: 'Follow the arrow to the person with a green <b>$</b> bubble and press <kbd>E</kbd> to sell.',
+    chk: () => stt('sold') >= 1,
+    tg: lsnBuyer,
+  },
+  {
+    id: 'f_plant',
+    first: true,
+    t: 'Now grow your own',
+    say: 'Press <kbd>2</kbd> to hold your seeds. Then walk up to each empty pot and press <kbd>E</kbd>.',
+    chk: () => stt('planted') >= 2,
+    tg: () => {
+      const i = [0, 1].find((i) => !S.plants.alley[i]);
+      return i == null ? null : potPx(i);
+    },
+  },
+  {
+    id: 'f_water',
+    first: true,
+    t: 'Water them',
+    say: 'Press <kbd>1</kbd> to hold the watering can, then press <kbd>E</kbd> at each pot. Plants only grow on days they get water.',
+    chk: () => alleyPlants().length > 0 && alleyPlants().every((o) => o.p.w),
+    tg: () => {
+      const o = alleyPlants().find((o) => !o.p.w);
+      return o ? potPx(o.i) : null;
+    },
+  },
+  {
+    id: 'f_dinner',
+    first: true,
+    t: 'Be home for dinner',
+    say: 'Dinner at home is from 5pm to 9pm, and an arrow will lead you there. Until then, work on the objective on the right.',
+    chk: () => (S.home.dinners || 0) >= 1 || S.day >= 2,
+    // the arrow home waits for dinner time; until then the story objective leads
+    lead: true,
+    tg: () => {
+      const b = hr() >= 17 ? navBuilding('home') : null;
+      return b ? [b.x, b.y] : null;
+    },
+  },
+  {
+    id: 'f_sleep',
+    first: true,
+    t: 'Get some rest',
+    say: 'Go back to your dumpster in the alley and press <kbd>E</kbd> to sleep. Be in bed before 2am.',
+    chk: () => S.day >= 2,
+    tg: () => [HOME.shelter.x * T + 18, HOME.shelter.y * T + 20],
+  },
+  {
+    id: 'f_heat',
+    first: true,
+    t: 'Watch your Heat',
+    say: 'Every sale adds <b>Heat</b> (top left), and at high Heat the cops notice you. Sleeping cools it off.',
+    sayT: 'Every sale adds <b>Heat</b> (up top), and at high Heat the cops notice you. Sleeping cools it off.',
+    at: lsnHudBar('Heat'),
+    ack: true,
+  },
+  {
+    id: 'f_own',
+    first: true,
+    t: "You're on your own",
+    say: 'Water your plants every morning. If you get stuck, press <kbd>Esc</kbd> and open <b>Help</b>.',
+    sayT: 'Water your plants every morning. If you get stuck, tap <b>Menu</b> and open <b>Help</b>.',
+    ack: true,
+  },
   // --- the screen, day 1 ---
   {
     id: 'hotbar',
@@ -152,7 +281,7 @@ const LESSONS = [
     ok: () => S.day >= 2 || ($('navRw') && $('navRw').style.display !== 'none'),
     at: () => ($('navRw') && $('navRw').style.display !== 'none' ? lsnBox([$('navRw')]) : null),
     key: 'J',
-    say: "Keep a journal. Crates you've earned, rewards to collect, what your skills do. When something's waiting in there, the game tells you.",
+    say: "Keep a journal. Crates you've earned, your achievements, what your skills do. When something's waiting in there, the game tells you.",
   },
   {
     id: 'pack',
@@ -263,6 +392,7 @@ const LESSONS = [
     say: 'The job board. New jobs go up every morning. Take one, finish it before you sleep, get paid. Unfinished ones are gone by morning.',
   },
 ];
+const FIRST = LESSONS.filter((l) => l.first);
 for (const L of LESSONS)
   if (L.door) {
     L.place = true;
@@ -361,6 +491,120 @@ const lsnOn = () =>
   !!S.learn &&
   !S.learn.done &&
   !(typeof navigator !== 'undefined' && navigator.webdriver && !window.__lessonsOn);
+// first day -----------------------------------------------------------------------------------------------
+const lsnFirstOn = () => lsnOn() && S.learn.f >= 0 && S.learn.f < FIRST.length;
+// still on a first-day step before number i (the dinner text and new-item cards wait for theirs)
+const lsnFirstBefore = (i) => lsnFirstOn() && S.learn.f < i;
+// While the first-day steps run (days 1 and 2 only) the screen stays quiet: the story objective, the bar
+// and the HUD. The featured job's crate, the goal bar, new-item cards and the key hints wait for lsnRelease().
+const lsnQuiet = () => lsnFirstOn() && S.day <= 2;
+function lessonFirstStart() {
+  S.learn.done = false;
+  S.learn.f = 0;
+  for (const L of FIRST) delete S.learn.seen[L.id];
+  lsnMoved = 0;
+  lsnLast = -1e9;
+  save();
+}
+// The step the bar at the top points at, once its card has been read (js/ui/nav.js).
+function lsnFirstNav() {
+  if (!lsnFirstOn()) return null;
+  const L = FIRST[S.learn.f];
+  if (L.ack || !S.learn.seen[L.id]) return null;
+  const t = L.tg ? L.tg() : null;
+  if (!t && L.lead) return null;
+  return t
+    ? { x: t[0], y: t[1], label: L.t, kind: 'First day', first: true }
+    : { label: L.t, kind: 'First day', first: true };
+}
+// Twice a second: move on from finished steps, and show the next one's card.
+function lsnFirstTick() {
+  const L0 = S.learn;
+  if (lsnPX != null) lsnMoved += Math.hypot(S.px - lsnPX, S.py - lsnPY);
+  lsnPX = S.px;
+  lsnPY = S.py;
+  let L = FIRST[L0.f];
+  while (L && (L.ack ? L0.seen[L.id] && !LSN : L.chk())) {
+    L0.seen[L.id] = L0.seen[L.id] || S.day;
+    L0.f++;
+    NAV.t = 0;
+    // the next card is the message: a chime, not one more toast on the pile
+    sfx('coin');
+    L = FIRST[L0.f];
+    if (L0.f === 6) dinnerText();
+  }
+  if (!L) {
+    S.dirty += 30;
+    toast("First day done! Here's $30 to get you going.", 'lvl');
+    save();
+    return;
+  }
+  if (!L0.seen[L.id] && !lsnBusy() && S.scene === 'town') lessonShow(L);
+}
+// Hand over what was held back, once the first-day steps are finished, skipped or left open past day 2.
+// They come back one at a time, not all at once: the screen first, the crate a few seconds later, then
+// any new-item cards.
+let lsnEndAt = 0;
+function lsnRelease() {
+  const now = performance.now();
+  if (!lsnEndAt) lsnEndAt = now;
+  if (now - lsnEndAt < 6000) return;
+  if (S.flags.firstCrate) {
+    const r = S.flags.firstCrate;
+    delete S.flags.firstCrate;
+    giveCrate(r, 'Featured job done.');
+  }
+  if (now - lsnEndAt < 12000) return;
+  if (newQ.length && !newShowing) nextNewCard();
+}
+// Every HUD redraw: keep the quiet screen in step.
+function lessonHud() {
+  const quiet = lsnQuiet();
+  if (document.body.classList.contains('lsnq') !== quiet) document.body.classList.toggle('lsnq', quiet);
+  if (quiet) lsnEndAt = 0;
+  else lsnRelease();
+}
+// A new game asks once whether you want them.
+function lessonOffer() {
+  openModal(
+    'Welcome to Fifth Street',
+    `<p style="font-size:18px">First time playing? The tips walk you through your first day, one step at a time.</p><p class="k">A card says what to do and the bar at the top shows where. You can skip the tips any time.</p>`,
+    [
+      {
+        l: 'Show me the ropes',
+        f: () => {
+          closeModal();
+          lessonFirstStart();
+        },
+      },
+      {
+        l: "I know what I'm doing",
+        f: () => {
+          closeModal();
+          toast('Your pots are in the alley. Press 2 to hold your seeds, walk up to a pot and press E.');
+        },
+      },
+    ],
+  );
+}
+// Old saves: the tutorial was its own system with its own progress (S.tut). Anyone part-way through the
+// current one carries on at the same step, with the earlier steps marked seen; everyone else is past it.
+function migrateMenus(saved) {
+  if (!saved) return;
+  const t = saved.tut;
+  if (t && t.on && t.v === 2) {
+    const L = saved.learn || (saved.learn = {});
+    L.seen = L.seen || {};
+    L.f = clamp(Math.floor(t.i) || 0, 0, FIRST.length);
+    for (let i = 0; i < L.f; i++) L.seen[FIRST[i].id] = L.seen[FIRST[i].id] || saved.day || 1;
+    if (t.dog) L.dog = true;
+  }
+  delete saved.tut;
+  if (saved.flags && saved.flags.tutCrate) {
+    saved.flags.firstCrate = saved.flags.tutCrate;
+    delete saved.flags.tutCrate;
+  }
+}
 const lsnBusy = () =>
   modalOpen ||
   !!CS ||
@@ -372,10 +616,12 @@ const lsnBusy = () =>
   (typeof phoneOn !== 'undefined' && phoneOn) ||
   (typeof CEL !== 'undefined' && CEL && !CEL.done) ||
   $('title').style.display !== 'none';
-// Twice a second from hookTick: is there something worth saying right now?
+onTick(() => lessonTick(), 130);
+// Twice a second (a tick hook): is there something worth saying right now?
 function lessonTick() {
   if (!lsnOn()) return;
   const L0 = S.learn;
+  if (lsnFirstOn()) lsnFirstTick();
   // an errand survives a reload: put its arrow back
   if (L0.go && !NAV.pin) lsnPin(L0.go);
   if (L0.go && L0.goDay !== S.day) {
@@ -391,7 +637,7 @@ function lessonTick() {
   }
   // where you are standing comes first: a door line beats a screen lesson
   for (const L of [...LESSONS.filter((l) => l.place), ...LESSONS.filter((l) => !l.place)]) {
-    if (L0.seen[L.id]) continue;
+    if (L0.seen[L.id] || L.first) continue;
     if (L.skip && L.skip()) {
       L0.seen[L.id] = 1;
       continue;
@@ -424,7 +670,7 @@ function lsnPin(go) {
 function lessonShow(L) {
   LSN = { L, t0: performance.now() };
   S.learn.seen[L.id] = S.day;
-  if (!L.place) S.learn.n = (S.learn.n || 0) + 1;
+  if (!L.place && !L.first) S.learn.n = (S.learn.n || 0) + 1;
   let el = $('lsn');
   if (!el) {
     document.body.insertAdjacentHTML(
@@ -435,9 +681,11 @@ function lessonShow(L) {
     $('lsnOk').onclick = () => lessonDone();
     $('lsnSkip').onclick = () => lessonDone(true);
   }
-  const por = lsnPortrait(L.who);
-  $('lsnPor').innerHTML = por || `<b class="lsn-ini">${L.who[0]}</b>`;
-  $('lsnWho').textContent = L.who;
+  // a first-day step has no speaker: its number and title instead
+  const por = L.first ? '' : lsnPortrait(L.who);
+  $('lsnPor').style.display = L.first ? 'none' : '';
+  $('lsnPor').innerHTML = por || (L.first ? '' : `<b class="lsn-ini">${L.who[0]}</b>`);
+  $('lsnWho').textContent = L.first ? `First day · ${FIRST.indexOf(L) + 1} of ${FIRST.length}` : L.who;
   const key = L.key && !TOUCH ? `<span class="lsn-key">${L.key}</span>` : '';
   const how = !L.key
     ? ''
@@ -445,8 +693,11 @@ function lessonShow(L) {
       ? `Press ${L.key}.`
       : { P: 'Tap Phone.', I: 'Tap Bag.', J: 'It is under Menu.', M: 'It is under Menu.' }[L.key] || '';
   $('lsnSay').innerHTML =
-    key + gx((TOUCH && L.sayT) || L.say) + (how ? ` <i class="lsn-how">${how}</i>` : '');
-  $('lsnSkip').style.display = Object.keys(S.learn.seen).length >= 3 ? '' : 'none';
+    (L.first ? `<b class="lsn-t">${L.t}</b>` : '') +
+    key +
+    (L.first ? tw(gx((TOUCH && L.sayT) || L.say)) : gx((TOUCH && L.sayT) || L.say)) +
+    (how ? ` <i class="lsn-how">${how}</i>` : '');
+  $('lsnSkip').style.display = L.first || Object.keys(S.learn.seen).length >= 3 ? '' : 'none';
   el.style.display = 'block';
   sfx('click');
   lessonPlace();
@@ -516,7 +767,7 @@ function lessonDone(skipAll) {
     S.learn.done = true;
     S.learn.go = null;
     if (NAV.pin && NAV.pin.errand) NAV.pin = null;
-    toast('Tips are off. The Guide tab in your journal (J) has all of it.', 'good');
+    toast('Tips are off. The Guide app on your phone has all of it.', 'good');
     return;
   }
   if (L.go) {

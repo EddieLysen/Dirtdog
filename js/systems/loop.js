@@ -6,7 +6,7 @@
 //  2. every path builds your name (rep), not only the street;
 //  3. how things are at home changes tomorrow;
 //  4. a cooked meal can go to your crew, your family table or the stall.
-// Save: S.repCap { day, src: n }, S.rest { day, k: 'good'|'bad' }; crew carry `fed` (day).
+// Save: S.repCap { day, src: n }, S.rest { day, k: 'good'|'bad' } (the one rested state); crew carry `fed` (day).
 
 // ---- 2. rep from every path, with a daily cap per source so the street stays the fast lane ----
 const REP_SRC = {
@@ -45,26 +45,45 @@ const repLine = (rep) => {
 };
 
 // ---- 3. home matters tomorrow ----
+// One rested state for the day, decided by where and how you slept (`where` is what endDay() was given):
+//  - Rested: you slept in a place of your own (the family home, your motel room, a property you own) and
+//    either that place has REST_COMFORT comfort or the family bond is REST_GOOD or better.
+//    +10% XP and 15% lower energy costs all day.
+//  - Rough night: you passed out, or the family bond is under REST_BAD. 15% higher energy costs all day.
 const REST_GOOD = 60,
-  REST_BAD = 25;
+  REST_BAD = 25,
+  REST_COMFORT = 10,
+  REST_XP = 1.1;
+const bondCounts = () => !!(S.home && S.flags.metFamily && !flAway());
+onMorning((where) => restNight(where), 60);
 // Called as a new day starts.
-function homeRest() {
+function restNight(where) {
   S.rest = null;
-  if (!S.home || !S.flags.metFamily || flAway()) return;
-  const love = S.home.love;
-  if (love >= REST_GOOD) {
+  const love = bondCounts() ? S.home.love : null;
+  if (where === 'passout' || (love !== null && love < REST_BAD)) S.rest = { day: S.day, k: 'bad' };
+  else if (decorOK(where) && (comfortOf(where) >= REST_COMFORT || (love !== null && love >= REST_GOOD)))
     S.rest = { day: S.day, k: 'good' };
-    S.heat = clamp(S.heat - 4, 0, 100);
-  } else if (love < REST_BAD) S.rest = { day: S.day, k: 'bad' };
+  if (S.rest) {
+    const good = S.rest.k === 'good';
+    setTimeout(
+      () =>
+        toast(
+          good
+            ? 'Rested: +10% XP and everything costs 15% less energy today.'
+            : 'Rough night: everything costs 15% more energy today.',
+          good ? 'good' : 'bad',
+        ),
+      1600,
+    );
+  }
 }
 const restK = () => (S.rest && S.rest.day === S.day ? S.rest.k : null);
-// Energy costs 15% less after a good night at a good home, 15% more when home is falling apart.
 const restCost = (n) => n * (restK() === 'good' ? 0.85 : restK() === 'bad' ? 1.15 : 1);
 const restLine = () =>
   restK() === 'good'
-    ? '<b style="color:var(--green)">Home is good.</b> You slept well: everything costs 15% less energy today, and heat cooled a little extra.'
+    ? '<b style="color:var(--green)">Rested.</b> +10% XP and everything costs 15% less energy today.'
     : restK() === 'bad'
-      ? '<b style="color:var(--red)">Home is rough.</b> You barely slept: everything costs 15% more energy today. Dinner at home helps.'
+      ? '<b style="color:var(--red)">Rough night.</b> Everything costs 15% more energy today. Sleep in your own bed, and be home for dinner.'
       : '';
 
 // ---- 4. a cooked meal has somewhere to go ----
@@ -107,6 +126,7 @@ function slowDayWays() {
     w.push('a $25 rod from Sterling at the end of the pier, then fish for clean cash');
   return w;
 }
+onMorning(() => slowDayNote(), 70);
 // One note each slow morning (called when a day starts).
 function slowDayNote() {
   if (!slowDay() || S.flags.slowNote === S.day) return;
@@ -132,7 +152,7 @@ function emptyPots() {
 function loopAdvice() {
   const cash = S.dirty + S.clean,
     rk = rankIdx();
-  if (S.heat >= 60)
+  if (S.heat >= BAL.heatAt.homeHot)
     return {
       t: 'Heat is holding you back',
       d: 'Every sale now is a risk. Lie low until it drops, sell in a different district, or put a lookout on your crew.',
@@ -142,7 +162,7 @@ function loopAdvice() {
       t: 'The court has you squeezed',
       d: 'Day labor in Errands pays clean, and the court leaves you $150 a day to work with.',
     };
-  if (S.home && S.flags.metFamily && !flAway() && S.home.love < REST_BAD)
+  if (bondCounts() && S.home.love < REST_BAD)
     return {
       t: 'Home is slipping',
       d: 'You sleep badly and everything costs more energy. Be home for dinner (5pm to 9pm) a few nights running.',
@@ -156,12 +176,12 @@ function loopAdvice() {
   if (S.dirty > 3000 && S.dirty > S.clean * 6)
     return {
       t: 'Dirty cash is piling up',
-      d: `You have ${fmt(S.dirty)} you can't spend on property. Wash it: the Tidewater cage, Jeret's Laundry (and its upgrades)${S.story.ch >= 7 ? ', the car wash in Businesses' : ''}.`,
+      d: `You have ${fmt(S.dirty)} you can't spend on property. Wash it: the Tidewater cage, Jeret's Laundry (and its upgrades)${bizOpen(BAL.biz.washCh) ? ', the car wash in Businesses' : ''}.`,
     };
   if (stockEverywhere() > sellCapacity() * 2)
     return {
       t: "You're growing more than you can sell",
-      d: `${stockEverywhere()} units are sitting. ${S.crew && S.crew.some((c) => c.role === 'runner') ? '' : 'Hire a runner to sell from a stash. '}Sell in a second district so prices don't flood${S.story.ch >= 9 ? ', or stock the Boardwalk stall' : ''}.`,
+      d: `${stockEverywhere()} units are sitting. ${S.crew && S.crew.some((c) => c.role === 'runner') ? '' : 'Hire a runner to sell from a stash. '}Sell in a second district so prices don't flood${bizOpen(BAL.biz.stallCh) ? ', or stock the Boardwalk stall' : ''}.`,
     };
   if (emptyPots() >= Math.max(1, Math.ceil(S.potsOwned / 2)) && S.day > 1)
     return {

@@ -89,6 +89,19 @@
   text-align: right;
   background: #ffffff70;
 }
+.qnote.feat {
+  box-shadow:
+    0 0 0 3px #e0a020,
+    2px 5px 0 #0006;
+}
+.qfeat {
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #9a5a00;
+}
 .qnote.torn {
   animation: tear 0.28s ease-in forwards;
 }
@@ -142,31 +155,6 @@
   border: 1px solid #3a2414;
   vertical-align: -1px;
 }
-.crbtn {
-  border-width: 3px !important;
-}
-.crate {
-  text-align: center;
-  padding: 10px 0;
-}
-.crRoll {
-  font:
-    900 40px Nunito,
-    sans-serif;
-  letter-spacing: 3px;
-  text-shadow: 0 3px 0 #1a100c;
-}
-.crHit {
-  animation: crh 0.5s ease-out;
-}
-@keyframes crh {
-  0% {
-    transform: scale(1.5);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
 .payday {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
@@ -188,41 +176,6 @@
 }
 .payday b {
   font-size: 18px;
-}
-.msts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 6px;
-}
-.mst {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 9px;
-  border-radius: 999px;
-  border: 2px solid #c9b08a;
-  background: #f3e6c8;
-  color: #8a7a68;
-  font-size: 13px;
-  font-weight: 700;
-}
-.mst b {
-  font-size: 15px;
-}
-.mst i {
-  font-style: normal;
-  color: #9a8a78;
-  opacity: 0.5;
-}
-.mst.on {
-  color: #3a2a1a;
-  border-color: #e0a83a;
-}
-.mst.on i {
-  color: #f5b52a;
-  opacity: 1;
-  text-shadow: 0 0 6px #f5b52a88;
 }
 .ledger {
   width: 100%;

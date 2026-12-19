@@ -9,7 +9,7 @@
 //     (they walk in the sim); nothing to add.
 //   Be there, Make time for home: the bot's family outings, but it walks to the front door first instead of
 //     appearing in the kitchen.
-//   Lay low (end 3 days under 20 heat): a guilty plea puts a 20 heat floor on for 7 days, so no day can count.
+//   Lay low and Cold case (end 3 or 4 days under 20 heat): a guilty plea puts a 20 heat floor on for 7 days, so no day can count.
 //     With a court date during Lay low, go to trial when a loss means county time (no floor) and book a spa day
 //     on an evening when heat is 20-39 and no floor holds it up.
 //   Low profile, high thread count / Sunset: ride the ferry ($15, its own menu) to Bayside Island, walk to the
@@ -375,11 +375,12 @@
     },
     'Lay low': () => {
       // a cool evening only counts if no heat floor holds the heat at 20 or more
-      const floor = S.heatFloor && S.day <= S.heatFloor.until ? S.heatFloor.min : 0;
+      const floor = heatFloor();
       if (hr() < 18 || S.heat < 20 || S.heat >= 40 || floor >= 20) return null;
       return spa();
     },
   };
+  MAIN_DO['Cold case'] = MAIN_DO['Lay low']; // the same "end days under 20 heat", later in the Task Force
   // the steps here that replace the bot's own (shortcut) handler
   const OWN = new Set(['Low profile, high thread count', 'Sunset']);
 
@@ -419,7 +420,7 @@
     const c = A.cfg,
       btn0 = A.btn,
       C = S.case;
-    const ll = A.step() === 'Lay low' && C && !C.heard && S.day >= C.day;
+    const ll = /^(Lay low|Cold case)$/.test(A.step()) && C && !C.heard && S.day >= C.day;
     const trial = ll && C.sev >= 4 && c.heatStop < 70;
     if (trial) A.cfg = Object.assign({}, c, { heatStop: 70 }); // the bot's own court code goes to trial at 70+
     else if (ll) A.btn = (re) => (/Plead guilty/.test(re.source) && btn0(/ask for community service/)) || btn0(re);

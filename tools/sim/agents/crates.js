@@ -4,7 +4,7 @@
 // Space after its reaction time, so a run spends a person's worth of sim time on them.
 const { agent } = require('./common');
 
-// Open crates and play the reel. opts.type opens one crate of that type ('street', 'rare', ...); without it
+// Open crates and play the reel. opts.type opens one crate of that rarity ('common', 'rare', ...); without it
 // every openable crate is opened at once. opts.watch = true sits through the reels instead of skipping.
 // Returns {game, opened, pulls: [{crate, rarity, id}], sec}.
 function playCrates(sim, opts = {}) {

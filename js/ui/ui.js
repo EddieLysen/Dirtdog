@@ -9,7 +9,7 @@ function openModal(title, html, btns = [], acts = [], sc = null) {
   for (const b of btns) if (b && typeof b.l === 'string') b.l = gx(b.l);
   if (phoneOn) return phoneApp(title, html, btns, acts);
   sceneReset();
-  $('modal').classList.remove('jr', 'pm', 'chest');
+  $('modal').classList.remove('jr', 'pm', 'chest', 'dealm', 'hgm');
   const wasOpen = modalOpen;
   modalOpen = true;
   panelOpen = false;
@@ -58,7 +58,7 @@ function closeModal() {
   // Reset now: a hidden box ignores scrollTop, so the next menu would open scrolled
   $('box').scrollTop = 0;
   $('modal').style.display = 'none';
-  $('modal').classList.remove('jr', 'pm', 'shopm', 'casm', 'chest', 'mapm');
+  $('modal').classList.remove('jr', 'pm', 'shopm', 'casm', 'chest', 'mapm', 'dealm', 'hgm');
   sceneReset();
   hotSig = '';
 }
@@ -68,7 +68,7 @@ const uiTheme = () => (AU.set.theme === 'parchment' ? 'parchment' : 'noir');
 function applyTheme() {
   document.body.classList.toggle('noir', uiTheme() === 'noir');
 }
-// Every notification also goes into the phone's Alerts app (this session only, not saved).
+// Every notification also goes into the Alerts section of the phone's Messages app (this session only, not saved).
 // On a phone they are small, sit under the status strip, and at most 2 show at once;
 // tap one to open it (a text opens its thread), swipe it sideways to dismiss it.
 let NOTES = [],
@@ -160,7 +160,7 @@ function toastTouch(t, from) {
     t.style.opacity = '';
   });
 }
-// Open what a notification is about: a text's thread, otherwise the Alerts app
+// Open what a notification is about: a text's thread, otherwise the alerts in Messages
 function noteOpen(from) {
   if (typeof running !== 'undefined' && !running) return;
   if (CS || TB || lockModal) return;
@@ -172,7 +172,7 @@ function noteOpen(from) {
     S.unread = Math.max(0, (S.unread || 0) - 1); // that text is read now
     noteBadge();
     textThread(from);
-  } else alertsApp();
+  } else messagesApp('alerts');
 }
 function pay(n) {
   if (S.dirty >= n) {
@@ -245,7 +245,7 @@ function uiApply() {
 }
 function drawHUD() {
   uiApply();
-  tutTick();
+  lessonHud();
   const pc = completion();
   setHTML(
     'hud',
@@ -254,7 +254,7 @@ function drawHUD() {
   <div class="row"><span class="lbl"><i class="cdot" style="background:var(--green)"></i>Clean</span><span class="money" style="color:var(--green)">${fmt(S.clean)}</span></div>
   ${S.chips ? `<div class="row"><span class="lbl">Chips</span><span class="money" style="color:var(--amber)">${fmt(S.chips)}</span></div>` : ''}
   <div class="lbl" style="margin-top:8px">Energy</div>${bar(Math.round(S.energy), 'linear-gradient(#9ae86a,#4fa832)')}
-  <div class="lbl">Heat${S.heatFloor && S.day <= S.heatFloor.until ? ' <span style="color:var(--red)">· wanted</span>' : ''} <span class="hband">· ${heatBand()[1]}</span>${starsHtml()}</div>${bar(Math.round(S.heat), S.heat > 60 ? 'linear-gradient(#ff7a5a,#d0301e)' : S.heat > 30 ? 'linear-gradient(#ffb05a,#e0702a)' : 'linear-gradient(#ffe08a,#e0b040)')}
+  <div class="lbl">Heat${S.heatFloor && S.day <= S.heatFloor.until ? ' <span style="color:var(--red)">· wanted</span>' : ''} <span class="hband">· ${heatBand()[1]}</span>${starsHtml()}</div>${bar(Math.round(S.heat), S.heat > 60 ? 'linear-gradient(#ff7a5a,#d0301e)' : S.heat > 30 ? 'linear-gradient(#ffb05a,#e0702a)' : 'linear-gradient(#ffe08a,#e0b040)')}${heatFloor() && S.heat <= heatFloor() + 5 ? `<div class="hfloor">${heatWhy()}</div>` : ''}
   <div class="sk"${hudSkills().length ? '' : ' style="display:none"'}>${hudSkills()
     .map(
       (k) =>
@@ -298,7 +298,7 @@ function drawHUD() {
           : 'Head right. Stay out of the flashlights. Running is loud.',
       ) + q;
   {
-    const fr = tutQuiet() ? null : festRow();
+    const fr = lsnQuiet() ? null : festRow();
     if (fr) q += row('Festival today', '#ffd56a', fr.t, fr.d);
   }
   {
@@ -308,19 +308,6 @@ function drawHUD() {
   {
     const sv = serviceRow();
     if (sv) q += row(sv.t, '#c03a3a', `${S.cserv.done}/${S.cserv.need} bags`, sv.d);
-  }
-  {
-    // held back while the tutorial runs (tutQuiet)
-    const bs = tutQuiet() ? null : bigScore();
-    if (bs)
-      q += row(
-        `Today's big score${bs.streak > 1 ? ` · ${bs.streak} day streak` : ''}`,
-        '#c8641e',
-        bs.done ? 'Done! Crate earned.' : `${bs.label} (${Math.min(bs.prog, bs.target)}/${bs.target})`,
-        bs.done
-          ? 'Open it in Journal → Crates (J).'
-          : `Reward: ${bs.crate} crate. Streaks give better crates.`,
-      );
   }
   {
     const fm = famMissionCur();
@@ -333,13 +320,6 @@ function drawHUD() {
         "They head home at 9pm. No business while they're with you.",
       );
   }
-  if (S.family.owed > 0)
-    q += row(
-      'Child support',
-      'var(--red)',
-      `${fmt(S.family.owed)} due Day ${S.family.due}`,
-      'Pay Jess on Fifth Street or she calls the police.',
-    );
   for (const a of S.active) {
     const [p, goal] = qProg(a);
     q += row(
@@ -368,7 +348,7 @@ function startOverMenu() {
         l: 'Start a new game',
         f: () => {
           closeModal();
-          storeBackup(JSON.stringify(S));
+          storeBackup(stateText());
           startNew();
         },
       },

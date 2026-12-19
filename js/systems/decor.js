@@ -91,7 +91,6 @@ function decorTarget(id) {
 function placeDecor(id) {
   const t = decorTarget(id);
   if (!t.ok) return toast('No room there. Face an open spot of floor.', 'bad');
-  S.decor = S.decor || {};
   (S.decor[S.scene] = S.decor[S.scene] || []).push({ id, x: t.x, y: t.y });
   removeItem(id, 1);
   S.stats.decorPlaced = (S.stats.decorPlaced || 0) + 1;

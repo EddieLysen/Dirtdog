@@ -1,6 +1,6 @@
 'use strict';
 // Cops see in a cone in front of them. Standing in it while you're holding builds their
-// suspicion ("?" over their head); when it fills they roll to stop you, the same odds as before.
+// suspicion ("?" over their head); when it fills they roll to stop you.
 // Right up close they notice you from any side. Wanted stars come from heat, warrants and chases.
 const COP_FOV = 0.68; // half-angle in radians (about 39 degrees)
 const copRange = () => T * (4.5 + S.heat / 40);

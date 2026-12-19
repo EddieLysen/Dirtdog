@@ -322,6 +322,43 @@
   width: 100%;
   border-radius: 14px;
 }
+/* Messages: Texts | Alerts */
+.ph-seg {
+  display: flex;
+  gap: 4px;
+  margin: 0 0 10px;
+  padding: 3px;
+  border-radius: 12px;
+  background: #e6e0d6;
+}
+.ph-seg button {
+  flex: 1;
+  padding: 7px 0;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  box-shadow: none;
+  text-shadow: none;
+  color: #6a5a4a;
+  font: inherit;
+  font-weight: 800;
+}
+.ph-seg button.on {
+  background: #fff;
+  color: #222;
+}
+.ph-seg em {
+  display: inline-block;
+  min-width: 18px;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #e8483a;
+  color: #fff;
+  font-size: 11px;
+  font-style: normal;
+  line-height: 18px;
+}
 .ph-h {
   margin: 14px 0 4px;
   font-size: 12px;

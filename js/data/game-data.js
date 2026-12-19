@@ -117,7 +117,7 @@ const RODS = [
   { name: 'Bamboo rod', bar: 0, luck: 1 },
   { name: 'Fiberglass rod', bar: 7, luck: 1.2, cost: 350, req: 2, who: 'Sterling' },
   { name: 'Carbon rod', bar: 13, luck: 1.6, cost: 1300, req: 5, cross: { grow: 3 }, who: 'Ines' },
-  { name: 'Kingfisher rod', bar: 20, luck: 2, src: 'Challenge: Big catch III' },
+  { name: 'Kingfisher rod', bar: 20, luck: 2, src: 'Achievement: Salt in the Veins IV' },
   {
     name: 'Tournament Pro rod',
     bar: 22,
@@ -190,8 +190,6 @@ const NEWS_DN = [
   'cuts its outlook',
   'loses a key lawsuit',
 ];
-const NEWS_BIO_UP = ['drug trial succeeds', 'gets fast-track approval'];
-const NEWS_BIO_DN = ['drug trial fails', 'approval delayed a year'];
 const CONTACTS = {
   mo: {
     name: 'Big Mo',
@@ -381,21 +379,6 @@ const CONTACTS = {
     },
     spot: 'outside the Boutique',
   },
-  jess: {
-    name: 'Jess',
-    x: 55.4,
-    y: 9.8,
-    look: {
-      skin: '#c98a6a',
-      hair: '#3a1a12',
-      style: 'long',
-      top: '#7a9ac8',
-      ts: 'hoodie',
-      pants: '#3a3a4a',
-      shoes: '#e8e0d0',
-    },
-    spot: 'outside her building on Fifth Street',
-  },
   guard: {
     name: 'Hillcrest Guard',
     x: 88.6,
@@ -414,206 +397,6 @@ const CONTACTS = {
     spot: 'at the Hillcrest gate',
   },
 };
-const CHALS = [
-  {
-    id: 'family',
-    name: 'Family time',
-    unit: 'family outings',
-    f: (s) => s.stats.famOutings || 0,
-    tiers: [3, 10, 25, 60],
-    sk: 'player',
-  },
-  {
-    id: 'perfish',
-    name: 'Perfect form',
-    unit: 'perfect catches',
-    f: (s) => s.stats.perfectFish || 0,
-    tiers: [3, 15, 40, 100],
-    sk: 'fish',
-  },
-  {
-    id: 'trophy',
-    name: 'Wall of fame',
-    unit: 'trophy fish',
-    f: (s) => s.stats.trophies || 0,
-    tiers: [1, 5, 15, 40],
-    sk: 'fish',
-  },
-  {
-    id: 'chef',
-    name: 'Steady hands',
-    unit: 'perfect cooks',
-    f: (s) => s.stats.perfectCooks || 0,
-    tiers: [3, 10, 30, 80],
-    sk: 'grow',
-  },
-  {
-    id: 'bugs',
-    name: 'Pest control',
-    unit: 'infestations treated',
-    f: (s) => s.stats.pestsFixed || 0,
-    tiers: [5, 20, 60, 150],
-    sk: 'grow',
-  },
-  {
-    id: 'cool',
-    name: 'Cool customer',
-    unit: 'cop stops talked out of',
-    f: (s) => s.stats.stopsPassed || 0,
-    tiers: [3, 10, 25, 60],
-    sk: 'hustle',
-  },
-  {
-    id: 'haggle',
-    name: 'Silver tongue',
-    unit: 'successful haggles',
-    f: (s) => s.stats.haggles || 0,
-    tiers: [5, 20, 60, 150],
-    sk: 'hustle',
-  },
-  {
-    id: 'pick',
-    name: 'Light fingers',
-    unit: 'pockets picked',
-    f: (s) => s.stats.picks || 0,
-    tiers: [5, 20, 60, 150],
-    sk: 'hustle',
-  },
-  {
-    id: 'burg',
-    name: 'Night shift',
-    unit: 'cars and homes hit',
-    f: (s) => (s.stats.cars || 0) + (s.stats.burgs || 0),
-    tiers: [5, 20, 60, 150],
-    sk: 'hustle',
-    items: { 0: 'w_knucks' },
-  },
-  {
-    id: 'brawl',
-    name: 'Brawler',
-    unit: 'fights won',
-    f: (s) => s.stats.fightsWon || 0,
-    tiers: [5, 20, 60, 150],
-    sk: 'hustle',
-    items: { 1: 'w_bat' },
-  },
-  {
-    id: 'collect',
-    name: 'Collector',
-    unit: 'items discovered',
-    f: (s) => collCount(),
-    tiers: [20, 45, 70, 100],
-    sk: 'player',
-  },
-  {
-    id: 'sides',
-    name: 'Loose ends',
-    unit: 'side stories finished',
-    f: (s) => sideDone(),
-    tiers: [1, 2, 3],
-    sk: 'hustle',
-  },
-  {
-    id: 'sold',
-    name: 'Moving weight',
-    unit: 'bags sold',
-    f: (s) => s.stats.sold,
-    tiers: [25, 100, 400, 1000],
-    sk: 'hustle',
-    items: { 1: 't_grill' },
-  },
-  {
-    id: 'harv',
-    name: 'Green thumb',
-    unit: 'harvests',
-    f: (s) => s.stats.harvested,
-    tiers: [10, 40, 150, 400],
-    sk: 'grow',
-    items: { 1: 't_gloves' },
-  },
-  {
-    id: 'fished',
-    name: 'Big catch',
-    unit: 'fish caught',
-    f: (s) => s.stats.fished,
-    tiers: [10, 50, 200, 500],
-    sk: 'fish',
-    items: { 0: 't_lure', 2: 'ROD3' },
-  },
-  {
-    id: 'species',
-    name: "Angler's log",
-    unit: 'species caught',
-    f: (s) => Object.keys(s.stats.species || {}).length,
-    tiers: [5, 10, 15, 20],
-    sk: 'fish',
-  },
-  {
-    id: 'wash',
-    name: 'Spin cycle',
-    unit: 'laundered',
-    f: (s) => s.stats.laundered,
-    tiers: [1000, 10000, 50000, 250000],
-    sk: 'player',
-    money: true,
-  },
-  {
-    id: 'won',
-    name: 'House money',
-    unit: 'chips won',
-    f: (s) => s.stats.chipsWon,
-    tiers: [500, 5000, 25000, 100000],
-    sk: 'player',
-    items: { 0: 't_coin' },
-  },
-  {
-    id: 'quests',
-    name: 'Reliable',
-    unit: 'quests done',
-    f: (s) => s.stats.quests,
-    tiers: [5, 20, 60, 150],
-    sk: 'hustle',
-  },
-  {
-    id: 'escape',
-    name: 'Slippery',
-    unit: 'chases escaped',
-    f: (s) => s.stats.escapes || 0,
-    tiers: [1, 5, 15, 40],
-    sk: 'hustle',
-  },
-  {
-    id: 'explore',
-    name: 'Explorer',
-    unit: 'districts discovered',
-    f: (s) => Object.keys(s.visited || {}).length,
-    tiers: [2, 3, 4, 5],
-    sk: 'hustle',
-  },
-  {
-    id: 'port',
-    name: 'Wall Street',
-    unit: 'portfolio peak',
-    f: (s) => s.stats.portPeak,
-    tiers: [1000, 10000, 50000, 250000],
-    sk: 'player',
-    money: true,
-  },
-  {
-    id: 'props',
-    name: 'Landlord',
-    unit: 'properties owned',
-    f: (s) => Object.values(s.props).filter(Boolean).length,
-    tiers: [1, 3, 5, 6],
-    sk: 'hustle',
-  },
-];
-const CH_REW = [
-  [100, 40],
-  [400, 100],
-  [1500, 250],
-  [5000, 600],
-];
 const stt = (k) => S.stats[k] || 0,
   sIn = (k, d) => (S.stats[k] && S.stats[k][d]) || 0;
 // Every story step (here, SIDE and CST) has a `need`: what a playtest bot should aim for.
@@ -1231,6 +1014,16 @@ const STORY = [
         fn: (done) => ratChoice(done),
       },
       {
+        t: 'Cold case',
+        need: 'manual',
+        d: "Benny's gone, but Hollis still has your picture on the board. End 4 more days with heat under 20.",
+        chk: () => stt('coolDays') - (S.flags.a2cool1 || 0) >= 4,
+        onStart: () => {
+          S.flags.a2cool1 = stt('coolDays');
+        },
+        rw: () => 'Hollis moves your photo to the bottom corner of the board.',
+      },
+      {
         t: 'Word on the boardwalk',
         need: { talk: 'teal' },
         d: "Tell Teal it's handled.",
@@ -1327,9 +1120,9 @@ const STORY = [
       },
       {
         t: 'Paper trail',
-        need: { clean: 100000 },
-        d: 'Have $100,000 in clean cash on hand.',
-        chk: () => S.clean >= 100000,
+        need: { clean: 175000 },
+        d: 'Have $175,000 in clean cash on hand.',
+        chk: () => S.clean >= 175000,
       },
     ],
   },
@@ -1353,8 +1146,8 @@ const STORY = [
       {
         t: 'Make time for home',
         need: 'manual',
-        d: "Do 3 family outings (talk to Jenn for today's plan).",
-        chk: () => stt('famOutings') - (S.flags.a2fam0 || 0) >= 3,
+        d: "Do 4 family outings (talk to Jenn for today's plan).",
+        chk: () => stt('famOutings') - (S.flags.a2fam0 || 0) >= 4,
         onStart: () => {
           S.flags.a2fam0 = stt('famOutings');
         },
@@ -1413,9 +1206,32 @@ const STORY = [
     ],
   },
 ];
-// Story steps added after the step layout settled (storyV 2), so fromSave() can keep old saves in place.
-const STEP_ADDS = [[3, 5, 'Down payment']];
-const STORY_V = 3;
+// Every main-story step has a stable id, and a save stores the id of the step the player is on
+// (`story.id`, written by stateText() in js/state/state.js). On load the id decides the position, so a
+// step can be added, moved or removed without any save bookkeeping. The id is made from the title; if you
+// reword a title, give the step `id: '<its old id>'` so saves made on that step still find it.
+// tests/test_story_step_ids.py checks the ids are unique.
+const stepSlug = (t) =>
+  t
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+for (const c of STORY) for (const s of c.steps) if (!s.id) s.id = stepSlug(s.t);
+// [chapter, step] of the step with this id, or null.
+function storyFind(id) {
+  for (let ch = 0; ch < STORY.length; ch++) {
+    const st = STORY[ch].steps.findIndex((s) => s.id === id);
+    if (st >= 0) return [ch, st];
+  }
+  return null;
+}
+// Story steps added after the step layout settled (storyV 2) and before saves carried a step id, so
+// migrateLoaded() can keep those older saves in place. A new step does not need an entry here.
+const STEP_ADDS = [
+  [3, 5, 'Down payment'],
+  [4, 8, 'Cold case'],
+];
+const STORY_V = 4;
 const OLD_STEPS = [
   ['Plant your seeds', 'Patience', 'Sell 3 bags', 'Do a board job', 'Big Mo'],
   ['Tools of the trade', 'Gone fishing', 'Wash it', 'Off the street', "Mo's connect"],
@@ -1458,7 +1274,6 @@ function storyAdvance() {
     S.story.st = 0;
     S.cred += 3;
     S.clean += 250 * S.story.ch;
-    giveKey(1);
     const nx = STORY[S.story.ch];
     celebrate({
       kind: 'ch',
@@ -1467,9 +1282,16 @@ function storyAdvance() {
       col: '#ff6fd8',
       cols: ['#ff6fd8', '#ffd56a', '#4ad6ff'],
       listHead: 'PAYOUT',
-      list: [`${fmt(250 * S.story.ch)} clean`, '3 Cred', '1 crate key'],
+      list: [`${fmt(250 * S.story.ch)} clean`, '3 Cred'],
       next: nx
-        ? `Next: Chapter ${S.story.ch + 1} · ${nx.t}${nx.prod ? `. New product: ${nx.prod}` : nx.perk ? `. ${nx.perk}` : ''}`
+        ? `Next: Chapter ${S.story.ch + 1} · ${nx.t}${[
+            nx.prod && `New product: ${nx.prod}`,
+            nx.perk,
+            bizPerk(S.story.ch),
+          ]
+            .filter(Boolean)
+            .map((t) => '. ' + t)
+            .join('')}`
         : 'The city is yours.',
       dur: 10000,
       sound: 'rare',
@@ -1482,6 +1304,7 @@ function storyAdvance() {
   const ns = curStep();
   if (ns && ns.onStart) ns.onStart();
 }
+onTick(() => storyCheck(), 20);
 function storyCheck() {
   const s = curStep();
   if (s && !s.talk && s.chk && s.chk()) storyAdvance();

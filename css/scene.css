@@ -159,215 +159,213 @@ body.scn-on #prompt {
   pointer-events: none;
 }
 
-/* ----- A: story scene ----- */
-#modal.scn-scene {
-  background: radial-gradient(ellipse at 50% 40%, rgba(10, 6, 20, 0.2), rgba(8, 5, 16, 0.88) 75%);
-  align-items: stretch;
-  justify-content: stretch;
+/* ----- Subtitle bars: every spoken conversation ('scene' and 'bubble') -----
+   Letterbox bars top and bottom, the scene stays visible between them. The speaker's face sits at the
+   left end of the bottom bar, the name in their own color, then the typed line. Choices stack on the right. */
+#modal.scn-subs {
+  --bh: clamp(120px, 21vh, 176px);
+  background: none;
+  display: block;
 }
-.scn-scene #box {
-  width: 100%;
+.scn-bar-t,
+.scn-bar-b {
+  position: fixed;
+  left: 0;
+  right: 0;
+  background: #000;
+  z-index: 0;
+}
+.scn-bar-t {
+  top: 0;
+  height: clamp(34px, 7vh, 58px);
+}
+.scn-bar-b {
+  bottom: 0;
+  height: var(--bh);
+}
+.scn-subs #box {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  max-width: none;
   max-height: none;
-  height: 100%;
-  overflow: visible;
-  padding: 24px 32px 28px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 380px);
-  grid-template-rows: auto auto 1fr auto;
-  column-gap: 20px;
-}
-.scn-tag {
-  grid-column: 1;
-  grid-row: 1;
-  color: var(--sd);
-  font:
-    800 13px Nunito,
-    sans-serif;
-  letter-spacing: 0.4px;
-}
-.scn-scene #box h2 {
-  grid-column: 1;
-  grid-row: 2;
-  margin: 2px 0 0;
   padding: 0;
-  font-size: 30px;
+  overflow: visible;
+  z-index: 1;
+  pointer-events: none;
 }
-.scn-scene #body {
-  grid-column: 1;
-  grid-row: 4;
-  align-self: end;
-  position: relative;
-  background: linear-gradient(var(--sb), var(--sb2));
-  border: 1px solid var(--sl);
-  border-radius: 0 14px 14px 14px;
-  padding: 18px 24px;
-  font-size: 20px;
-  line-height: 1.45;
-  min-height: 110px;
-  margin-top: 40px;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+.scn-subs #box > * {
+  pointer-events: auto;
 }
-.scn-noface #body {
-  border-radius: 14px;
-}
-.scn-scene #body .k {
-  font-size: 15px;
-}
-.scn-nm {
-  position: absolute;
-  left: -1px;
-  top: -34px;
-  background: var(--pk);
-  color: #1a0b18;
-  font: 700 20px var(--disp);
-  padding: 4px 16px;
-  border-radius: 8px 8px 0 0;
-}
-.scn-scene #foot {
-  grid-column: 2;
-  grid-row: 3 / 5;
-  align-self: end;
-  flex-direction: column;
-  flex-wrap: nowrap;
+.scn-subs #box h2,
+.scn-subs .scn-tag {
+  position: fixed;
+  top: 0;
+  height: clamp(34px, 7vh, 58px);
+  display: flex;
+  align-items: center;
   margin: 0;
   padding: 0;
-  gap: 10px;
+  font:
+    800 14px Nunito,
+    sans-serif;
+  letter-spacing: 0.6px;
+  color: #8c86a0;
+}
+.scn-subs #box h2 {
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.scn-subs .scn-tag {
+  right: 24px;
+}
+.scn-subs #body {
+  position: fixed;
+  left: calc(var(--bh) + 28px);
+  right: 200px;
+  bottom: 0;
+  height: var(--bh);
+  padding: 16px 0 0;
+  margin: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  font-size: clamp(16px, 2.2vh, 21px);
+  line-height: 1.45;
+  overflow: hidden;
+}
+.scn-subs.scn-noface #body {
+  left: 32px;
+}
+.scn-subs #body p {
+  margin: 0 0 6px;
+  color: #fff;
+}
+.scn-subs #body .k {
+  font-size: 14px;
+}
+.scn-nm {
+  display: block;
+  font: 700 clamp(16px, 2.2vh, 20px) var(--disp);
+  letter-spacing: 0.4px;
+  margin-bottom: 4px;
 }
 .scn-por {
   position: fixed;
-  left: 40px;
-  bottom: 190px;
-  width: 260px;
-  height: 330px;
+  left: 16px;
+  bottom: 12px;
+  width: calc(var(--bh) - 24px);
+  height: calc(var(--bh) - 24px);
   overflow: hidden;
-  background: linear-gradient(#2a1f44, #140e24);
-  border: 1px solid var(--sl);
-  border-radius: 16px;
-  box-shadow:
-    0 18px 40px rgba(0, 0, 0, 0.55),
-    inset 0 -90px 90px -50px rgba(255, 79, 174, 0.25);
-  z-index: -1;
+  background: #16121f;
+  border: 2px solid #2c2540;
+  border-radius: 10px;
+  z-index: 1;
 }
 .scn-por canvas {
-  width: 260px;
+  position: absolute;
+  left: 50%;
+  top: 6%;
+  width: 104%;
+  transform: translateX(-50%);
   image-rendering: pixelated;
-  position: absolute;
-  left: 0;
-  top: 18px;
 }
-@media (max-width: 760px) {
-  .scn-scene #box {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto 1fr auto auto;
-    padding: 16px;
-  }
-  .scn-scene #foot {
-    grid-column: 1;
-    grid-row: 5;
-    margin-top: 12px;
-  }
-  .scn-por {
-    width: 120px;
-    height: 150px;
-    left: 16px;
-    bottom: auto;
-    top: 90px;
-  }
-  .scn-por canvas {
-    width: 120px;
-  }
-  .scn-meter {
-    right: 12px;
-    top: 12px;
-    width: 160px;
-  }
-}
-
-/* ----- B: in the world ----- */
-#c.scn-zoom {
-  transition: transform 0.35s ease-out;
-}
-#modal.scn-bubble {
-  background: radial-gradient(
-    ellipse at var(--fx, 50%) var(--fy, 50%),
-    rgba(0, 0, 0, 0) 28%,
-    rgba(8, 5, 16, 0.78) 70%
-  );
-  display: block;
-}
-.scn-bubble #box {
+.scn-subs #foot {
   position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(var(--bh) + 14px);
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
   padding: 0;
-  max-height: none;
-  overflow: visible;
+  max-height: calc(100vh - 80px);
 }
-.scn-bubble #box h2 {
-  display: none;
+.scn-subs .scn-meter {
+  top: clamp(44px, 8vh, 68px);
 }
-.scn-bubble #body {
-  position: relative;
-  background: #f6f2ff;
-  border-radius: 16px;
-  padding: 14px 18px;
-  font-size: 17px;
-  line-height: 1.4;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+/* choices: a centered row of flat dark buttons above the bar, a thin highlight on hover */
+body #modal.scn-subs #foot button {
+  background: #14101d;
+  border: 1px solid #2e2840;
+  border-radius: 8px;
+  box-shadow: none;
 }
-.scn-bubble #body,
-.scn-bubble #body b,
-.scn-bubble #body p {
-  color: #1a1230;
+body #modal.scn-subs #foot button:hover:not(:disabled),
+body #modal.scn-subs #foot button:focus-visible {
+  background: #1b1628;
+  border-color: var(--cy);
+  transform: none;
 }
-.scn-bubble #body .k {
-  color: #6a5c88;
-  font-size: 14px;
+.scn-nm {
+  color: var(--cy);
 }
-.scn-bubble #body::after {
-  content: '';
-  position: absolute;
-  left: var(--tail, 40px);
-  bottom: -12px;
-  border: 12px solid transparent;
-  border-top-color: #f6f2ff;
-  border-bottom: 0;
-}
-.scn-bubble #body .scn-who {
-  display: block;
-  font: 700 14px var(--disp);
-  color: var(--pk);
-}
-.scn-bubble #foot {
+/* beat the menu, noir theme and phone menu rules for the same elements */
+body #modal.scn-subs #foot {
+  background: none;
+  border: 0;
+  position: fixed;
   margin: 0;
   padding: 0;
 }
-.scn-bubble #foot button {
+body.phone #modal.scn-subs {
+  padding: 0;
+}
+body.phone #modal.scn-subs #box {
+  width: auto;
+  max-height: none;
+  padding: 0;
+}
+body.phone #modal.scn-subs #box h2 {
   position: fixed;
-  transform: translate(-50%, -50%);
-  white-space: nowrap;
-  font-size: 15px;
-  padding: 9px 14px 9px 44px;
-}
-.scn-bubble #foot button:hover:not(:disabled) {
-  transform: translate(-50%, -50%) scale(1.04);
-}
-.scn-bubble .scn-k {
-  top: 50%;
-  transform: translateY(-50%);
-  border-radius: 50%;
-  width: 24px;
-  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
   font-size: 13px;
 }
-.scn-bubble .scn-fx {
-  margin-top: 3px;
+body.phone #modal.scn-subs .scn-tag {
+  right: auto;
+  left: max(16px, env(safe-area-inset-left));
 }
-.scn-bubble .scn-fx i {
-  padding: 0;
-  background: none;
+body.phone #modal.scn-subs #foot {
+  bottom: calc(var(--bh) + 8px);
+  gap: 6px;
 }
-.scn-bubble .scn-meter {
-  top: auto;
-  bottom: 24px;
+body.phone #modal[data-cont].scn-subs #foot {
+  bottom: 8px;
+}
+body.phone #modal.scn-subs #foot button {
+  min-height: 0;
+  padding: 8px 10px 8px 42px;
+}
+body.phone #modal[data-cont].scn-subs #foot button {
+  padding: 6px 8px 6px 14px;
+}
+@media (max-width: 760px), (max-height: 500px) {
+  #modal.scn-subs {
+    --bh: clamp(96px, 30vh, 130px);
+  }
+  .scn-subs #body {
+    right: 150px;
+    padding-top: 8px;
+    font-size: 15px;
+  }
+  .scn-subs #foot {
+    bottom: calc(var(--bh) + 8px);
+  }
+  .scn-subs #foot button {
+    padding: 8px 10px 8px 42px;
+    font-size: 14px;
+  }
+  .scn-subs .scn-k {
+    top: 7px;
+    left: 9px;
+  }
 }
 
 /* ----- C: phone chat ----- */
@@ -573,27 +571,21 @@ body.scn-on #prompt {
     transform: translateX(3px);
   }
 }
-/* story scene: the prompt sits under the words, right-aligned, and the text box is clickable */
-#modal[data-cont].scn-scene #box {
-  grid-template-rows: auto auto 1fr auto auto;
-}
-#modal[data-cont].scn-scene #foot {
-  grid-column: 1;
-  grid-row: 5;
-  align-self: start;
-  justify-self: end;
-  flex-direction: row;
-  margin-top: 12px;
+/* subtitle bars: the prompt sits at the right end of the bottom bar */
+#modal[data-cont].scn-subs #foot {
+  left: auto;
+  right: 20px;
+  bottom: 16px;
 }
 #modal[data-cont] #body {
   cursor: pointer;
 }
-/* a small blinking caret in the text box's corner once the line has finished typing */
-#modal[data-cont].scn-scene #body::after {
+/* a small blinking caret under the line once the line has finished typing */
+#modal[data-cont].scn-subs #body::after {
   content: '';
   position: absolute;
-  right: 16px;
-  bottom: 12px;
+  right: 0;
+  bottom: 16px;
   border-top: 8px solid var(--pk);
   border-left: 6px solid transparent;
   border-right: 6px solid transparent;
@@ -613,20 +605,6 @@ body.scn-on #prompt {
     opacity: 0.55;
   }
 }
-#modal[data-cont].scn-bubble #foot button {
-  padding: 6px 8px 6px 14px;
-  font-size: 14px;
-}
 #modal[data-cont].scn-chat #foot button {
   align-self: flex-end;
-}
-@media (max-width: 760px) {
-  #modal[data-cont].scn-scene #foot {
-    grid-row: 5;
-    justify-self: stretch;
-  }
-  #modal[data-cont].scn-scene #foot button {
-    width: 100%;
-    justify-content: center;
-  }
 }

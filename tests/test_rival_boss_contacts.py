@@ -22,6 +22,6 @@ async def main():
         print('duke',await ev(f"JSON.stringify({G}.side.duke)"))
         await ev(f"{G}.side.duke.found=[0,1,2]"); await pg.wait_for_timeout(1500)
         print('duke2',await ev(f"JSON.stringify({G}.side.duke)"))
-        await ev(f"{W}.journal('side')"); await pg.wait_for_timeout(200); await pg.screenshot(path='l_journal.png')
+        await ev(f"{W}.journal('story','side')"); await pg.wait_for_timeout(200); await pg.screenshot(path='l_journal.png')
         print('errs',errs); await b.close()
 asyncio.run(main())

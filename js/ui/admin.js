@@ -9,7 +9,7 @@
 // live preview of what a value means for a player. Keyed by --set path; strain fields by field name.
 // f: unit for the box ('$', 'x', '%', 'days', 'bags', 'pts'). fx(v, cur): the preview for value v, where
 // cur(path) reads another setting as it stands in the boxes (so previews follow each other).
-const chScale = (v, ch) => Math.round((v * (1 + 0.4 * ch)) / 5) * 5;
+const chScale = (v, ch, g = BAL.jobGrowth) => Math.round((v * (1 + g * ch)) / 5) * 5;
 const lastCh = () => (typeof STORY !== 'undefined' ? STORY.length - 1 : 7);
 const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
 const pct = (f) => +(f * 100).toFixed(2) + '%';
@@ -26,11 +26,42 @@ const TUNE_SECTIONS = [
   ['home', 'Family', 'Pressure at home before you move into the house on the hill.'],
   ['rank', 'Rep and ranks', 'Rep is your name on the street. It sets your rank from Nobody to Kingpin.'],
   [
+    'heat',
+    'Heat',
+    'At what heat things start to go wrong. The HUD names the tiers: Noticeable at 25, Under Suspicion at 50, High Risk at 75, Critical at 90.',
+  ],
+  [
+    'heat',
+    'Heat',
+    'At what heat things start to go wrong. The HUD names the tiers: Noticeable at 25, Under Suspicion at 50, High Risk at 75, Critical at 90.',
+  ],
+  [
     'law',
     'Busts and court',
     'What getting caught costs: the bust itself, then the fine, the lawyer and priors in court.',
   ],
+  [
+    'biz',
+    'Businesses',
+    'Errands → Businesses: what the player can buy to earn without selling by hand, when each opens and what it pays.',
+  ],
 ];
+// Business unlock chapters: what else opens in the same chapter, for the previews.
+const bizChFx = (key, cur) => {
+  const n = cur('BAL.biz.' + key),
+    story = typeof STORY !== 'undefined' && STORY[n - 1];
+  return n > lastCh() + 1
+    ? '<b>Never opens</b>: the story has ' + (lastCh() + 1) + ' chapters.'
+    : `Opens in <b>Chapter ${n}</b>${story ? ` (${story.t})` : ''}, announced on the payout screen when Chapter ${n - 1} ends.`;
+};
+const bizCh = (key, name) => ({
+  sec: 'biz',
+  label: name + ': opens in chapter',
+  f: 'ch',
+  what: `The story chapter (1 to 13, as players see it) from which the ${name.toLowerCase()} shows up for sale in Errands → Businesses. Earlier chapters show it greyed out with "Opens in Chapter N".`,
+  how: 'A chapter number, counted from 1. Owned businesses keep running if this is raised later.',
+  fx: (v, cur) => bizChFx(key, cur),
+});
 const TUNE_INFO = {
   'BAL.mansionCost': {
     sec: 'wash',
@@ -180,6 +211,23 @@ const TUNE_INFO = {
     what: "Each past conviction adds a point to a new case's severity, up to this many. Higher punishes repeat offenders harder.",
     how: 'Whole severity points. Severity itself never goes above 7.',
   },
+  'BAL.recordFloor.per': {
+    sec: 'law',
+    label: 'Heat held per conviction',
+    f: 'pts',
+    what: "Each conviction on a player's record keeps their heat from dropping below this much more. Sealing a prior at the clerk lowers it again.",
+    how: 'Heat points per conviction, 0 to 100. 0 turns the rule off.',
+    fx: (v) =>
+      `One conviction: heat stays at <b>${v}</b> or more · three: <b>${Math.min(BAL.recordFloor.cap, 3 * v)}</b>.`,
+  },
+  'BAL.recordFloor.cap': {
+    sec: 'law',
+    label: 'Most heat a record can hold',
+    f: 'pts',
+    what: 'The highest floor a long record can put under heat. Keep it under 20: two story steps ask the player to end days with heat under 20.',
+    how: 'Heat, 0 to 100.',
+    fx: (v) => `Heat floor tops out at <b>${v}</b>: the <b>${heatBand(v)[1]}</b> tier.`,
+  },
   'BAL.kushYield': {
     sec: 'grow',
     label: 'Alley Kush bags per plant',
@@ -224,7 +272,7 @@ const TUNE_INFO = {
     label: 'Lay low: cash',
     f: '$',
     what: 'Dirty cash for the "Lay low" job: keep heat under 25 until you sleep. The real reward is meant to be the cooler heat.',
-    how: 'Dollars at chapter 1. Like other board jobs it grows 40% per chapter, rounded to $5.',
+    how: 'Dollars at chapter 1. Like other board jobs it grows each chapter (see Board job growth), rounded to $5.',
     fx: (v) =>
       `Pays <b>${money(chScale(v, 0))}</b> in chapter 1, ${money(chScale(v, 2))} in chapter 3, ${money(chScale(v, lastCh()))} in the last chapter.`,
   },
@@ -241,7 +289,7 @@ const TUNE_INFO = {
     label: 'Back-room order: cash per batch',
     f: '$',
     what: 'The "Back-room order" job asks for 1 or 2 lab batches cooked today (only offered when the player carries enough to cook). This is the dirty cash per batch, on top of what the product itself is worth.',
-    how: 'Dollars per batch at chapter 1, then +40% per chapter, rounded to $5.',
+    how: 'Dollars per batch at chapter 1, then grows each chapter (see Board job growth), rounded to $5.',
     fx: (v) =>
       `One batch: <b>${money(chScale(v, 0))}</b> in chapter 1, ${money(chScale(v, lastCh()))} in the last chapter. Two batches: ${money(chScale(2 * v, 0))} / ${money(chScale(2 * v, lastCh()))}.`,
   },
@@ -252,6 +300,33 @@ const TUNE_INFO = {
     what: 'Bonus Chemist skill XP for finishing a Back-room order (cooking already gives its own XP).',
     how: 'XP points, flat.',
     fx: (v) => `<b>+${v} Chemist XP</b> per order.`,
+  },
+  'BAL.jobGrowth': {
+    sec: 'jobs',
+    label: 'Board job growth per chapter',
+    f: 'x',
+    what: 'How fast flat board-job cash (Move product, Fresh crop, Morning routine, Back-room order, Lay low, Day trader, Catch of the day) grows with the story. Deliveries follow street prices instead.',
+    how: 'Share of the chapter-1 pay added each chapter: 0.7 means chapter 6 pays 1 + 0.7 x 5 = 4.5 times chapter 1.',
+    fx: (v) =>
+      `Morning routine ($30 base): <b>${money(chScale(30, 0, v))}</b> in chapter 1, ${money(chScale(30, 5, v))} in chapter 6, ${money(chScale(30, lastCh(), v))} in the last chapter.`,
+  },
+  'BAL.fishGrowth': {
+    sec: 'jobs',
+    label: 'Fish price growth per chapter',
+    f: 'x',
+    what: "How much more fish sell for at Sterling's and the Port Office as the story goes on (also Sterling's pick and trophy photos), so fishing stays worth a player's time.",
+    how: 'Share added per chapter: 0.05 means +5% a chapter, +25% by chapter 6.',
+    fx: (v) =>
+      `A $40 Mackerel sells for <b>${money(40 * (1 + v * 5))}</b> in chapter 6 and ${money(40 * (1 + v * lastCh()))} in the last chapter (before the daily market).`,
+  },
+  'BAL.lateSaleBonus': {
+    sec: 'jobs',
+    label: 'Late-game sale bonus',
+    f: 'x',
+    what: 'From chapter 8 on, every product sells for this much more. It keeps the last chapters moving.',
+    how: 'Share added to sale prices: 0.08 means +8%. It adds to trinket and clothing sale bonuses, and the usual cap on stacked bonuses still applies. 0 turns it off.',
+    fx: (v) =>
+      `A bag that sold for $500 in chapter 7 sells for about <b>${money(500 * (1 + v))}</b> from chapter 8 on.`,
   },
   'BAL.casinoFee': {
     sec: 'wash',
@@ -279,16 +354,173 @@ const TUNE_INFO = {
       return `$1,000 dirty comes out as <b>${money(1000 - Math.round(1000 * v[0]))}</b> (${pct(v[0])})${v[1] !== undefined ? `, <b>${money(1000 - Math.round(1000 * v[1]))}</b> at Player 5 (${pct(v[1])})` : ''}.${warn}`;
     },
   },
+  'BAL.biz.washCh': bizCh('washCh', 'Car wash'),
+  'BAL.biz.washCost': {
+    sec: 'biz',
+    label: 'Car wash: price',
+    f: '$',
+    what: 'What the car wash costs, in clean cash.',
+    how: 'Dollars, clean only.',
+    fx: (v, cur) => {
+      const save = cur('BAL.biz.washCap') * (cur('BAL.casinoFee') - cur('BAL.biz.washFee'));
+      return `<b>${money(v)} clean</b>. Run full every night it saves ${money(save)} a night against the casino fee, about <b>${save > 0 ? Math.ceil(v / save) + ' days' : 'never'}</b> to pay for itself that way.`;
+    },
+  },
+  'BAL.biz.washCap': {
+    sec: 'biz',
+    label: 'Car wash: dirty cash cleaned a night',
+    f: '$',
+    what: 'Every night the car wash takes up to this much of the dirty cash the player carries and turns it clean, minus its fee.',
+    how: 'Dollars a night.',
+    fx: (v, cur) =>
+      `Up to <b>${money(v)}</b> a night comes out as ${money(v * (1 - cur('BAL.biz.washFee')))} clean.`,
+  },
+  'BAL.biz.washFee': {
+    sec: 'biz',
+    label: 'Car wash: fee',
+    f: '%',
+    frac: true,
+    what: 'Share the car wash keeps of what it cleans. Booked as a laundering fee, like the casino’s.',
+    how: 'A fraction: 0.12 is 12%.',
+    fx: (v) => `$1,000 dirty comes out as <b>${money(1000 - Math.round(1000 * v))} clean</b>.`,
+  },
+  'BAL.biz.scannerCh': bizCh('scannerCh', 'Police scanner'),
+  'BAL.biz.scannerCost': {
+    sec: 'biz',
+    label: 'Police scanner: price',
+    f: '$',
+    what: 'What the police scanner costs (dirty or clean). It makes cops take about a third longer to get suspicious.',
+    how: 'Dollars.',
+    fx: (v) => `<b>${money(v)}</b>, once.`,
+  },
+  'BAL.biz.stallCh': bizCh('stallCh', 'Boardwalk stall'),
+  'BAL.biz.stallCost': {
+    sec: 'biz',
+    label: 'Boardwalk stall: price',
+    f: '$',
+    what: 'What the Boardwalk stall costs (dirty or clean).',
+    how: 'Dollars.',
+    fx: (v, cur) => {
+      const night = cur('BAL.biz.stallPerDay') * cur('STRAINS.glue.base') * cur('BAL.biz.stallCut');
+      return `<b>${money(v)}</b>. Stocked with Gutter Glue it takes about ${money(night)} a night (before price bonuses and Boardwalk demand): <b>${night > 0 ? Math.ceil(v / night) : '?'} nights</b> to pay back.`;
+    },
+  },
+  'BAL.biz.stallPerDay': {
+    sec: 'biz',
+    label: 'Boardwalk stall: bags sold a night',
+    f: 'bags',
+    what: 'How many units of stocked product the stall sells each night, priciest first. Cooked plates (up to 4) sell on top.',
+    how: 'Units a night.',
+    fx: (v) => `Sells up to <b>${v}</b> a night, ${v * 7} a week, with no heat.`,
+  },
+  'BAL.biz.stallCut': {
+    sec: 'biz',
+    label: 'Boardwalk stall: price share',
+    f: '%',
+    frac: true,
+    what: 'The stall sells at this share of what a Boardwalk buyer would pay, in dirty cash.',
+    how: 'A fraction: 0.85 is 85%.',
+    fx: (v, cur) =>
+      `A Glue bag sells for about <b>${money(cur('STRAINS.glue.base') * v)}</b> (street ${money(cur('STRAINS.glue.base'))}).`,
+  },
+  'BAL.biz.exportCh': bizCh('exportCh', 'Export contracts'),
+  'BAL.biz.famCh': bizCh('famCh', 'Family business'),
+  'BAL.biz.famCost': {
+    sec: 'biz',
+    label: 'Family business: price',
+    f: '$',
+    what: 'What opening the family business costs, in clean cash.',
+    how: 'Dollars, clean only.',
+    fx: (v, cur) =>
+      `<b>${money(v)} clean</b>, paid back in <b>${cur('BAL.biz.famPay') > 0 ? Math.ceil(v / cur('BAL.biz.famPay')) + ' days' : 'never'}</b> of its pay.`,
+  },
+  'BAL.biz.famPay': {
+    sec: 'biz',
+    label: 'Family business: clean pay a day',
+    f: '$',
+    what: 'Clean cash the family business brings in every night, with a little family bond.',
+    how: 'Dollars a day, clean.',
+    fx: (v) => `<b>${money(v)}</b> a day, ${money(v * 30)} a month, clean.`,
+  },
+  'BAL.biz.cutCh': bizCh('cutCh', "City's cut"),
+  'BAL.biz.cutPerDistrict': {
+    sec: 'biz',
+    label: "City's cut: per district a day",
+    f: '$',
+    what: 'From its chapter on, every district the player has opened pays this much dirty cash a night, with nothing to buy.',
+    how: 'Dollars a day per district.',
+    fx: (v) => `<b>${money(v)}</b> a night per district: ${money(v * 5)} with five open.`,
+  },
+  'BAL.offshoreFee': {
+    sec: 'wash',
+    label: 'Offshore wire fee',
+    f: '%',
+    frac: true,
+    what: 'From Chapter 11, dirty cash wired to the offshore account lands two nights later minus this share. It has to ride the stock market before it comes home clean, up to a weekly cap.',
+    how: 'A fraction: 0.05 is 5%.',
+    fx: (v) => `$10,000 wired lands as <b>${money(10000 - Math.round(10000 * v))}</b> to invest.`,
+  },
   'BAL.missedDinner': {
     sec: 'home',
-    label: 'Missed dinner suspicion',
+    label: 'Missed dinner bond loss',
     f: 'pts',
-    what: 'Before the player has a bed at home, each night they skip family dinner raises their partner’s suspicion by this much. Suspicion runs 0 to 100: at 50 there is a confrontation, at 85 (after warnings) the family leaves.',
-    how: 'Suspicion points per missed dinner. Halved (rounded up) once the family knows what the player does.',
+    what: 'Before the player has a bed at home, each night they skip family dinner lowers the family bond by half this much. The bond runs 0 to 100: under 25 there is a confrontation, and at 5 or lower (after three warnings at 30, 20 and 10, each at least 6 days apart) the family leaves.',
+    how: 'Points per missed dinner; the bond drops by half of it. Halved again once the family knows what the player does.',
     fx: (v) =>
       v > 0
-        ? `About <b>${Math.ceil(50 / v)} missed dinners</b> to reach a confrontation (50), ${Math.ceil(85 / v)} to the leaving point (85), if nothing else adds or calms it.`
+        ? `From a starting bond of 40, missed dinners alone take <b>${Math.ceil(30 / v)} nights</b> to reach a confrontation (under 25) and ${Math.ceil(70 / v)} to the leaving point (5). Not coming home at all costs 2 more a night.`
         : 'Missing dinner costs nothing.',
+  },
+  'BAL.heatAt.lotRaid': {
+    sec: 'heat',
+    label: 'Vacant lot raids',
+    f: 'pts',
+    what: 'Above this heat, each night there is a 35% chance cops pull a plant from the free vacant lot in the Flats (until Grow level 5).',
+    how: 'Heat, 0 to 100. Higher means players can run hotter before this kicks in.',
+    fx: (v) => `Starts at heat <b>${v}</b>: the <b>${heatBand(v)[1]}</b> tier.`,
+  },
+  'BAL.heatAt.family': {
+    sec: 'heat',
+    label: 'Family worry',
+    f: 'pts',
+    what: 'From this heat, detectives come by the house (a family moment) and every night the family bond drops by half a point for each 10 heat above it.',
+    how: 'Heat, 0 to 100. Higher means players can run hotter before this kicks in.',
+    fx: (v) => `Starts at heat <b>${v}</b>: the <b>${heatBand(v)[1]}</b> tier.`,
+  },
+  'BAL.heatAt.patrol': {
+    sec: 'heat',
+    label: 'Patrol called on a sale',
+    f: 'pts',
+    what: 'Above this heat, a sale with no cop in sight still sends a patrol to the area.',
+    how: 'Heat, 0 to 100. Higher means players can run hotter before this kicks in.',
+    fx: (v) => `Starts at heat <b>${v}</b>: the <b>${heatBand(v)[1]}</b> tier.`,
+  },
+  'BAL.heatAt.homeHot': {
+    sec: 'heat',
+    label: 'Dinner under a cloud',
+    f: 'pts',
+    what: 'Above this heat, family dinner restores less love (3 instead of 7), Jenn’s lines change and the loop advice says heat is holding you back.',
+    how: 'Heat, 0 to 100. Higher means players can run hotter before this kicks in.',
+    fx: (v) => `Starts at heat <b>${v}</b>: the <b>${heatBand(v)[1]}</b> tier.`,
+  },
+  'BAL.bustCapDays': {
+    sec: 'law',
+    label: 'Bust cap: days of income',
+    f: 'days',
+    what: 'The most one bust can take, counted in days of the player’s recent dirty income (street and crew sales, averaged over the last 7 days). Keeps a late bust from wiping out weeks of saving.',
+    how: '0 turns the cap off. 3 means a bust never takes more than about 3 days of sales. Never below the minimum below.',
+    fx: (v, cur) =>
+      v > 0
+        ? `Earning $1,500 a day, a bust takes at most <b>${money(Math.max(cur('BAL.bustCapMin'), 1500 * v))}</b>, however much the player carries.`
+        : 'No cap: a bust always takes its full share.',
+  },
+  'BAL.bustCapMin': {
+    sec: 'law',
+    label: 'Bust cap: minimum',
+    f: '$',
+    what: 'The cap above never drops below this, so a player with little recent income still loses something real.',
+    how: 'Dollars. Only used while the cap is on.',
+    fx: (v) => `A bust can always take up to <b>${money(v)}</b> (if the share allows it).`,
   },
 };
 // Strain fields, the same for every strain. s is the strain id.
@@ -476,27 +708,26 @@ function balanceEditor(root, say) {
     const strains = Object.keys(TUNE_DEFAULTS.STRAINS)
       .map((s) => [s, list.filter((r) => r.path.startsWith(`STRAINS.${s}.`))])
       .filter(([, rows]) => rows.length);
-    root.innerHTML = `<div class="adm-intro">
-      <p><b>What this page does.</b> Every number here has a default in the game's code. Type a value to override it for everyone; leave a box blank to use the default. Each card says what the setting changes in the game, how the number works, and previews what your value means for a player.</p>
-      <p><b>When it takes effect.</b> Players get a change the next time they load the game. Try it on <b>config/dev</b> (staging) first, then use <b>Fill from dev</b> on live. The small grey name on each card is the same path the sim's <code>--set</code> takes, so you can test a value in the sim before saving it.</p>
-      <p class="k">This page loaded rev ${TUNE.rev} of config/${esc(C.env)} with ${applied} override${applied === 1 ? '' : 's'}${refused.length ? ', refused: ' + esc(refused.join(', ')) : ''}.</p></div>
-    <div class="adm-bar"><label>Editing</label><select class="adm-env">${[
+    root.innerHTML = `<div class="adm-bar"><label>Editing</label><select class="adm-env">${[
       ['dev', 'config/dev (staging)'],
       ['live', 'config/live (players!)'],
     ]
       .map(([v, l]) => `<option value="${v}"${v === st.env ? ' selected' : ''}>${l}</option>`)
       .join('')}</select>${st.env === 'live' ? '<button data-a="copy">Fill from dev</button>' : ''}</div>
     <div class="adm-head k">Loading…</div>
+    <details class="adm-intro"><summary>How this page works</summary>
+      <p><b>What this page does.</b> Every number here has a default in the game's code. Type a value to override it for everyone; leave a box blank to use the default. Each card says what the setting changes in the game, how the number works, and previews what your value means for a player.</p>
+      <p><b>When it takes effect.</b> Players get a change the next time they load the game. Try it on <b>config/dev</b> (staging) first, then use <b>Fill from dev</b> on live. The small grey name on each card is the same path the sim's <code>--set</code> takes, so you can test a value in the sim before saving it.</p>
+      <p class="k">This page loaded rev ${TUNE.rev} of config/${esc(C.env)} with ${applied} override${applied === 1 ? '' : 's'}${refused.length ? ', refused: ' + esc(refused.join(', ')) : ''}.</p></details>
     <div class="adm-rows">${secs}${other.length ? `<section><h4>Other</h4>${other.map(card).join('')}</section>` : ''}
       <section><h4>Strains</h4><p class="adm-sec k">Each crop's seed price, street price and grow time. The line under each one works out what a single pot earns at the values in the boxes.</p>
       <div class="adm-legend">${Object.values(TUNE_STRAIN_INFO)
         .map((i) => `<p><b>${esc(i.label)}:</b> ${esc(i.what)} ${esc(i.how)}</p>`)
         .join('')}</div>${strains.map(([s, rows]) => strainCard(s, rows)).join('')}</section></div>
     <div class="adm-savebar"><div class="adm-sum k"></div>
-    <input class="adm-note" placeholder="What and why, e.g. kush 35 to 40 per sim sweep">
-    <div class="adm-bar"><button data-a="save" class="${st.env === 'live' ? 'live' : ''}">Save to config/${st.env}</button><button data-a="clear">Clear all boxes</button></div>
+    <div class="adm-bar"><input class="adm-note" placeholder="What and why, e.g. kush 35 to 40 per sim sweep"><button data-a="save" class="${st.env === 'live' ? 'live' : ''}">Save to config/${st.env}</button><button data-a="clear">Clear all boxes</button></div>
     <div class="adm-say k"></div></div>
-    <h4>History</h4><p class="k">Load an old revision into the boxes, then Save to roll back to it.</p><div class="adm-log k">Loading…</div>`;
+    <div class="adm-hist"><h4>History</h4><p class="adm-sec k">Load an old revision into the boxes, then Save to roll back to it.</p><div class="adm-log k">Loading…</div></div>`;
     q('.adm-env').onchange = (e) => {
       st.env = e.target.value;
       paint();
@@ -581,6 +812,7 @@ function adminOpen() {
   if ($('adminPage')) return;
   const p = document.createElement('div');
   p.id = 'adminPage';
+  p.className = 'night';
   p.innerHTML = `<header><b>Admin</b><span>Balance settings</span><button data-close>Close</button></header><main></main>`;
   for (const t of ['keydown', 'keyup', 'keypress']) p.addEventListener(t, (e) => e.stopPropagation());
   p.querySelector('[data-close]').onclick = () => p.remove();

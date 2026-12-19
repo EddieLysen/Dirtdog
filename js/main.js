@@ -5,6 +5,7 @@ let running = false;
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
+  frameDt = dt;
   if (running && !modalOpen && !touchBlocked() && !LSN) update(dt);
   if (running) csTick();
   if (running) {
@@ -49,14 +50,8 @@ function begin() {
   guestChip();
   NOTES = []; // a new or loaded game starts with an empty Alerts list
   notesUnseen = 0;
-  if (S.car && (!S.garage || !S.garage.length)) S.garage = [S.car.id];
-  if (S.car && !carDef(S.car.id)) S.car = null;
-  if (S.case && !S.case.parts) {
-    S.case.raw = S.case.sev;
-    S.case.sev = Math.min(7, S.case.sev);
-    S.case.parts = [['Charges from your arrest', S.case.raw]];
-  }
   running = true;
+  MV.passed = false;
   seedSeen();
   npcs = [];
   spawnContacts();
@@ -81,10 +76,10 @@ function startNew() {
 }
 function startNew2() {
   begin();
-  csPlay('intro', () => setTimeout(tutOffer, 200));
-  // with the tutorial running, Jenn's text waits for the dinner step (tutTick)
+  csPlay('intro', () => setTimeout(lessonOffer, 200));
+  // with the first-day tips running, Jenn's text waits for the dinner step (lsnFirstTick)
   setTimeout(() => {
-    if (!(S.tut && S.tut.on && S.tut.i < 6)) dinnerText();
+    if (!lsnFirstBefore(6)) dinnerText();
   }, 25000);
 }
 buildWorld();
@@ -175,6 +170,9 @@ function titleButtons() {
   show('btnGuest', !inn);
   show('btnLoad', inn && saved);
   if (!(CLOUD && Cloud.user)) show('btnAdmin', false);
+  // One button stands out: Continue when there is a game to continue, else the way to start one.
+  const cta = !inn ? 'btnSignIn' : saved ? 'btnLoad' : 'btnNew';
+  for (const id of ['btnSignIn', 'btnNew', 'btnLoad']) $(id).classList.toggle('cta', id === cta);
   const a = $('acct');
   a.style.display = CLOUD && Cloud.user ? '' : 'none';
   if (CLOUD && Cloud.user) {
@@ -186,7 +184,6 @@ function titleButtons() {
       const b = document.createElement('a');
       b.href = '#';
       b.textContent = t;
-      b.style.color = 'inherit';
       b.onclick = (e) => {
         e.preventDefault();
         f();
@@ -421,7 +418,7 @@ $('btnLoad').onclick = () => {
 function saveOnLeave() {
   if (!running || !S || GUEST) return;
   const stored = CLOUD ? cloudSave : localStorage.getItem('g2g_save');
-  if (stored === lastSaved && JSON.stringify(S) !== stored) save();
+  if (stored === lastSaved && stateText() !== stored) save();
 }
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') saveOnLeave();

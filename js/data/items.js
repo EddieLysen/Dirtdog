@@ -564,14 +564,18 @@ const TRINKETS = {
   t_coin: {
     name: 'Lucky Coin',
     d: '+1% casino comps every morning, whatever your Player level.',
-    src: 'Challenge: House money I',
+    src: 'Achievement: High Roller I',
   },
-  t_lure: { name: 'Lucky Lure', d: 'Fish bite twice as fast.', src: 'Challenge: Big catch I' },
-  t_gloves: { name: 'Green Thumb Gloves', d: '+1 bag from every harvest.', src: 'Challenge: Green thumb II' },
+  t_lure: { name: 'Lucky Lure', d: 'Fish bite twice as fast.', src: 'Achievement: Salt in the Veins I' },
+  t_gloves: {
+    name: 'Green Thumb Gloves',
+    d: '+1 bag from every harvest.',
+    src: 'Achievement: Green Thumb II',
+  },
   t_grill: {
     name: 'Silver Grill',
     d: '+10% sale prices. Buyers trust a shiny smile.',
-    src: 'Challenge: Moving weight II',
+    src: 'Achievement: Corner Office II',
   },
   t_vest: {
     name: 'Kevlar Vest',
@@ -617,15 +621,10 @@ const TRINKETS = {
   t_masterkey: {
     name: 'Master Key',
     d: 'Theft is easier: a wider sweet spot on every lock.',
-    src: 'Collection: all stolen goods',
+    src: 'Achievement: Every Stolen Good',
   },
-  t_trophy: { name: 'Angler Trophy', d: 'Fish sell for 25% more.', src: 'Collection: every fish species' },
-  t_style: { name: 'Style Icon Pin', d: '+6 drip.', src: 'Collection: every piece of clothing' },
-  drawing: {
-    name: "Mia's Drawing",
-    d: 'A crayon drawing of you and Mia. +10% XP from everything.',
-    src: "Family: earn Jess's trust",
-  },
+  t_trophy: { name: 'Angler Trophy', d: 'Fish sell for 25% more.', src: 'Achievement: Every Fish' },
+  t_style: { name: 'Style Icon Pin', d: '+6 drip.', src: 'Achievement: Every Outfit' },
 };
 for (const k in TRINKETS)
   ITEMS[k] = {
@@ -635,7 +634,7 @@ for (const k in TRINKETS)
     p: 0,
   };
 // Nathan's drawing from the first dinner. Nothing buys it and nothing takes it; it gets framed at Hillcrest.
-// (its id must not be `drawing`: that is Mia's Drawing, a trinket)
+// (its id must not be `drawing`: old saves used that id for a trinket that was removed)
 ITEMS.nathan_drawing = {
   name: "Nathan's drawing",
   type: 'keepsake',

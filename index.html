@@ -42,7 +42,6 @@
 <div id="newcard" class="pnl" style="display:none"></div>
 <div id="tbl"><canvas id="tblc" width="960" height="510"></canvas><div id="tblbar"></div></div>
 <button id="hudTog" class="tog" title="Collapse (H hides everything)">–</button><button id="qTog" class="tog" title="Collapse goals">–</button>
-<div id="tut" class="pnl" style="display:none"></div>
 <div id="prompt" class="pnl"></div>
 <div id="toasts"></div>
 <div id="hotbar" class="pnl"></div>
@@ -51,15 +50,15 @@
 <div id="cs"><canvas id="csc" width="320" height="180"></canvas><div id="csCard"></div><div id="csSub"><b id="csWho"></b><span id="csTxt"></span></div><div id="csHint">Click or Space to continue · Esc to skip</div><button id="csSkip" type="button">Skip ▸▸</button></div>
 <div id="modal"><div id="box" class="pnl"><h2 id="mt"></h2><div id="body"></div><div id="foot"></div></div></div>
 <div id="cloudSt"></div>
-<div id="title"><canvas id="titleBg"></canvas><div class="in">
+<div id="title" class="night"><canvas id="titleBg"></canvas><div class="in">
 <h1>DIRTDOGS</h1>
 <p class="tag">a Port Paloma street empire sim</p>
 <p class="hook">Build the empire.<br>Just make it home for dinner.</p>
 <p class="sub">Grow · Hustle · Fish · Gamble · Invest · Run a crew · Stay out of a cell</p>
-<div style="display:flex;gap:10px;justify-content:center;margin-top:18px">
+<div class="title-btns">
 <button id="btnSignIn" style="display:none">Sign in with Google</button><button id="btnNew">New game</button><button id="btnGuest" style="display:none" title="Start now. Nothing is saved until you sign in.">Play as guest</button><button id="btnLoad">Continue</button><button id="btnHow">How to play</button><button id="btnAdmin" style="display:none">Admin</button>
 </div>
-<p id="acct" class="k" style="display:none;margin-top:14px;font-size:14px"></p>
+<p id="acct" class="k" style="display:none"></p>
 <p id="ver"></p>
 </div></div>
 <script src="js/core/cloud.js"></script>
@@ -74,6 +73,7 @@
 <script src="js/data/patch-notes.js"></script>
 <script src="js/data/interiors.js"></script>
 <script src="js/state/state.js"></script>
+<script src="js/state/migrate.js"></script>
 <script src="js/state/inventory.js"></script>
 <script src="js/state/skills.js"></script>
 <script src="js/art/icons.js"></script>
@@ -106,7 +106,6 @@
 <script src="js/world/interactions.js"></script>
 <script src="js/world/buildings.js"></script>
 <script src="js/systems/fishing.js"></script>
-<script src="js/systems/family.js"></script>
 <script src="js/systems/home.js"></script>
 <script src="js/systems/family-life.js"></script>
 <script src="js/systems/runs.js"></script>
@@ -119,7 +118,7 @@
 <script src="js/casino/blackjack.js"></script>
 <script src="js/casino/roulette.js"></script>
 <script src="js/casino/craps.js"></script>
-<script src="js/casino/classic-slots.js"></script>
+<script src="js/casino/tidewater.js"></script>
 <script src="js/casino/dirt-link.js"></script>
 <script src="js/world/update.js"></script>
 <script src="js/world/cop-vision.js"></script>
@@ -133,7 +132,6 @@
 <script src="js/systems/cops.js"></script>
 <script src="js/state/perks.js"></script>
 <script src="js/systems/side-story-steps.js"></script>
-<script src="js/ui/tutorial.js"></script>
 <script src="js/ui/guide.js"></script>
 <script src="js/ui/patch-notes.js"></script>
 <script src="js/systems/outings.js"></script>
@@ -177,6 +175,7 @@
 <script src="js/systems/promises.js"></script>
 <script src="js/life/festival.js"></script>
 <script src="js/systems/businesses.js"></script>
+<script src="js/systems/offshore.js"></script>
 <script src="js/systems/scale.js"></script>
 <script src="js/systems/tavern.js"></script>
 <script src="js/ui/touch.js"></script>

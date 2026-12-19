@@ -11,6 +11,7 @@ function jobFits(q) {
     );
   return true;
 }
+onMorning(() => genBoard(), 20);
 function genBoard() {
   const ok = SKEYS.filter(strainOK);
   const rk = rankIdx();
@@ -50,7 +51,7 @@ function genBoard() {
     };
   };
   // flat rewards grow with the story so board jobs stay worth taking
-  const chm = (v) => Math.round((v * (1 + 0.4 * S.story.ch)) / 5) * 5;
+  const chm = (v) => jobPay(v);
   const pool = [
     mkDeliver,
     mkDeliver,
@@ -187,6 +188,12 @@ function genBoard() {
       break;
     }
   }
+  // one job a day is the featured job: it pays a crate on top, a better one as your name grows
+  if (out.length) {
+    const q = pick(out);
+    q.feat = true;
+    q.rw.crate = ['common', 'common', 'rare', 'rare', 'epic', 'epic'][rankIdx()];
+  }
   S.board = out;
   S.boardDay = S.day;
 }
@@ -244,6 +251,7 @@ function rewardStr(r) {
   if (r.chips) p.push(r.chips + ' chips');
   if (r.fert) p.push(r.fert + ' fertilizer');
   if (r.rep) p.push('+' + r.rep + ' rep');
+  if (r.crate) p.push(RAR[r.crate].n + ' crate');
   return p.join(', ');
 }
 function completeQuest(q) {
@@ -259,6 +267,12 @@ function completeQuest(q) {
   if (r.rep) S.rep += r.rep;
   S.rep += 3;
   S.stats.quests++;
+  if (r.crate) {
+    S.stats.featured = (S.stats.featured || 0) + 1;
+    // earned on the quiet first day: the crate is handed over when the first-day tips are done (lsnRelease)
+    if (lsnQuiet()) S.flags.firstCrate = r.crate;
+    else giveCrate(r.crate, 'Featured job done.');
+  }
   gainXP(q.xp[0], q.xp[1]);
   S.active = S.active.filter((a) => a !== q);
   toast(`QUEST DONE: ${q.title}. ${rewardStr(r)}, +${q.xp[1]} ${SKILLS[q.xp[0]].name} XP`, 'good');
@@ -266,6 +280,7 @@ function completeQuest(q) {
 // Minutes since 6am, so a deadline is still "passed" after midnight or after a jump of the clock
 const dayMin = (m) => (m - 360 + 1440) % 1440;
 const pastDue = (dl) => dayMin(S.min) >= dayMin(dl);
+onTick(() => checkQuests(), 10);
 function checkQuests() {
   for (const q of [...S.active]) {
     if (q.type === 'lowheat') {
@@ -323,7 +338,7 @@ function boardMenu() {
       });
       const rot = (((i * 37) % 7) - 3) * 0.9;
       const sk = q.xp[0];
-      return `<button class="qnote" data-a="${acts.length - 1}" ${full ? 'disabled' : ''} style="--rot:${rot}deg;--pap:${PAP[i % PAP.length]};--pin:${PIN[i % PIN.length]}"><b>${q.title}</b><span>${q.short}</span><em style="background:${SC[sk] || '#7a5a3a'}">${SKILLS[sk].name} +${q.xp[1]}</em><i class="stamp">${rewardStr(q.rw)}</i></button>`;
+      return `<button class="qnote${q.feat ? ' feat' : ''}" data-a="${acts.length - 1}" ${full ? 'disabled' : ''} style="--rot:${rot}deg;--pap:${PAP[i % PAP.length]};--pin:${PIN[i % PIN.length]}">${q.feat ? '<u class="qfeat">★ Featured job</u>' : ''}<b>${q.title}</b><span>${q.short}</span><em style="background:${SC[sk] || '#7a5a3a'}">${SKILLS[sk].name} +${q.xp[1]}</em><i class="stamp">${rewardStr(q.rw)}</i></button>`;
     })
     .join('');
   // three states that never look alike: a word and a mark as well as a colour
@@ -426,7 +441,6 @@ function contactMenu(n) {
     });
     return;
   }
-  if (n.id === 'jess') return jessMenu();
   if (n.id === 'pete') return peteMenu();
   if (n.id === 'sly') return slyMenu();
   if (n.id === 'ines') return inesMenu();
@@ -612,8 +626,8 @@ function slyMenu() {
   }
   openModal(
     "Sly's · The Fence",
-    `<p>"Cash is for squares. I deal in Cred."</p>${shopWallet()} <span class="shop-cash">Cred <b class="c">${S.cred}</b></span><p class="k">Earn Cred from challenges, story chapters and big jobs.</p>${grid}${services}`,
-    [closeBtn],
+    `<p>"Cash is for squares. I deal in Cred."</p>${shopWallet()} <span class="shop-cash">Cred <b class="c">${S.cred}</b></span><p class="k">Earn Cred from achievements, story chapters, big jobs and crate items you already have.</p>${grid}${services}`,
+    [{ l: 'Crate items for Cred', f: slyLootMenu }, closeBtn],
     acts,
   );
 }
@@ -686,38 +700,11 @@ function sellFish(who) {
   if (!total) return toast('No fish to sell.');
   for (const i of idx) S.inv[i] = null;
   S.clean += total;
+  led('fish', total);
   // the fish market talks: a good haul builds your name too
   earnRep('fish', Math.max(1, Math.round(total / 80)), 6);
   gainXP('fish', Math.ceil(total / 40));
   toast(`${who} paid ${fmt(total)} clean.`, 'good');
-}
-function checkChallenges() {
-  for (const ch of CHALS) {
-    const t = S.chal[ch.id] || 0;
-    if (t >= ch.tiers.length) continue;
-    if (ch.f(S) >= ch.tiers[t]) {
-      S.chal[ch.id] = t + 1;
-      const [cash, xp] = CH_REW[t];
-      const cred = 1 + Math.floor(t / 2);
-      S.clean += cash;
-      S.cred += cred;
-      gainXP(ch.sk, xp);
-      let extra = '';
-      const it = ch.items && ch.items[t];
-      if (it === 'ROD3') {
-        S.gear.rod = 3;
-        if (!countItem('rod')) addItem('rod', 1);
-        extra = ' You earned the Kingfisher rod!';
-      } else if (it) {
-        giveItem(it, 1);
-        extra = ` You earned the ${ITEMS[it].name}!`;
-      }
-      toast(
-        `CHALLENGE: ${ch.name} ${['I', 'II', 'III', 'IV'][t]}! +${fmt(cash)} clean, +${cred} Cred, +${xp} ${SKILLS[ch.sk].name} XP.${extra}`,
-        'lvl',
-      );
-    }
-  }
 }
 
 // A short record of jobs finished or failed, so the board can show them (today and yesterday).

@@ -1,7 +1,25 @@
 'use strict';
 // ---------- court ----------
+// The one heat floor. Your criminal record sets it (BAL.recordFloor), and trouble that has the police
+// looking for you right now (a warrant, probation, an overdose death) raises it for a few days through
+// S.heatFloor { min, until }. Everything that holds heat up goes through here.
+function heatFloor() {
+  const rec = Math.min(BAL.recordFloor.cap, BAL.recordFloor.per * (S.record || 0));
+  // a save from before the record held heat up keeps its heat until it next climbs past the floor
+  if (S.recGrace && S.heat >= rec) S.recGrace = false;
+  const wanted = S.heatFloor && S.day <= S.heatFloor.until ? S.heatFloor.min : 0;
+  return Math.max(wanted, S.recGrace ? 0 : rec);
+}
+// Why heat won't drop, for the HUD and the Lawyer app. Empty when nothing holds it up.
+function heatWhy() {
+  const f = heatFloor();
+  if (!f) return '';
+  const wanted = S.heatFloor && S.day <= S.heatFloor.until && S.heatFloor.min >= f;
+  return wanted
+    ? `Wanted: heat won't drop below ${f} until Day ${S.heatFloor.until + 1}`
+    : `Record: heat won't drop below ${f}`;
+}
 function courtCase(hard, weap) {
-  S.record = S.record || 0;
   const prev = S.case;
   const parts = [['Base charge', 1]];
   if (hard) parts.push(['Hard product', 2]);
@@ -79,6 +97,8 @@ function lawyerMenu() {
     }
   }
   h += `<p style="margin-top:14px"><b>Record:</b> ${S.record || 0} prior conviction${S.record === 1 ? '' : 's'}${S.probation && S.day <= S.probation ? ` · on probation until Day ${S.probation}` : ''}${S.warrant && S.day <= S.warrant ? ` · <span style="color:#c0402a">warrant until Day ${S.warrant}</span>` : ''}</p>`;
+  if (heatWhy())
+    h += `<p class="k">${heatWhy()}. Each conviction on your record holds heat ${BAL.recordFloor.per} higher (up to ${BAL.recordFloor.cap}); the courthouse clerk can seal one.</p>`;
   if (D > 0) {
     acts.push(() => {
       const pay = Math.min(D, S.clean);
@@ -92,9 +112,10 @@ function lawyerMenu() {
     });
     h += `<div class="sevbox debt"><p><b>Court debt: ${fmt(D)}</b></p><p class="k">Grows 2% a day. Every morning the court takes a quarter of your cash on hand (clean first) until it's paid. While you owe, any new bust gets +1 severity.</p><div class="ph-btns"><button data-a="${acts.length - 1}" ${S.clean < 1 ? 'disabled' : ''}>Pay ${fmt(Math.min(D, S.clean))} clean now</button></div></div>`;
   }
-  h += `<details class="howto"><summary>How court works</summary><p>Every bust sets a court date 4 days later. Severity runs 1 to 7: base charge 1, hard product +2, a weapon +1, each prior conviction +1 (up to +3), an open warrant +2, probation +2, unpaid court debt +1, and a second bust before court stacks on the first.</p><p>Fines are $300 × severity ($600 × severity if you lose at trial). Marisol costs $400 × severity, or 25% more on credit. Fines come out of clean cash, then dirty, then savings. Anything you can't cover becomes court debt.</p><p>Priors only go up when you're found guilty. Winning a trial or skipping court doesn't add one.</p></details>`;
+  h += `<details class="howto"><summary>How court works</summary><p>Every bust sets a court date 4 days later. Severity runs 1 to 7: base charge 1, hard product +2, a weapon +1, each prior conviction +1 (up to +3), an open warrant +2, probation +2, unpaid court debt +1, and a second bust before court stacks on the first.</p><p>Fines are ${fmt(BAL.finePerSev)} × severity (${fmt(BAL.finePerSev * 2)} × severity if you lose at trial). Marisol costs ${fmt(BAL.lawyerPerSev)} × severity, or 25% more on credit. Fines come out of clean cash, then dirty, then savings. Anything you can't cover becomes court debt.</p><p>Priors only go up when you're found guilty. Winning a trial or skipping court doesn't add one.</p></details>`;
   openModal('Marisol Vega, Attorney', h, [{ l: 'Back', f: phoneMenu }], acts);
 }
+onMorning(() => courtDay(), 200);
 function courtDay() {
   const C = S.case;
   if (!C || S.day < C.day || C.heard) return;
@@ -122,6 +143,7 @@ function payFine(f) {
   }
 }
 const COURT_FLOOR = 150;
+onMorning(() => debtDay(), 160);
 function debtDay() {
   if (!(S.courtDebt > 0)) return;
   // the court never takes your last $150, and the debt doesn't grow on a day it can't collect

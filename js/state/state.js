@@ -7,7 +7,7 @@ function newState() {
   inv[0] = { id: 'can', n: 1 };
   inv[1] = { id: 'seed_kush', n: 2 };
   return {
-    v: 3,
+    v: SAVE_V,
     day: 1,
     min: 7 * 60,
     dirty: 40,
@@ -78,7 +78,6 @@ function newState() {
       beach: 0,
       got: {},
     },
-    family: { rel: 50, owed: 0, due: 0, next: 3, strikes: 0, visitDay: 0, drawing: false, paid: 0 },
     lab: false,
     wear: { top: 'top_red_hoodie', pants: 'pants_jeans', shoes: 'shoes_white', hat: null, acc: null },
     hood: true,
@@ -89,7 +88,6 @@ function newState() {
     looked: false,
     regs: {},
     fl: {
-      sus: 0,
       warn: 0,
       warnDay: 0,
       knows: false,
@@ -107,19 +105,18 @@ function newState() {
       found: false,
     },
     cserv: null,
-    pack: null,
-    keys: 0,
-    scrap: 0,
-    pity: { e: 0, l: 0 },
+    ach: {},
     cfound: {},
-    csets: {},
+    crates: { common: 0, rare: 0, epic: 0, legendary: 0 },
+    // rewards were merged into one list (migrateRewards in js/systems/hooks.js); 1 = this save is converted
+    rwV: 1,
     celLog: [],
     pin: null,
     bulk: null,
     beats: {},
-    prom: { cur: null, last: 0, kept: 0, broken: 0, mem: {} },
+    prom: { cur: null, last: 0, mem: {} },
     biz: { wash: false, scanner: false, stall: false, stock: {}, fam: '', exp: null, expLast: 0 },
-    caseFile: 0,
+    off: { wires: [], cash: 0, clean: 0, sh: {}, basis: {}, held: {}, wk: -1, out: 0, intro: false },
     cst: { active: null, st: {} },
     bulkLast: 0,
     laborDay: 0,
@@ -128,7 +125,7 @@ function newState() {
     jobLog: [],
     popSeen: 0,
     // showing you the ropes (js/systems/lessons.js): which lessons have been given, and today's errand
-    learn: { seen: {}, done: false, go: null, goDay: 0, day: 0, n: 0 },
+    learn: { seen: {}, done: false, go: null, goDay: 0, day: 0, n: 0, f: -1, dog: false },
     sex: 'm',
     mate: { sex: 'f', look: 0 },
     rest: null,
@@ -161,7 +158,6 @@ function newState() {
       fishIn: {},
       violetIn: {},
     },
-    chal: {},
     board: [],
     boardDay: 0,
     active: [],
@@ -175,7 +171,7 @@ function newState() {
     stocks: STOCKS2.map((o) => {
       const h = [o.p];
       for (let i = 0; i < 39; i++) h.unshift(h[0] * Math.exp(-o.mu + o.vol * randn()));
-      return { s: o.s, p: o.p, open: o.p, hist: h.slice(0, -1) };
+      return { s: o.s, p: o.p, open: o.p, hist: h.slice(0, -1).map(stkC) };
     }),
     fam: { jenn: false, nathan: false, mission: null, done: 0 },
     decor: {},
@@ -190,7 +186,9 @@ function newState() {
     driving: false,
     case: null,
     record: 0,
+    recGrace: false, // an old save whose heat was under its record's floor on load; see heatFloor()
     courtDebt: 0,
+    earnLog: [],
     buffs: {},
     side: {
       teal: { st: -1 },
@@ -203,12 +201,39 @@ function newState() {
       duke: { st: -1 },
     },
     seen: {},
-    collect: {},
     hit: {},
     shares: {},
     basis: {},
     news: ['Markets open Monday 9:30.'],
     dev: null,
+    // --- fields that used to be created on first use. `null` means "not yet" (or "not today"):
+    // the code that owns each one fills it in. ---
+    dlog: null, // the day's log for payday (hookTick starts a new one each morning)
+    legacyLv: null, // skill levels an old save already had before level caps (see migrate())
+    fishRec: {}, // heaviest catch per fish
+    fspots: null, // today's fishing spots
+    fmkt: null, // today's fish market
+    cpots: [], // crab pots in the water
+    baitSel: 'bait',
+    frenzy: null, // feeding frenzy { d, until }
+    pit: { rank: 0, day: 0, n: 0 },
+    tav: null, // today's tavern visit
+    tavE: null, // today's tavern event
+    tav2: { dep: 0 }, // cash in the tavern's register
+    lb: {}, // arcade leaderboards
+    tickets: 0,
+    jp: 25000, // Tidewater slots jackpot
+    paws: null, // today's pet events
+    petWalk: null, // today's pet walk
+    pp: null, // today's catch-of-the-day fish at Sterling's
+    wary: null, // marks who are wary of you today
+    taskforce: 0, // the last day of a police task force
+    warrant: 0, // the day a warrant runs out
+    probation: 0, // the day probation ends
+    heatFloor: null, // { min, until }: see heatFloor() in js/life/court.js
+    labTier: 0,
+    mktEvents: [],
+    _dist: null, // the district last announced on screen, so loading a save doesn't announce it again
   };
 }
 // Copy a save over the defaults from newState(). Plain objects are merged at every depth, so a
@@ -224,141 +249,15 @@ function mergeDefaults(d, v) {
 }
 function fromSave(saved) {
   const s = newState();
-  // players who already sat down to the first dinner get Nathan's drawing as well
-  if (saved && saved.flags && saved.flags.opDinner && !saved.flags.drawing) saved.flags.drawing = 'owed';
-  // For a day on staging Nathan's drawing shared the id of Mia's Drawing. Give Nathan's back under its own
-  // id, and take away a "drawing" that was really his (you only own Mia's if she has given you one).
-  if (saved && saved.flags && saved.flags.drawing === 'kept') {
-    const all = (saved.inv || []).concat(...Object.values(saved.chests || {}).map((c) => c || []));
-    if (!all.some((x) => x && x.id === 'nathan_drawing')) {
-      saved.flags.drawing = 'owed';
-      const mias = saved.family && saved.family.drawing ? 1 : 0;
-      let seen = 0;
-      const fix = (arr) =>
-        (arr || []).forEach((x, i) => {
-          if (!x || x.id !== 'drawing') return;
-          const keep = Math.max(0, Math.min(x.n, mias - seen));
-          seen += keep;
-          if (keep) x.n = keep;
-          else arr[i] = null;
-        });
-      fix(saved.inv);
-      for (const k in saved.chests || {}) fix(saved.chests[k]);
-    }
-  }
-  // someone already playing does not get the beginner pacing for alerts
-  if (saved && saved.popSeen === undefined && (saved.day || 1) > 2) saved.popSeen = 99;
-  // a save from before the lessons that is already past the opening does not get them
-  if (saved && saved.learn === undefined && (saved.day || 1) > 3) saved.learn = { seen: {}, done: true };
-  if (saved && !saved.capsV && saved.xp) {
-    const L = {};
-    for (const k in saved.xp) {
-      const x = saved.xp[k] || 0;
-      let l = 0;
-      while (l < 10 && x >= XPL[l + 1]) l++;
-      L[k] = l;
-    }
-    saved.legacyLv = L;
-    saved.capsV = 1;
-  }
+  migrate(saved); // fixes to the raw save (js/state/migrate.js)
   mergeDefaults(s, saved);
-  // only brand-new games get the leftover plant and its cracked third pot
-  if (saved && saved.potsOwned == null) s.potsOwned = 2;
-  // the tutorial was rebuilt: anyone part-way through the old one is past the basics
-  if (s.tut && s.tut.on && s.tut.v !== 2) s.tut.on = false;
-  if (!saved.inv) {
-    // migrate v2 save
-    s.inv = emptyInv(36);
-    S = s;
-    addItem('can', 1);
-    for (const k of SKEYS) {
-      if (saved.seeds && saved.seeds[k]) addItem('seed_' + k, saved.seeds[k]);
-      if (saved.bags && saved.bags[k]) addItem('bag_' + k, saved.bags[k]);
-    }
-    if (saved.fert) addItem('fert', saved.fert);
-    s.plants = {
-      alley: (saved.pots || []).concat(emptyInv(8)).slice(0, 8),
-      apt: emptyInv(8),
-      wh: emptyInv(16),
-    };
-    s.chests = { alley: emptyInv(36), apt: emptyInv(36), motel: emptyInv(36), wh: emptyInv(36) };
-    if (saved.stash) {
-      let i = 0;
-      for (const k of SKEYS) if (saved.stash[k]) s.chests.alley[i++] = { id: 'bag_' + k, n: saved.stash[k] };
-      s.stashCash = saved.stash.cash || 0;
-    }
-    s.scene = 'town';
-  }
-  for (const o of s.stocks) {
-    const sh = s.shares[o.s] || 0;
-    if (sh && !s.basis[o.s]) s.basis[o.s] = sh * o.p;
-  }
-  const d0 = newState();
-  for (const k of ['plants', 'chests']) s[k] = { ...d0[k], ...s[k] };
-  if (!saved.story) {
-    S = s;
-    if (saved.gear && saved.gear.can === 2) s.gear.can = 3;
-    let guard = 0;
-    while (guard++ < 40) {
-      const c = STORY[s.story.ch];
-      if (!c) break;
-      const stp = c.steps[s.story.st];
-      if (stp.talk) {
-        if (s.story.ch === 0 && (saved.mi || 0) >= 5) {
-        } else break;
-      } else if (!stp.chk()) break;
-      if (stp.rw && stp.t === 'Sell 3 bags') s.unlockGlue = true;
-      s.story.st++;
-      if (s.story.st >= c.steps.length) {
-        s.story.ch++;
-        s.story.st = 0;
-      }
-    }
-  }
-  if (saved.story && !saved.storyV) {
-    const o = OLD_STEPS[s.story.ch];
-    if (o && o[s.story.st]) {
-      const ni = STORY[s.story.ch].steps.findIndex((x) => x.t === o[s.story.st]);
-      if (ni >= 0) s.story.st = ni;
-    }
-  }
-  // story steps added since storyV 2: [storyV that added it, chapter, title]. A save from before keeps its
-  // place: if it was at or past the new step's spot in that chapter, move it up one.
-  for (const [v, ch, t] of STEP_ADDS)
-    if (saved.storyV && saved.storyV < v && s.story.ch === ch) {
-      const i = STORY[ch].steps.findIndex((x) => x.t === t);
-      if (i >= 0 && s.story.st >= i) s.story.st++;
-    }
-  s.storyV = STORY_V;
-  if (s.scene === 'run' || (s.scene !== 'town' && !INTERIORS[s.scene])) {
-    if (s.scene === 'run') {
-      s.px = 178 * T + 8;
-      s.py = 18 * T + 8;
-    }
-    s.scene = 'town';
-  }
-  s.fam = { ...newState().fam, ...(s.fam || {}), jenn: false, nathan: false };
-  if (s.xp.thief == null) {
-    const st = s.stats || {};
-    s.xp.thief = (st.picks || 0) * 8 + (st.cars || 0) * 12 + (st.burgs || 0) * 30;
-  }
-  if (s.xp.chem == null) {
-    const mb = (s.stats && s.stats.madeBy) || {};
-    s.xp.chem = Object.values(mb).reduce((a, b) => a + b, 0) * 25;
-  }
-  const d1 = newState().side;
-  for (const k in d1) s.side[k] = { ...d1[k], ...(s.side[k] || {}) };
-  {
-    const S0 = S;
-    S = s;
-    seedSeen();
-    S = S0;
-  }
+  migrateLoaded(s, saved); // fixes that need the defaults filled in
   return s;
 }
 // Saves go to Firestore when Cloud is on (see the CLOUD SAVES script above), else to localStorage.
 const CLOUD = !!(window.Cloud && Cloud.enabled);
 let cloudSave = null; // the last save text read from or written to the cloud
+let cloudOk = null; // the save text the cloud last confirmed it stored (see save())
 let lastSaved = null; // the save text this page last loaded or wrote (see saveOnLeave in main.js)
 // True while someone plays on the hosted game without signing in: nothing is written anywhere (js/ui/guest.js).
 let GUEST = false;
@@ -367,11 +266,17 @@ function save() {
     guestNag();
     return Promise.resolve(false);
   }
-  const t = JSON.stringify(S);
+  const t = stateText();
   lastSaved = t;
   if (CLOUD) {
+    // Nothing has changed since the cloud confirmed this exact save (two saves in a row from a menu, say):
+    // don't send it again.
+    if (t === cloudOk && t === cloudSave) return Promise.resolve(true);
     cloudSave = t;
-    return Cloud.save(t, S.day);
+    return Cloud.save(t, S.day).then((ok) => {
+      if (ok === true && cloudSave === t) cloudOk = t;
+      return ok;
+    });
   }
   try {
     localStorage.setItem('g2g_save', t);
@@ -392,8 +297,18 @@ function storeBackup(t) {
   } catch (e) {}
   return Promise.resolve();
 }
+// The game being played right now as save text. Everything that writes a save, a backup or the
+// guest's game goes through here, so there is one place that decides what a save holds.
+// The story position is also written as the current step's id, so the save survives steps being added
+// or moved (see storyFind in js/data/game-data.js); a finished story has no current step and no id.
+function stateText() {
+  const c = STORY[S.story.ch],
+    step = c && c.steps[S.story.st];
+  return JSON.stringify(step ? { ...S, story: { ...S.story, id: step.id } } : S);
+}
+// The stored save (what Load would open), or the game in play if nothing is stored yet.
 function saveText() {
-  return (CLOUD ? cloudSave : localStorage.getItem('g2g_save')) || (S ? JSON.stringify(S) : null);
+  return (CLOUD ? cloudSave : localStorage.getItem('g2g_save')) || (S ? stateText() : null);
 }
 function load() {
   try {

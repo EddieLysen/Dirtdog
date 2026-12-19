@@ -239,6 +239,7 @@ function fight(en, cb) {
   );
   if (!en.run && !en.leave && !en.rob) lockModal = true;
 }
+onHour(() => maybeMugger(), 10);
 // muggers
 function maybeMugger() {
   if (famOut()) return;
@@ -398,7 +399,7 @@ function raiseAlarm(heat, msg) {
     sfxAt('siren', c.x, c.y);
     c.chase = 6 * (hasT('t_pager') ? 0.8 : 1);
     c.spd = [50, 46, 42][S.gear.shoes || 0];
-  } else if (S.heat > 55) {
+  } else if (S.heat > BAL.heatAt.patrol) {
     const p = randomSpot([1, 2, 9, 14], S.px, S.py, 7);
     if (p)
       npcs.push({
