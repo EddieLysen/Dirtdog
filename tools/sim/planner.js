@@ -122,7 +122,8 @@
   // sell what the step asks for first, to buyers who want it, nearest buyers first: walking costs game time,
   // and the bot otherwise visits buyers in spawn order all over town
   // Rank (rep) gates: Kingpin wants rank 5 as well as the mansion. Rep comes from selling in person (1 to 4
-  // a bag, hard product most); runners' sales give none. While a step is short of rank, sell more in person.
+  // a bag, hard product most); runners' sales give BAL.runnerRep a bag up to a daily cap. While a step is short of
+  // rank, sell more in person.
   A.rankShort = () => {
     const st = curStep(),
       m = st && /rankIdx\(\)\s*>=\s*(\d+)/.exec(String(st.chk));
@@ -199,11 +200,14 @@
   A.stockRunners = () => {
     const runners = (S.crew || []).filter((c) => c.role === 'runner');
     const rk = [...runnerKeys()][0];
-    if (!runners.length || !rk || A.rankShort()) return;
+    if (!runners.length || !rk) return;
+    // short of rank: hand-selling earns more rep a bag, so give runners only what earns their daily rep cap
+    const repBags = BAL.runnerRep > 0 ? Math.ceil((BAL.repCaps.crew || 0) / BAL.runnerRep) : 0;
+    if (A.rankShort() && !repBags) return;
     const ch = S.chests[rk];
     const ok = (id) => id.startsWith('bag_') || (id.startsWith('hd_') && lvl('hustle') >= 6);
     const keep = new Set(wantedProducts().map(([p]) => (String(p).startsWith('hd_') ? p : 'bag_' + String(p).replace(/^bag_/, ''))));
-    let room = runners.length * 16 - ch.reduce((a, x) => a + (x && ok(x.id) ? x.n : 0), 0);
+    let room = (A.rankShort() ? Math.min(repBags, runners.length * 16) : runners.length * 16) - ch.reduce((a, x) => a + (x && ok(x.id) ? x.n : 0), 0);
     for (const src of [S.chests[stashKey()], S.inv])
       for (const q of src.slice()) {
         if (room <= 0) return;
@@ -315,6 +319,18 @@
   };
   // A step that asks for family bond: whatever the persona, eat dinner at home and keep heat low (dinner
   // counts for less above heat 60, and arrests cost bond), as a player who wants the next chapter would.
+  // Rep by path, for the sweep report (report/ab.js): earnRep (js/systems/loop.js) is every capped path
+  // that isn't the street (crew = runners, home, jobs, fish, biz, cook). Counted as the change in S.rep, so
+  // rep multipliers are in. Runners sell overnight, so their rep lands on the next day's row.
+  let repBy = {};
+  const earn0 = window.earnRep;
+  window.earnRep = function (src) {
+    const b = S.rep,
+      r = earn0.apply(this, arguments),
+      d = S.rep - b;
+    if (d > 0) repBy[src] = (repBy[src] || 0) + d;
+    return r;
+  };
   let persona = null,
     famCfg = null; // the persona is set by play.js after this file loads, so read it on each day
   const day0 = A.day;
@@ -325,6 +341,9 @@
     A.cfg = famCfg || persona;
     const rec = day0(resume);
     if (rec && !rec.pause) {
+      for (const k in repBy) repBy[k] = Math.round(repBy[k] * 10) / 10;
+      rec.repBy = repBy;
+      repBy = {};
       worth.push(S.dirty + S.clean);
       sales.push(rec.sold || 0);
       if (sales.length > 7) sales.shift();

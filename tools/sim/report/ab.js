@@ -6,7 +6,8 @@
 //   node tools/sim/report/ab.js runs/kush40        -> runs/kush40/ab.html, ab.csv
 //
 // Measures: days spent in each chapter (pairs where both runs finished it), cash (dirty + clean) on day N
-// of the run, stuck rate, ending rate and the last chapter reached.
+// of the run, stuck rate, ending rate and the last chapter reached, and where chapter 6's rep came from
+// (runners, side paths, the street).
 const fs = require('fs');
 const path = require('path');
 
@@ -56,6 +57,30 @@ function measures(run, o) {
     // a scenario start drops the run partway into its first chapter
     if (finished && !(o.scenario && ch === first)) m[`days.ch${ch}`] = byCh[k];
   }
+  // where rank progress came from in a chapter (default 6, Kingpin): runners, the other capped side paths
+  // (home, jobs, fish, biz, cook) and the rest (the street: hand sales, fights, story), as % of the rep gained,
+  // and side-path rep per day. Needs rows with repBy (planner.js); older runs leave these out.
+  for (const c of o.repCh || [6]) {
+    const i0 = rows.findIndex((r) => r.ch === c);
+    if (i0 < 0 || !rows.some((r) => r.ch === c && r.repBy)) continue;
+    let crew = 0,
+      side = 0,
+      n = 0;
+    for (const r of rows)
+      if (r.ch === c) {
+        n++;
+        for (const k in r.repBy || {}) (k === 'crew' ? (crew += r.repBy[k]) : (side += r.repBy[k]));
+      }
+    const lastRow = rows.filter((r) => r.ch === c).pop(),
+      startRep = i0 ? rows[i0 - 1].rep || 0 : 0,
+      gained = (lastRow.rep || 0) - startRep;
+    if (gained > 0) {
+      m[`rep.ch${c}.crew`] = (100 * crew) / gained;
+      m[`rep.ch${c}.side`] = (100 * side) / gained;
+      m[`rep.ch${c}.street`] = (100 * Math.max(0, gained - crew - side)) / gained;
+    }
+    if (n) m[`repday.ch${c}.side`] = side / n;
+  }
   for (const n of o.moneyDays || []) {
     const r = rows[n - 1];
     if (r) m[`cash.d${n}`] = (r.dirty || 0) + (r.clean || 0);
@@ -86,8 +111,11 @@ const NAMES = {
   ending: 'Reached an ending',
   lastChapter: 'Last chapter reached',
 };
+const REP_NAMES = { crew: 'from runners', side: 'from side paths', street: 'from the street' };
 const nameOf = (k) =>
   NAMES[k] ||
+  (k.startsWith('rep.ch') && `% of chapter ${k.split('.')[1].slice(2)} rep ${REP_NAMES[k.split('.')[2]]}`) ||
+  (k.startsWith('repday.ch') && `Side-path rep a day in chapter ${k.split('.')[1].slice(2)}`) ||
   (k.startsWith('days.ch')
     ? `Days in chapter ${k.slice(7)}`
     : k.startsWith('cash.d')

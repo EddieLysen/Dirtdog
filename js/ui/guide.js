@@ -63,7 +63,7 @@ const GUIDE = [
   ],
   [
     'Crew',
-    `<p>Hire from the phone. Crew size grows with your rank. <b>Lookout</b> (Hustler 2): heat cools faster. <b>Grower</b> (Hustler 3, Grower 3): tends one grow spot each morning using seeds in its chest. <b>Runner</b> (Hustler 4): sells up to 6 bags a day from a chest at 75%. <b>Cook</b> (Hustler 4, Chemist 3): one lab batch a day. Wages come out every morning. Unpaid or ignored crew skim, quit or snitch.</p>`,
+    `<p>Hire from the phone. Crew size grows with your rank. <b>Lookout</b> (Hustler 2): heat cools faster. <b>Grower</b> (Hustler 3, Grower 3): tends one grow spot each morning using seeds in its chest. <b>Runner</b> (Hustler 4): sells up to 6 bags a day from a chest at 75%, and earns you a little rep. <b>Cook</b> (Hustler 4, Chemist 3): one lab batch a day. Wages come out every morning. Unpaid or ignored crew skim, quit or snitch.</p>`,
   ],
   [
     'Cars and racing',

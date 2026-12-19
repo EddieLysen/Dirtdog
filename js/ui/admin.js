@@ -98,7 +98,7 @@ const TUNE_INFO = {
     sec: 'rank',
     label: 'Runner rep a bag',
     what: "Rep the player earns for each bag their runners sell, up to the runners' daily cap above.",
-    how: 'Rep per bag, rounded per drop. 0 (the default) means runners earn money but no rep.',
+    how: 'Rep per bag, rounded per runner. 0 means runners earn money but no rep. Selling by hand earns 1 to 4 a bag.',
     fx: (v, cur) =>
       v > 0
         ? `10 bags sold by runners give <b>${Math.min(Math.round(10 * v), cur('BAL.repCaps.crew'))} rep</b> (capped at ${cur('BAL.repCaps.crew')} a day).`
