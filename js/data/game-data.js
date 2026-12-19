@@ -379,21 +379,6 @@ const CONTACTS = {
     },
     spot: 'outside the Boutique',
   },
-  jess: {
-    name: 'Jess',
-    x: 55.4,
-    y: 9.8,
-    look: {
-      skin: '#c98a6a',
-      hair: '#3a1a12',
-      style: 'long',
-      top: '#7a9ac8',
-      ts: 'hoodie',
-      pants: '#3a3a4a',
-      shoes: '#e8e0d0',
-    },
-    spot: 'outside her building on Fifth Street',
-  },
   guard: {
     name: 'Hillcrest Guard',
     x: 88.6,

@@ -19,11 +19,10 @@ async def main():
         await ev(f"{g}.closeModal();window.phoneExit&&phoneExit()")
         await ev(f"{g}.errandsApp()"); await pg.wait_for_timeout(150)
         assert await pg.locator('#body .item').count()==8
-        # bills: Jess and court debt
-        await ev(f"{S}.family.owed=300;{S}.family.due={S}.day+2;{S}.courtDebt=400;{g}.billsMenu()"); await pg.wait_for_timeout(100)
-        await pg.click("#body button:has-text('Pay $300')"); await pg.wait_for_timeout(100)
+        # bills: court debt
+        await ev(f"{S}.courtDebt=400;{g}.billsMenu()"); await pg.wait_for_timeout(100)
         await pg.click("#body button:has-text('Pay $400')"); await pg.wait_for_timeout(100)
-        assert await ev(f"{S}.family.owed")==0 and await ev(f"{S}.courtDebt")==0
+        assert await ev(f"{S}.courtDebt")==0
         l0=await ev(f"{S}.home.love"); await pg.click("#body button:has-text('Pay $200')"); await pg.wait_for_timeout(100)
         assert await ev(f"{S}.home.love")>l0 and await ev(f"{S}.clean")==1800
         # contacts: a 3-star regular comes when texted, once a day

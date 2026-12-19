@@ -74,7 +74,7 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | `side` | object | Side stories by key, each with step `st` (-1 = not started) and its own fields. |
 | `flags` | object | One-off story and tutorial flags. |
 | `cs` | object | Cutscenes already seen. |
-| `home`, `family`, `fam` | object | Home life (love, dinners, gifts), family payments, and family missions. |
+| `home`, `fam` | object | Home life (`love` is the family bond, 0 to 100, the only family meter; dinners, gifts) and family missions. Old saves may carry `family` (Jess and Mia, removed); `migrateHome()` drops it. |
 | `board`, `boardDay`, `active` | array, number, array | Job board, the day it was dealt, accepted jobs. One board job a day has `feat: true` and `rw.crate` (the featured job). |
 | `crew`, `orders` | array | Crew members and delivery orders. |
 | `texts`, `unread` | array, number | Phone messages, newest first. Bounded: last 40. |
@@ -82,7 +82,7 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | `recGrace` | boolean | True on a save from before the record held heat up whose heat was under that floor on load; cleared once heat climbs past it, so nobody's heat jumps on load. |
 | `earnLog` | array | Dirty income (street and crew sales) for each of the last 7 days, newest last. Read by the bust cap (`BAL.bustCapDays`). |
 | `regs` | object | Regular buyers by id (`<district>_<n>`): `{name, dist, look, deals, burned, gone, met, last}`. |
-| `fl` | object | Family life: Jenn's suspicion `sus` (0-100), `knows`, `away` (day they return from her mom's), `left`, the queued moment `pend`, `seen` counts per moment, choice `flags`, `lies`, `nightsOut`. |
+| `fl` | object | Family life: `warn` (0 to 3, how many of Jenn's warnings have been said) and `warnDay`, `knows`, `away` (day they return from her mom's), `left`, the queued moment `pend`, `seen` counts per moment, choice `flags`, `lies`, `nightsOut`. |
 | `pack` | object or null | Unused. Left over from the removed stash-packing game; old saves may still carry it. |
 | `drops`, `regText` | array, object | Crew drops out overnight (`{name, bags, day}`), and the day each regular was last texted to meet. |
 | `runs` | object | The Tunnels: `smug` runs delivered, `heists` pulled, `best` heist cut, `last` day each route or target was last done. A save made mid-run loads in town (`scene` `run` is never kept). |
@@ -90,7 +90,7 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | `celLog` | array | Journal → Unlocks: the last 60 level-ups and medals, newest first: `{d, k ('lvl'/'ach'), kicker, title, sub, list, next, col, seen}`. |
 | `pin`, `bulk`, `bulkLast` | object or null, object or null, number | Pinned goal `{k ('prop'/'gear'/'car'), id, lv, ready}`; the open big order from a regular `{reg, item, n, pay, due}`; and the day the last one ended. `laundry.up` counts laundry upgrades bought (0–3). |
 | `beats`, `cst` | object, object | Story threads: which one-off scenes have played (`id: day`) and contact stories `{active, st: {key: step}, day}`. |
-| `prom` | object | Promises: `{cur: {id, day, st ('ask'/'seen'/'yes')} or null, last, lastId, kept, broken, mem: {who: {kept, day, used}}}`. |
+| `prom` | object | Promises: `{cur: {id, day, st ('ask'/'seen'/'yes')} or null, last, lastId, mem: {who: {kept, day, used}}}`. |
 | `biz` | object | Businesses (unlock chapters and prices in `BAL.biz`): `{wash, scanner, stall, stock: {item: n}, fam (name or ''), exp: {item, n, pay, due} or null, expLast}`. |
 | `off` | object | Offshore account (Chapter 11): `{wires: [{a, day}], cash (wired, stock only), clean (sale proceeds, can go home), sh: {sym: n}, basis: {sym: $}, held: {sym: day bought}, wk (week of the last withdrawal), out (sent home that week), intro}`. |
 | `laborDay` | number | The day you last worked day labor (Errands, once a day). `dlog.led` holds the day's ledger by source for the payday screen, and crew members carry `iou` (unpaid days in a row). |
@@ -98,11 +98,11 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | `laborWk` | object | `{wk, n}`: slow-day labor shifts worked this week (capped at 3). Reset when the week number changes. `case.remDay/remNoon/rem3` mark which court reminders have been sent. |
 | `repCap` | object or null | Rep earned today from off-street sources (`{ day, fish, jobs, home, biz, cook }`), so each has a daily cap. |
 | `jobLog` | array | Board jobs finished or failed today and yesterday (`{ t, st: 'done' or 'failed', why, day }`), shown on the quest board. |
-| `rest` | object or null | How you slept (`{ day, k: 'good' or 'bad' }`), set each morning from the family bond. Crew members also carry `fed` (the day they last got a meal). |
+| `rest` | object or null | The one rested state (`{ day, k: 'good' or 'bad' }`), set each morning by `restNight()`: good after a night in your own place with 10+ comfort or a family bond of 60+, bad after passing out or with a bond under 25. Old saves' `restedFor` is converted by `migrateHome()`. Crew members also carry `fed` (the day they last got a meal). |
 | `sex` | string | `'m'` or `'f'`: whether you play a man or a woman. |
 | `mate` | object | Who is at home: `{ sex: 'f' wife or 'm' husband, look: husband design 0-2 }`. Story text is written for a man with a wife; gendered words are tagged in the source with invisible characters (`\u2061` player, `\u2063` partner, `\u2062` partner "her" as an object) and swapped by `gx()` in `js/ui/creator.js`. |
 | `popSeen` | number | How many banners and new-item cards you have dismissed. Under 10, alerts wait for Got it. Saves past day 2 without it load as 99. |
-| `flags.drawing` | string | Nathan's drawing from the first dinner: `'kept'` (item `nathan_drawing` in the backpack or a chest; `drawing` is Mia's Drawing, a trinket), then `'framed'` (hung at Hillcrest). Old saves past the first dinner load as `'owed'` and are given it on the next tick. |
+| `flags.drawing` | string | Nathan's drawing from the first dinner: `'kept'` (item `nathan_drawing` in the backpack or a chest), then `'framed'` (hung at Hillcrest). Old saves past the first dinner load as `'owed'` and are given it on the next tick. |
 | `fl.warn`, `fl.warnDay` | number | The last of Jenn's three warnings given (0 to 3) and the day it was given. She leaves only after the third, on a later day. |
 | `flags.firstDelivery` | boolean | Set once any board delivery is completed; the $145 first-job bonus is offered only before that. |
 | opening flags | in `flags` | `opPlant` (leftover plant picked), `op1`/`op2` (Rosa's and Dee's scenes, the day they played), `opFront` (day you fronted Dee, 0 once settled, -1 if refused), `opDinner`. New games start with `potsOwned: 3` and a plant with `left: true` in the third alley pot; harvesting it drops back to 2. |
@@ -136,7 +136,7 @@ get no default from `fromSave()`, so code reading them must handle them missing.
 | `ddl` | Dirt Dog Link slot progressives: `major` and `grand` at max-bet size (a smaller bet pays its share). |
 | `paws`, `petWalk` | Pet events and today's pet walk. |
 | `pp`, `wary`, `taskforce`, `warrant`, `probation`, `heatFloor` | Today's pickpocket target, wary marks, police task force, warrant and probation end days, and a temporary heat floor `{min, until}` from a warrant, probation or an overdose death (the record's floor is on top, see `record`). |
-| `labTier`, `mktEvents`, `restedFor` | Lab tier, today's market events, the day a well-rested bonus applies to. |
+| `labTier`, `mktEvents` | Lab tier, today's market events. |
 | `wd`, `moving`, `_dist`, `_passed` | Distance walked and movement state used by the world update. |
 
 ## Outside the save

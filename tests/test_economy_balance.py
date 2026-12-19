@@ -28,9 +28,9 @@ async def main():
         raw,m=await ev("priceRaw()"),await ev("priceMult()")
         assert raw>2 and abs(m-await ev('priceSoft(priceRaw())'))<1e-9, (raw,m)
         # costs grow with rank
-        await ev(f"{S}.rep=0"); w0=await ev("crewWage({wage:80})"); s0=await ev("supportAmt()"); r0=await ev("motelRent()")
-        await ev(f"{S}.rep=2000"); w5=await ev("crewWage({wage:80})"); s5=await ev("supportAmt()"); r5=await ev("motelRent()")
-        assert (w0,s0,r0)==(80,100,200) and (w5,s5,r5)==(280,1600,700), (w0,s0,r0,w5,s5,r5)
+        await ev(f"{S}.rep=0"); w0=await ev("crewWage({wage:80})"); r0=await ev("motelRent()")
+        await ev(f"{S}.rep=2000"); w5=await ev("crewWage({wage:80})"); r5=await ev("motelRent()")
+        assert (w0,r0)==(80,200) and (w5,r5)==(280,700), (w0,r0,w5,r5)
         await ev(f"{S}.crew=[{{name:'T',role:'runner',wage:80,loyal:80,where:'alley'}}];{S}.dirty=1000;{S}.clean=0;crewDay()")
         assert await ev(f"{S}.dirty")<=720
         # board jobs: flat rewards scale with the chapter

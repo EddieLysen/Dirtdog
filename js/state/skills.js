@@ -39,10 +39,9 @@ const capTxt = (k) => {
 function gainXP(k, n) {
   if (S.flags && S.flags.ending === 'vanish') n = Math.round(n * 1.25);
   n = Math.round(n * (1 + trFx('xp_' + k) + trFx('xp')));
-  if (hasT('drawing')) n = Math.round(n * 1.1);
   if (typeof petFx === 'function') n = Math.round(n * (1 + petFx('xp_' + k)));
   if (typeof buffMult === 'function') n = Math.round(n * buffMult(k));
-  if (S.restedFor && S.restedFor === S.day) n = Math.round(n * 1.1);
+  if (restK() === 'good') n = Math.round(n * REST_XP);
   const rb = rawLvl(k);
   const b = lvl(k);
   setTimeout(() => {

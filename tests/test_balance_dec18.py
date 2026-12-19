@@ -45,16 +45,17 @@ async def main():
         # the first fish is never trash and never snaps the line
         await ev(f"{S}.stats.fished=0"); r=await ev("Array.from({length:600},()=>pickFish('ocean')).filter(f=>!f||f.trash||f.snap).length"); assert r==0
         await ev(f"{S}.stats.fished=5"); assert await ev("Array.from({length:3000},()=>pickFish('ocean')).some(f=>f&&(f.trash||f.snap))")
-        # Jenn warns three times, on three different days, before she leaves; getting better resets it
-        await ev(f"{S}.flags.metFamily=true;{S}.fl.sus=90;{S}.fl.warn=0;{S}.fl.warnDay=0;{S}.fl.away=0;{S}.texts=[]")
+        # Jenn warns three times, days apart (FL_WARN_GAP), before she leaves; getting better resets it
+        await ev(f"{S}.flags.metFamily=true;{S}.home.love=3;{S}.fl.warn=0;{S}.fl.warnDay=0;{S}.fl.away=0;{S}.texts=[]")
         seen=[]
         for d in range(3):
-            await ev(f"{S}.day+=1;flMorning()"); assert not await ev("flAway()"), d
+            await ev(f"{S}.day+=FL_WARN_GAP;flMorning()"); assert not await ev("flAway()"), d
+            n1=await ev(f"{S}.texts.length"); await ev(f"{S}.day+=1;flMorning();{S}.day-=1"); assert await ev(f"{S}.texts.length")==n1 and not await ev("flAway()")   # the next step waits FL_WARN_GAP days
             seen.append(await ev(f"{S}.texts[0].msg"))
         assert 'coming home tonight' in seen[0] and 'wait up' in seen[1] and 'on my own' in seen[2], seen
         n=await ev(f"{S}.texts.length"); await ev("flWarn();flAfter()"); assert await ev(f"{S}.texts.length")==n   # never the same line twice
-        await ev(f"{S}.day+=1;flMorning()"); await pg.wait_for_timeout(100); assert await ev("flAway()")
-        await ev(f"{S}.fl.away=0;{S}.fl.sus=10;{S}.fl.warn=3;flWarn()"); assert await ev(f"{S}.fl.warn")==0
+        await ev(f"{S}.day+=FL_WARN_GAP;flMorning()"); await pg.wait_for_timeout(100); assert await ev("flAway()")
+        await ev(f"{S}.fl.away=0;{S}.home.love=60;{S}.fl.warn=3;flWarn()"); assert await ev(f"{S}.fl.warn")==0
         await pg.wait_for_timeout(2200); await ev(f"{g}.closeModal()")
         # renamed duplicates; the originals and the old-save table are untouched
         ts=await ev("STORY.flatMap(c=>c.steps.map(s=>s.t))")

@@ -830,8 +830,6 @@ function bust0() {
   lockModal = true;
 }
 function endDay(where) {
-  S.restedFor = where && where !== 'town' && decorOK(where) && comfortOf(where) >= 10 ? S.day + 1 : 0;
-  if (S.restedFor) setTimeout(() => toast('Well rested in your own place: +10% XP today.', 'good'), 1600);
   if (S.fam && famOut()) famSendHome();
   flNight(where);
   petNight();
@@ -941,12 +939,11 @@ function endDay(where) {
   bulkDay();
   openingDay();
   promDay(S.day);
-  homeRest();
+  restNight(where);
   slowDayNote();
   festNight(hadOpener, wasAtOpener);
   bizDay();
   offNight();
-  familyDay();
   homeDay();
   pestNight();
   demandDay();

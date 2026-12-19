@@ -56,7 +56,7 @@ a stall snapshot from the metrics run. `--skill weak|median|strong` picks the mi
 
 ## What is still a shortcut
 
-The brain is the playbot's, so its own shortcuts stay: it opens some menus by calling them (buyers, Jess,
+The brain is the playbot's, so its own shortcuts stay: it opens some menus by calling them (buyers,
 the lab bench, the crew and property menus, the Pit), steps into its own grow rooms without walking through
 the door, washes money with the cage shortcut, buys a few things by changing the state, and sleeps with
 `endDay()`. Walking to people, pressing E, clicking every menu button it presses and all the minigames are

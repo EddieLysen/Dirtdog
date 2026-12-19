@@ -23,11 +23,11 @@ It prints one row per day. A `*` marks the day a new story step became current. 
 
 `--persona` changes how the bot plays (`A.PERSONAS` in `playbot.js`):
 
-- `conservative`: sells a little, stops selling once heat is Noticeable (25), goes home for dinner every night, pays child support, prefers safe board jobs.
-- `aggressive` (default): sells all it can until heat is 70, never goes home, never pays support, buys pots as soon as it can.
-- `casual`: skips about a third of its sales and a quarter of its watering days, goes home about half the nights, pays support most of the time, stays up late.
+- `conservative`: sells a little, stops selling once heat is Noticeable (25), goes home for dinner every night, prefers safe board jobs.
+- `aggressive` (default): sells all it can until heat is 70, never goes home, buys pots as soon as it can.
+- `casual`: skips about a third of its sales and a quarter of its watering days, goes home about half the nights, stays up late.
 
-Each row also records net worth, the day's revenue and expenses (from the game's own ledger), family bond, Jenn's suspicion, whether the family is away, dinners, purchases and whether the day was idle (no sale, harvest, job or story progress).
+Each row also records net worth, the day's revenue and expenses (from the game's own ledger), family bond, whether the family is away, dinners, purchases and whether the day was idle (no sale, harvest, job or story progress).
 
 ## How it works
 
@@ -41,7 +41,7 @@ Each row also records net worth, the day's revenue and expenses (from the game's
 - Laundering ("Wash it") calls the cage functions directly instead of playing a table.
 - Fishing is played for real, in `playbot.py`.
 - Story steps have handlers into chapter 4 (The Harbor): the lab bench is played for real in `playbot.py` (`lab`), as is fishing in the Harbor. Known bot weaknesses past that point: it fills every pot with the crop the current step asks for and runs out of income at "Black Tar", the crate pickup in "Night shipment" does not always register, and the aggressive persona stalls at "The back room". Treat a STUCK there as the bot's, not the game's, until checked by hand.
-- After the "Wash it" step, personas that pay support also launder up to $1,000 every other day through the same cage shortcut (buy chips, bet what the cage asks at about 97% payback, cash out). A step without one is reported as STUCK. To add one, put an `else if (st === 'Step name') ...` branch in `A.hooks` in `playbot.js`.
+- After the "Wash it" step, personas with `support` above 0 (the careful ones; the name is from child support, which the game no longer has) also launder up to $1,000 every other day through the same cage shortcut (buy chips, bet what the cage asks at about 97% payback, cash out). A step without one is reported as STUCK. To add one, put an `else if (st === 'Step name') ...` branch in `A.hooks` in `playbot.js`.
 - The UI pass finds overflow and clipping only. Animation, input feel and general look are not checked. The scripted checks in `tests/` and a person's eyes still cover those.
 - One run is one sample. Run a few seeds before drawing a conclusion.
 - During "Rough trade" the bot sells up to 20 heat past its persona's limit, since the step is selling. It fires a runner who has had nothing to sell for two days and waits 10 days before hiring another . It leaves bags in the runners' chest instead of fetching them back each morning.
@@ -55,7 +55,7 @@ Goal: all three personas play every chapter from day 1 with real actions, then w
 
 **What the bot can do now**
 
-- Chapters 1–6 from a fresh start (crops, selling, board jobs, lab, fishing, pickpocketing, laundering, support, dinners).
+- Chapters 1–6 from a fresh start (crops, selling, board jobs, lab, fishing, pickpocketing, laundering, dinners).
 - Court dates: goes to court and pleads (aggressive goes to trial). Before this it skipped court, got a bench warrant
   and sat at heat 41 for a week at a time.
 - Real fights (`fightAgent` in `playbot.js`): reads the other fighter's tell and slips or ducks, punches in the openings.

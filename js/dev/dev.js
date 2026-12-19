@@ -429,18 +429,20 @@
   // day(n) jumps the calendar without running nights (no rent, growth or court). Use it for
   // season and festival tests. season('Winter',1) and festival('Harvest Fair') build on it.
   // Timers stored as day numbers move with the jump, so nothing falls overdue just because
-  // the calendar moved (support payments, family visits, pets, court, warrants).
+  // the calendar moved (family visits, pets, court, warrants).
   function shiftTimers(s, d) {
     const sh = (o, k) => {
       if (o && typeof o[k] === 'number' && o[k] > 0) o[k] += d;
     };
-    if (s.family) for (const k of ['next', 'due', 'visitDay']) sh(s.family, k);
     for (const k of ['lastSeen', 'dinner', 'play', 'hug', 'game', 'fish', 'beach', 'feast']) sh(s.home, k);
     for (const p of s.pets || []) for (const k of ['fed', 'pet', 'play', 'born']) sh(p, k);
     for (const c of s.crew || []) sh(c, 'hired');
     sh(s.case, 'day');
     sh(s.heatFloor, 'until');
-    for (const k of ['warrant', 'probation', 'taskforce', 'restedFor']) sh(s, k);
+    for (const k of ['warrant', 'probation', 'taskforce']) sh(s, k);
+    sh(s.rest, 'day');
+    for (const k of ['away', 'warnDay', 'conf', 'next']) sh(s.fl, k);
+    sh(s.prom, 'last');
   }
   function day(n) {
     needS();
