@@ -258,6 +258,7 @@ function fromSave(saved) {
 // Saves go to Firestore when Cloud is on (see the CLOUD SAVES script above), else to localStorage.
 const CLOUD = !!(window.Cloud && Cloud.enabled);
 let cloudSave = null; // the last save text read from or written to the cloud
+let cloudOk = null; // the save text the cloud last confirmed it stored (see save())
 let lastSaved = null; // the save text this page last loaded or wrote (see saveOnLeave in main.js)
 // True while someone plays on the hosted game without signing in: nothing is written anywhere (js/ui/guest.js).
 let GUEST = false;
@@ -269,8 +270,14 @@ function save() {
   const t = stateText();
   lastSaved = t;
   if (CLOUD) {
+    // Nothing has changed since the cloud confirmed this exact save (two saves in a row from a menu, say):
+    // don't send it again.
+    if (t === cloudOk && t === cloudSave) return Promise.resolve(true);
     cloudSave = t;
-    return Cloud.save(t, S.day);
+    return Cloud.save(t, S.day).then((ok) => {
+      if (ok === true && cloudSave === t) cloudOk = t;
+      return ok;
+    });
   }
   try {
     localStorage.setItem('g2g_save', t);
