@@ -41,7 +41,7 @@ const karmaName = () => {
           : 'Ruthless';
 };
 const karmaLine = () =>
-  `<div class="item"><div><b>Your path: ${karmaName()}</b> <span class="k">(${S.karma > 0 ? '+' : ''}${S.karma || 0})</span><br><span class="k">Big choices in the story push you toward good or ruthless. It changes how people talk to you and which endings you can reach.</span></div></div>`;
+  `<div class="item"><div><b>Your path: ${karmaName()}</b><br><span class="k">Big choices in the story push you toward good or ruthless. It changes how people talk to you and which endings you can reach.</span></div></div>`;
 function ratChoice(done) {
   dialog(
     'Benny',

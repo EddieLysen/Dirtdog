@@ -31,9 +31,6 @@ body.noir td:not(#phone *):not(.scn, .scn *),
 body.noir th:not(#phone *):not(.scn, .scn *) {
   border-bottom: 2px dotted #34284f;
 }
-body.noir .reel:not(#phone *):not(.scn, .scn *) {
-  text-shadow: 1px 1px 0 #00000000;
-}
 body.noir .item:not(#phone *):not(.scn, .scn *) {
   border-bottom: 2px dotted #34284f;
 }

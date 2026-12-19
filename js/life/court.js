@@ -1,5 +1,24 @@
 'use strict';
 // ---------- court ----------
+// The one heat floor. Your criminal record sets it (BAL.recordFloor), and trouble that has the police
+// looking for you right now (a warrant, probation, an overdose death) raises it for a few days through
+// S.heatFloor { min, until }. Everything that holds heat up goes through here.
+function heatFloor() {
+  const rec = Math.min(BAL.recordFloor.cap, BAL.recordFloor.per * (S.record || 0));
+  // a save from before the record held heat up keeps its heat until it next climbs past the floor
+  if (S.recGrace && S.heat >= rec) S.recGrace = false;
+  const wanted = S.heatFloor && S.day <= S.heatFloor.until ? S.heatFloor.min : 0;
+  return Math.max(wanted, S.recGrace ? 0 : rec);
+}
+// Why heat won't drop, for the HUD and the Lawyer app. Empty when nothing holds it up.
+function heatWhy() {
+  const f = heatFloor();
+  if (!f) return '';
+  const wanted = S.heatFloor && S.day <= S.heatFloor.until && S.heatFloor.min >= f;
+  return wanted
+    ? `Wanted: heat won't drop below ${f} until Day ${S.heatFloor.until + 1}`
+    : `Record: heat won't drop below ${f}`;
+}
 function courtCase(hard, weap) {
   S.record = S.record || 0;
   const prev = S.case;
@@ -79,6 +98,8 @@ function lawyerMenu() {
     }
   }
   h += `<p style="margin-top:14px"><b>Record:</b> ${S.record || 0} prior conviction${S.record === 1 ? '' : 's'}${S.probation && S.day <= S.probation ? ` · on probation until Day ${S.probation}` : ''}${S.warrant && S.day <= S.warrant ? ` · <span style="color:#c0402a">warrant until Day ${S.warrant}</span>` : ''}</p>`;
+  if (heatWhy())
+    h += `<p class="k">${heatWhy()}. Each conviction on your record holds heat ${BAL.recordFloor.per} higher (up to ${BAL.recordFloor.cap}); the courthouse clerk can seal one.</p>`;
   if (D > 0) {
     acts.push(() => {
       const pay = Math.min(D, S.clean);

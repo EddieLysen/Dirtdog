@@ -674,7 +674,6 @@ function odEvent(n, id) {
   const die = (how) => {
     S.stats.odDeaths = (S.stats.odDeaths || 0) + 1;
     regOverdose(n, true);
-    caseAdd(10);
     S.heat = clamp(S.heat + (how === 'left' ? 40 : 25), 0, 100);
     S.rep = Math.max(0, S.rep - 10);
     S.heatFloor = { until: S.day + 3, min: 35 };
@@ -772,7 +771,6 @@ function bust() {
 }
 function bust0() {
   flBusted();
-  caseAdd(12);
   sfx('busted');
   const vest = hasT('t_vest');
   let lost = 0;
@@ -904,7 +902,7 @@ function endDay(where) {
     0,
     100,
   );
-  if (S.heatFloor && S.day <= S.heatFloor.until) S.heat = Math.max(S.heat, S.heatFloor.min);
+  S.heat = Math.max(S.heat, heatFloor());
   S.rain = rnd('weather') < seasonRain();
   if (S.rain)
     for (const loc of ['alley', 'lot', 'clear', 'farm']) for (const p of S.plants[loc]) if (p) p.w = true;
@@ -941,7 +939,6 @@ function endDay(where) {
   overnightStocks();
   genBoard();
   bulkDay();
-  caseDay();
   openingDay();
   promDay(S.day);
   homeRest();

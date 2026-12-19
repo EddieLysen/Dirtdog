@@ -375,7 +375,7 @@
     },
     'Lay low': () => {
       // a cool evening only counts if no heat floor holds the heat at 20 or more
-      const floor = S.heatFloor && S.day <= S.heatFloor.until ? S.heatFloor.min : 0;
+      const floor = heatFloor();
       if (hr() < 18 || S.heat < 20 || S.heat >= 40 || floor >= 20) return null;
       return spa();
     },

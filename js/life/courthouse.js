@@ -353,7 +353,7 @@ function clerkMenu() {
       ${S.cserv ? `Community service: ${S.cserv.done}/${S.cserv.need} bags, due day ${S.cserv.due}. ` : ''}
       ${S.warrant && S.day < S.warrant ? '<b style="color:var(--red)">There is a warrant out for you.</b> ' : ''}
       Priors on record: <b>${S.record || 0}</b>. Court debt: <b>${fmt(Math.round(S.courtDebt || 0))}</b>.</p>
-      <p class="k">Record clean-up: petition to seal one prior (${fmt(cost)} clean). The judge only signs if you've kept your nose clean (a Good path, 15+).</p>`,
+      <p class="k">Record clean-up: petition to seal one prior (${fmt(cost)} clean). The judge only signs if you've kept your nose clean (your path has to be Good Heart or better).</p>`,
     [
       {
         l: 'Pay court debt (clean)',

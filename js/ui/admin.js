@@ -211,6 +211,23 @@ const TUNE_INFO = {
     what: "Each past conviction adds a point to a new case's severity, up to this many. Higher punishes repeat offenders harder.",
     how: 'Whole severity points. Severity itself never goes above 7.',
   },
+  'BAL.recordFloor.per': {
+    sec: 'law',
+    label: 'Heat held per conviction',
+    f: 'pts',
+    what: "Each conviction on a player's record keeps their heat from dropping below this much more. Sealing a prior at the clerk lowers it again.",
+    how: 'Heat points per conviction, 0 to 100. 0 turns the rule off.',
+    fx: (v) =>
+      `One conviction: heat stays at <b>${v}</b> or more · three: <b>${Math.min(BAL.recordFloor.cap, 3 * v)}</b>.`,
+  },
+  'BAL.recordFloor.cap': {
+    sec: 'law',
+    label: 'Most heat a record can hold',
+    f: 'pts',
+    what: 'The highest floor a long record can put under heat. Keep it under 20: two story steps ask the player to end days with heat under 20.',
+    how: 'Heat, 0 to 100.',
+    fx: (v) => `Heat floor tops out at <b>${v}</b>: the <b>${heatBand(v)[1]}</b> tier.`,
+  },
   'BAL.kushYield': {
     sec: 'grow',
     label: 'Alley Kush bags per plant',
@@ -474,14 +491,6 @@ const TUNE_INFO = {
     label: 'Dinner under a cloud',
     f: 'pts',
     what: 'Above this heat, family dinner restores less love (3 instead of 7), Jenn’s lines change and the loop advice says heat is holding you back.',
-    how: 'Heat, 0 to 100. Higher means players can run hotter before this kicks in.',
-    fx: (v) => `Starts at heat <b>${v}</b>: the <b>${heatBand(v)[1]}</b> tier.`,
-  },
-  'BAL.heatAt.caseUp': {
-    sec: 'heat',
-    label: 'Task force case file',
-    f: 'pts',
-    what: 'From this heat, the task force adds 4 pages to its case file each night (from chapter 3). Below 25 it drops 1.',
     how: 'Heat, 0 to 100. Higher means players can run hotter before this kicks in.',
     fx: (v) => `Starts at heat <b>${v}</b>: the <b>${heatBand(v)[1]}</b> tier.`,
   },

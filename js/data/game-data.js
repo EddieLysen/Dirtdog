@@ -190,8 +190,6 @@ const NEWS_DN = [
   'cuts its outlook',
   'loses a key lawsuit',
 ];
-const NEWS_BIO_UP = ['drug trial succeeds', 'gets fast-track approval'];
-const NEWS_BIO_DN = ['drug trial fails', 'approval delayed a year'];
 const CONTACTS = {
   mo: {
     name: 'Big Mo',

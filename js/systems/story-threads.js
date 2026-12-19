@@ -1,46 +1,11 @@
 'use strict';
 // ---------- STORY THREADS ----------
 // Three light layers on top of the main story. None of them add chores.
-//  1. The watcher: a woman in a gray sedan shows up from Chapter 3 in short scenes, and a "case file"
-//     grows when you play sloppy. Teal puts a name to her in Chapter 8.
+//  1. The watcher: a woman in a gray sedan shows up from Chapter 3 in short scenes, one per chapter. Two of
+//     them go worse for you if you have a criminal record. Teal puts a name to her in Chapter 8.
 //  2. Family scenes: one short moment with Jenn or Nathan per chapter that reflects how home is going.
 //  3. Contact stories: three-step stories for Big Mo, Dre, Sly, Rosa and Victoria, one at a time.
-// Save: S.beats { id: day played }, S.caseFile 0..100, S.cst { active, st: { key: step } }.
-
-// ---- the case file ----
-const caseFile = () => (S && S.caseFile) || 0;
-function caseAdd(n) {
-  if (!S || S.story.ch < 2) return;
-  const b = caseFile();
-  S.caseFile = clamp(b + n, 0, 100);
-  for (const th of [25, 50, 75])
-    if (b < th && S.caseFile >= th)
-      toast(
-        th === 25
-          ? 'You get the feeling somebody is keeping notes on you.'
-          : th === 50
-            ? "Somebody's file on you is getting thick. Heat won't drop below 10."
-            : "You're being watched every day now. Heat won't drop below 20.",
-        'bad',
-      );
-}
-const caseFloor = () => (caseFile() >= 75 ? 20 : caseFile() >= 50 ? 10 : 0);
-const caseName = () => {
-  const c = caseFile();
-  return c >= 75 ? 'Thick' : c >= 50 ? 'Growing' : c >= 25 ? 'A few pages' : c > 0 ? 'Thin' : 'Nothing yet';
-};
-function caseLine() {
-  if (S.story.ch < 2 && !caseFile()) return '';
-  const who = S.story.ch >= 8 ? "Agent Hollis's file on you" : "Somebody's file on you";
-  return `<div class="item"><div style="flex:1"><b>${who}</b> <span class="k">· ${caseName()}. Busts, overdoses and ending a day with high heat add pages. Quiet days take them out. At half full, heat stops dropping below 10; at three quarters, 20.</span>${bar(caseFile(), 'linear-gradient(#ff9a8a,#c03a3a)')}</div></div>`;
-}
-// Each night: sloppy days add pages, quiet days remove one.
-function caseDay() {
-  if (S.story.ch < 2) return;
-  if (S.heat >= BAL.heatAt.caseUp) caseAdd(4);
-  else if (S.heat < 25) caseAdd(-1);
-  S.heat = Math.max(S.heat, caseFloor());
-}
+// Save: S.beats { id: day played }, S.cst { active, st: { key: step } }.
 
 // ---- scenes that just happen ----
 const WATCHER = {
@@ -73,7 +38,6 @@ const BEATS = [
       'The woman inside is drinking coffee and looking at her phone.',
       'She looks up as you pass.',
     ],
-    fx: () => caseAdd(5),
   },
   {
     id: 'w2',
@@ -94,7 +58,7 @@ const BEATS = [
     pages: [
       'Across the street, the woman stops to talk to one of your regulars.',
       () =>
-        caseFile() >= 40
+        (S.record || 0) >= 1
           ? 'He points in your direction. She thanks him.'
           : 'He shakes his head and walks off. She makes a note.',
       'She gets back into the sedan without looking your way.',
@@ -108,7 +72,7 @@ const BEATS = [
     pages: [
       'You find a card tucked in your door. A phone number is written on the back.',
       '"I\'d like to talk. Call me."',
-      () => (caseFile() >= 50 ? '"Agent Hollis."' : 'You put the card in your jacket.'),
+      () => ((S.record || 0) >= 2 ? '"Agent Hollis."' : 'You put the card in your jacket.'),
     ],
   },
   {
@@ -121,7 +85,6 @@ const BEATS = [
       "It's a photo of Jenn and Nathan on the front steps.",
       'A second message: "I\'d like you to think about who else this affects."',
     ],
-    fx: () => caseAdd(5),
   },
   // --- family, one per chapter ---
   {

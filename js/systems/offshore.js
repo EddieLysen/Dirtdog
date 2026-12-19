@@ -4,7 +4,7 @@
 // Wire dirty cash out (it lands 2 nights later, less a wire fee), put it into stocks there, and once
 // you sell, the proceeds are clean and can be wired home, up to a weekly cap that grows with Player.
 // Wired money can only buy stock, so every dollar rides the market for at least one night: shares
-// bought today can't be sold until tomorrow. No shorting, no Treasury fund (no hiding in cash).
+// bought today can't be sold until tomorrow. No Treasury fund (no hiding in cash).
 // Save: S.off { wires: [{a, day}], cash, clean, sh: {sym: n}, basis: {sym: $}, held: {sym: day},
 //               wk (week number of the last withdrawal), out (withdrawn that week), intro }.
 const OFF = { min: 1000, nights: 2, ch: 10, capBase: 50000, capPer: 10000 };

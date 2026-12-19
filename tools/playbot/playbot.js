@@ -85,7 +85,7 @@ A.tend=()=>{
     });}
   S.scene='town';S.px=px;S.py=py;
 };
-A.sell=(max=6,want)=>{let n=0;if((A.step()==='Lay low'||A.step()==='Cold case')&&S.heat>=8)return 0;if(S.heat>=Math.max(A.cfg.heatStop+(A.step()==='Rough trade'?20:0),(typeof caseFloor==='function'?caseFloor():0)+12,(S.heatFloor&&S.day<=S.heatFloor.until?S.heatFloor.min+10:0)))return 0;if(Math.random()<A.cfg.skipSell)return 0;for(const b of npcs.filter(x=>x.type==='buyer')){
+A.sell=(max=6,want)=>{let n=0;if((A.step()==='Lay low'||A.step()==='Cold case')&&S.heat>=8)return 0;if(S.heat>=Math.max(A.cfg.heatStop+(A.step()==='Rough trade'?20:0),(typeof heatFloor==='function'&&heatFloor()?heatFloor()+10:0)))return 0;if(Math.random()<A.cfg.skipSell)return 0;for(const b of npcs.filter(x=>x.type==='buyer')){
   const w=b.want==='any'?null:b.want; if(w&&countItem(itemOf(w))<1)continue; if(want==='here'){const sp=A.spot();if(sp&&districtAt(b.x,b.y).id!==districtAt(sp[0],sp[1]).id)continue;}else if(want&&w!==want&&b.want!=='any')continue;
   if(npcs.some(c=>c.type==='cop'&&Math.hypot(c.x-b.x,c.y-b.y)<T*7))continue;
   A.tp(b.x-8,b.y+2);buyerMenu(b);const s=btn(/Sell 3/)||btn(/Sell 1/);if(s){s.click();n++;}else closeModal();if(n>=max)break;}return n;};

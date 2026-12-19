@@ -503,3 +503,10 @@ body.tutq #help {
 .row .lbl:has(.cdot) + .money {
   letter-spacing: 0;
 }
+/* why heat won't drop: a record or a warrant holding it up */
+#hud .hfloor {
+  font-size: 10px;
+  line-height: 1.2;
+  margin-top: 2px;
+  opacity: 0.8;
+}

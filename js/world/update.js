@@ -44,7 +44,7 @@ function update(dt) {
     return;
   }
   if (S.min >= 6 * 60) S._passed = false;
-  if (S.heatFloor && S.day <= S.heatFloor.until) S.heat = Math.max(S.heat, S.heatFloor.min);
+  S.heat = Math.max(S.heat, heatFloor());
   checkAcc += dt;
   if (checkAcc > 0.5) {
     checkAcc = 0;

@@ -79,7 +79,6 @@ function journal(tab) {
   if (tab === 'story')
     html =
       karmaLine() +
-      caseLine() +
       STORY.map((c, ci) => {
         const done = ci < S.story.ch,
           cur = ci === S.story.ch,

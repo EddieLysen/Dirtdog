@@ -78,7 +78,8 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | `board`, `boardDay`, `active`, `chal` | array, number, array, object | Job board, the day it was dealt, accepted jobs, challenges. |
 | `crew`, `orders` | array | Crew members and delivery orders. |
 | `texts`, `unread` | array, number | Phone messages, newest first. Bounded: last 40. |
-| `case`, `record`, `courtDebt` | object, number | Open court case, criminal record, unpaid court costs. |
+| `case`, `record`, `courtDebt` | object, number | Open court case, criminal record, unpaid court costs. The record also sets the heat floor (`heatFloor()` in `js/life/court.js`, `BAL.recordFloor`). |
+| `recGrace` | boolean | True on a save from before the record held heat up whose heat was under that floor on load; cleared once heat climbs past it, so nobody's heat jumps on load. |
 | `earnLog` | array | Dirty income (street and crew sales) for each of the last 7 days, newest last. Read by the bust cap (`BAL.bustCapDays`). |
 | `regs` | object | Regular buyers by id (`<district>_<n>`): `{name, dist, look, deals, burned, gone, met, last}`. |
 | `fl` | object | Family life: Jenn's suspicion `sus` (0-100), `knows`, `away` (day they return from her mom's), `left`, the queued moment `pend`, `seen` counts per moment, choice `flags`, `lies`, `nightsOut`. |
@@ -88,7 +89,7 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | `keys`, `scrap`, `pity`, `cfound`, `csets` | number, number, object, object, object | Crates: keys for street crates, Scrap from duplicates, bad-luck counters `{e, l}`, best condition found per crate item (`id: quality + 1`), and which rarity sets have paid out. `crates` also has a `street` count. |
 | `celLog` | array | Journal → Unlocks: the last 60 level-ups and medals, newest first: `{d, k ('lvl'/'ach'), kicker, title, sub, list, next, col, seen}`. |
 | `pin`, `bulk`, `bulkLast` | object or null, object or null, number | Pinned goal `{k ('prop'/'gear'/'car'), id, lv, ready}`; the open big order from a regular `{reg, item, n, pay, due}`; and the day the last one ended. `laundry.up` counts laundry upgrades bought (0–3). |
-| `beats`, `caseFile`, `cst` | object, number, object | Story threads: which one-off scenes have played (`id: day`), the watcher's case file 0–100, and contact stories `{active, st: {key: step}, day}`. |
+| `beats`, `cst` | object, object | Story threads: which one-off scenes have played (`id: day`) and contact stories `{active, st: {key: step}, day}`. |
 | `prom` | object | Promises: `{cur: {id, day, st ('ask'/'seen'/'yes')} or null, last, lastId, kept, broken, mem: {who: {kept, day, used}}}`. |
 | `biz` | object | Businesses (unlock chapters and prices in `BAL.biz`): `{wash, scanner, stall, stock: {item: n}, fam (name or ''), exp: {item, n, pay, due} or null, expLast}`. |
 | `off` | object | Offshore account (Chapter 11): `{wires: [{a, day}], cash (wired, stock only), clean (sale proceeds, can go home), sh: {sym: n}, basis: {sym: $}, held: {sym: day bought}, wk (week of the last withdrawal), out (sent home that week), intro}`. |
@@ -111,7 +112,7 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 
 | Field | Type | What it is |
 | --- | --- | --- |
-| `stocks` | array | One entry per ticker: price `p`, `open`, and `hist`. Bounded: 60 days of history. |
+| `stocks` | array | One entry per ticker in `STOCKS2` (7): price `p` and `open` (4 decimals), `hist` and `intra` (cents). Bounded: 60 days of history. `shares`/`basis` are by ticker and never negative (no short selling). `migrateLawMoney()` in `js/systems/stocks.js` buys back old shorts, sells tickers that no longer trade and drops the old `caseFile`. |
 | `shares`, `basis` | object | Shares held and cost basis, by ticker. |
 | `news` | array | Market news lines. Bounded: last 10. |
 | `demand` | object | Price pressure per product, cleared as it recovers. |
@@ -134,7 +135,7 @@ get no default from `fromSave()`, so code reading them must handle them missing.
 | `pit`, `tav`, `tavE`, `lb`, `tickets`, `jp` | Act II pit rank, today's tavern visit and event, arcade leaderboard, arcade tickets, casino jackpot. |
 | `ddl` | Dirt Dog Link slot progressives: `major` and `grand` at max-bet size (a smaller bet pays its share). |
 | `paws`, `petWalk` | Pet events and today's pet walk. |
-| `pp`, `wary`, `taskforce`, `warrant`, `probation`, `heatFloor` | Today's pickpocket target, wary marks, police task force, warrant and probation end days, minimum heat. |
+| `pp`, `wary`, `taskforce`, `warrant`, `probation`, `heatFloor` | Today's pickpocket target, wary marks, police task force, warrant and probation end days, and a temporary heat floor `{min, until}` from a warrant, probation or an overdose death (the record's floor is on top, see `record`). |
 | `labTier`, `mktEvents`, `restedFor` | Lab tier, today's market events, the day a well-rested bonus applies to. |
 | `wd`, `moving`, `_dist`, `_passed` | Distance walked and movement state used by the world update. |
 

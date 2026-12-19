@@ -120,7 +120,6 @@ function newState() {
     prom: { cur: null, last: 0, kept: 0, broken: 0, mem: {} },
     biz: { wash: false, scanner: false, stall: false, stock: {}, fam: '', exp: null, expLast: 0 },
     off: { wires: [], cash: 0, clean: 0, sh: {}, basis: {}, held: {}, wk: -1, out: 0, intro: false },
-    caseFile: 0,
     cst: { active: null, st: {} },
     bulkLast: 0,
     laborDay: 0,
@@ -176,7 +175,7 @@ function newState() {
     stocks: STOCKS2.map((o) => {
       const h = [o.p];
       for (let i = 0; i < 39; i++) h.unshift(h[0] * Math.exp(-o.mu + o.vol * randn()));
-      return { s: o.s, p: o.p, open: o.p, hist: h.slice(0, -1) };
+      return { s: o.s, p: o.p, open: o.p, hist: h.slice(0, -1).map(stkC) };
     }),
     fam: { jenn: false, nathan: false, mission: null, done: 0 },
     decor: {},
@@ -191,6 +190,7 @@ function newState() {
     driving: false,
     case: null,
     record: 0,
+    recGrace: false, // an old save whose heat was under its record's floor on load; see heatFloor()
     courtDebt: 0,
     earnLog: [],
     buffs: {},
@@ -263,6 +263,7 @@ function fromSave(saved) {
     saved.legacyLv = L;
     saved.capsV = 1;
   }
+  migrateLawMoney(saved);
   mergeDefaults(s, saved);
   // only brand-new games get the leftover plant and its cracked third pot
   if (saved && saved.potsOwned == null) s.potsOwned = 2;

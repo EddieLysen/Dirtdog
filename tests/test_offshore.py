@@ -52,7 +52,7 @@ async def main():
         assert 'Offshore account' in await pg.inner_text('#body')
         await ev(f"{S}.min=10*60;offMenu()"); await pg.wait_for_timeout(150)
         assert 'Bayside Trust' in await pg.inner_text('#modal'); await pg.screenshot(path='offshore.png')
-        await ev("offDetail('NMBS')"); await pg.wait_for_timeout(150); assert 'NMBS' in await pg.inner_text('#modal')
+        await ev("offDetail('GCR')"); await pg.wait_for_timeout(150); assert 'GCR' in await pg.inner_text('#modal')
         # old saves without S.off still load and get an empty account
         await ev(f"delete {S}.off"); assert await ev("off().cash")==0
         assert errs==[],errs
