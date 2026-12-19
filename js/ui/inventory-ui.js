@@ -126,7 +126,7 @@ function chestGridHTML(arr, n, attr) {
     if (i >= n) h += '<div class="slot" style="opacity:.25;cursor:default"></div>';
     else if (attr === 'data-s') h += slotHTML(s, '', i);
     else
-      h += `<div class="slot" ${attr}="${i}" ${s ? `data-id="${s.id}" data-n="${s.n}"` : ''}>${s ? `<img class="ic" src="${icon(s.id)}" alt="${ITEMS[s.id].name}">${s.n > 1 ? `<span class="n">${s.n}</span>` : ''}` : ''}</div>`;
+      h += `<div class="slot" ${attr}="${i}" ${s ? `data-id="${s.id}" data-n="${s.n}"` : ''}${s ? rarStyle(s.id) : ''}>${slotInner(s)}</div>`;
   }
   return h + '</div>';
 }
