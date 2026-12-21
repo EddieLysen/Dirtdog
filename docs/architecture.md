@@ -27,7 +27,8 @@ A short map for someone opening the repo for the first time. The rules for chang
    touch overlay is open, so the game pauses behind menus. Something that takes time behind a menu
    moves the clock itself: `spendMinutes(m)` in [js/core/time.js](../js/core/time.js) jumps it, runs
    `hourPassed()` for each hour on the way and stops at 2am (each casino round does this through
-   `casinoClock()`, `BAL.casinoMin` minutes a round).
+   `casinoClock()`, `BAL.casinoMin` minutes a round). Stock prices and the twice-a-second checks only
+   move in `update()`, so they stand still through such a jump and carry on afterwards.
 2. **Render.** `render()` in [js/world/render.js](../js/world/render.js) draws the world on the
    canvas. The town is drawn once at load and reused
    ([js/art/world-prerender.js](../js/art/world-prerender.js)); lighting is in

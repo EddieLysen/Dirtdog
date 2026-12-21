@@ -250,7 +250,9 @@ function crPullAll() {
 function crRollStart() {
   if (CR.roll) return;
   if (!crOnTable()) return toast('Put a bet down first.', 'bad');
-  // a bet that can't come down (a pass bet on a point, come bets) still rolls out after 2am
+  // A bet that can't come down (a pass bet on a point, come bets) still rolls out after 2am, but alone:
+  // everything else comes back down first, so nothing new is played after last call.
+  if (pastLastCall() && crContract()) crPullAll();
   if (!casinoClock('cr', !!crContract())) return;
   if (CR.xpOwed) gainXP('player', Math.max(1, Math.round(CR.xpOwed / 25)));
   CR.xpOwed = 0;

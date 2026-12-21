@@ -22,6 +22,8 @@ function casinoClock(game, paid) {
   return true;
 }
 function casinoLastCall() {
+  if (SL) SL.auto = 0;
+  if (DL) DL.auto = false;
   if (TB) {
     if (TB.kind === 'cr') crPullAll();
     tblClose(false);

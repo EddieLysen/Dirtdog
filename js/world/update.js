@@ -296,10 +296,11 @@ onHour((h) => bedtimeWarn(h), 20);
 function bedtimeWarn(h) {
   if (S.scene !== 'town' && h !== 22) return;
   const lose = fmt(Math.floor(S.dirty * 0.25));
-  if (h === 22 && !S.flags.bedTip) {
+  // Behind a menu (a casino table moves the clock) the explanation waits for a 10pm out on the map.
+  if (h === 22 && !S.flags.bedTip && !modalOpen) {
     S.flags.bedTip = true;
     const quiet = typeof navigator !== 'undefined' && navigator.webdriver && !window.__beatsOn;
-    if (!modalOpen && !quiet)
+    if (!quiet)
       return openModal(
         'It is getting late',
         `<p>The day ends at <b>2am</b>. Be in bed before then: your dumpster in the alley, or any place you own.</p>
