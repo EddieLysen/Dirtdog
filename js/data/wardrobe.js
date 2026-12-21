@@ -231,7 +231,7 @@ function wearFx(k) {
 // "Legendary" in its colour, for a crate-only piece or a loot trinket ('' for anything else).
 const rarTag = (id) => {
   const r = WEAR[id] ? WEAR[id].crate : typeof NEWT !== 'undefined' && NEWT[id] && NEWT[id].rar;
-  return r ? `<b class="rar" style="color:${RAR[r].c}">${RAR[r].n}</b>` : '';
+  return r ? `<b class="rar" style="color:${rarText(r)}">${RAR[r].n}</b>` : '';
 };
 for (const k in WEAR)
   ITEMS[k] = {

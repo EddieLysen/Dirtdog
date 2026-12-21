@@ -110,7 +110,7 @@ function dinnerText() {
   if (!S || S.flags.dinTxt || S.day > 1) return;
   S.flags.dinTxt = true;
   toast(
-    'Jenn texts: "Dinner\'s at 6. Nathan made you something." Home is at the south end of Fifth Street.',
+    'Jenn texts: "Dinner\'s at 6. Anytime before 9 is fine. Nathan made you something." Home is at the south end of Fifth Street.',
     'lvl',
   );
 }
@@ -614,7 +614,10 @@ const lsnBusy = () =>
   (typeof RUN !== 'undefined' && RUN) ||
   (typeof PO !== 'undefined' && PO) ||
   (typeof phoneOn !== 'undefined' && phoneOn) ||
-  (typeof CEL !== 'undefined' && CEL && !CEL.done) ||
+  // a level-up or medal blocks only while it bursts; once it docks at the top the tips carry on beside it
+  (typeof CEL !== 'undefined' && CEL && !CEL.done && !CEL.dock) ||
+  // the morning Payday comes first: a tip card waits until it has been read
+  (typeof paydayWait !== 'undefined' && paydayWait) ||
   $('title').style.display !== 'none';
 onTick(() => lessonTick(), 130);
 // Twice a second (a tick hook): is there something worth saying right now?

@@ -316,11 +316,11 @@ function sitDown(done) {
         `<p style="font-size:18px">Snorlax folds his napkin and waits.</p><p class="k">Your path so far: <b>${karmaName()}</b>. Each ending changes the game you keep playing.</p>`,
         [
           {
-            l: `Buy him out and go legit ($250,000 clean)`,
-            dis: S.clean < 250000,
+            l: `Buy him out and go legit (${fmt(BAL.legitCost)} clean)`,
+            dis: S.clean < BAL.legitCost,
             f: () => {
               closeModal();
-              S.clean -= 250000;
+              S.clean -= BAL.legitCost;
               addKarma(10);
               endGame('legit', done);
             },

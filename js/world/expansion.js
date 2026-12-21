@@ -300,7 +300,9 @@ function tealMenu() {
           tv.rumor = true;
           const ok = DISTRICTS.filter((d) => d.id !== 'bay' && distOpen(d) && S.visited[d.id]);
           const d = pick(ok);
-          S.frenzy = { d: d.id, until: nowAbs() + 180 };
+          S.frenzy = { d: d.id, until: nowAbs() + BAL.rumorMin };
+          const hrs = Math.max(1, Math.round(BAL.rumorMin / 60)),
+            hw = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'][hrs - 1] || hrs;
           dialog(
             'Teal',
             [
@@ -309,10 +311,10 @@ function tealMenu() {
                 '"You heard this from somebody better-looking."',
                 '"Source: guy at the end of the bar. Make of that what you will."',
               ]),
-              `"Buyers over in ${d.name} are hungry tonight. They\'re paying half again over the usual. Won\'t last. Three hours, tops."`,
+              `"Buyers over in ${d.name} are hungry tonight. They\'re paying half again over the usual. Won\'t last. ${hw} hour${hrs > 1 ? 's' : ''}, tops."`,
             ],
             0,
-            () => toast(`Tip: +50% sale prices in ${d.name} for 3 hours.`, 'lvl'),
+            () => toast(`Tip: +50% sale prices in ${d.name} for ${hrs} hour${hrs > 1 ? 's' : ''}.`, 'lvl'),
           );
         },
       },
@@ -528,10 +530,10 @@ function yachtMenu() {
     `<p>White linen, brass, and people who say "summer" like it's a verb. The host looks at your shoes before your face.</p><p class="k">${drip() < 8 ? '<b style="color:var(--red)">The host won\'t seat you. You need 8+ drip.</b>' : 'Book a sunset cruise for you and your partner: big family bond boost, once a week, 5pm to 9pm.'}</p>`,
     [
       {
-        l: done ? 'Cruise booked this week already' : 'Sunset cruise ($600 clean)',
-        dis: done || drip() < 8 || S.clean < 600 || h < 17 || h >= 21,
+        l: done ? 'Cruise booked this week already' : `Sunset cruise (${fmt(BAL.cruiseCost)} clean)`,
+        dis: done || drip() < 8 || S.clean < BAL.cruiseCost || h < 17 || h >= 21,
         f: () => {
-          S.clean -= 600;
+          S.clean -= BAL.cruiseCost;
           S.flags.cruiseWk = wk;
           S.stats.cruises = (S.stats.cruises || 0) + 1;
           S.min += 150;
@@ -556,10 +558,10 @@ function resortMenu() {
     `<p>A lobby with a waterfall in it. Somebody hands you a cold towel you didn't ask for.</p><p class="k">Spa day: heat −20 and full energy, takes 3 hours, once a day. A good way to spend clean money.</p>`,
     [
       {
-        l: done ? 'Already had your spa day' : 'Spa day ($350 clean)',
-        dis: done || S.clean < 350,
+        l: done ? 'Already had your spa day' : `Spa day (${fmt(BAL.spaCost)} clean)`,
+        dis: done || S.clean < BAL.spaCost,
         f: () => {
-          S.clean -= 350;
+          S.clean -= BAL.spaCost;
           S.flags.spaDay = S.day;
           S.stats.spaDays = (S.stats.spaDays || 0) + 1;
           S.min += 180;

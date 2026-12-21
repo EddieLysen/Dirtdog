@@ -73,11 +73,11 @@ function lawyerMenu() {
      <table class="brk">${od.parts.map((x) => `<tr><td>${x[0]}</td><td>${x[1] > 0 ? '+' : ''}${x[1]}%</td></tr>`).join('')}<tr><td class="k">Always between</td><td class="k">5–85%</td></tr></table>
      <p style="margin-top:12px"><b>Your choices on court day</b></p>
      <table class="brk ch"><tr><td><b>Plead guilty</b></td><td>${fmt(fine)} fine · 7 days probation · +1 prior</td></tr>
-     <tr><td><b>Go to trial</b></td><td>Win: walk free, +rep. Lose: ${fmt(fine * 2)} fine · +1 prior · ${C.sev >= 4 ? '2 days in county' : 'community service (lose the day)'}</td></tr>
+     <tr><td><b>Go to trial</b></td><td>Win: walk free, +rep. Lose: ${fmt(fine * 2)} fine · +1 prior · ${C.sev >= 4 ? '2 days in county' : '10 bags of park trash within 2 days'}</td></tr>${C.sev <= 4 ? `<tr><td><b>Plead guilty, ask for service</b></td><td>${fmt(Math.round(fine / 2))} fine · 8 bags of park trash within 2 days · 5 days probation · +1 prior</td></tr>` : ''}
      <tr><td><b>Skip court</b></td><td>7-day warrant · heat stays 45+ · next bust +2</td></tr></table>`;
     if (!C.lawyer) {
       const fee = lawFee(C),
-        cr = Math.round(fee * 1.25);
+        cr = Math.round(fee * BAL.lawyerCredit);
       acts.push(() => {
         if (S.clean < fee) return;
         S.clean -= fee;
@@ -142,20 +142,22 @@ function payFine(f) {
     setTimeout(() => toast(`You couldn't cover ${fmt(left)}. It's now court debt (Lawyer app).`, 'bad'), 600);
   }
 }
-const COURT_FLOOR = 150;
 onMorning(() => debtDay(), 160);
 function debtDay() {
   if (!(S.courtDebt > 0)) return;
-  // the court never takes your last $150, and the debt doesn't grow on a day it can't collect
+  // the court never takes your last BAL.courtDebt.floor dollars, and the debt doesn't grow on a day it can't collect
   const cash = S.clean + S.dirty,
-    take = Math.min(S.courtDebt, Math.max(0, Math.floor(Math.min(cash * 0.25, cash - COURT_FLOOR))));
-  if (take > 0) S.courtDebt *= 1.02;
+    take = Math.min(
+      S.courtDebt,
+      Math.max(0, Math.floor(Math.min(cash * BAL.courtDebt.take, cash - BAL.courtDebt.floor))),
+    );
   if (take > 0) {
     led('court', -take);
     const a = Math.min(S.clean, take);
     S.clean -= a;
     S.dirty -= take - a;
-    S.courtDebt -= take;
+    // only what's still owed after today's take grows
+    S.courtDebt = (S.courtDebt - take) * (1 + BAL.courtDebt.grow);
   }
   if (S.courtDebt < 1) {
     S.courtDebt = 0;

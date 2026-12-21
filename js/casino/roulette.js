@@ -352,7 +352,7 @@ function rlBarHTML() {
       'C',
     ) +
     btn('Same bets', rlRebet, sp || !RL.lastBets || rlTot() > 0, false) +
-    btn(`Spin ${fmt(rlTot())}`, rlStartSpin, sp || !rlTot(), true, 'Space');
+    btn(rlTot() ? `Spin ${fmt(rlTot())}` : 'Spin', rlStartSpin, sp || !rlTot(), true, 'Space');
   const st =
     RL.streak > 0
       ? `<b style="color:#ffd77a">${RL.streak} win streak</b>`

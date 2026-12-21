@@ -612,7 +612,6 @@ const cst = () => S.cst;
 const cstStep = (k) => cst().st[k] || 0;
 const cstDone = (k) => cstStep(k) >= CST[k].steps.length;
 const cstPerk = (k) => !!(S && S.cst && cstDone(k));
-const cstCount = () => CST_KEYS.filter(cstDone).length;
 // Does this contact have a story scene for you right now?
 const cstWants = (k) => {
   if (!CST[k] || cstDone(k)) return false;

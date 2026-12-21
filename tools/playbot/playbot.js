@@ -218,14 +218,16 @@ A.day=(resume)=>{
     // the Pit only opens at 9pm: stay up, hand over to playbot.py for the fights, and sleep afterwards
     if(['Make a name','Junior','Moose'].includes(A.step())&&h>=21.2&&h<23.8&&!A.pitDay){A.pitDay=S.day;return pause('pit');}
     if((h>=A.cfg.bed&&!late&&!(['Make a name','Junior','Moose'].includes(A.step())&&h<21.2))||h<4){
-      // the day's ledger is cleared at bedtime, so read it first
-      const led=(S.dlog&&S.dlog.led)||{};rec.rev=0;rec.exp=0;for(const k in led){if(led[k]>0)rec.rev+=led[k];else rec.exp-=led[k];}
+      // the day's ledger, less what last night's businesses and crew already put in it (counted on yesterday's row);
+      // 'xfer' is money moved to savings or offshore, not spent
+      const led=(S.dlog&&S.dlog.led)||{},ln=(A.nightLed&&S.dlog&&A.nightLed.day===S.dlog.day&&A.nightLed.led)||{},day={};for(const k in led)if(k!=='xfer')day[k]=(led[k]||0)-(ln[k]||0);
+      rec.rev=0;rec.exp=0;for(const k in day){if(day[k]>0)rec.rev+=day[k];else rec.exp-=day[k];}
       rec.jobsOpen=S.board.length;
-      const led0=Object.assign({},led);endDay(bed());
-      // wages, court debt and rent are charged inside endDay, before the new day's ledger replaces this one
-      const led1=(S.dlog&&S.dlog.led)||{};rec.night=0;for(const k in led1){const d=(led1[k]||0)-(led0[k]||0);if(d<0)rec.night-=d;}rec.exp+=rec.night;
+      endDay(bed());
+      // bedtime starts the new day's ledger, so wages, court debt, rent and business pay charged overnight are in it
+      const led1=(S.dlog&&S.dlog.led)||{};A.nightLed={day:S.dlog&&S.dlog.day,led:Object.assign({},led1)};rec.night=0;for(const k in led1)if(k!=='xfer'&&led1[k]<0)rec.night-=led1[k];rec.exp+=rec.night;
       // money in by ledger key (sales, jobs, fish, biz, crew...), the night's businesses and crew included
-      rec.inc={};for(const k in led1)if(led1[k]>0)rec.inc[k]=led1[k];
+      rec.inc={};for(const k in day)if(day[k]>0)rec.inc[k]=day[k];for(const k in led1)if(k!=='xfer'&&led1[k]>0)rec.inc[k]=(rec.inc[k]||0)+led1[k];
       break;}
   }
   rec.step1=A.step();rec.dirty=Math.round(S.dirty);rec.clean=Math.round(S.clean);rec.sold=sold;rec.heat=Math.round(S.heat);rec.rep=S.rep;rec.e=Math.round(S.energy);

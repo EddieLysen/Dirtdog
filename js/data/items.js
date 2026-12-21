@@ -703,6 +703,5 @@ for (const k in LOOT)
     desc: `Stolen. Street value about ${fmt(LOOT[k][1])}. Fences pay less.`,
     p: LOOT[k][1],
   };
-const LOOT_PP = ['l_phone', 'l_phone', 'l_watch', 'l_ring', 'l_coin'],
-  LOOT_CAR = ['l_phone', 'l_laptop', 'l_console', 'l_ball', 'l_laptop'],
+const LOOT_CAR = ['l_phone', 'l_laptop', 'l_console', 'l_ball', 'l_laptop'],
   LOOT_HOUSE = ['l_watch', 'l_ring', 'l_guitar', 'l_coin', 'l_painting', 'l_statue'];

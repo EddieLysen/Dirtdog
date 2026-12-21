@@ -27,10 +27,6 @@ const CS_LIST = [
   ['heist', 'The Tidewater Job'],
   ['duke', 'Nicky Snorlax'],
 ];
-const csAt = (id) => {
-  const c = CONTACTS[id];
-  return [c.x, c.y];
-};
 const csMe = () => [S.px / T, S.py / T];
 const CUTS = {
   intro: () => [
@@ -438,6 +434,7 @@ function csEnd() {
   $('csCard').className = '';
   modalOpen = wm || phoneOn;
   save();
+  for (const t of TOAST_HELD.splice(0)) toast(...t);
   if (d) d();
 }
 function csLook(L) {

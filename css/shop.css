@@ -74,6 +74,10 @@ button.sc.locked {
   color: var(--dim);
   opacity: 0.8;
 }
+body:not(.noir) .sc-k {
+  color: var(--ink);
+  opacity: 1;
+}
 .sc-pic {
   position: relative;
   flex: none;

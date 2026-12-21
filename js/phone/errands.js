@@ -119,16 +119,16 @@ function billsMenu() {
       S.home.sent === S.day
         ? 'Already sent today.'
         : "Clean money, so she\u2063 doesn't ask questions. Family bond up a little.",
-      200,
+      BAL.sendHome,
       () => {
-        if (S.clean < 200) return toast('This one has to be clean money.', 'bad');
-        S.clean -= 200;
+        if (S.clean < BAL.sendHome) return toast('This one has to be clean money.', 'bad');
+        S.clean -= BAL.sendHome;
         S.home.sent = S.day;
         loveUp(3);
         sms('Jenn', 'Got it. Thanks ❤️');
         billsMenu();
       },
-      S.home.sent === S.day || S.clean < 200,
+      S.home.sent === S.day || S.clean < BAL.sendHome,
     );
   openModal('Pay bills', rows.join('') || '<p>Nothing due. Look at you.</p>', [erBack], acts);
 }

@@ -38,7 +38,7 @@ function unlocksTab() {
 function jrBadges() {
   const cr = cratesOpenable();
   return {
-    story: { t: `Ch ${S.story.ch + 1}`, k: 'info' },
+    story: { t: S.story.ch >= STORY.length ? 'Done' : `Ch ${S.story.ch + 1}`, k: 'info' },
     skills: celUnseen() ? { t: celUnseen(), k: 'hot' } : null,
     jobs: S.active.length ? { t: S.active.length, k: 'info' } : null,
     rewards: cr ? { t: cr, k: 'hot' } : null,
@@ -116,7 +116,7 @@ function journal(tab, sec) {
         .map((k) => {
           const t = TRINKETS[k],
             own = hasT(k) || countItem(k) > 0;
-          return `<div class="item" style="${own ? '' : 'opacity:.6'}"><img class="ic" src="${icon(k)}" alt=""><div><b>${t.name}</b> ${hasT(k) ? '<span class="up">EQUIPPED</span>' : own ? '<span class="up">OWNED</span>' : ''}<br><span class="k">${t.d} · ${t.rar ? `<b style="color:${RAR[t.rar].c}">${t.src}</b>` : t.src}</span></div></div>`;
+          return `<div class="item" style="${own ? '' : 'opacity:.6'}"><img class="ic" src="${icon(k)}" alt=""><div><b>${t.name}</b> ${hasT(k) ? '<span class="up">EQUIPPED</span>' : own ? '<span class="up">OWNED</span>' : ''}<br><span class="k">${t.d} · ${t.rar ? `<b style="color:${rarText(t.rar)}">${t.src}</b>` : t.src}</span></div></div>`;
         })
         .join('');
     html = jrSecs([

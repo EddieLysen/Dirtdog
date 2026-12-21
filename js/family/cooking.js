@@ -58,7 +58,6 @@ ITEMS.f_stove = {
   desc: 'Cook meals from fish and groceries. Comfort +1. Hold it inside a place you own and press E to place it.',
   p: 0,
 };
-const SHELL0 = 0;
 const SHELL = ['crab', 'lobster', 'crayfish'];
 const fishIds = () => S.inv.filter((s) => s && s.id.startsWith('fish_')).map((s) => s.id);
 function mealCan(m) {
@@ -165,9 +164,3 @@ function cookIt(k, sets = 1) {
     );
   });
 }
-const stoveHere = () =>
-  S.scene === 'home' ||
-  (INTERIORS[S.scene] && decorOf(S.scene).some((o) => o.id === 'f_stove')) ||
-  S.scene === 'apt' ||
-  S.scene === 'mansion' ||
-  S.scene === 'cabin';

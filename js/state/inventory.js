@@ -47,6 +47,7 @@ function removeItem(id, n, arr = S.inv, size = invSize()) {
   }
   return n === 0;
 }
+// Put items in the backpack, or the nearby chest when it's full. Returns how many didn't fit (and were lost).
 function giveItem(id, n, where) {
   const left = addItem(id, n);
   if (left > 0) {
@@ -57,7 +58,24 @@ function giveItem(id, n, where) {
       toast(
         `Backpack full. ${left} ${ITEMS[id].name} went to the ${loc === 'alley' ? 'alley stash' : 'chest'}.`,
       );
+    return l2;
   }
+  return 0;
+}
+// Would giveItem fit n of id (backpack, then the nearby chest)? With no id: is there an empty slot at all?
+function roomFor(id, n = 1, where) {
+  const tool = !id || ITEMS[id].type === 'tool';
+  const fit = (arr, size) => {
+    let f = 0;
+    for (let i = 0; i < size; i++) {
+      const s = arr[i];
+      if (!s) f += tool ? 1 : 99;
+      else if (!tool && s.id === id) f += Math.max(0, 99 - s.n);
+    }
+    return f;
+  };
+  const loc = where && S.chests[where] ? where : curChestLoc();
+  return fit(S.inv, invSize()) + fit(S.chests[loc] || [], 36) >= n;
 }
 // how many you have in the backpack and every chest
 function countOwned(id) {
@@ -79,7 +97,9 @@ const bestWeapon = () => {
     }
   return { p: b, n };
 };
-const BED_E = { shelter: 70, motel: 100, apt: 100, wh: 85, trap: 90, cabin: 100, mansion: 100 };
+const BED_E = { shelter: 70, motel: 100, apt: 100, wh: 85, trap: 90, cabin: 100, mansion: 100, home: 85 };
+// where to stand to sleep on the couch at the family home (the couch is at tile 1, 2.6 and 3 tiles wide)
+const HOME_COUCH = { x: 2.5 * T, y: 4.3 * T };
 function curChestLoc() {
   return S.scene === 'town' ? 'alley' : S.chests[S.scene] ? S.scene : 'alley';
 }
