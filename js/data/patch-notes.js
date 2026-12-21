@@ -1,10 +1,35 @@
 'use strict';
 // Generated from CHANGELOG.md by tools/release/sync.mjs. Don't edit by hand:
 // add a changeset (npx changeset) and the release workflow rebuilds this file.
-const GAME_VERSION = "0.9.0";
+const GAME_VERSION = "0.10.0";
 // The deploy replaces __BUILD__ with the commit it published.
 const GAME_BUILD = '__BUILD__'.startsWith('__') ? 'local' : '__BUILD__';
 const PATCH_NOTES = [
+ {
+  "v": "0.10.0",
+  "date": "2026-12-21",
+  "sections": [
+   {
+    "t": "New",
+    "items": [
+     "The casino now takes game time. Every blackjack hand, roulette spin, craps roll and slot spin moves the clock, and so does cashing out at the cage; the time shows in the corner of each table. The floor closes at 2am, and a player still at the tables passes out like anywhere else."
+    ]
+   },
+   {
+    "t": "Fixes and tweaks",
+    "items": [
+     "Board jobs pay more as the story goes on: about 40% more in the early chapters and up to 80% more in the late ones, so they're worth taking alongside selling and fishing.",
+     "Fixes: money paid while you sleep (Jeret's Laundry, your businesses, your runners, the court's take, motel rent) now shows on the next Payday under its own rows instead of disappearing from the summary, and Teal's nightly share is listed under Businesses. Putting money in savings or wiring it offshore no longer counts as a loss in &quot;Net for the day&quot;. A crate won't open when your backpack and the nearby stash are both full, so a new piece can't be lost, and Sly won't take your Cred for one you have no room for. Sly no longer offers a trinket you keep in a chest, and the Kingfisher rod reward won't hand you a second rod when yours is in a stash.",
+     "Story, court and home fixes:",
+     "Screen and phone fixes:",
+     "Closed four money exploits. Casino comps now pay back part of what the house expects to win from your play, so they never make a game a sure thing (max-bet blackjack used to pay you to play). Dirty chips you sleep on still need their play before the cage cashes them out clean. Buying stock and selling it straight back no longer earns Player XP; selling at a profit still does. Court debt now takes from your bank savings too, and keeps growing every day while you have money anywhere.",
+     "Fixes: your crew's grower and cook now use up the seeds and ingredients they take from a stash, even ones deep in the chest (they could reuse them forever). Chips you buy with clean cash are never charged the cage fee, even after losing dirty chips earlier. The Player perk &quot;Cashier needs less play to wash&quot; is listed at level 2, where it really starts, and the Guide now covers Dirt Dog Link and all six skills.",
+     "The game loads faster: its scripts now download as one file.",
+     "Fix: Sly takes Ines's crate (Night shipment), and a contact takes a board delivery you can fill, even while their own contact story is waiting on something you don't have yet. Before, you were stuck until you brought Sly three phones."
+    ]
+   }
+  ]
+ },
  {
   "v": "0.9.0",
   "date": "2026-12-19",
