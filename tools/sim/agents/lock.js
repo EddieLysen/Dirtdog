@@ -1,5 +1,5 @@
 'use strict';
-// The lock bar (lockGame in js/systems/crime.js): pickpockets, car doors, houses, safes and catch with Nathan.
+// The lock bar (lockGame in js/street/crime.js): pickpockets, car doors, houses, safes and catch with Nathan.
 // A marker sweeps back and forth; press E when it is inside the gold zone. The agent watches the marker,
 // works out its speed, plans the press for when the marker should cross the middle of the zone and presses
 // a little early or late by its jitter. Now and then it just presses at the wrong time (err).

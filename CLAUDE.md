@@ -13,8 +13,14 @@ A map of how the pieces fit (frame loop, state and saves, day hooks, menus, stor
   - `state/`: the save state (`state.js`: `newState()`, `fromSave()`, `stateText()`, `save()`), old-save fixes (`migrate.js`), inventory, skills, perks.
   - `art/`: all art, drawn in code (there are no image files); `fighter.js` draws the neon comic-noir boxers for fights.
   - `world/`: entities, interactions (with `endDay()`), buildings, the update step, cop sight, lighting, render, the later districts (`expansion.js`).
-  - `systems/`: quests, fishing, crime, stocks, home and family, side stories, businesses and other gameplay. `hooks.js` is the rewards file (the one Achievements list, crate rarities and odds, payday); `crates.js` opens crates; `lessons.js` teaches the game, including the first day.
-  - `life/`: systems that open up with the phone: texts, seasons, cooking, errands, bank, crew, cars, court and the heat floor (`court.js`), the rival boss, pets.
+  - Gameplay is grouped by feature:
+    - `story/`: Act II helpers (`act2.js`), quests, side stories and contact stories, the first fifteen minutes (`opening.js`), Teal's Tavern, completion. `lessons.js` teaches the game, including the first day.
+    - `family/`: home and family (`home.js`, `family-life.js` with the bond meter), outings, promises, decor, cooking and its minigame, food buffs, pets.
+    - `street/`: crime (locks, theft), cops and cop stops, buyers (`market.js`) and regulars, tunnel runs, the lab (`lab.js`, `scale.js`), pests, crew, court and the heat floor (`court.js`), the courthouse, fights (`punchout.js`, `pit-fighters.js`), the rival boss.
+    - `money/`: `hooks.js` is the rewards file (the one Achievements list, crate rarities and odds, payday); `crates.js` opens crates; collections, the central loop (`loop.js`), what's possible today (`feasible.js`), stocks, bank, offshore, businesses.
+    - `phone/`: texts, the phone's calendar, errands, delivery.
+    - `cars/`: driving (`cars.js`) and the garage.
+    - `leisure/`: fishing, the arcade, festivals, seasons.
   - `casino/`: the casino floor and cage (`casino.js`), the full-screen tables (`table.js`, blackjack, roulette, craps) and the two slot machines (`tidewater.js` Tidewater Riches, `dirt-link.js` Dirt Dog Link).
   - `ui/`: `ui.js` (`openModal()`, HUD, toasts), the Journal (6 tabs), pause menu, Guide, phone (13 apps), conversation scenes, shops, cutscenes, character creator, the admins-only Admin page (`admin.js`, balance settings), touch controls (`touch.js`, styles in `css/touch.css`; add `?touch=1` to the address to try them on a desktop).
   - `dev/`: the admin dev tools (`dev.js` is `window.__dev`, `panel.js` the Dev panel). Not linked in `index.html`: `test-hook.js` loads them for admins and for `?dev=1` on a local copy.

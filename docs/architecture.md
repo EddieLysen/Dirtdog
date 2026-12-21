@@ -11,7 +11,8 @@ A short map for someone opening the repo for the first time. The rules for chang
   share one global scope. A `function` or top-level `const` in one file is visible in every other.
 - Load order matters only for code that runs while a file loads. A function body can call anything.
   Top-level statements can only use names from files listed earlier. Roughly: `core/` → `data/` →
-  `state/` → `art/` → `world/`, `ui/`, `systems/`, `life/`, `casino/` → `test-hook.js` → `main.js`.
+  `state/` → `art/` → `world/`, `ui/`, the feature folders
+  (`story/`, `family/`, `street/`, `money/`, `phone/`, `cars/`, `leisure/`, in an order that mixes them), `casino/` → `test-hook.js` → `main.js`.
 - Because every top-level name is global, two files must not declare the same one. `npm run lint`
   checks that ([tools/lint/globals.mjs](../tools/lint/globals.mjs)) and reports any name no script
   defines ([eslint.config.mjs](../eslint.config.mjs)).
@@ -107,11 +108,11 @@ Every menu is one call: `openModal(title, html, btns, acts)` in [js/ui/ui.js](..
   it; the playtest bot reads it. The vocabulary is in the comment above `STORY`.
 - Each step has an `id` made from its title (`stepSlug`). Saves store the id, so adding or moving a
   step needs no save fix. If a title is reworded, give the step its old `id`.
-- Side stories ([js/systems/side-stories.js](../js/systems/side-stories.js),
-  [side-story-steps.js](../js/systems/side-story-steps.js)) and contact stories
-  ([js/systems/story-threads.js](../js/systems/story-threads.js)) work the same way with their own
+- Side stories ([js/story/side-stories.js](../js/story/side-stories.js),
+  [side-story-steps.js](../js/story/side-story-steps.js)) and contact stories
+  ([js/story/story-threads.js](../js/story/story-threads.js)) work the same way with their own
   tables.
-- The first day is taught by the lessons in [js/systems/lessons.js](../js/systems/lessons.js).
+- The first day is taught by the lessons in [js/story/lessons.js](../js/story/lessons.js).
 
 ## Balance numbers
 

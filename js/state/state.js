@@ -21,7 +21,7 @@ function newState() {
     potsOwned: 4,
     potsMax: 4,
     plants: {
-      // the last tenant's plant, ready to pick, in a cracked third pot (js/systems/opening.js)
+      // the last tenant's plant, ready to pick, in a cracked third pot (js/story/opening.js)
       alley: [
         null,
         null,
@@ -108,7 +108,7 @@ function newState() {
     ach: {},
     cfound: {},
     crates: { common: 0, rare: 0, epic: 0, legendary: 0 },
-    // rewards were merged into one list (migrateRewards in js/systems/hooks.js); 1 = this save is converted
+    // rewards were merged into one list (migrateRewards in js/money/hooks.js); 1 = this save is converted
     rwV: 1,
     celLog: [],
     pin: null,
@@ -124,7 +124,7 @@ function newState() {
     repCap: null,
     jobLog: [],
     popSeen: 0,
-    // showing you the ropes (js/systems/lessons.js): which lessons have been given, and today's errand
+    // showing you the ropes (js/story/lessons.js): which lessons have been given, and today's errand
     learn: { seen: {}, done: false, go: null, goDay: 0, day: 0, n: 0, f: -1, dog: false },
     sex: 'm',
     mate: { sex: 'f', look: 0 },
@@ -230,7 +230,7 @@ function newState() {
     taskforce: 0, // the last day of a police task force
     warrant: 0, // the day a warrant runs out
     probation: 0, // the day probation ends
-    heatFloor: null, // { min, until }: see heatFloor() in js/life/court.js
+    heatFloor: null, // { min, until }: see heatFloor() in js/street/court.js
     labTier: 0,
     mktEvents: [],
     _dist: null, // the district last announced on screen, so loading a save doesn't announce it again
