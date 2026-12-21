@@ -83,7 +83,7 @@ const GUIDE = [
   ],
   [
     'Getting stronger',
-    `<p><b>Skills</b> level up as you do things: Grower, Hustler, Player (casino) and Angler. Each level unlocks perks. Journal → Skills has your progress, perks, unlocks, gear and trinkets on one page.</p><p><b>Achievements</b> (Journal → Rewards) pay crates, clean cash, XP, items and <b>Cred</b> the moment you earn a medal. Finding one of everything in a set (every fish, every outfit) is an achievement too.</p><p><b>Crates</b> come in four rarities. Open one for an item or cash. An item you already have pays Cred instead. The quest board's <b>featured job</b> pays a crate every day.</p><p>Spend <b>Cred</b> at Sly's on trinkets, tools and the crate items you are missing.</p><p><b>Side stories</b> (Journal → Story), achievements, the things you have found and properties all count toward your <b>Completion %</b>.</p>`,
+    `<p><b>Skills</b> level up as you do things: Grower, Hustler, Thief, Chemist, Player (casino) and Angler. Each level unlocks perks. Journal → Skills has your progress, perks, unlocks, gear and trinkets on one page.</p><p><b>Achievements</b> (Journal → Rewards) pay crates, clean cash, XP, items and <b>Cred</b> the moment you earn a medal. Finding one of everything in a set (every fish, every outfit) is an achievement too.</p><p><b>Crates</b> come in four rarities. Open one for an item or cash. An item you already have pays Cred instead. The quest board's <b>featured job</b> pays a crate every day.</p><p>Spend <b>Cred</b> at Sly's on trinkets, tools and the crate items you are missing.</p><p><b>Side stories</b> (Journal → Story), achievements, the things you have found and properties all count toward your <b>Completion %</b>.</p>`,
   ],
   [
     'Tips',
