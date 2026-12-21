@@ -25,7 +25,7 @@ A.step=()=>{ const s=curStep(); return s?s.t:null; };
 // Shortcut for a wash: bet the amount the cage asks for at a table and get back what a careful player
 // gets on average (blackjack basic strategy, about 97% payback; see the casino sweep), not nothing.
 // It takes the game time of $100 hands at the blackjack table (BAL.casinoMin.bj a hand), as a player's would.
-A.play=(n)=>{wager(n);S.chips+=Math.round(n*0.97);spendMinutes(Math.ceil(n/100)*BAL.casinoMin.bj);};
+A.play=(n)=>{wager(n,'bj');S.chips+=Math.round(n*0.97);spendMinutes(Math.ceil(n/100)*BAL.casinoMin.bj);};
 A.dialog=()=>{let n=0;while(vis()&&n++<12){const b=btn(/Got it|Next|Continue|OK|Close|Leave|Done|Back/i);if(!b){break;}b.click();}if(vis())closeModal();};
 A.tp=(x,y)=>{S.scene='town';S.px=x;S.py=y;};
 A.talk=(id)=>{const n=npcs.find(n=>n.type==='contact'&&n.id===id);if(!n)return null;A.tp(n.x-8,n.y+4);if(vis())closeModal();interact();const t=document.getElementById('modal').innerText.slice(0,60);A.dialog();return t;};

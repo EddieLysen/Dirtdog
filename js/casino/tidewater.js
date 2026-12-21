@@ -147,7 +147,7 @@ function slStart() {
       return toast('Not enough chips. Buy more at the cage.', 'bad');
     }
     if (!casinoClock('sl')) return;
-    wager(slTotal());
+    wager(slTotal(), 'sl');
     S.jp += slTotal() * 0.02;
   } else {
     casinoClock('sl', true);

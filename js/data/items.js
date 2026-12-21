@@ -563,7 +563,7 @@ for (const f of FISH)
 const TRINKETS = {
   t_coin: {
     name: 'Lucky Coin',
-    d: '+1% casino comps every morning, whatever your Player level.',
+    d: 'Bigger casino comps every morning, whatever your Player level.',
     src: 'Achievement: High Roller I',
   },
   t_lure: { name: 'Lucky Lure', d: 'Fish bite twice as fast.', src: 'Achievement: Salt in the Veins I' },
@@ -615,7 +615,7 @@ const TRINKETS = {
   t_fang: { name: 'Viper Fang', d: '+10% odds in every fight.', src: 'Side story: The Vipers' },
   t_chip: {
     name: 'Tidewater Chip',
-    d: '+$1,000 cage limit and +2% casino comps.',
+    d: '+$1,000 cage limit and bigger casino comps.',
     src: 'Side story: The Tidewater Job',
   },
   t_masterkey: {

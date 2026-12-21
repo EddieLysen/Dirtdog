@@ -240,7 +240,7 @@ function rlStartSpin() {
   if (!tot) return toast('Place a bet first.', 'bad');
   if (tot > S.chips) return toast('Not enough chips.', 'bad');
   if (!casinoClock('rl')) return;
-  wager(tot);
+  wager(tot, 'rl');
   const res = WHEEL_ORDER[crand(38)];
   const dur = 6500 + crand(1500);
   const idx = WHEEL_ORDER.indexOf(res),

@@ -927,16 +927,12 @@ function endDay(where) {
   if (S.rain)
     for (const loc of ['alley', 'lot', 'clear', 'farm']) for (const p of S.plants[loc]) if (p) p.w = true;
   if (S.gear.can >= 3) for (const loc of LOCS) for (const p of S.plants[loc]) if (p) p.w = true;
-  const comp = (lvl('player') >= 6 ? 0.01 : 0) + (hasT('t_coin') ? 0.01 : 0) + (hasT('t_chip') ? 0.02 : 0);
-  const comp2 = comp * (lvl('player') >= 10 ? 2 : 1);
-  if (comp2 && S.today.wagered > 0) {
-    const c = Math.floor(S.today.wagered * comp2);
-    if (c) {
-      S.clean += c;
-      toast(`Tidewater comps: ${fmt(c)} clean.`);
-    }
+  const c = Math.floor(S.today.theo * compShare());
+  if (c > 0) {
+    S.clean += c;
+    toast(`Tidewater comps: ${fmt(c)} clean.`);
   }
-  S.today = { dirtyChips: 0, wagered: 0, cageDirty: 0 };
+  S.today = { wagered: 0, cageDirty: 0, theo: 0 };
   if (S.props.laundry && S.laundry.dep > 0) {
     const net = Math.floor(S.laundry.dep * (1 - laundryFee()));
     S.clean += net;

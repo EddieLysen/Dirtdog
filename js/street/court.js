@@ -110,7 +110,7 @@ function lawyerMenu() {
       toast(`Paid ${fmt(pay)}.`, 'good');
       lawyerMenu();
     });
-    h += `<div class="sevbox debt"><p><b>Court debt: ${fmt(D)}</b></p><p class="k">Grows 2% a day. Every morning the court takes a quarter of your cash on hand (clean first) until it's paid. While you owe, any new bust gets +1 severity.</p><div class="ph-btns"><button data-a="${acts.length - 1}" ${S.clean < 1 ? 'disabled' : ''}>Pay ${fmt(Math.min(D, S.clean))} clean now</button></div></div>`;
+    h += `<div class="sevbox debt"><p><b>Court debt: ${fmt(D)}</b></p><p class="k">Grows ${Math.round(BAL.courtDebt.grow * 100)}% a day. Every morning the court takes ${Math.round(BAL.courtDebt.take * 100)}% of your cash and savings (clean cash first, savings last) until it's paid. While you owe, any new bust gets +1 severity.</p><div class="ph-btns"><button data-a="${acts.length - 1}" ${S.clean < 1 ? 'disabled' : ''}>Pay ${fmt(Math.min(D, S.clean))} clean now</button></div></div>`;
   }
   h += `<details class="howto"><summary>How court works</summary><p>Every bust sets a court date 4 days later. Severity runs 1 to 7: base charge 1, hard product +2, a weapon +1, each prior conviction +1 (up to +3), an open warrant +2, probation +2, unpaid court debt +1, and a second bust before court stacks on the first.</p><p>Fines are ${fmt(BAL.finePerSev)} × severity (${fmt(BAL.finePerSev * 2)} × severity if you lose at trial). Marisol costs ${fmt(BAL.lawyerPerSev)} × severity, or 25% more on credit. Fines come out of clean cash, then dirty, then savings. Anything you can't cover becomes court debt.</p><p>Priors only go up when you're found guilty. Winning a trial or skipping court doesn't add one.</p></details>`;
   openModal('Marisol Vega, Attorney', h, [{ l: 'Back', f: phoneMenu }], acts);
@@ -145,20 +145,29 @@ function payFine(f) {
 onMorning(() => debtDay(), 160);
 function debtDay() {
   if (!(S.courtDebt > 0)) return;
-  // the court never takes your last BAL.courtDebt.floor dollars, and the debt doesn't grow on a day it can't collect
-  const cash = S.clean + S.dirty,
+  // The court takes BAL.courtDebt.take of your cash on hand and in savings (clean first, savings last), never
+  // your last BAL.courtDebt.floor dollars. What's still owed grows every day, unless everything you have,
+  // money behind the brick included, is under that floor. (It used to grow only on days it collected, so
+  // money kept in the bank froze the debt.)
+  const bank = (S.bank && S.bank.bal) || 0,
+    cash = S.clean + S.dirty + bank,
     take = Math.min(
       S.courtDebt,
       Math.max(0, Math.floor(Math.min(cash * BAL.courtDebt.take, cash - BAL.courtDebt.floor))),
     );
   if (take > 0) {
     led('court', -take);
-    const a = Math.min(S.clean, take);
+    let left = take;
+    const a = Math.min(S.clean, left);
     S.clean -= a;
-    S.dirty -= take - a;
-    // only what's still owed after today's take grows
-    S.courtDebt = (S.courtDebt - take) * (1 + BAL.courtDebt.grow);
+    left -= a;
+    const b = Math.min(S.dirty, left);
+    S.dirty -= b;
+    left -= b;
+    if (left > 0) S.bank.bal -= left;
   }
+  S.courtDebt -= take;
+  if (cash + (S.stashCash || 0) >= BAL.courtDebt.floor) S.courtDebt *= 1 + BAL.courtDebt.grow;
   if (S.courtDebt < 1) {
     S.courtDebt = 0;
     setTimeout(() => toast('Court debt paid off.', 'good'), 2600);

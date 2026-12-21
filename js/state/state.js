@@ -164,7 +164,10 @@ function newState() {
     board: [],
     boardDay: 0,
     active: [],
-    today: { dirtyChips: 0, wagered: 0, cageDirty: 0 },
+    today: { wagered: 0, cageDirty: 0, theo: 0 },
+    // the cage's play-before-cash-out rule: need = wager asked for the dirty chips bought since the last
+    // cash-out, owe = what is still to wager. Kept over night, so chips held overnight still owe their play.
+    wash: { need: 0, owe: 0 },
     dirtyChipsOut: 0,
     rain: false,
     px: 4 * T + 8,

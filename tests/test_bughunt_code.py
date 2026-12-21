@@ -79,8 +79,8 @@ async def main():
         paths=await ev("tuneList().map(r=>r.path)")
         for k in ['BAL.bankRate','BAL.courtDebt.take','BAL.runner.cut','BAL.mugLost','BAL.slyLootCred','BAL.farmCost','BAL.tealOwner.base']:
             assert k in paths and await ev(f"!!(tuneInfo('{k}')&&tuneInfo('{k}').what)"), k
-        # court debt with the BAL numbers: same as before (25% of $1,000 cash after 2% growth)
-        await ev("S.courtDebt=1000; S.clean=1000; S.dirty=0; debtDay()")
+        # court debt with the BAL numbers: 25% of $1,000 cash (no savings), then 2% growth on the rest
+        await ev("S.courtDebt=1000; S.clean=1000; S.dirty=0; S.bank.bal=0; debtDay()")
         assert await ev("S.clean")==750 and abs(await ev("S.courtDebt")-765)<0.01
 
         # ----- 6. the stock chart draws from its own stream -----

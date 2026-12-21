@@ -161,7 +161,7 @@ function phoneMenu() {
     : c
       ? `<div class="ph-wid"><b>Court date · Day ${c.day} · severity ${c.sev}/7</b><span>${c.lawyer ? 'Marisol Vega is on your case.' : 'No lawyer yet. Open Lawyer.'}</span></div>`
       : S.courtDebt > 0
-        ? `<div class="ph-wid"><b>Court debt · ${fmt(Math.round(S.courtDebt))}</b><span>Grows 2% a day. Pay it in the Lawyer app.</span></div>`
+        ? `<div class="ph-wid"><b>Court debt · ${fmt(Math.round(S.courtDebt))}</b><span>Grows ${Math.round(BAL.courtDebt.grow * 100)}% a day. Pay it in the Lawyer app.</span></div>`
         : `<div class="ph-wid"><b>${fmt(Math.floor(S.dirty))} dirty · ${fmt(Math.floor(S.clean))} clean</b><span>${S.bank && S.bank.bal >= 1 ? 'Savings ' + fmt(Math.floor(S.bank.bal)) + ' · ' : ''}Heat ${Math.round(S.heat)}%</span></div>`;
   $('phScreen').innerHTML = `<div class="ph-home" style="background:${PH_WALL[seasonI()]}">${phoneStatus()}
     <div class="ph-clock">${clockStr().replace(/(am|pm)/, '<small>$1</small>')}</div><div class="ph-date">${DAYS[(S.day - 1) % 7]} · ${seasonName()} ${seasonDay()}</div>${widget}

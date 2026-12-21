@@ -67,7 +67,7 @@ async function bjDeal() {
   }
   for (let i = 0; i < 3; i++)
     if (BJS.bets[i]) {
-      wager(BJS.bets[i]);
+      wager(BJS.bets[i], 'bj');
       S.stats.bjNet -= BJS.bets[i];
     }
   BJS.spread.min = Math.min(BJS.spread.min, tot);
@@ -207,7 +207,7 @@ async function bjDouble() {
   if (!bjCan().double || BJS.busy) return;
   BJS.busy = true;
   const h = BJS.hands[BJS.cur];
-  wager(h.bet);
+  wager(h.bet, 'bj');
   S.stats.bjNet -= h.bet;
   h.bet *= 2;
   h.dbl = true;
@@ -222,7 +222,7 @@ async function bjSplit() {
   if (!bjCan().split || BJS.busy) return;
   BJS.busy = true;
   const h = BJS.hands[BJS.cur];
-  wager(h.bet);
+  wager(h.bet, 'bj');
   S.stats.bjNet -= h.bet;
   const aces = rankOf(h.cards[0].c) === 'A';
   const c2 = h.cards.pop();
@@ -330,7 +330,7 @@ function bjKey(k) {
       const half = Math.floor(BJS.hands.reduce((a, h) => a + h.bet, 0) / 2);
       if (S.chips < half) return;
       BJS.ins = half;
-      wager(half);
+      wager(half, 'bj');
       BJS.phase = 'peek';
       bjPeek();
     }
