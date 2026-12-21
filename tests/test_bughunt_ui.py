@@ -118,8 +118,8 @@ async def desktop(b):
     await ev("closeModal(); openModal('x','y',[]); flashFind('LEGENDARY','x','#fff')")
     assert await ev("!document.querySelector('.findflash')"), 'flash waits behind the menu'
     await ev("closeModal()")
-    await pg.wait_for_timeout(700)
-    assert await ev("!!document.querySelector('.findflash')"), 'flash shows once the menu closes'
+    # the flash re-checks every 500 ms and lasts 1.6 s, so wait for it rather than sleep a fixed time
+    await pg.wait_for_function("!!document.querySelector('.findflash')", timeout=3000)
 
     assert errs == [], errs
     await pg.close()
