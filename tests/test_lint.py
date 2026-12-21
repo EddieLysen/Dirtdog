@@ -21,7 +21,7 @@ print(r.stdout[-4000:])
 if r.returncode:
     errs.append('npm run lint failed:\n' + (r.stdout + r.stderr)[-3000:])
 # a name nothing declares must be reported
-bad = subprocess.run([NPX, 'eslint', '--stdin', '--stdin-filename', 'js/systems/zz-lint-probe.js'],
+bad = subprocess.run([NPX, 'eslint', '--stdin', '--stdin-filename', 'js/story/zz-lint-probe.js'],
                      cwd=ROOT, input="'use strict';\nnotARealGameFunction(S.day);\n", capture_output=True, text=True)
 if bad.returncode == 0 or 'notARealGameFunction' not in bad.stdout:
     errs.append('lint did not report an undefined name')

@@ -268,7 +268,7 @@
     leave();
     A.tp(sp.x * T + 8, sp.y * T + 16);
     waitTill(20.05);
-    // what pressing E there offers (dukeSpotsInteract in js/life/rival.js)
+    // what pressing E there offers (dukeSpotsInteract in js/street/rival.js)
     let act = null;
     dukeSpotsInteract((x, y, label, fn) => {
       if (Math.hypot(x - (sp.x * T + 8), y - (sp.y * T + 8)) < 2) act = fn;

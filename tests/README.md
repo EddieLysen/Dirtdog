@@ -197,6 +197,7 @@ A test with no detail after the dash is a walk through that part of the game tha
 | `test_lint` | `npm run lint`: no undefined names, no name declared in two scripts (no browser; needs `npm ci` at the repo root). |
 | `test_day_hooks` | Every system's night, morning, hourly and twice-a-second call is registered with `onNight`/`onMorning`/`onHour`/`onTick`; each list has distinct order numbers and runs in the listed order. Add a new hook to the list in the test. |
 | `test_rng_streams` | Live play rolls straight from `Math.random`; `seedRng(n)` gives weather, buyers, cops, loot, market, fishing and crime their own repeatable streams that don't shift when another system rolls more. |
+| `test_joined_build` | The deploy's script join (`tools/deploy/join_scripts.py`): the joined page links only `cloud.js` and `game.js`, loads with no page error, starts a new game and still loads the dev tools with the build's `?v=`; a missing or non-strict file stops the join. |
 | `test_release_patch_notes` | The generated patch notes match `CHANGELOG.md`; the title screen and pause menu open them; the deploy publishes them. |
 | `test_site_pages` | The wiki and the patch notes page carry the shared header and styles from `tools/pages/`, do not scroll sideways on a phone and list the newest version first; the wiki's search, item filter and section menu work, spoilers start closed, and removed features are not mentioned. |
 
