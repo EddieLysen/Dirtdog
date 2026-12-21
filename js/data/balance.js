@@ -27,6 +27,10 @@ const BAL = {
   // The casino keeps this share of dirty money you turn into clean through chips. Chips bought with clean
   // cash are never charged.
   casinoFee: 0.12,
+  // Game minutes each casino round takes (a blackjack hand, a roulette spin, a craps roll, a slot spin,
+  // free spins included) and a cash-out at the cage. The clock is stopped while a menu is open, so without
+  // these an evening at the tables took no time at all. casinoClock() in js/casino/casino.js.
+  casinoMin: { bj: 2, rl: 2, cr: 1, sl: 0.5, dl: 0.5, cage: 5 },
   // Jeret's Laundry keeps less than the casino: that is what owning it buys you. [normal, at Player 5]
   laundryFee: [0.06, 0.03],
   // The offshore bank (Chapter 11) keeps this share of every dirty wire. The trade-off for the big weekly

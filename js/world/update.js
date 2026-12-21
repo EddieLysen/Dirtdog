@@ -7,6 +7,20 @@ let last = performance.now(),
 function dirOf(dx, dy) {
   return Math.abs(dx) > Math.abs(dy) ? 'side' : dy < 0 ? 'up' : 'down';
 }
+// The clock passed into hour h: heat cools a little and the onHour hooks run. update() calls it as the
+// clock runs, spendMinutes() (js/core/time.js) for each hour a jump of the clock passes.
+function hourPassed(h) {
+  S.heat = clamp(
+    S.heat -
+      0.6 *
+        (hasT('t_ghost') ? 2 : 1) *
+        (S.flags.ending === 'legit' ? 2 : 1) *
+        (1 + trFx('heat') + wearFx('heat')),
+    0,
+    100,
+  );
+  runHour(h);
+}
 function update(dt) {
   anim += dt;
   const prevH = Math.floor(S.min / 60);
@@ -20,22 +34,11 @@ function update(dt) {
     }
   }
   if (S.min >= 24 * 60) S.min -= 24 * 60;
-  if (Math.floor(S.min / 60) !== prevH) {
-    S.heat = clamp(
-      S.heat -
-        0.6 *
-          (hasT('t_ghost') ? 2 : 1) *
-          (S.flags.ending === 'legit' ? 2 : 1) *
-          (1 + trFx('heat') + wearFx('heat')),
-      0,
-      100,
-    );
-    runHour(Math.floor(S.min / 60));
-  }
+  if (Math.floor(S.min / 60) !== prevH) hourPassed(Math.floor(S.min / 60));
   // 2am ends the day. Anything between 2am and 6am counts, so a ride or a cook that jumps
   // the clock past 2:00 can't skip it. Only a bed of your own (or the family home) is a real
   // night; anywhere else you pass out and wake in the alley with lighter pockets.
-  if (S.min >= 2 * 60 && S.min < 6 * 60 && !MV.passed) {
+  if (pastLastCall()) {
     MV.passed = true;
     closeModal();
     const d = INTERIORS[S.scene];
@@ -293,10 +296,11 @@ onHour((h) => bedtimeWarn(h), 20);
 function bedtimeWarn(h) {
   if (S.scene !== 'town' && h !== 22) return;
   const lose = fmt(Math.floor(S.dirty * 0.25));
-  if (h === 22 && !S.flags.bedTip) {
+  // Behind a menu (a casino table moves the clock) the explanation waits for a 10pm out on the map.
+  if (h === 22 && !S.flags.bedTip && !modalOpen) {
     S.flags.bedTip = true;
     const quiet = typeof navigator !== 'undefined' && navigator.webdriver && !window.__beatsOn;
-    if (!modalOpen && !quiet)
+    if (!quiet)
       return openModal(
         'It is getting late',
         `<p>The day ends at <b>2am</b>. Be in bed before then: your dumpster in the alley, or any place you own.</p>

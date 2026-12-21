@@ -61,6 +61,7 @@ async function bjDeal() {
   if (!tot) return toast('Put a bet on at least one spot.', 'bad');
   if (tot > S.chips) return toast('Not enough chips.', 'bad');
   if (BJS.bets.some((b) => b > 0 && b < BJ2.min)) return toast('$5 minimum per spot.', 'bad');
+  if (!casinoClock('bj')) return;
   if (BJS.shoe.length <= BJS.cutAt) {
     bjNewShoe();
     BJS.msg = 'Cut card. The dealer shuffles two fresh decks.';

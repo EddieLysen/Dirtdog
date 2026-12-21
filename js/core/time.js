@@ -17,6 +17,24 @@ function clockStr(m = S.min) {
   return hh + ':' + String(mm).padStart(2, '0') + ap;
 }
 
+// From 2am until the night is over, the day has to end before anything else happens (update() ends it).
+const pastLastCall = () => S.min >= 2 * 60 && S.min < 6 * 60 && !MV.passed;
+// Moves the clock m game minutes forward while the frame loop is stopped (a hand at the casino), doing each
+// hour's work (hourPassed() in js/world/update.js) on the way. The clock stops at 2am, the end of the day:
+// it returns true once it is there, and update() ends the day as soon as the player is back on the map.
+function spendMinutes(m) {
+  let left = m;
+  while (left > 0 && !pastLastCall()) {
+    const prevH = Math.floor(S.min / 60);
+    const step = Math.min(left, (prevH + 1) * 60 - S.min);
+    S.min += step;
+    left -= step;
+    if (S.min >= 24 * 60) S.min -= 24 * 60;
+    if (Math.floor(S.min / 60) !== prevH) hourPassed(Math.floor(S.min / 60));
+  }
+  return pastLastCall();
+}
+
 // Movement and other values that only matter while the page is open. They are not part of the save:
 // `moving` and `wd` (distance walked, for the walk cycle) drive the player's animation, and `passed`
 // is true from the 2am day end until the clock passes 6am, so one night ends one day.
