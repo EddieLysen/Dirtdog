@@ -92,6 +92,14 @@
   min-height: 40px;
   cursor: pointer;
 }
+/* touch screens skip with the × in the corner, which sits right on top of this */
+body.touch #csSkip {
+  display: none;
+}
+/* notifications from before the film stay out of it */
+body:has(#cs[style*='flex']) #toasts {
+  visibility: hidden;
+}
 #csSkip:hover,
 #csSkip:focus-visible {
   background: rgba(200, 100, 30, 0.8);

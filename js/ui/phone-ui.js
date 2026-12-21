@@ -130,7 +130,7 @@ const PH_WALL = [
   'linear-gradient(180deg,#2a1a4a 0%,#8a3a7a 38%,#ff8a5a 62%,#ffd27a 70%,#2a6a8a 71%,#123048 100%)',
   'linear-gradient(180deg,#7ac8f0 0%,#bfe8ff 55%,#f5e0a0 66%,#2a8aa8 67%,#145a7a 100%)',
   'linear-gradient(180deg,#3a2a4a 0%,#c8602a 45%,#f0a040 62%,#5a3a2a 63%,#2a1a14 100%)',
-  'linear-gradient(180deg,#0a1028 0%,#2a3a6a 50%,#8aa0c8 70%,#e8f0ff 71%,#c8d8f0 100%)',
+  'linear-gradient(180deg,#0a1028 0%,#2a3a6a 50%,#8aa0c8 70%,#7a8cb4 71%,#4a5a84 100%)',
 ];
 function phoneAppOK(n) {
   const A = APPS[n];

@@ -6,6 +6,9 @@ const RAR = {
   epic: { n: 'Epic', c: '#b06aff' },
   legendary: { n: 'Legendary', c: '#ffb020' },
 };
+// Rarity colour for words on a panel: the bright ones wash out on the parchment theme's cream, so it uses darker inks.
+const RAR_INK = { common: '#5a5040', rare: '#1a5aa8', epic: '#7426b8', legendary: '#985400' };
+const rarText = (r) => (uiTheme() === 'parchment' ? RAR_INK[r] : RAR[r].c);
 // Loot trinkets, on a ladder: Rare is a small edge, Epic is +15% XP in one skill, Legendary changes your whole game.
 const NEWT = {
   t_shears: { name: 'Golden Shears', rar: 'epic', d: '+15% Grower XP.', fx: { xp_grow: 0.15 } },
@@ -510,7 +513,7 @@ const TIERC = ['#c08040', '#b8c0c8', '#ffd24a'];
 const achCol = (i, n) => TIERC[i >= n - 1 ? 2 : i >= (n - 1) / 2 ? 1 : 0];
 // What a tier pays, in words (hl: rarities in their colours, for the Journal).
 function achRwTxt(list, hl) {
-  const col = (r, t) => (hl ? `<b style="color:${RAR[r].c}">${t}</b>` : t);
+  const col = (r, t) => (hl ? `<b style="color:${rarText(r)}">${t}</b>` : t);
   return list
     .map((x) => {
       if (typeof x !== 'string')
@@ -592,7 +595,7 @@ function achList() {
       : '';
     return `<div class="item"><div style="flex:1"><b>${a.n}</b> ${medals}<br><span class="k">${a.d}${a.path ? '' : ': ' + achNum(a, v)}${h < t.length ? `${a.path ? '' : ' / ' + achNum(a, next)} · Reward: ${achRwTxt(a.rw[h], true)}` : ' · <b>Done</b>'}</span>${bar(pct, `linear-gradient(${achCol(Math.min(h, t.length - 1), t.length)},#a8743a)`)}${grid}</div></div>`;
   }).join('');
-  return `<div class="lbl" style="margin-top:14px">Achievements · ${achDone(true)} of ${achTotal(true)} medals</div><p class="k">Every medal pays out the moment you earn it: crates, clean cash, Cred, XP or a one-of-a-kind item.</p>${rows}`;
+  return `<div class="lbl" style="margin-top:14px">Achievements · ${achDone(true)} of ${achTotal(true)} medals</div><p class="k">Every medal pays out the moment you earn it: crates, clean cash, Cred, XP or a one-of-a-kind item. The ${achTotal(true) - achTotal()} Good path and Ruthless path medals don't count toward Completion %.</p>${rows}`;
 }
 // Twice a second: start the day's log on a new day, then pay out any medal that is due.
 onTick(() => hookTick(), 160);
@@ -633,6 +636,8 @@ function led(k, n) {
   if (S && S.dlog && S.dlog.led && n) S.dlog.led[k] = (S.dlog.led[k] || 0) + Math.round(n);
 }
 const netWorth = () => Math.round(S.dirty + S.clean + ((S.bank && S.bank.bal) || 0));
+// True from bedtime until the Payday card opens, so a first-day tip can't jump in ahead of it (lessons.js).
+let paydayWait = false;
 onNight((where) => paydayQueue(where), 40);
 // payday summary after you sleep
 function paydayQueue(where) {
@@ -650,10 +655,16 @@ function paydayQueue(where) {
     rep: { ...(L.rep || {}) },
   };
   let tries = 0;
+  paydayWait = true;
   const iv = setInterval(() => {
-    if (++tries > 40) return clearInterval(iv);
-    if (modalOpen || lockModal || (typeof CS !== 'undefined' && CS)) return;
+    if (++tries > 40) {
+      paydayWait = false;
+      return clearInterval(iv);
+    }
+    if (modalOpen || lockModal || (typeof CS !== 'undefined' && CS) || (typeof LSN !== 'undefined' && LSN))
+      return;
     clearInterval(iv);
+    paydayWait = false;
     paydayModal(sum);
   }, 500);
 }

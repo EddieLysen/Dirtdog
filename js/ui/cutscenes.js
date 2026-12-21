@@ -438,6 +438,7 @@ function csEnd() {
   $('csCard').className = '';
   modalOpen = wm || phoneOn;
   save();
+  for (const t of TOAST_HELD.splice(0)) toast(...t);
   if (d) d();
 }
 function csLook(L) {

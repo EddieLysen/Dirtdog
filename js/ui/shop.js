@@ -42,16 +42,19 @@ function shopGrid(cards, acts) {
       it || c.icon ? `<img class="ic" src="${c.icon || icon(c.id)}" alt="">` : '<span class="ic"></span>';
     const num = n < 9 && !TOUCH ? `<kbd class="sc-k">${n + 1}</kbd>` : '';
     acts.push(c.f);
-    out += `<button class="sc${c.lock ? ' locked' : ''}${c.owned ? ' owned' : ''}" data-a="${acts.length - 1}" ${dis ? 'disabled' : ''}><span class="sc-pic">${pic}${c.qty ? `<i>×${c.qty}</i>` : ''}</span><span class="sc-t"><b>${name}</b>${desc ? `<small>${desc}</small>` : ''}<span class="sc-f">${tag}${c.id && !c.lock && !c.noHave ? haveTag(c.id) : ''}${num}</span></span></button>`;
+    // the card cuts its text to two lines: the whole of it shows on hover, or on a press and hold on touch
+    const full = desc ? ` data-tipt="${esc(`<b>${name}</b><p>${tw(desc)}</p>`)}"` : '';
+    out += `<button class="sc${c.lock ? ' locked' : ''}${c.owned ? ' owned' : ''}" data-a="${acts.length - 1}"${full} ${dis ? 'disabled' : ''}><span class="sc-pic">${pic}${c.qty ? `<i>×${c.qty}</i>` : ''}</span><span class="sc-t"><b>${name}</b>${desc ? `<small>${desc}</small>` : ''}<span class="sc-f">${tag}${c.id && !c.lock && !c.noHave ? haveTag(c.id) : ''}${num}</span></span></button>`;
     n++;
   }
   return out + close();
 }
 // Cash line at the top of a shop, so phones (where the HUD is small) still show what you can spend.
 function shopWallet(clean) {
+  const hold = TOUCH ? '<span class="k"> · Hold an item to read all of it</span>' : '';
   return clean
-    ? `<div class="shop-cash">Clean <b>${fmt(S.clean)}</b></div>`
-    : `<div class="shop-cash">Dirty <b class="d">${fmt(S.dirty)}</b> · Clean <b>${fmt(S.clean)}</b></div>`;
+    ? `<div class="shop-cash">Clean <b>${fmt(S.clean)}</b>${hold}</div>`
+    : `<div class="shop-cash">Dirty <b class="d">${fmt(S.dirty)}</b> · Clean <b>${fmt(S.clean)}</b>${hold}</div>`;
 }
 // A terracotta pot with a sprout, for Boone's alley pots (they aren't an item, so they have no icon of their own)
 function potIcon() {

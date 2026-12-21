@@ -19,7 +19,7 @@ function progressParts() {
       note: `steps · Chapter ${Math.min(S.story.ch + 1, STORY.length)} of ${STORY.length}`,
     },
     { k: 'Side stories', w: 10, d: sideDone(), t: SKEYS2.length },
-    { k: 'Achievements', w: 20, d: achDone(), t: achTotal(), note: 'medals' },
+    { k: 'Achievements', w: 20, d: achDone(), t: achTotal(), note: 'medals (path medals not counted)' },
     { k: 'Collection', w: 15, d: collCount(), t: collT, note: 'items found' },
     { k: 'Properties', w: 10, d: pk.filter((k) => S.props[k]).length, t: pk.length },
     {

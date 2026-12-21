@@ -24,7 +24,9 @@ function frame(now) {
           : fishing.phase === 'bite'
             ? `! BITE! ${TOUCH ? 'Tap Reel' : 'Press E'} now!`
             : !TOUCH
-              ? 'Keep the fish in the green bar!'
+              ? fishing.fish.diff >= 4
+                ? 'Hold E, Space or the mouse to raise the bar · let go when the line turns red'
+                : 'Hold E, Space or the mouse to keep the fish in the green bar!'
               : fishing.fish.diff >= 4
                 ? 'Hold Reel to raise the bar · let go when the line turns red'
                 : 'Hold Reel to keep the fish in the green bar!',
