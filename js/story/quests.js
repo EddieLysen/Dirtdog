@@ -415,6 +415,28 @@ const EARL_LINES = [
   '"His truck disappeared in March. Front door was open. I kept watering his plant."',
   '"That\'s all I know. And I hope that\'s all there is to it."',
 ];
+// A board-job delivery to a contact: hand over the bags or come back later.
+function deliverMenu(c, q) {
+  const have = countItem('bag_' + q.st);
+  openModal(
+    c.name,
+    `<p>"You got my ${STRAINS[q.st].name}? I need ${q.n}."</p><p class="k">You're carrying ${have}. Pays ${rewardStr(q.rw)}.</p>`,
+    [
+      {
+        l: `Hand over ${q.n}`,
+        dis: have < q.n,
+        f: () => {
+          removeItem('bag_' + q.st, q.n);
+          S.stats.sold += q.n;
+          S.heat = clamp(S.heat + 4, 0, 100);
+          closeModal();
+          completeQuest(q);
+        },
+      },
+      { l: 'Not yet', f: closeModal },
+    ],
+  );
+}
 function contactMenu(n) {
   const c = CONTACTS[n.id];
   const stp = curStep();
@@ -422,14 +444,7 @@ function contactMenu(n) {
     dialog(c.name, stp.lines, 0, () => storyAdvance());
     return;
   }
-  if (sideTalk(n.id)) return;
-  if (cstTalk(n.id)) return;
-  // The text after the first dinner says to ask Rosa about Earl. She tells you once.
-  if (n.id === 'rosa' && S.flags.opDinner && !S.flags.earlTold) {
-    S.flags.earlTold = S.day;
-    dialog(c.name, EARL_LINES, 0, () => toast('Rosa told you about Earl.', 'good'));
-    return;
-  }
+  // the story's crate goes to Sly before any side or contact story of his can take the conversation
   if (n.id === 'sly' && S.flags.crate && countItem('crate') > 0) {
     removeItem('crate', 1);
     S.flags.crate = false;
@@ -441,32 +456,22 @@ function contactMenu(n) {
     });
     return;
   }
+  // a board delivery you can hand over now comes before side and contact stories too
+  const dq = S.active.find((a) => a.type === 'deliver' && a.who === n.id && countItem('bag_' + a.st) >= a.n);
+  if (dq) return deliverMenu(c, dq);
+  if (sideTalk(n.id)) return;
+  if (cstTalk(n.id)) return;
+  // The text after the first dinner says to ask Rosa about Earl. She tells you once.
+  if (n.id === 'rosa' && S.flags.opDinner && !S.flags.earlTold) {
+    S.flags.earlTold = S.day;
+    dialog(c.name, EARL_LINES, 0, () => toast('Rosa told you about Earl.', 'good'));
+    return;
+  }
   if (n.id === 'pete') return peteMenu();
   if (n.id === 'sly') return slyMenu();
   if (n.id === 'ines') return inesMenu();
   const q = S.active.find((a) => a.type === 'deliver' && a.who === n.id);
-  if (q) {
-    const have = countItem('bag_' + q.st);
-    openModal(
-      c.name,
-      `<p>"You got my ${STRAINS[q.st].name}? I need ${q.n}."</p><p class="k">You're carrying ${have}. Pays ${rewardStr(q.rw)}.</p>`,
-      [
-        {
-          l: `Hand over ${q.n}`,
-          dis: have < q.n,
-          f: () => {
-            removeItem('bag_' + q.st, q.n);
-            S.stats.sold += q.n;
-            S.heat = clamp(S.heat + 4, 0, 100);
-            closeModal();
-            completeQuest(q);
-          },
-        },
-        { l: 'Not yet', f: closeModal },
-      ],
-    );
-    return;
-  }
+  if (q) return deliverMenu(c, q);
   const lines = {
     mo: [
       '"Board by the fountain. New jobs every morning."',
