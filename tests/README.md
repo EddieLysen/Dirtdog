@@ -92,6 +92,7 @@ A test with no detail after the dash is a walk through that part of the game tha
 | `test_districts_visit` | Walking into each district, the interiors, Mo's story talk and the river pool. |
 | `test_lab_buyers_heat_family` | Harvesting a hard crop, the lab bench, a hard-product buyer and an overdose, and the heat that follows. |
 | `test_home_family_chapter7` | Going home, dinner with Jenn and Nathan, and the Chapter 7 story talk. |
+| `test_contact_handins` | A contact story waiting on items you don't have never blocks Sly taking the story crate or a board delivery you can fill. |
 | `test_side_heist_vipers_burglary` | The heist and Vipers side stories and a burglary. |
 | `test_rosa_pests_stops_pete` | Rosa's story talk, pests on plants, the lab in Sly's back room, a haggle and a cop stop. |
 | `test_family_outings` | Family plans: pick one, go, finish it, and what it does to the bond. |
