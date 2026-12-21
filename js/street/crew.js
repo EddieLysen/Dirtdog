@@ -193,7 +193,7 @@ function crewDay() {
           const sd = ch.find((s) => s && s.id.startsWith('seed_'));
           if (sd) {
             const k = sd.id.slice(5);
-            removeItem(sd.id, 1, ch);
+            removeItem(sd.id, 1, ch, 36);
             arr[i] = { strain: k, days: 0, w: true };
             pl++;
           }
@@ -246,7 +246,7 @@ function crewDay() {
       for (const k of hardOpen()) {
         const h = HARD[k];
         if (h.recipe.every(([it, nn]) => ch.reduce((a, s) => a + (s && s.id === it ? s.n : 0), 0) >= nn)) {
-          for (const [it, nn] of h.recipe) removeItem(it, nn, ch);
+          for (const [it, nn] of h.recipe) removeItem(it, nn, ch, 36);
           addItem('hd_' + k, skim ? h.make - 1 : h.make, ch, 36);
           c.last = `cooked ${h.name}`;
           done = true;

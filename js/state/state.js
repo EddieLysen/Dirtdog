@@ -76,6 +76,8 @@ function newState() {
       fish: 0,
       game: 0,
       beach: 0,
+      feast: 0,
+      sent: 0,
       got: {},
     },
     lab: false,

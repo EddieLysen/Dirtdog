@@ -135,6 +135,8 @@ function cageMenu() {
       buyChips(1000),
     ) +
     chip(100, 'Clean cash · no fee', '#2a8a4a', S.clean < 100, () => {
+      // dirty chips already lost at the tables owe no fee: only the ones still held do
+      S.dirtyChipsOut = Math.min(S.dirtyChipsOut, S.chips);
       S.clean -= 100;
       S.chips += 100;
       cageMenu();
@@ -177,7 +179,8 @@ function cashOut() {
     toast('"Not much of a gambler, huh?" Heat up.', 'bad');
   }
   const washed = Math.min(amt, S.dirtyChipsOut);
-  S.dirtyChipsOut -= washed;
+  // every chip goes back to the cage, so nothing is left to charge a fee on later
+  S.dirtyChipsOut = 0;
   S.stats.laundered += washed;
   if (washed) gainXP('player', Math.ceil(washed / 40));
   // the house keeps its cut of the dirty money only, once, here
