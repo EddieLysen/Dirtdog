@@ -231,6 +231,11 @@
   A.nextCrop = () => {
     const story = A.needs();
     for (const k in story) if (strainOK(k) && A.growing(k) < story[k]) return nextCrop0(); // the story needs a crop
+    // a step that wants a harvest from one bed (Hidden clearing: the canyon clearing) plants there whatever
+    // the glut cap says; it used to sit 150 days with bags unsold and the clearing empty
+    const st = curStep(),
+      bed = st && st.need && st.need.harvest && st.need.in && S.plants[st.need.in];
+    if (bed && !bed.some((p) => p)) return nextCrop0() || (strainOK('kush') ? 'kush' : null);
     const runners = (S.crew || []).filter((c) => c.role === 'runner').length;
     // bags, plants give about 3 to 5 each. The floor keeps a slow week from starving itself: low sales
     // because there was nothing to sell must not mean planting less (that spiral fired the runners).

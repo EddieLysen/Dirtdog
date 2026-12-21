@@ -490,6 +490,7 @@ function csFrame(now) {
   g.fillRect(0, 0, CS_W, CS_H);
   if (sh.card) {
     if (csAuto() && CS.st > sh.dur) csShot(CS.si + 1);
+    if (!CS) return; // that was the last shot
     $('csHint').classList.toggle('go', CS.st > 0.8);
   } else {
     const L = sh.lines[CS.li];

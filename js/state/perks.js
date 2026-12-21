@@ -26,8 +26,8 @@ const PERKS = {
   ],
   player: [
     [1, '+$500 cage limit per level'],
+    [2, 'Cashier needs less play to wash'],
     [3, 'Count cards at blackjack'],
-    [4, 'Cashier needs less play to wash'],
     [5, "Jeret's Laundry fee drops to 5%"],
     [6, 'Comps: 1% of wagers back each morning'],
     [8, '+$2,000 cage limit'],
