@@ -129,7 +129,6 @@ function regOverdose(n, died) {
   if (died) r.gone = true;
   else r.burned = 'od';
 }
-const regCount = () => Object.values(S.regs || {}).filter((r) => r.deals && !r.gone).length;
 // ---------- big orders ----------
 // A regular who trusts you (2 stars or more) sometimes texts a big order with a deadline.
 // It pays above street price for the whole lot and doesn't flood the block. Miss it and they trust you less.

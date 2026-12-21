@@ -27,10 +27,6 @@ const CS_LIST = [
   ['heist', 'The Tidewater Job'],
   ['duke', 'Nicky Snorlax'],
 ];
-const csAt = (id) => {
-  const c = CONTACTS[id];
-  return [c.x, c.y];
-};
 const csMe = () => [S.px / T, S.py / T];
 const CUTS = {
   intro: () => [

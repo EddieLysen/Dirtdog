@@ -210,7 +210,7 @@ function newState() {
     dev: null,
     // --- fields that used to be created on first use. `null` means "not yet" (or "not today"):
     // the code that owns each one fills it in. ---
-    dlog: null, // the day's log for payday (hookTick starts a new one each morning)
+    dlog: null, // the day's log for payday (dayLogStart starts a new one at bedtime)
     legacyLv: null, // skill levels an old save already had before level caps (see migrate())
     fishRec: {}, // heaviest catch per fish
     fspots: null, // today's fishing spots

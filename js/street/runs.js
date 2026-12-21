@@ -789,15 +789,6 @@ function runAbortMenu() {
 function runAbort() {
   RUN = null;
 }
-// Old saves or a reload mid-run: come back up at the manhole.
-function runSaneScene() {
-  if (S.scene === 'run' && !RUN) {
-    const [x, y] = runSpot();
-    S.scene = 'town';
-    S.px = x;
-    S.py = y;
-  }
-}
 // ----- the manhole in town -----
 function runTownDraw(ox, oy) {
   if (!runOK()) return;

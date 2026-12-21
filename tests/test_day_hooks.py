@@ -7,7 +7,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from fonts import setup, GAME
 from playwright.async_api import async_playwright
 ORDER={
- 'night':['flNight','petNight','tavNight','paydayQueue'],
+ 'night':['flNight','petNight','tavNight','paydayQueue','dayLogStart'],
  'morning':['overnightStocks','genBoard','bulkDay','openingDay','promDay','restNight','slowDayNote','festNight','bizDay','offNight',
             'homeDay','pestNight','demandDay','potsOvernight','bankDay','debtDay','deliveryDay','crewDay','dukeNight','courtDay',
             'flMorning','dropsMorning','seasonMorning'],

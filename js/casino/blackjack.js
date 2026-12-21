@@ -1,8 +1,6 @@
 'use strict';
 // ===================== BLACKJACK (2-deck shoe, up to 3 hands) =====================
 const BJ2 = { decks: 2, min: 5, max: 500, cut: 0.68 };
-const BJ2_RULES =
-  '2 decks · Dealer stands on all 17s · Blackjack pays 3:2 · Double any two cards, also after splits · Split to 4 hands on one spot, 2 per spot when you play more than one (aces once, one card each) · Insurance 2:1 · $5–$500 per spot';
 let BJS = null;
 const SPOTX = [250, 480, 710];
 function bjNewShoe() {

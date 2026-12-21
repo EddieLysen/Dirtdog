@@ -538,7 +538,7 @@ function achGive(list) {
       S.crates[x]++;
     } else if (x === 'ROD3') {
       S.gear.rod = 3;
-      if (!countItem('rod')) addItem('rod', 1);
+      if (!countOwned('rod')) giveItem('rod', 1);
     } else {
       giveItem(x, 1);
       if (NEWT[x]) flashFind(RAR[NEWT[x].rar].n.toUpperCase(), '', RAR[NEWT[x].rar].c);
@@ -594,31 +594,36 @@ function achList() {
   }).join('');
   return `<div class="lbl" style="margin-top:14px">Achievements · ${achDone(true)} of ${achTotal(true)} medals</div><p class="k">Every medal pays out the moment you earn it: crates, clean cash, Cred, XP or a one-of-a-kind item.</p>${rows}`;
 }
-// Twice a second: start the day's log on a new day, then pay out any medal that is due.
+// Twice a second: start the day's log on a new day (bedtime normally starts it, see below), then pay out any medal that is due.
 onTick(() => hookTick(), 160);
 function hookTick() {
   if (!S) return;
-  if (!S.dlog || S.dlog.day !== S.day) {
-    // yesterday's dirty income, for the bust cap (recentIncome in balance.js)
-    if (S.dlog && S.dlog.led && S.dlog.day < S.day) {
-      const L = S.dlog.led;
-      S.earnLog = (S.earnLog || []).concat(Math.max(0, (L.sales || 0) + (L.crew || 0))).slice(-7);
-    }
-    S.dlog = {
-      day: S.day,
-      dirty: S.dirty,
-      clean: S.clean,
-      sold: stt('sold'),
-      fished: stt('fished'),
-      xp: Object.values(S.xp).reduce((a, b) => a + (b || 0), 0),
-      ach: Object.values(S.ach || {}).reduce((a, b) => a + b, 0),
-      led: {},
-      rep: {},
-    };
-  }
+  if (!S.dlog || S.dlog.day !== S.day) dayLogStart(S.day);
   achCheck();
 }
+// Start the log for `day`. At bedtime, right after the payday summary is taken, so everything paid overnight
+// (Jeret's Laundry, rent, businesses, crew, bank, court) lands in the next payday under its own rows.
+onNight(() => dayLogStart(S.day + 1), 50);
+function dayLogStart(day) {
+  // the finished day's dirty income, for the bust cap (recentIncome in balance.js)
+  if (S.dlog && S.dlog.led && S.dlog.day < day) {
+    const L = S.dlog.led;
+    S.earnLog = (S.earnLog || []).concat(Math.max(0, (L.sales || 0) + (L.crew || 0))).slice(-7);
+  }
+  S.dlog = {
+    day,
+    dirty: S.dirty,
+    clean: S.clean,
+    sold: stt('sold'),
+    fished: stt('fished'),
+    xp: Object.values(S.xp).reduce((a, b) => a + (b || 0), 0),
+    ach: Object.values(S.ach || {}).reduce((a, b) => a + b, 0),
+    led: {},
+    rep: {},
+  };
+}
 // The day's ledger: where money came from and went. Anything not logged shows as "everything else".
+// 'xfer' (savings deposits and withdrawals, offshore wires) is money moved, not made or lost: it stays out of the net.
 const LED = [
   ['sales', 'Street sales'],
   ['jobs', 'Jobs and orders'],
@@ -661,7 +666,8 @@ function paydayModal(x) {
   const sg = (v) =>
     `<b style="color:${v >= 0 ? 'var(--green)' : 'var(--red)'}">${v >= 0 ? '+' : ''}${fmt(Math.abs(v)).replace('$', v < 0 ? '-$' : '$')}</b>`;
   const L = x.led || {},
-    net = x.dirty + x.clean,
+    xfer = L.xfer || 0,
+    net = x.dirty + x.clean - xfer,
     other = net - LED.reduce((a, [k]) => a + (L[k] || 0), 0);
   const rows = LED.filter(([k]) => L[k])
     .map(([k, n]) => `<tr><td>${n}</td><td>${sg(L[k])}</td></tr>`)
@@ -686,7 +692,8 @@ function paydayModal(x) {
   if (f) ahead.push(`<b style="color:var(--amber)">Today: ${f.n}</b>`);
   openModal(
     `Payday · Day ${x.day}`,
-    `<table class="ledger">${rows}<tr><td>Everything else <span class="k">(shopping, washing fees, casino, thefts)</span></td><td>${sg(other)}</td></tr>
+    `<table class="ledger">${rows}<tr><td>Everything else <span class="k">(shopping, casino, thefts)</span></td><td>${sg(other)}</td></tr>
+   ${xfer ? `<tr><td class="k">Moved ${xfer < 0 ? 'into' : 'out of'} savings and offshore (not counted)</td><td class="k">${fmt(Math.abs(xfer))}</td></tr>` : ''}
    <tr class="tot"><td>Net for the day</td><td>${sg(net)}</td></tr></table>
    <div class="payday">
    <div><span>Net worth</span><b>${fmt(netWorth())}</b></div><div><span>Dirty / clean</span><b>${sg(x.dirty)} / ${sg(x.clean)}</b></div>

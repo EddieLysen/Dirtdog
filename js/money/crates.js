@@ -3,9 +3,15 @@
 // Odds (CRATE_ODDS) and rarities (RAR) live in hooks.js. Everything here uses in-game money and progress only.
 // Save fields: S.crates {rarity: how many}, S.cfound {item id: 1} (the loot you have found).
 const CR_KS = ['common', 'rare', 'epic', 'legendary'];
-// An item you already have pays Cred instead. Sly sells the exact piece you are missing for LOOT_CRED.
-const CRED_DUPE = { common: 1, rare: 2, epic: 4, legendary: 10 };
-const LOOT_CRED = { common: 3, rare: 6, epic: 12, legendary: 30 };
+// By crate tier, read live from BAL (so tuning overrides apply): an item you already have pays CRED_DUPE Cred
+// instead, and Sly sells the exact piece you are missing for LOOT_CRED.
+const crTier = (key) => {
+  const o = {};
+  CR_KS.forEach((k, i) => Object.defineProperty(o, k, { get: () => BAL[key][i], enumerable: true }));
+  return o;
+};
+const CRED_DUPE = crTier('crateDupeCred');
+const LOOT_CRED = crTier('slyLootCred');
 // Every item a crate can drop, by rarity: crate-only clothes and the loot trinkets.
 const CR_POOL = (() => {
   const P = { common: [], rare: [], epic: [], legendary: [] };
@@ -13,7 +19,7 @@ const CR_POOL = (() => {
   for (const k in NEWT) P[NEWT[k].rar].push(k);
   return P;
 })();
-const CR_ITEM_CHANCE = { common: 0.45, rare: 0.5, epic: 0.6, legendary: 0.7 };
+const CR_ITEM_CHANCE = crTier('crateItemChance');
 // What an item does, in a line: slot, drip and any worn perk for clothes, the effect for a trinket.
 const crFxTxt = (id, hl) => {
   if (!WEAR[id]) return NEWT[id].d;
@@ -79,7 +85,9 @@ function crCash(r) {
 function crGrant(id) {
   const r = crRar(id);
   const res = { r, id, name: ITEMS[id].name, sub: crFxTxt(id, true) };
-  if (crFound(id)) {
+  // a new piece with nowhere to put it (backpack and nearby chest full) pays like a pull you already have,
+  // rather than vanishing while counting as found. Opening a crate and Sly both check for room first.
+  if (crFound(id) || !roomFor(id)) {
     res.dupe = true;
     res.cred = CRED_DUPE[r];
     S.cred += res.cred;
@@ -125,15 +133,19 @@ const crTile = (t) =>
   `<div class="crt-t" style="--c:${RAR[t.r].c}">${t.id || t.icon ? `<img class="ic" src="${icon(t.id || t.icon)}" alt="">` : '<i>$</i>'}<span>${t.name}</span></div>`;
 // ----- opening -----
 let CRT = null;
+// A crate needs an empty slot in the backpack or the nearby chest, so a new piece is never lost.
 function crCanOpen(c) {
   crState();
-  return S.crates[c] > 0;
+  return S.crates[c] > 0 && roomFor();
 }
+const crFullMsg = () =>
+  toast('Backpack full. Make room (or stand by a stash) before opening a crate.', 'bad');
 function crTake(c) {
   S.crates[c]--;
   return crRollLoot(c);
 }
 function openCrate(c) {
+  if (S.crates[c] > 0 && !roomFor()) return crFullMsg();
   if (!crCanOpen(c)) return;
   closeModal();
   crReel([{ c, res: crTake(c) }], false);
@@ -142,7 +154,8 @@ function openAllCrates() {
   crState();
   const list = [];
   for (const c of CR_KS) while (crCanOpen(c) && list.length < 30) list.push({ c, res: crTake(c) });
-  if (!list.length) return;
+  if (!list.length) return cratesOpenable() ? crFullMsg() : undefined;
+  if (cratesOpenable() && !roomFor()) setTimeout(crFullMsg, 400);
   closeModal();
   crReel(list, true);
 }
@@ -351,7 +364,7 @@ function crateInfo(c) {
     `${RAR[c].n} crate`,
     `<p>You have <b>${n}</b>.</p><p class="k">The rarer the tier, the more it does: Epic clothes lift your sale prices while worn, and every Legendary piece has a perk of its own.</p>${lists}<p class="k">A tick marks what you already have. Pull one of those again and it pays Cred instead.</p>`,
     [
-      { l: 'Open', dis: !crCanOpen(c), f: () => openCrate(c) },
+      { l: roomFor() || !n ? 'Open' : 'Open (backpack full)', dis: !crCanOpen(c), f: () => openCrate(c) },
       { l: `Open all (${all})`, dis: all < 2, f: openAllCrates },
       { l: 'Back', f: () => journal('rewards') },
     ],
@@ -431,6 +444,7 @@ function slyLootMenu() {
             noHave: true,
             f: () => {
               if (S.cred < LOOT_CRED[r]) return;
+              if (!roomFor(id)) return toast('Backpack full. Make room first.', 'bad');
               S.cred -= LOOT_CRED[r];
               crGrant(id);
               toast(`Sly slides the ${ITEMS[id].name} across the table.`, 'lvl');

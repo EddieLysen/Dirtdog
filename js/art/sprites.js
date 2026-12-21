@@ -738,17 +738,6 @@ function charSprite(L, dir, fr) {
   }
   return s;
 }
-const PLAYER = {
-  id: 'player',
-  skin: '#e0a982',
-  hair: '#3a2a22',
-  style: 'short',
-  hat: 'hood',
-  top: '#c8504a',
-  ts: 'hoodie',
-  pants: '#3d4a6b',
-  shoes: '#e8e0d0',
-};
 const SKINS = ['#f0c8a0', '#e0a982', '#c98a6a', '#a86a48', '#8a5a3a', '#5e3a24'];
 const HAIRS = ['#1a1210', '#3a2a22', '#6a3a1a', '#b8782a', '#d8b060', '#8a8a8a', '#a83a2a'];
 const TOPS = [

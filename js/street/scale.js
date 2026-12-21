@@ -15,10 +15,10 @@ function farmMenu() {
     `<p>Twenty-four plots of flat, sunbaked dirt behind the diner. A hand-painted sign: <b>FOR SALE BY OWNER. NO QUESTIONS.</b></p><p class="k">Your biggest grow: 24 outdoor plots, few cops out here. $60,000 clean and Grower 5.</p>`,
     [
       {
-        l: 'Buy the farm ($60,000 clean)',
-        dis: S.clean < 60000 || lvl('grow') < 5,
+        l: `Buy the farm (${fmt(BAL.farmCost)} clean)`,
+        dis: S.clean < BAL.farmCost || lvl('grow') < 5,
         f: () => {
-          S.clean -= 60000;
+          S.clean -= BAL.farmCost;
           S.flags.farm = true;
           closeModal();
           toast('You own 24 plots of Mesa farmland.', 'lvl');

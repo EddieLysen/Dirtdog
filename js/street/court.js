@@ -77,7 +77,7 @@ function lawyerMenu() {
      <tr><td><b>Skip court</b></td><td>7-day warrant · heat stays 45+ · next bust +2</td></tr></table>`;
     if (!C.lawyer) {
       const fee = lawFee(C),
-        cr = Math.round(fee * 1.25);
+        cr = Math.round(fee * BAL.lawyerCredit);
       acts.push(() => {
         if (S.clean < fee) return;
         S.clean -= fee;
@@ -142,14 +142,16 @@ function payFine(f) {
     setTimeout(() => toast(`You couldn't cover ${fmt(left)}. It's now court debt (Lawyer app).`, 'bad'), 600);
   }
 }
-const COURT_FLOOR = 150;
 onMorning(() => debtDay(), 160);
 function debtDay() {
   if (!(S.courtDebt > 0)) return;
-  // the court never takes your last $150, and the debt doesn't grow on a day it can't collect
+  // the court never takes your last BAL.courtDebt.floor dollars, and the debt doesn't grow on a day it can't collect
   const cash = S.clean + S.dirty,
-    take = Math.min(S.courtDebt, Math.max(0, Math.floor(Math.min(cash * 0.25, cash - COURT_FLOOR))));
-  if (take > 0) S.courtDebt *= 1.02;
+    take = Math.min(
+      S.courtDebt,
+      Math.max(0, Math.floor(Math.min(cash * BAL.courtDebt.take, cash - BAL.courtDebt.floor))),
+    );
+  if (take > 0) S.courtDebt *= 1 + BAL.courtDebt.grow;
   if (take > 0) {
     led('court', -take);
     const a = Math.min(S.clean, take);

@@ -207,20 +207,20 @@ function crewDay() {
       let sold = 0,
         cash = 0;
       for (const s of ch) {
-        const cap = 6 + (c.fed === S.day - 1 || c.fed === S.day ? 2 : 0);
+        const cap = BAL.runner.bags + (c.fed === S.day - 1 || c.fed === S.day ? BAL.runner.fedBags : 0);
         if (!s || sold >= cap) continue;
         const isHard = s.id.startsWith('hd_');
         if (!(s.id.startsWith('bag_') || (isHard && lvl('hustle') >= 6))) continue;
         const n = Math.min(s.n, cap - sold);
         const k = s.id.replace('bag_', '').replace('hd_', '');
         const base = isHard ? HARD[k].price || 200 : STRAINS[k].base;
-        cash += Math.round(base * 0.75 * n * priceMult());
+        cash += Math.round(base * BAL.runner.cut * n * priceMult());
         s.n -= n;
         sold += n;
       }
       for (let i = 0; i < ch.length; i++) if (ch[i] && ch[i].n <= 0) ch[i] = null;
       if (sold) {
-        if (rnd() < S.heat / 400) {
+        if (rnd() < S.heat / BAL.runner.bust) {
           S.crew = S.crew.filter((x) => x !== c);
           S.heat = clamp(S.heat + 10, 0, 100);
           sms('Unknown', `${c.name} got picked up by the cops with ${sold} bags. Heat +10.`, 'bad');

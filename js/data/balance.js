@@ -72,6 +72,41 @@ const BAL = {
   // js/street/court.js). Keep cap under 20: the story's "end a day with heat under 20" steps could not be
   // done otherwise.
   recordFloor: { per: 5, cap: 15 },
+  // Court debt (what a fine you couldn't pay turns into, debtDay() in js/street/court.js): each morning the
+  // court takes `take` of your cash on hand but never your last `floor` dollars, and on a day it collects the
+  // debt first grows by `grow`. Paying Marisol on credit adds the fee times lawyerCredit to the debt.
+  courtDebt: { grow: 0.02, take: 0.25, floor: 150 },
+  lawyerCredit: 1.25,
+  // Savings account interest a day (bankDay() in js/money/bank.js). 0.001 = 0.1%.
+  bankRate: 0.001,
+  // Crates (js/money/crates.js), one number per crate tier [common, rare, epic, legendary]: the chance a pull
+  // of that tier is an item rather than cash, the Cred a duplicate item pays, and what Sly charges in Cred
+  // for a crate item you haven't found.
+  crateItemChance: [0.45, 0.5, 0.6, 0.7],
+  crateDupeCred: [1, 2, 4, 10],
+  slyLootCred: [3, 6, 12, 30],
+  // Runners (crewDay() in js/street/crew.js): share of street price they get for each bag, bags a night (and
+  // extra on a day you fed them), and bust odds a night: heat / runnerBust.
+  runner: { cut: 0.75, bags: 6, fedBags: 2, bust: 400 },
+  // Owning Teal's (after the tavern side story): nightly clean share = base + perRep x your rep, and the share
+  // of a register deposit that comes back clean.
+  tealOwner: { base: 250, perRep: 2, wash: 0.85 },
+  // Muggings and street fights (js/street/crime.js): [share of dirty cash, at most this many dollars] lost
+  // when you lose the fight, hand it over, or run and get caught.
+  mugLost: [0.2, 2000],
+  mugHand: [0.3, 1500],
+  mugCaught: [0.1, 800],
+  // Busted with a pistol: this share of clean cash goes on legal fees. Passing out on the street: this share
+  // of dirty cash gets lifted.
+  pistolFee: 0.2,
+  passoutTake: 0.25,
+  // Big clean-cash prices: the Mesa farm, going legit (Snorlax's ending), the sunset cruise, a spa day, and
+  // money sent home from Errands.
+  farmCost: 60000,
+  legitCost: 250000,
+  cruiseCost: 600,
+  spaCost: 350,
+  sendHome: 200,
   // Businesses (Errands → Businesses, js/money/businesses.js): the chapter each one opens in (1-based, as
   // players see it), what it costs and what it makes. Car wash, stall and scanner cost dirty or clean as
   // their menus say; the car wash and family business want clean.

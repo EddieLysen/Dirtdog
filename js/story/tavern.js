@@ -31,18 +31,6 @@ TRINKETS.t_dartcup = {
   rar: 'legendary',
 };
 NEWT.t_dartcup = { name: 'Golden Dart', rar: 'legendary', d: '+5% sale prices.', fx: { price: 0.05 } };
-const LK_VISE = {
-  id: 'vise',
-  skin: '#d8a880',
-  hair: '#2a2a2a',
-  style: 'slick',
-  top: '#3a3a48',
-  ts: 'jacket',
-  inner: '#c03a3a',
-  pants: '#2a2a3a',
-  shoes: '#1a1418',
-  acc: 'chain',
-};
 Object.assign(SIDE, {
   teal: {
     gen: true,
@@ -307,14 +295,15 @@ function tavRegister() {
 onNight(() => tavNight(), 30);
 function tavNight() {
   if (!S.flags.tealOwner) return;
-  const share = 250 + Math.round((S.rep || 0) * 2);
+  const share = BAL.tealOwner.base + Math.round((S.rep || 0) * BAL.tealOwner.perRep);
   let net = 0;
   if (S.tav2 && S.tav2.dep > 0) {
-    net = Math.floor(S.tav2.dep * 0.85);
+    net = Math.floor(S.tav2.dep * BAL.tealOwner.wash);
     S.stats.laundered = (S.stats.laundered || 0) + S.tav2.dep;
     S.tav2.dep = 0;
   }
   S.clean += share + net;
+  led('biz', share);
   setTimeout(
     () =>
       toast(
