@@ -14,8 +14,10 @@ const BAL = {
   // The lab board job: cash per batch (grows with the story like other jobs) and bonus Chemist XP.
   labJob: { cash: 60, xp: 20 },
   // Flat board-job cash (everything but deliveries) grows by this share of its chapter-1 value each chapter,
-  // so side jobs keep up with the story. Was 0.4 before the side-income pass.
-  jobGrowth: 0.7,
+  // so side jobs keep up with the story. Was 0.4 before the side-income pass, then 0.7. 1.4 (Dec 21 sweep, 30
+  // paired games with the bot selling full stacks): board jobs 3% -> 5-6% of income in chapters 6-8, jobs and
+  // fishing together about 20% there, chapter lengths and the ending day unchanged.
+  jobGrowth: 1.4,
   // Fish sell for this much more each chapter (0.05: +25% by chapter 6), so fishing keeps up with the story.
   fishGrowth: 0.05,
   // From chapter 8 on, all product sells for this much more (0.08: +8%), added with trinket and clothing
