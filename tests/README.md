@@ -147,6 +147,7 @@ A test with no detail after the dash is a walk through that part of the game tha
 | `test_bot_findings` | Family plans rotate with 6 or 7 outings, court reminders, "Sharpen up" names the skills at 0, slow-day labor capped at 3 a week. |
 | `test_review_fixes` | Blackjack settles a round once; craps pays XP only for bets that roll and returns bets when you leave; the 2am pass-out can't be jumped; the quest board never takes a 4th or duplicate job; a stock order never goes half through; paying court debt costs the cash; big wins are 25x. |
 | `test_bughunt_code` | Overnight pay (laundry, court, businesses, crew) lands in the next payday and the bust cap still sees the day's sales; savings deposits and offshore wires aren't counted as losses; a full backpack keeps a crate shut and Sly keeps the Cred; Sly's shop and the Kingfisher rod count items in any chest; the moved balance numbers are in `BAL` with their old values and help text; the stock chart has its own random stream. |
+| `test_bughunt_ui` | 2026-12-21 UI fixes: level-up and medal banners hide while fishing, Enter presses Got it, a docked banner doesn't hold back tips and is a slim strip on phones; tips wait for Payday; touch Guide text; parchment hotbar fits two rows; craps and roulette controls fold into a rail on phones; shop cards show their whole text; parchment colours; Done after the last chapter; notifications wait out cutscenes; a pet's big find waits for a menu; no "Spin $0". |
 
 ### Home, cooking, pets and farming
 

@@ -276,7 +276,7 @@
 }
 .perks div {
   display: flex;
-  color: #a08a6a;
+  color: #7a6040;
 }
 .perks div.on {
   color: var(--ink);

@@ -44,22 +44,31 @@ function tw(s) {
     k = k.toLowerCase();
     return TOUCH_KEYS[k] || (/^[0-9]$/.test(k) ? `hotbar slot <b>${k}</b>` : null);
   };
-  return s
-    .replace(/\b(R|r)ight-click(s|ing)?\b/g, (m, R) => (R === 'R' ? 'Press and hold' : 'press and hold'))
-    .replace(
-      /\b(C|c)lick(s|ing|ed)?\b/g,
-      (m, C, e) =>
-        (C === 'C' ? 'Tap' : 'tap') + (e === 's' ? 's' : e === 'ing' ? 'ping' : e === 'ed' ? 'ped' : ''),
-    )
-    .replace(/<kbd>W<\/kbd><kbd>A<\/kbd><kbd>S<\/kbd><kbd>D<\/kbd>( or the arrow keys)?/g, 'the joystick')
-    .replace(/\b(P|p)ress (?:<kbd>)?([A-Za-z0-9]+)(?:<\/kbd>)?( \(\w+\))?/g, (m, P, k, paren) => {
-      const t = key(k);
-      return t ? `${P === 'P' ? 'Tap' : 'tap'} ${t}` : m;
-    })
-    .replace(/\(P or Esc again[^)]*\)/g, '(<b>×</b> puts it away)')
-    .replace(/\b(h|H)old (?:<kbd>)?(E|Space)(?:<\/kbd>)?(?![A-Za-z])/g, (m, H) => `${H}old <b>Use</b>`)
-    .replace(/\((C|M)\)/g, (m, k) => `(${key(k)})`)
-    .replace(/<kbd>([^<]+)<\/kbd>/g, (m, k) => key(k) || m);
+  return (
+    s
+      .replace(/\b(R|r)ight-click(s|ing)?\b/g, (m, R) => (R === 'R' ? 'Press and hold' : 'press and hold'))
+      .replace(
+        /\b(C|c)lick(s|ing|ed)?\b/g,
+        (m, C, e) =>
+          (C === 'C' ? 'Tap' : 'tap') + (e === 's' ? 's' : e === 'ing' ? 'ping' : e === 'ed' ? 'ped' : ''),
+      )
+      .replace(/<kbd>W<\/kbd><kbd>A<\/kbd><kbd>S<\/kbd><kbd>D<\/kbd>( or the arrow keys)?/g, 'the joystick')
+      .replace(/\b(P|p)ress (?:<kbd>)?([A-Za-z0-9]+)(?:<\/kbd>)?( \(\w+\))?/g, (m, P, k, paren) => {
+        const t = key(k);
+        return t ? `${P === 'P' ? 'Tap' : 'tap'} ${t}` : m;
+      })
+      .replace(/\(P or Esc again[^)]*\)/g, '(<b>×</b> puts it away)')
+      // reeling: one button on touch, so "hold E, Space or the mouse" is just Reel
+      .replace(
+        /\b(h|H)old (?:<kbd>)?E(?:<\/kbd>)?, (?:<kbd>)?Space(?:<\/kbd>)? or the mouse/g,
+        (m, H) => `${H}old <b>Reel</b>`,
+      )
+      .replace(/\b(h|H)old (?:<kbd>)?(E|Space)(?:<\/kbd>)?(?![A-Za-z])/g, (m, H) => `${H}old <b>Use</b>`)
+      .replace(/\((C|M)\)/g, (m, k) => `(${key(k)})`)
+      // a bare key in a list of keys: only the buttons a touch screen has (Use, Phone, Bag, Car, ×, hotbar);
+      // a menu key (J, M, C, N, H) only when it's written as "press J" or "(M)", above
+      .replace(/<kbd>([^<]+)<\/kbd>/g, (m, k) => (/^[jcmnh]$/i.test(k) ? m : key(k) || m))
+  );
 }
 const PANEL_ACTS = ['journal', 'backpack', 'wardrobe', 'map'];
 

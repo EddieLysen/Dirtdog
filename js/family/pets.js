@@ -464,14 +464,17 @@ function petFind(p) {
 function flashFind(tier, msg, col) {
   sfx(tier ? 'rare' : 'coin');
   toast((tier ? tier + ' FIND · ' : '') + msg, tier ? 'lvl' : 'good');
-  if (tier) {
-    const el = document.createElement('div');
-    el.className = 'findflash';
-    el.style.setProperty('--fc', col);
-    el.textContent = tier + ' FIND';
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 1600);
-  }
+  if (tier) findFlash(tier, col);
+}
+// The big flash waits for an open menu to close, so it never lands on top of one.
+function findFlash(tier, col, tries = 0) {
+  if (modalOpen && tries < 120) return setTimeout(() => findFlash(tier, col, tries + 1), 500);
+  const el = document.createElement('div');
+  el.className = 'findflash';
+  el.style.setProperty('--fc', col);
+  el.textContent = tier + ' FIND';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1600);
 }
 function petDrawTown(ents, ox, oy) {
   const p = petOut();

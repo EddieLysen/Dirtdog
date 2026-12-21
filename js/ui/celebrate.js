@@ -38,15 +38,42 @@ function celLog(o) {
 }
 const celUnseen = () => (S && Array.isArray(S.celLog) ? S.celLog.filter((e) => !e.seen).length : 0);
 function celHtml(o) {
-  return `<div class="cel-k" style="color:${o.col}">${o.kicker}</div><div class="cel-t">${o.title}</div>${o.sub ? `<div class="cel-s">${o.sub}</div>` : ''}<div class="cel-u"><small>${o.listHead || 'YOU GOT'}</small>${o.list && o.list.length ? o.list.map((t) => `<b>${t}</b>`).join('') : o.kind === 'lvl' ? '<b class="cel-none">No new perk at this level</b>' : ''}${o.next ? `<em>${o.next}</em>` : ''}<span class="cel-j">Saved in Journal → Unlocks (J)</span><span class="cel-tm"><i></i></span></div><button type="button" class="cel-ok">Got it ✓</button>`;
+  return `<div class="cel-k" style="color:${o.col}">${o.kicker}</div><div class="cel-t">${String(o.title).replace(/\d+/g, '<span class="cel-n">$&</span>')}</div>${o.sub ? `<div class="cel-s">${o.sub}</div>` : ''}<div class="cel-u"><small>${o.listHead || 'YOU GOT'}</small>${o.list && o.list.length ? o.list.map((t) => `<b>${t}</b>`).join('') : o.kind === 'lvl' ? '<b class="cel-none">No new perk at this level</b>' : ''}${o.next ? `<em>${o.next}</em>` : ''}<span class="cel-j">Saved in Journal → Unlocks${TOUCH ? '' : ' (J)'}</span><span class="cel-tm"><i></i></span></div><button type="button" class="cel-ok">Got it ✓${TOUCH ? '' : ' <kbd>Enter</kbd>'}</button>`;
 }
 // Drop anything queued or showing (dev tools skipping the story use this).
 function celClear() {
   CEL_Q.length = 0;
   if (CEL) CEL.done = true;
 }
+// Anything that takes over the screen hides the banner and stops its clock: menus, the fishing meter, a fight,
+// a cutscene, the Admin page. Lock, cooking and lab games are menus already.
+const celCovered = () =>
+  !!(
+    modalOpen ||
+    (typeof fishing !== 'undefined' && fishing) ||
+    (typeof PO !== 'undefined' && PO) ||
+    (typeof CS !== 'undefined' && CS) ||
+    $('adminPage')
+  );
+// The banner on screen, out of its burst and waiting at the top (first-day tips may show beside it).
+const celShowing = () => !!(CEL && CEL.o && !CEL.done && !celCovered());
+// Enter, Space or E press Got it on a banner (a menu or tip card on top gets the key instead).
+addEventListener(
+  'keydown',
+  (e) => {
+    if (!celShowing() || (typeof LSN !== 'undefined' && LSN) || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if (k !== 'Enter' && k !== ' ' && k !== 'e' && k !== 'E') return;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    if (e.repeat) return;
+    CEL.done = true;
+    popSeen();
+  },
+  true,
+);
 function celNext() {
-  if (modalOpen && CEL_Q.length) {
+  if (celCovered() && CEL_Q.length) {
     CEL = { wait: true };
     return setTimeout(celNext, 400);
   }
@@ -108,11 +135,14 @@ function celNext() {
   const step = (now) => {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
-    const hide = !!(modalOpen || CEL.done);
+    const hide = !!(CEL.done || celCovered());
     el.style.visibility = hide ? 'hidden' : '';
     el.classList.toggle('pause', hide);
     if (!hide) t += dt;
-    if (t > (learn ? 4 : 2.4)) el.classList.add('dock');
+    if (t > (learn ? 4 : 2.4) && !CEL.dock) {
+      CEL.dock = true;
+      el.classList.add('dock');
+    }
     g.clearRect(0, 0, c.width, c.height);
     const burst = 2.6;
     if (t < burst && !hide)

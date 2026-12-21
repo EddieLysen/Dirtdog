@@ -24,7 +24,7 @@ def money(n):
 
 
 SKILL_NAMES = {k: v['name'] for k, v in D['skills'].items()}
-GUIDE = dict(D['guide'])  # topic -> html, straight from the in-game Guide
+GUIDE = {e[0]: e[1] for e in D['guide']}  # topic -> html, straight from the in-game Guide (the keyboard text)
 used_topics = set()
 
 
@@ -632,7 +632,7 @@ sec(
 )
 
 # "How to play": every Guide topic that no section above used, so a new topic in the game shows up here by itself.
-rest = [t for t, _ in D['guide'] if t not in used_topics]
+rest = [e[0] for e in D['guide'] if e[0] not in used_topics]
 how = ''.join(f'<details class="guide" data-u><summary>{E(t)}</summary>{GUIDE[t]}</details>' for t in rest)
 how_sec = ('how', 'How to play', 'Basics', f'<section id="how" data-sec><h2>How to play</h2><p class="lead">From the in-game Guide (pause menu → Help, or the Guide app on the phone). Tap a topic to open it.</p>{how}</section>')
 sections.insert(1, how_sec)

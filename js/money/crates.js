@@ -340,7 +340,7 @@ function lootList() {
     `<div class="lbl" style="margin-top:14px">Loot found · ${got} of ${total}</div><p class="k">Everything a crate can drop. Sly sells the pieces you are missing for Cred.</p>` +
     CR_KS.map((r) => {
       const pool = CR_POOL[r];
-      return `<div class="lbl" style="color:${RAR[r].c};margin-top:12px">${RAR[r].n} · ${pool.filter(crFound).length} / ${pool.length}</div><div class="crt-case">${pool
+      return `<div class="lbl" style="color:${rarText(r)};margin-top:12px">${RAR[r].n} · ${pool.filter(crFound).length} / ${pool.length}</div><div class="crt-case">${pool
         .map((id) => {
           const f = crFound(id);
           return `<div class="crt-t${f ? '' : ' miss'}" style="--c:${RAR[r].c}" title="${f ? ITEMS[id].desc.replace(/"/g, '') : 'Not found yet'}"><img class="ic" src="${icon(id)}" alt=""><span>${f ? ITEMS[id].name : '???'}</span></div>`;
@@ -356,7 +356,7 @@ function crateInfo(c) {
     n = S.crates[c];
   const lists = CR_KS.map((r, i) =>
     o[i]
-      ? `<div class="lbl" style="color:${RAR[r].c};margin-top:10px">${RAR[r].n} · ${o[i]}% <span class="k">· ${Math.round(CR_ITEM_CHANCE[r] * 100)}% of these are an item, the rest cash</span></div><div class="crt-list" style="--c:${RAR[r].c}">${CR_POOL[r].map((id) => `<div class="crt-li${crFound(id) ? ' own' : ''}"><img class="ic" src="${icon(id)}" alt=""><div><b>${ITEMS[id].name}</b><small>${crFxTxt(id, true)}</small></div></div>`).join('')}</div>`
+      ? `<div class="lbl" style="color:${rarText(r)};margin-top:10px">${RAR[r].n} · ${o[i]}% <span class="k">· ${Math.round(CR_ITEM_CHANCE[r] * 100)}% of these are an item, the rest cash</span></div><div class="crt-list" style="--c:${RAR[r].c}">${CR_POOL[r].map((id) => `<div class="crt-li${crFound(id) ? ' own' : ''}"><img class="ic" src="${icon(id)}" alt=""><div><b>${ITEMS[id].name}</b><small>${crFxTxt(id, true)}</small></div></div>`).join('')}</div>`
       : '',
   ).join('');
   const all = cratesOpenable();
@@ -436,7 +436,7 @@ function slyLootMenu() {
     const miss = CR_POOL[r].filter((id) => !crFound(id));
     return miss.length
       ? [
-          { h: `<span style="color:${RAR[r].c}">${RAR[r].n}</span>` },
+          { h: `<span style="color:${rarText(r)}">${RAR[r].n}</span>` },
           ...miss.map((id) => ({
             id,
             desc: crFxTxt(id),

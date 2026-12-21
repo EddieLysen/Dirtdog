@@ -198,14 +198,21 @@ function itemInfoText(id, n) {
   document.body.appendChild(tip);
   const show = (el, e) => {
     const id = el.dataset.id;
-    if (!id || !ITEMS[id]) {
+    // a card with text of its own (a shop card's whole description) instead of an item
+    if (el.dataset.tipt) {
+      if (tip.dataset.k !== el.dataset.tipt) {
+        tip.dataset.k = el.dataset.tipt;
+        tip.innerHTML = el.dataset.tipt;
+      }
+    } else if (!id || !ITEMS[id]) {
       tip.style.display = 'none';
       return;
-    }
-    const k = id + '|' + (el.dataset.n || 1) + '|' + stashLine(id);
-    if (tip.dataset.k !== k) {
-      tip.dataset.k = k;
-      tip.innerHTML = itemInfoHTML(id, +el.dataset.n || 1);
+    } else {
+      const k = id + '|' + (el.dataset.n || 1) + '|' + stashLine(id);
+      if (tip.dataset.k !== k) {
+        tip.dataset.k = k;
+        tip.innerHTML = itemInfoHTML(id, +el.dataset.n || 1);
+      }
     }
     tip.style.display = 'block';
     const r = tip.getBoundingClientRect();
@@ -213,11 +220,13 @@ function itemInfoText(id, n) {
       y = e.clientY + 14;
     if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 14;
     if (y + r.height > innerHeight - 8) y = innerHeight - r.height - 8;
+    x = Math.max(8, x);
+    y = Math.max(8, y);
     tip.style.left = x + 'px';
     tip.style.top = y + 'px';
   };
   document.addEventListener('mousemove', (e) => {
-    const el = e.target.closest && e.target.closest('[data-id]');
+    const el = e.target.closest && e.target.closest('[data-id], [data-tipt]');
     if (el) show(el, e);
     else if (tip.style.display === 'block') tip.style.display = 'none';
   });
@@ -233,7 +242,7 @@ function itemInfoText(id, n) {
       clearTimeout(lp);
       lpShown = false;
       tip.style.display = 'none';
-      const el = e.target.closest && e.target.closest('[data-id]');
+      const el = e.target.closest && e.target.closest('[data-id], [data-tipt]');
       if (!el || e.touches.length > 1) return;
       const t = e.touches[0],
         pt = { clientX: t.clientX, clientY: t.clientY };
@@ -259,8 +268,16 @@ function newItemCard(id) {
   if (!newShowing && !lsnQuiet()) nextNewCard();
 }
 function nextNewCard() {
-  const id = newQ.shift();
   const el = $('newcard');
+  // a level-up or medal bursting in the middle of the screen goes first; the card follows it
+  if (newQ.length && typeof CEL !== 'undefined' && CEL && !CEL.done && !CEL.dock) {
+    newShowing = true;
+    el.style.display = 'none';
+    clearTimeout(el._t);
+    el._t = setTimeout(nextNewCard, 600);
+    return;
+  }
+  const id = newQ.shift();
   if (!id) {
     newShowing = false;
     el.style.display = 'none';

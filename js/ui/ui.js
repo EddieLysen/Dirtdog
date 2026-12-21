@@ -77,7 +77,10 @@ function noteBadge() {
   const b = $('tPhone');
   if (b) b.classList.toggle('dot', notesUnseen > 0 || (S && S.unread > 0));
 }
+// Notifications that come in during a cutscene wait for it to end (csEnd shows them), so none lands on the film.
+const TOAST_HELD = [];
 function toast(msg, cls = '', from = '') {
+  if (typeof CS !== 'undefined' && CS) return void TOAST_HELD.push([msg, cls, from]);
   msg = gx(msg);
   if (performance.now() < devQuietUntil) return;
   if (cls === 'lvl') sfx('level');

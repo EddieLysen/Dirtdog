@@ -614,7 +614,10 @@ const lsnBusy = () =>
   (typeof RUN !== 'undefined' && RUN) ||
   (typeof PO !== 'undefined' && PO) ||
   (typeof phoneOn !== 'undefined' && phoneOn) ||
-  (typeof CEL !== 'undefined' && CEL && !CEL.done) ||
+  // a level-up or medal blocks only while it bursts; once it docks at the top the tips carry on beside it
+  (typeof CEL !== 'undefined' && CEL && !CEL.done && !CEL.dock) ||
+  // the morning Payday comes first: a tip card waits until it has been read
+  (typeof paydayWait !== 'undefined' && paydayWait) ||
   $('title').style.display !== 'none';
 onTick(() => lessonTick(), 130);
 // Twice a second (a tick hook): is there something worth saying right now?

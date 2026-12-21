@@ -158,6 +158,8 @@ body.phone #hotbar {
 }
 body.phone #hotbar .slot {
   flex: none;
+  /* the sizes below are outside sizes: the parchment slot's thicker border must not push a slot to a new row */
+  box-sizing: border-box;
   /* all 12 slots in one row between the stick and the Use button */
   width: clamp(30px, (100vw - 2 * max(152px, env(safe-area-inset-left) + 134px) - 10px) / 12 - 3px, 38px);
   height: clamp(30px, (100vw - 2 * max(152px, env(safe-area-inset-left) + 134px) - 10px) / 12 - 3px, 38px);
@@ -166,7 +168,9 @@ body.phone #hotbar .slot {
 @media (max-width: 700px) {
   body.phone #hotbar {
     flex-wrap: wrap;
-    width: calc(6 * 39px + 10px);
+    /* six 36px slots and five 3px gaps inside, whatever border and padding the theme gives the bar */
+    box-sizing: content-box;
+    width: calc(6 * 36px + 5 * 3px);
     overflow: visible;
   }
   body.phone #hotbar .slot {
@@ -619,7 +623,8 @@ body.phone .ch-cash .amtrow .lbl {
   display: none;
 }
 body.phone .amtrow button.mini {
-  min-height: 32px;
+  min-height: 36px;
+  min-width: 36px;
   padding: 3px 7px;
 }
 body.phone .amtin input {
@@ -730,38 +735,54 @@ body.phone .cel-u em {
 body.phone .cel-j {
   margin-top: 4px;
 }
+/* Docked on a phone, the card is a slim strip under the status bar: the skill or medal, its title, the first
+   thing you got and Got it. Tap it for the rest in the Journal. It stays clear of the stick, the hotbar and
+   the Menu, Phone and Bag buttons. */
 body.phone #cel.dock .cel-in {
-  top: 40px;
+  top: 46px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
-  max-width: min(440px, calc(100vw - 280px));
-  padding: 8px 14px;
+  width: max-content;
+  max-width: min(460px, calc(100vw - 24px));
+  padding: 3px 4px 3px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
 }
 body.phone #cel.dock .cel-k {
-  font-size: 11px;
-  letter-spacing: 3px;
+  font-size: 10px;
+  letter-spacing: 2px;
+  flex: none;
 }
 body.phone #cel.dock .cel-t {
-  font-size: 26px;
+  font-size: 18px;
+  text-shadow: 0 2px 0 var(--cc);
+  flex: none;
 }
-body.phone #cel.dock .cel-s {
-  font-size: 12px;
-  margin-top: 2px;
-}
-body.phone #cel.dock .cel-u {
-  margin-top: 4px;
-  flex-flow: row wrap;
-  justify-content: center;
-  gap: 0 10px;
-}
-body.phone #cel.dock .cel-u small {
-  flex-basis: 100%;
-  text-align: center;
-}
+body.phone #cel.dock .cel-s,
+body.phone #cel.dock .cel-u small,
 body.phone #cel.dock .cel-u em,
 body.phone #cel.dock .cel-j,
-body.phone #cel.dock .cel-tm {
-  flex-basis: 100%;
-  text-align: center;
+body.phone #cel.dock .cel-tm,
+body.phone #cel.dock .cel-u b ~ b {
+  display: none;
+}
+body.phone #cel.dock .cel-u {
+  margin: 0;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+body.phone #cel.dock .cel-u b {
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.phone #cel.dock .cel-ok {
+  margin: 0;
+  flex: none;
+  min-height: 36px;
+  padding: 4px 14px;
 }
 
 /* Phone chat on phones: the phone frame fills the height, no menu padding */
@@ -837,8 +858,10 @@ body.phone.t-fish #toasts,
 body.phone.t-fish #hotbar {
   visibility: hidden;
 }
+/* the reel hint goes under the status strip, clear of the stick and the Reel button */
 body.phone.t-fish #prompt {
-  bottom: 62px;
+  top: calc(max(6px, env(safe-area-inset-top)) + 42px);
+  bottom: auto;
 }
 
 /* Shops on a short phone screen: a tighter header (quote and cash on one line, small notes)
@@ -860,4 +883,27 @@ body.phone.t-fish #prompt {
   body.phone .shop-h {
     margin: 4px 0 3px;
   }
+}
+
+/* Tap targets on phones: at least 36px a side where there is room (chips in the casino columns stay 33px so
+   all five share a row) */
+body.phone button.mini {
+  min-height: 36px;
+}
+body.phone #newcard #ncx {
+  min-width: 36px;
+  height: 36px;
+  top: 2px;
+  right: 2px;
+}
+body.phone .wm-chip {
+  min-height: 36px;
+}
+body.phone .ph-back {
+  min-width: 36px;
+  min-height: 36px;
+}
+body.phone #tbl #tblbar .tx {
+  width: 36px;
+  height: 36px;
 }
