@@ -22,11 +22,15 @@ const BAL = {
   // sale bonuses, so the last chapters keep their pace.
   lateSaleBonus: 0.08,
   // How much a missed dinner strains the family bond (before you live in the house): flStrain() in
-  // js/systems/family-life.js.
+  // js/family/family-life.js.
   missedDinner: 2,
   // The casino keeps this share of dirty money you turn into clean through chips. Chips bought with clean
   // cash are never charged.
   casinoFee: 0.12,
+  // Game minutes each casino round takes (a blackjack hand, a roulette spin, a craps roll, a slot spin,
+  // free spins included) and a cash-out at the cage. The clock is stopped while a menu is open, so without
+  // these an evening at the tables took no time at all. casinoClock() in js/casino/casino.js.
+  casinoMin: { bj: 2, rl: 2, cr: 1, sl: 0.5, dl: 0.5, cage: 5 },
   // Jeret's Laundry keeps less than the casino: that is what owning it buys you. [normal, at Player 5]
   laundryFee: [0.06, 0.03],
   // The offshore bank (Chapter 11) keeps this share of every dirty wire. The trade-off for the big weekly
@@ -65,10 +69,10 @@ const BAL = {
   lawyerPerSev: 400,
   priorsCap: 3,
   // Your record holds heat up: heat never drops below `per` for each conviction, up to `cap` (heatFloor() in
-  // js/life/court.js). Keep cap under 20: the story's "end a day with heat under 20" steps could not be
+  // js/street/court.js). Keep cap under 20: the story's "end a day with heat under 20" steps could not be
   // done otherwise.
   recordFloor: { per: 5, cap: 15 },
-  // Businesses (Errands → Businesses, js/systems/businesses.js): the chapter each one opens in (1-based, as
+  // Businesses (Errands → Businesses, js/money/businesses.js): the chapter each one opens in (1-based, as
   // players see it), what it costs and what it makes. Car wash, stall and scanner cost dirty or clean as
   // their menus say; the car wash and family business want clean.
   // The family business opens in Chapter 7 (Home) for $25,000 clean and pays $400 a day (was Chapter 12,

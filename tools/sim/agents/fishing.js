@@ -1,5 +1,5 @@
 'use strict';
-// Fishing (js/systems/fishing.js). Cast, wait for the bite, press E inside the one-second bite window, then
+// Fishing (js/leisure/fishing.js). Cast, wait for the bite, press E inside the one-second bite window, then
 // keep the fish inside the green bar: holding lifts the bar, letting go drops it. Hard fish (4 stars and up)
 // also strain the line when you hold while they run, and it snaps at full tension.
 // The agent strikes after its reaction time, holds while it thinks the fish is above the bar's middle, reads

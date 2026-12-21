@@ -24,7 +24,8 @@ A.tick=tick;A.btn=btn;
 A.step=()=>{ const s=curStep(); return s?s.t:null; };
 // Shortcut for a wash: bet the amount the cage asks for at a table and get back what a careful player
 // gets on average (blackjack basic strategy, about 97% payback; see the casino sweep), not nothing.
-A.play=(n)=>{wager(n);S.chips+=Math.round(n*0.97);};
+// It takes the game time of $100 hands at the blackjack table (BAL.casinoMin.bj a hand), as a player's would.
+A.play=(n)=>{wager(n);S.chips+=Math.round(n*0.97);spendMinutes(Math.ceil(n/100)*BAL.casinoMin.bj);};
 A.dialog=()=>{let n=0;while(vis()&&n++<12){const b=btn(/Got it|Next|Continue|OK|Close|Leave|Done|Back/i);if(!b){break;}b.click();}if(vis())closeModal();};
 A.tp=(x,y)=>{S.scene='town';S.px=x;S.py=y;};
 A.talk=(id)=>{const n=npcs.find(n=>n.type==='contact'&&n.id===id);if(!n)return null;A.tp(n.x-8,n.y+4);if(vis())closeModal();interact();const t=document.getElementById('modal').innerText.slice(0,60);A.dialog();return t;};
@@ -159,7 +160,7 @@ A.hooks=()=>{
   else if(st==='A front'&&!S.props.laundry&&S.clean>=PROPS.laundry.cost){S.clean-=PROPS.laundry.cost;S.props.laundry=true;A.did.buy.push("Jeret's Laundry");r='bought the laundry';}
   else if(st==='Tools of the trade'&&wealth()>=180){pay(180);S.gear.shoes=1;r='bought shoes';A.did.buy.push('running shoes');}
   else if(st==='Off the street'&&S.clean>=400&&!S.room){S.clean-=400;S.room=true;r='motel';A.did.buy.push('motel room');}
-  else if(st==='Wash it'&&S.dirty>=300){const d0=S.dirty;buyChips(300);wager(100);S.chips+=0;cashOut();closeModal();r='laundered 300 (shortcut), clean now '+S.clean;}
+  else if(st==='Wash it'&&S.dirty>=300){const d0=S.dirty;buyChips(300);A.play(100);cashOut();closeModal();r='laundered 300 (shortcut), clean now '+S.clean;}
   else if(st==='Rumor mill'&&!(S.frenzy&&S.frenzy.until>nowAbs())&&hr()>=11&&hr()<19&&!(S.tav&&S.tav.day===S.day&&S.tav.rumor)){if(vis())closeModal();tealMenu();const b=A.btn(/Any rumors/);if(b){b.click();A.dialog();r='rumor: '+(S.frenzy&&S.frenzy.d);}closeModal();}
   else if(st==='Low profile, high thread count'&&S.unlock.bay&&S.clean>=365&&S.flags.spaDay!==S.day){S.clean-=15;resortMenu();const b=A.btn(/Spa day/);if(b){b.click();r='spa day';}A.dialog();}
   else if(st==='The rat'){if(vis())closeModal();storyTalk(curStep().talk);A.adv(/bus ticket|fake shipment|example/);

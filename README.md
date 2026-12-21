@@ -67,8 +67,13 @@ js/                   game code as plain scripts, loaded in order by index.html
   state/              the save state, old-save fixes, inventory, skills, perks
   art/                all art, drawn in code
   world/              people, interactions, buildings, the update step, lighting, render
-  systems/            quests, fishing, crime, stocks, family, rewards, lessons, businesses...
-  life/               systems that open up with the phone: crew, cars, court, cooking, pets...
+  story/              main story helpers, quests, side and contact stories, lessons, the first day
+  family/             home, family moments, outings, promises, decor, cooking, pets
+  street/             crime, cops, buyers, regulars, tunnel runs, the lab, crew, court, fights, the rival
+  money/              rewards and crates, achievements, stocks, bank, offshore, businesses, the central loop
+  phone/              texts, phone apps, errands, delivery
+  cars/               driving and the garage
+  leisure/            fishing, the arcade, festivals and seasons
   casino/             the casino floor, blackjack, roulette, craps and two slot machines
   ui/                 menus, Journal, pause menu, phone, cutscenes, touch controls, Admin page
   dev/                admin dev tools (window.__dev and the Dev panel), loaded only for admins

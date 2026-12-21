@@ -67,6 +67,9 @@ jobs:
       # patch notes at /patch-notes/. tools/,
       # tests/ and the .md files stay out of the site.
       #
+      # The scripts index.html links are joined into one js/game.js
+      # (tools/deploy/join_scripts.py); the repo itself keeps one tag per file.
+      #
       # Every css/js link gets ?v=<commit> so a player's browser never
       # mixes a new index.html with old cached scripts.
       - name: Stage live site
@@ -83,6 +86,10 @@ jobs:
             # the game shows the build next to its version number
             [ -f "$2/sw.js" ] && sed -i "s/__BUILD__/$v/" "$2/sw.js"
             [ -f "$2/js/data/patch-notes.js" ] && sed -i "s/__BUILD__/$v/g" "$2/js/data/patch-notes.js"
+            # join the linked scripts into js/game.js, so players download one script (the files stay in js/
+            # too). After the __BUILD__ stamps, so game.js has them; before the ?v= step and the dev copy's
+            # g2g_ rename, which both reach it. main may not have the script yet.
+            if [ -f "$1/tools/deploy/join_scripts.py" ]; then python3 "$1/tools/deploy/join_scripts.py" "$2"; fi
             sed -E -i "s#(href=\"css/[^\"?]+\.css|src=\"js/[^\"?]+\.js)\"#\1?v=$v\"#g" "$2/index.html"
           }
           declare -f stage > stage.sh

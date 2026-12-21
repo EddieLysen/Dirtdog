@@ -1,5 +1,5 @@
 'use strict';
-// ---------- FIGHTERS: neon comic-noir boxers for the fights (js/systems/punchout.js) ----------
+// ---------- FIGHTERS: neon comic-noir boxers for the fights (js/street/punchout.js) ----------
 // Drawn with canvas paths at full resolution (the fight canvas is 960x540): thick ink, a hard cel shadow
 // with comic halftone dots, and magenta/cyan rim light from the arena's neon. Every fighter is built from an
 // NPC "look" (skin, hair, clothes), so anybody in town can step up. A look's `fx` adds fight-only extras:

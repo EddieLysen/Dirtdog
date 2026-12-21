@@ -126,7 +126,7 @@
   border-radius: 10px;
 }
 
-/* touch button row for fights (.pob in js/systems/punchout.js) */
+/* touch button row for fights (.pob in js/street/punchout.js) */
 .pkb {
   display: flex;
   gap: 6px;
@@ -146,7 +146,7 @@
   cursor: pointer;
 }
 
-/* fight controls: dodges and duck on the left, the two hands on the right (js/systems/punchout.js) */
+/* fight controls: dodges and duck on the left, the two hands on the right (js/street/punchout.js) */
 .pob {
   align-items: stretch;
 }

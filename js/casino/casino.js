@@ -6,6 +6,31 @@ function wager(n) {
   S.today.wagered += n;
   gainXP('player', Math.max(1, Math.round(n / 25)));
 }
+// Casino play takes game time: each round moves the clock BAL.casinoMin[game] minutes (the frame loop, and
+// so the clock, is stopped while the floor or a table is open). Call it as a round starts, before any chips
+// are taken; false means the round must not start. At 2am the night is over: a round already paid for
+// (free spins, a Hold & Spin, a craps bet that has to roll out) still plays, but nothing new starts and the
+// player is walked off the floor, so update() ends the day (no bed here, so they pass out).
+function casinoClock(game, paid) {
+  if (pastLastCall()) {
+    if (paid) return true;
+    casinoLastCall();
+    return false;
+  }
+  if (spendMinutes(BAL.casinoMin[game])) toast('2am. You lost track of time on the floor.', 'bad');
+  tblClock();
+  return true;
+}
+function casinoLastCall() {
+  if (SL) SL.auto = 0;
+  if (DL) DL.auto = false;
+  if (TB) {
+    if (TB.kind === 'cr') crPullAll();
+    tblClose(false);
+  }
+  closeModal();
+  toast('Last call. Security walks you out at 2am.', 'bad');
+}
 // The casino menu is the floor seen from above: a gold-trimmed carpet with one card per table (picture,
 // short line, stakes), the cashier cage across the top with today's washing progress. Number keys 1-7
 // pick the cards in order (pressFoot counts .ct cards before the footer buttons), 8 leaves.
@@ -148,6 +173,7 @@ function buyChips(n) {
 function cashOut() {
   const amt = S.chips;
   const need = Math.ceil(S.today.dirtyChips * washReq());
+  spendMinutes(BAL.casinoMin.cage);
   if (S.today.wagered < need) {
     S.heat = clamp(S.heat + 10, 0, 100);
     toast('"Not much of a gambler, huh?" Heat up.', 'bad');

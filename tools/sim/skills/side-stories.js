@@ -1,6 +1,6 @@
 'use strict';
-// Planner skill: side stories (SIDE, js/systems/side-stories.js and side-story-steps.js) and contact stories
-// (CST, js/systems/story-threads.js). They run beside the main story, so this skill only steps in when the
+// Planner skill: side stories (SIDE, js/story/side-stories.js and side-story-steps.js) and contact stories
+// (CST, js/story/story-threads.js). They run beside the main story, so this skill only steps in when the
 // bot's own hook found nothing to do for the main story, does at most a few errands a day, and never spends
 // money the main step is saving for. It picks each story up when it is offered and works its steps by
 // `need`:
@@ -31,7 +31,7 @@
   // Errands a day at most, so the main story keeps most of the day: none while the main step is saving up
   // (a step that asks for money), two otherwise. Walking across town for a story costs about an hour.
   const perDay = () => (A.shortfall && A.shortfall() > 0 ? 0 : 2);
-  // a fight worth walking to: the game's own odds (fightOdds, js/systems/crime.js), with a bolder line for the
+  // a fight worth walking to: the game's own odds (fightOdds, js/street/crime.js), with a bolder line for the
   // aggressive persona
   const fightOk = (diff) => S.energy >= 40 && fightOdds(diff).c >= (A.cfg.heatStop >= 70 ? 0.35 : 0.45);
   A.sideLog = A.sideLog || {};

@@ -7,7 +7,7 @@
 
 // Plain-language help for every tunable setting: what it changes in the game, how the number works, and a
 // live preview of what a value means for a player. Keyed by --set path; strain fields by field name.
-// f: unit for the box ('$', 'x', '%', 'days', 'bags', 'pts'). fx(v, cur): the preview for value v, where
+// f: unit for the box ('$', 'x', '%', 'days', 'bags', 'pts', 'min'). fx(v, cur): the preview for value v, where
 // cur(path) reads another setting as it stands in the boxes (so previews follow each other).
 const chScale = (v, ch, g = BAL.jobGrowth) => Math.round((v * (1 + g * ch)) / 5) * 5;
 const lastCh = () => (typeof STORY !== 'undefined' ? STORY.length - 1 : 7);
@@ -61,6 +61,18 @@ const bizCh = (key, name) => ({
   what: `The story chapter (1 to 13, as players see it) from which the ${name.toLowerCase()} shows up for sale in Errands → Businesses. Earlier chapters show it greyed out with "Opens in Chapter N".`,
   how: 'A chapter number, counted from 1. Owned businesses keep running if this is raised later.',
   fx: (v, cur) => bizChFx(key, cur),
+});
+// The game minutes one casino round takes (BAL.casinoMin), one entry per game
+const casMin = (key, label, round) => ({
+  sec: 'wash',
+  label,
+  f: 'min',
+  what: `Game minutes the clock moves for ${round} at this game. The day still ends at 2am: a player who loses track of time at the tables passes out like anywhere else.`,
+  how: 'Game minutes, fractions allowed. 0 makes the game take no time, as it did before.',
+  fx: (v) =>
+    v > 0
+      ? `About <b>${Math.round(60 / v)} ${round.replace('a ', '')}s</b> an hour of game time.`
+      : 'Takes <b>no time</b>.',
 });
 const TUNE_INFO = {
   'BAL.mansionCost': {
@@ -337,6 +349,19 @@ const TUNE_INFO = {
     how: 'A fraction: 0.12 is 12%. Higher makes the casino a worse laundry and Jeret’s Laundry more valuable.',
     fx: (v) =>
       `Keeps <b>${pct(v)}</b>: $1,000 dirty washed through chips comes out as <b>${money(1000 - Math.round(1000 * v))} clean</b>.`,
+  },
+  'BAL.casinoMin.bj': casMin('bj', 'Blackjack: minutes a hand', 'a hand'),
+  'BAL.casinoMin.rl': casMin('rl', 'Roulette: minutes a spin', 'a spin'),
+  'BAL.casinoMin.cr': casMin('cr', 'Craps: minutes a roll', 'a roll'),
+  'BAL.casinoMin.sl': casMin('sl', 'Tidewater Riches: minutes a spin', 'a spin'),
+  'BAL.casinoMin.dl': casMin('dl', 'Dirt Dog Link: minutes a spin', 'a spin'),
+  'BAL.casinoMin.cage': {
+    sec: 'wash',
+    label: 'Cage: minutes to cash out',
+    f: 'min',
+    what: 'Game minutes the cashier takes to count out your chips when you cash out.',
+    how: 'Game minutes. 0 makes cashing out instant.',
+    fx: (v) => `Cashing out moves the clock <b>${v} min</b>.`,
   },
   'BAL.laundryFee': {
     sec: 'wash',

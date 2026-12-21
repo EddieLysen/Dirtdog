@@ -1,5 +1,5 @@
 'use strict';
-// Businesses (Errands → Businesses, js/systems/businesses.js): buy the ones that pay back, keep the Boardwalk
+// Businesses (Errands → Businesses, js/money/businesses.js): buy the ones that pay back, keep the Boardwalk
 // stall stocked and hand Rook's export contracts over at the airfield. Prices and unlock chapters come from
 // BAL.biz, so a sweep can move them (--set BAL.biz.stallCh=7).
 // - Buys through the game's own menu buttons (bizMenu, and Nathan's naming choice for the family business).

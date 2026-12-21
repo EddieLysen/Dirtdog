@@ -54,14 +54,21 @@ function tblOpen(kind) {
   else if (kind === 'dl') dlInit();
   else rlInit();
   tblBar();
+  tblClock();
   requestAnimationFrame(tblFrame);
 }
-function tblClose() {
+// Leaving a table goes back to the casino floor; menu false leaves the casino menu closed too (last call).
+function tblClose(menu = true) {
   removeEventListener('keydown', tblKey, true);
   $('tbl').style.display = 'none';
   TB = null;
   modalOpen = false;
-  casinoMenu();
+  if (menu) casinoMenu();
+}
+// The time of night in the table's corner: casino play moves the clock (casinoClock in js/casino/casino.js)
+function tblClock() {
+  const el = $('tblclk');
+  if (el) el.textContent = clockStr();
 }
 function tblKey(e) {
   if (!TB) return;

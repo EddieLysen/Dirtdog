@@ -146,9 +146,13 @@ function slStart() {
       SL.auto = 0;
       return toast('Not enough chips. Buy more at the cage.', 'bad');
     }
+    if (!casinoClock('sl')) return;
     wager(slTotal());
     S.jp += slTotal() * 0.02;
-  } else SL.fs--;
+  } else {
+    casinoClock('sl', true);
+    SL.fs--;
+  }
   const g = slGrid((n) => crand(n));
   SL.spin = {
     t0: performance.now(),

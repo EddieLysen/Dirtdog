@@ -11,7 +11,13 @@ A short map for someone opening the repo for the first time. The rules for chang
   share one global scope. A `function` or top-level `const` in one file is visible in every other.
 - Load order matters only for code that runs while a file loads. A function body can call anything.
   Top-level statements can only use names from files listed earlier. Roughly: `core/` → `data/` →
-  `state/` → `art/` → `world/`, `ui/`, `systems/`, `life/`, `casino/` → `test-hook.js` → `main.js`.
+  `state/` → `art/` → `world/`, `ui/`, the feature folders
+  (`story/`, `family/`, `street/`, `money/`, `phone/`, `cars/`, `leisure/`, in an order that mixes them), `casino/` → `test-hook.js` → `main.js`.
+- The deployed site joins those scripts, in the same order, into one `js/game.js`
+  ([tools/deploy/join_scripts.py](../tools/deploy/join_scripts.py), run by the deploy workflow), so
+  players download one file. `js/core/cloud.js` keeps its own tag because it is the one file that
+  isn't strict. The repo and the tests use the separate files; `test_joined_build` checks the joined
+  page. Every other file starts with `'use strict';`, or the join fails.
 - Because every top-level name is global, two files must not declare the same one. `npm run lint`
   checks that ([tools/lint/globals.mjs](../tools/lint/globals.mjs)) and reports any name no script
   defines ([eslint.config.mjs](../eslint.config.mjs)).
@@ -24,7 +30,11 @@ A short map for someone opening the repo for the first time. The rules for chang
 
 1. **Update.** `update(dt)` in [js/world/update.js](../js/world/update.js) moves the clock (a game
    minute is 0.35 s), the player, people, cops and plants. It is skipped while a menu, a lesson or a
-   touch overlay is open, so the game pauses behind menus.
+   touch overlay is open, so the game pauses behind menus. Something that takes time behind a menu
+   moves the clock itself: `spendMinutes(m)` in [js/core/time.js](../js/core/time.js) jumps it, runs
+   `hourPassed()` for each hour on the way and stops at 2am (each casino round does this through
+   `casinoClock()`, `BAL.casinoMin` minutes a round). Stock prices and the twice-a-second checks only
+   move in `update()`, so they stand still through such a jump and carry on afterwards.
 2. **Render.** `render()` in [js/world/render.js](../js/world/render.js) draws the world on the
    canvas. The town is drawn once at load and reused
    ([js/art/world-prerender.js](../js/art/world-prerender.js)); lighting is in
@@ -107,11 +117,11 @@ Every menu is one call: `openModal(title, html, btns, acts)` in [js/ui/ui.js](..
   it; the playtest bot reads it. The vocabulary is in the comment above `STORY`.
 - Each step has an `id` made from its title (`stepSlug`). Saves store the id, so adding or moving a
   step needs no save fix. If a title is reworded, give the step its old `id`.
-- Side stories ([js/systems/side-stories.js](../js/systems/side-stories.js),
-  [side-story-steps.js](../js/systems/side-story-steps.js)) and contact stories
-  ([js/systems/story-threads.js](../js/systems/story-threads.js)) work the same way with their own
+- Side stories ([js/story/side-stories.js](../js/story/side-stories.js),
+  [side-story-steps.js](../js/story/side-story-steps.js)) and contact stories
+  ([js/story/story-threads.js](../js/story/story-threads.js)) work the same way with their own
   tables.
-- The first day is taught by the lessons in [js/systems/lessons.js](../js/systems/lessons.js).
+- The first day is taught by the lessons in [js/story/lessons.js](../js/story/lessons.js).
 
 ## Balance numbers
 

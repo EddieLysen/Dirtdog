@@ -8,7 +8,7 @@
 //   already fine, so running it twice is harmless. There is no version ladder: never skip a fix because
 //   of the save's `v`.
 // - A system's own conversions go in one function in that system's file (migrateRewards in
-//   js/systems/hooks.js) and get one call below.
+//   js/money/hooks.js) and get one call below.
 // - Old saves must keep loading: tests/test_save_old_build_loads.py and the test_save_* files check it.
 
 // The save format number, for information only (support, the admin tools). Bump it when a fix is added.
@@ -51,10 +51,10 @@ function migrate(saved) {
   // per-frame movement values that now live in MV (js/core/time.js)
   for (const k of ['pack', '_passed', 'moving', 'wd']) delete saved[k];
   // --- one call per system, oldest first ---
-  migrateLawMoney(saved); // js/systems/stocks.js: shorts, removed tickers, the old case file
-  migrateRewards(saved); // js/systems/hooks.js: challenges, collections, keys and Scrap into achievements
-  migrateHome(saved); // js/systems/family-life.js: one bond meter, one family, one rested state
-  migrateMenus(saved); // js/systems/lessons.js: the tutorial became first-day lessons
+  migrateLawMoney(saved); // js/money/stocks.js: shorts, removed tickers, the old case file
+  migrateRewards(saved); // js/money/hooks.js: challenges, collections, keys and Scrap into achievements
+  migrateHome(saved); // js/family/family-life.js: one bond meter, one family, one rested state
+  migrateMenus(saved); // js/story/lessons.js: the tutorial became first-day lessons
   // --- add new migrateX(saved) calls here, at the end ---
 }
 
