@@ -415,6 +415,22 @@ const EARL_LINES = [
   '"His truck disappeared in March. Front door was open. I kept watering his plant."',
   '"That\'s all I know. And I hope that\'s all there is to it."',
 ];
+// Ines's crate is gone from the backpack and every chest (an old build let you trash it): the story can't go
+// on without it, so the pickup in the container yard comes back. Takes a raw save or S.
+function crateLost(s) {
+  if (!s.flags || !s.flags.crate || s.flags.crateDone) return false;
+  const has = (a) => (a || []).some((x) => x && x.id === 'crate');
+  return !has(s.inv) && !Object.values(s.chests || {}).some(has);
+}
+onMorning(() => crateCheck(), 240);
+function crateCheck() {
+  if (!crateLost(S)) return;
+  S.flags.crate = false;
+  setTimeout(
+    () => toast("Ines left another crate in the container yard at the Harbor. Don't lose this one."),
+    3000,
+  );
+}
 function contactMenu(n) {
   const c = CONTACTS[n.id];
   const stp = curStep();
@@ -422,14 +438,7 @@ function contactMenu(n) {
     dialog(c.name, stp.lines, 0, () => storyAdvance());
     return;
   }
-  if (sideTalk(n.id)) return;
-  if (cstTalk(n.id)) return;
-  // The text after the first dinner says to ask Rosa about Earl. She tells you once.
-  if (n.id === 'rosa' && S.flags.opDinner && !S.flags.earlTold) {
-    S.flags.earlTold = S.day;
-    dialog(c.name, EARL_LINES, 0, () => toast('Rosa told you about Earl.', 'good'));
-    return;
-  }
+  // the crate hand-off comes before any side or contact story talk: it's what the main story sent you for
   if (n.id === 'sly' && S.flags.crate && countItem('crate') > 0) {
     removeItem('crate', 1);
     S.flags.crate = false;
@@ -439,6 +448,14 @@ function contactMenu(n) {
       S.dirty += 400;
       toast('+2 Cred, +$400 dirty.', 'good');
     });
+    return;
+  }
+  if (sideTalk(n.id)) return;
+  if (cstTalk(n.id)) return;
+  // The text after the first dinner says to ask Rosa about Earl. She tells you once.
+  if (n.id === 'rosa' && S.flags.opDinner && !S.flags.earlTold) {
+    S.flags.earlTold = S.day;
+    dialog(c.name, EARL_LINES, 0, () => toast('Rosa told you about Earl.', 'good'));
     return;
   }
   if (n.id === 'pete') return peteMenu();

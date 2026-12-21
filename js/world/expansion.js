@@ -300,7 +300,9 @@ function tealMenu() {
           tv.rumor = true;
           const ok = DISTRICTS.filter((d) => d.id !== 'bay' && distOpen(d) && S.visited[d.id]);
           const d = pick(ok);
-          S.frenzy = { d: d.id, until: nowAbs() + 180 };
+          S.frenzy = { d: d.id, until: nowAbs() + BAL.rumorMin };
+          const hrs = Math.max(1, Math.round(BAL.rumorMin / 60)),
+            hw = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'][hrs - 1] || hrs;
           dialog(
             'Teal',
             [
@@ -309,10 +311,10 @@ function tealMenu() {
                 '"You heard this from somebody better-looking."',
                 '"Source: guy at the end of the bar. Make of that what you will."',
               ]),
-              `"Buyers over in ${d.name} are hungry tonight. They\'re paying half again over the usual. Won\'t last. Three hours, tops."`,
+              `"Buyers over in ${d.name} are hungry tonight. They\'re paying half again over the usual. Won\'t last. ${hw} hour${hrs > 1 ? 's' : ''}, tops."`,
             ],
             0,
-            () => toast(`Tip: +50% sale prices in ${d.name} for 3 hours.`, 'lvl'),
+            () => toast(`Tip: +50% sale prices in ${d.name} for ${hrs} hour${hrs > 1 ? 's' : ''}.`, 'lvl'),
           );
         },
       },

@@ -238,6 +238,31 @@ function getInteractable() {
                   endDay(S.scene);
                 },
               },
+              ...(S.scene === 'motel' && S.room ? [{ l: 'Check out of the motel', f: motelCheckOut }] : []),
+              closeBtn,
+            ],
+          ),
+        22,
+      );
+    // the family home has no bed of yours, but the couch is yours any night (Opening Day and Holiday Eve
+    // ask you to sleep at home)
+    if (S.scene === 'home')
+      consider(
+        HOME_COUCH.x,
+        HOME_COUCH.y,
+        'Sleep on the couch',
+        () =>
+          openModal(
+            'Couch',
+            `<p>The couch is lumpy, but it's home.</p><p class="k">Restores ${BED_E.home}% energy and cools heat. Ends the day at home.</p>`,
+            [
+              {
+                l: 'Sleep until morning',
+                f: () => {
+                  closeModal();
+                  endDay('home');
+                },
+              },
               closeBtn,
             ],
           ),
@@ -920,7 +945,7 @@ function endDay(where) {
     toast(`Jeret's Laundry washed ${fmt(S.laundry.dep)}. +${fmt(net)} clean.`, 'good');
     S.laundry.dep = 0;
   }
-  if (S.room && (S.day - 1) % 7 === 0) {
+  if (S.room && (S.day - 1) % 7 === 0 && S.day > S.roomPaid) {
     const rent = motelRent();
     if (S.clean >= rent) {
       S.clean -= rent;

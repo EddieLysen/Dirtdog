@@ -250,6 +250,14 @@ const TUNE_INFO = {
     fx: (v) =>
       `Average <b>${+avg(v).toFixed(2)} bags</b> a plant (${Math.min(...v)} to ${Math.max(...v)}). Other strains average 3.5.`,
   },
+  'BAL.rumorMin': {
+    sec: 'sell',
+    label: "Teal's rumor: minutes it lasts",
+    f: 'min',
+    what: "Once a day Teal names a district where buyers pay 50% more. This is how long that tip lasts, in game minutes from when he tells you. Teal's line rounds it to hours.",
+    how: 'Game minutes. Longer gives the player time to travel there and sell.',
+    fx: (v) => `The tip lasts about <b>${Math.round(v / 60)} game hours</b>.`,
+  },
   'BAL.firstDelivery.n': {
     sec: 'sell',
     label: 'First delivery: bags asked',

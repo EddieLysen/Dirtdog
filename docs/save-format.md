@@ -79,6 +79,7 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | `props` | object | Properties owned (`apt`, `laundry`, `wh`, `trap`, `cabin`, `mansion`). |
 | `laundry` | object | The laundromat's deposit. |
 | `room`, `lab`, `unlockGlue` | boolean | Motel room rented, lab built, glue recipe unlocked. |
+| `roomPaid` | number | The last day the motel's first week covers. Monday rent is only charged after it (0 in older saves). |
 | `unlock`, `visited` | object | Districts unlocked and visited. |
 | `decor` | object | Furniture placed, by place. |
 | `garage`, `car`, `driving` | array, object, boolean | Cars owned, the current car, whether driving. |

@@ -9,6 +9,9 @@ const BAL = {
   // plus this much.
   firstDelivery: { n: 3, pay: 145 },
   deliveryMult: 1.2,
+  // How long Teal's rumor tip (+50% sale prices in one district) lasts, in game minutes. Was 180; the Dec
+  // 2026 bot runs often reached the district after the tip was nearly gone.
+  rumorMin: 300,
   // Lay low pays little: its real reward is the cooler heat.
   layLow: { cash: 25, rep: 3 },
   // The lab board job: cash per batch (grows with the story like other jobs) and bonus Chemist XP.

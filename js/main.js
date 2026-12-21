@@ -405,7 +405,7 @@ $('btnLoad').onclick = () => {
     setTimeout(
       () =>
         toast(
-          'Jenn texts: "Dinner is at 6. Nathan wants to show you something." Home is at the south end of Fifth Street (press M).',
+          'Jenn texts: "Dinner is at 6. Anytime before 9 is fine. Nathan wants to show you something." Home is at the south end of Fifth Street (press M).',
           'lvl',
         ),
       1800,

@@ -10,7 +10,7 @@ ORDER={
  'night':['flNight','petNight','tavNight','paydayQueue'],
  'morning':['overnightStocks','genBoard','bulkDay','openingDay','promDay','restNight','slowDayNote','festNight','bizDay','offNight',
             'homeDay','pestNight','demandDay','potsOvernight','bankDay','debtDay','deliveryDay','crewDay','dukeNight','courtDay',
-            'flMorning','dropsMorning','seasonMorning'],
+            'flMorning','dropsMorning','seasonMorning','crateCheck'],
  'hour':['maybeMugger','bedtimeWarn'],
  'tick':['checkQuests','storyCheck','sideCheck','syncSide','expSync','heatWatch','drawingGive','courtTick','serviceTick','flTick',
          'beatTick','openingTick','lessonTick','promTick','festTick','hookTick'],

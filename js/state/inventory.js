@@ -79,7 +79,9 @@ const bestWeapon = () => {
     }
   return { p: b, n };
 };
-const BED_E = { shelter: 70, motel: 100, apt: 100, wh: 85, trap: 90, cabin: 100, mansion: 100 };
+const BED_E = { shelter: 70, motel: 100, apt: 100, wh: 85, trap: 90, cabin: 100, mansion: 100, home: 85 };
+// where to stand to sleep on the couch at the family home (the couch is at tile 1, 2.6 and 3 tiles wide)
+const HOME_COUCH = { x: 2.5 * T, y: 4.3 * T };
 function curChestLoc() {
   return S.scene === 'town' ? 'alley' : S.chests[S.scene] ? S.scene : 'alley';
 }

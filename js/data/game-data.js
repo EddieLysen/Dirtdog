@@ -609,7 +609,11 @@ const STORY = [
         t: 'Corner of the Flats',
         need: { sell: ['any', 12], in: 'flats' },
         d: 'Sell 12 bags or hits in the Flats.',
-        chk: () => sIn('soldIn', 'flats') >= 12,
+        // counted from when the step starts; a save already on this step has no baseline and counts from 0
+        chk: () => sIn('soldIn', 'flats') - (S.flags.flats0 || 0) >= 12,
+        onStart: () => {
+          S.flags.flats0 = sIn('soldIn', 'flats');
+        },
       },
       {
         t: 'Dock pass',

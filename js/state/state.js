@@ -55,6 +55,7 @@ function newState() {
     props: { apt: false, laundry: false, wh: false, trap: false, cabin: false, mansion: false },
     laundry: { dep: 0, up: 0 },
     room: false,
+    roomPaid: 0, // the day your first week at the motel runs through: no Monday rent until after it
     unlockGlue: false,
     scene: 'town',
     story: { ch: 0, st: 0 },

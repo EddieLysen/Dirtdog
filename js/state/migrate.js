@@ -172,6 +172,8 @@ function migrateLoaded(s, saved) {
     s.case.sev = Math.min(7, s.case.sev);
     s.case.parts = [['Charges from your arrest', s.case.raw]];
   }
+  // Ines's crate was trashed (Trash used to allow it): bring the pickup back so the story can go on
+  if (crateLost(s)) s.flags.crate = false;
   // --- add new fixes to the loaded state here, at the end ---
   s.v = SAVE_V;
 }
