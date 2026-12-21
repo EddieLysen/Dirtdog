@@ -26,7 +26,7 @@ function playActive(sim, opts = {}) {
 }
 
 // Fights skip straight to a result when navigator.webdriver is set unless window.__brawlTest is on (see
-// quickFights in js/systems/punchout.js). Call this once after boot so fights are really played.
+// quickFights in js/street/punchout.js). Call this once after boot so fights are really played.
 function realFights(sim) {
   sim.ev('window.__brawlTest=true');
 }

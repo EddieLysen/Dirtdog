@@ -1,5 +1,5 @@
 'use strict';
-// People in the courthouse (js/life/courthouse.js)
+// People in the courthouse (js/street/courthouse.js)
 const COURT_TOWN0 = { x: 25, y: 38 };
 const LK_JUDGE = {
   id: 'judge',

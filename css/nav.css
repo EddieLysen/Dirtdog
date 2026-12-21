@@ -745,7 +745,7 @@ button.pm-danger {
 .pm-row > button {
   flex: none;
 }
-/* Crates (js/systems/crates.js): the reel, result, drop lists, trophy case */
+/* Crates (js/money/crates.js): the reel, result, drop lists, trophy case */
 #crt {
   position: fixed;
   inset: 0;
@@ -991,7 +991,7 @@ button.pm-danger {
     animation: none;
   }
 }
-/* Fight buttons (js/systems/punchout.js) */
+/* Fight buttons (js/street/punchout.js) */
 #brc {
   width: min(92vw, 960px, 118vh);
 }
@@ -1269,7 +1269,7 @@ body #body .crtile b {
   opacity: 0.55;
 }
 
-/* ---------- showing you the ropes (js/systems/lessons.js) ---------- */
+/* ---------- showing you the ropes (js/story/lessons.js) ---------- */
 #lsn {
   display: none;
   position: fixed;

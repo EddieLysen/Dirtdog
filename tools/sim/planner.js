@@ -93,7 +93,7 @@
     }
     return n;
   };
-  // Chemist level each product needs, as in labMenu() (js/systems/lab.js)
+  // Chemist level each product needs, as in labMenu() (js/street/lab.js)
   const LAB_CHEM = { white: 0, tar: 2, blue: 3, pink: 4 };
   const wantLab0 = A.wantLab;
   A.wantLab = () => {
@@ -319,7 +319,7 @@
   };
   // A step that asks for family bond: whatever the persona, eat dinner at home and keep heat low (dinner
   // counts for less above heat 60, and arrests cost bond), as a player who wants the next chapter would.
-  // Rep by path, for the sweep report (report/ab.js): earnRep (js/systems/loop.js) is every capped path
+  // Rep by path, for the sweep report (report/ab.js): earnRep (js/money/loop.js) is every capped path
   // that isn't the street (crew = runners, home, jobs, fish, biz, cook). Counted as the change in S.rep, so
   // rep multipliers are in. Runners sell overnight, so their rep lands on the next day's row.
   let repBy = {};

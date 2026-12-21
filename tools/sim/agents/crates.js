@@ -1,5 +1,5 @@
 'use strict';
-// Loot crates (crReel in js/systems/crates.js). No skill involved: the reel lands where it lands and the loot
+// Loot crates (crReel in js/money/crates.js). No skill involved: the reel lands where it lands and the loot
 // is granted before it spins. The agent opens crates and either watches each reel to the end or skips it with
 // Space after its reaction time, so a run spends a person's worth of sim time on them.
 const { agent } = require('./common');

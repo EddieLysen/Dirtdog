@@ -114,8 +114,10 @@ function devTools() {
   if (window.__devBridge) return;
   window.__devBridge = (src) => (0, eval)(src);
   const el = document.createElement('script');
-  // Same cache-busting ?v= as the deployed scripts, so a new build never runs old dev tools.
-  const v = ((document.querySelector('script[src*="js/test-hook.js"]') || {}).src || '').split('?')[1];
+  // Same cache-busting ?v= as the deployed scripts, so a new build never runs old dev tools. The deploy joins
+  // the scripts into js/game.js (tools/deploy/join_scripts.py), so look for that tag too.
+  const tag = document.querySelector('script[src*="js/test-hook.js"], script[src*="js/game.js"]');
+  const v = ((tag || {}).src || '').split('?')[1];
   window.__devVersion = v ? '?' + v : '';
   el.src = 'js/dev/dev.js' + window.__devVersion;
   document.head.appendChild(el);

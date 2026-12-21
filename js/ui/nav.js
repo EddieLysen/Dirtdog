@@ -121,7 +121,7 @@ function navFrame() {
     mk = $('navMark'),
     rw = $('navRw');
   const hide = modalOpen || UI.all || UI.nonav || CS || (typeof RUN !== 'undefined' && RUN) || fishing;
-  // on the quiet first day, rewards and the goal bar wait (js/systems/lessons.js)
+  // on the quiet first day, rewards and the goal bar wait (js/story/lessons.js)
   const tq = lsnQuiet(),
     navOff = hide;
   NAV.t -= 1;
