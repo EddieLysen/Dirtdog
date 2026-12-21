@@ -12,6 +12,11 @@ A short map for someone opening the repo for the first time. The rules for chang
 - Load order matters only for code that runs while a file loads. A function body can call anything.
   Top-level statements can only use names from files listed earlier. Roughly: `core/` → `data/` →
   `state/` → `art/` → `world/`, `ui/`, `systems/`, `life/`, `casino/` → `test-hook.js` → `main.js`.
+- The deployed site joins those scripts, in the same order, into one `js/game.js`
+  ([tools/deploy/join_scripts.py](../tools/deploy/join_scripts.py), run by the deploy workflow), so
+  players download one file. `js/core/cloud.js` keeps its own tag because it is the one file that
+  isn't strict. The repo and the tests use the separate files; `test_joined_build` checks the joined
+  page. Every other file starts with `'use strict';`, or the join fails.
 - Because every top-level name is global, two files must not declare the same one. `npm run lint`
   checks that ([tools/lint/globals.mjs](../tools/lint/globals.mjs)) and reports any name no script
   defines ([eslint.config.mjs](../eslint.config.mjs)).
