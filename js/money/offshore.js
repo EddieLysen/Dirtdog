@@ -21,7 +21,6 @@ const offLeft = () => {
 };
 const offStocks = () => STOCKS2.filter((d) => d.sec !== 'Bonds');
 const offPort = () => (S.stocks || []).reduce((a, o) => a + (off().sh[o.s] || 0) * o.p, 0);
-const offPending = () => off().wires.reduce((a, w) => a + w.a, 0);
 // Send dirty cash out. Returns true if it went.
 function offWire(a) {
   a = Math.floor(a);
@@ -29,6 +28,7 @@ function offWire(a) {
   if (a < OFF.min) return (toast(`The bank won't take a wire under ${fmt(OFF.min)}.`, 'bad'), false);
   if (S.dirty < a) return (toast('Not enough dirty cash.', 'bad'), false);
   S.dirty -= a;
+  led('xfer', -a);
   off().wires.push({ a, day: S.day });
   toast(`Wired ${fmt(a)} offshore. It lands in ${OFF.nights} nights.`, 'good');
   return true;
@@ -112,6 +112,7 @@ function offHome(a) {
   O.clean -= a;
   O.out += a;
   S.clean += a;
+  led('xfer', a);
   toast(`${fmt(a)} wired home, clean.`, 'good');
   return true;
 }

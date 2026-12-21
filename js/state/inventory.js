@@ -47,6 +47,7 @@ function removeItem(id, n, arr = S.inv, size = invSize()) {
   }
   return n === 0;
 }
+// Put items in the backpack, or the nearby chest when it's full. Returns how many didn't fit (and were lost).
 function giveItem(id, n, where) {
   const left = addItem(id, n);
   if (left > 0) {
@@ -57,7 +58,24 @@ function giveItem(id, n, where) {
       toast(
         `Backpack full. ${left} ${ITEMS[id].name} went to the ${loc === 'alley' ? 'alley stash' : 'chest'}.`,
       );
+    return l2;
   }
+  return 0;
+}
+// Would giveItem fit n of id (backpack, then the nearby chest)? With no id: is there an empty slot at all?
+function roomFor(id, n = 1, where) {
+  const tool = !id || ITEMS[id].type === 'tool';
+  const fit = (arr, size) => {
+    let f = 0;
+    for (let i = 0; i < size; i++) {
+      const s = arr[i];
+      if (!s) f += tool ? 1 : 99;
+      else if (!tool && s.id === id) f += Math.max(0, 99 - s.n);
+    }
+    return f;
+  };
+  const loc = where && S.chests[where] ? where : curChestLoc();
+  return fit(S.inv, invSize()) + fit(S.chests[loc] || [], 36) >= n;
 }
 // how many you have in the backpack and every chest
 function countOwned(id) {

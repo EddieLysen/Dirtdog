@@ -821,7 +821,7 @@ function bust0() {
       removeItem(k, 1);
       extra += `<p>Your ${ITEMS[k].name.toLowerCase()} was confiscated.</p>`;
       if (k === 'w_pistol') {
-        const f = Math.floor(S.clean * 0.2);
+        const f = Math.floor(S.clean * BAL.pistolFee);
         S.clean -= f;
         S.heat = 40;
         extra += `<p>Weapons charge: ${fmt(f)} in legal fees from your clean money.</p>`;
@@ -868,7 +868,7 @@ function endDay(where) {
   if (hasT('t_photo')) bedE = Math.max(bedE, 80);
   S.energy = Math.max(S.energy * (where === 'passout' || where === 'jail' ? 0 : 1), bedE);
   if (where === 'passout') {
-    const l = Math.floor(S.dirty * 0.25);
+    const l = Math.floor(S.dirty * BAL.passoutTake);
     S.dirty -= l;
     toast(`You passed out. Someone lifted ${fmt(l)}.`, 'bad');
   }

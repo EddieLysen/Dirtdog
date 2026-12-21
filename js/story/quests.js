@@ -534,7 +534,7 @@ function slyMenu() {
     price,
     cred,
     noHave: true,
-    owned: countItem(id) > 0,
+    owned: countOwned(id) > 0,
     f: () => buyOne(id, price, cred, again),
   });
   const trinkets = Object.keys(TRINKETS)
@@ -547,9 +547,10 @@ function slyMenu() {
         desc: t.d,
         cred: t.cred,
         noHave: true,
-        owned: countItem(k) > 0 || hasT(k) || countItem(k, S.chests.alley, 36) > 0,
+        owned: countOwned(k) > 0 || hasT(k),
         f: () => {
           if (S.cred < t.cred) return;
+          if (countOwned(k) > 0 || hasT(k)) return toast('You already have one.');
           if (addItem(k, 1) > 0) return toast('Backpack full.', 'bad');
           S.cred -= t.cred;
           toast('Got the ' + t.name + '!', 'good');

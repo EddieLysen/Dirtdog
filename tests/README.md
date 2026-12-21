@@ -146,6 +146,7 @@ A test with no detail after the dash is a walk through that part of the game tha
 | `test_balance_overrides` | Firestore balance overrides apply at boot, bad keys are refused, every setting has help text, only admins see the Admin button; its page saves a new revision, logs it, rolls back and fills live from dev; the Dev panel's Balance tab shows the same editor. |
 | `test_bot_findings` | Family plans rotate with 6 or 7 outings, court reminders, "Sharpen up" names the skills at 0, slow-day labor capped at 3 a week. |
 | `test_review_fixes` | Blackjack settles a round once; craps pays XP only for bets that roll and returns bets when you leave; the 2am pass-out can't be jumped; the quest board never takes a 4th or duplicate job; a stock order never goes half through; paying court debt costs the cash; big wins are 25x. |
+| `test_bughunt_code` | Overnight pay (laundry, court, businesses, crew) lands in the next payday and the bust cap still sees the day's sales; savings deposits and offshore wires aren't counted as losses; a full backpack keeps a crate shut and Sly keeps the Cred; Sly's shop and the Kingfisher rod count items in any chest; the moved balance numbers are in `BAL` with their old values and help text; the stock chart has its own random stream. |
 
 ### Home, cooking, pets and farming
 

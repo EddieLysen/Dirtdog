@@ -148,7 +148,7 @@ Fields a system fills in when it first needs them, or again each day. They have 
 
 | Field | What it is |
 | --- | --- |
-| `crates`, `dlog` | Loot crates by rarity (`common`, `rare`, `epic`, `legendary`), the day's log for payday (a new one starts each morning). |
+| `crates`, `dlog` | Loot crates by rarity (`common`, `rare`, `epic`, `legendary`), the day's log for payday (a new one starts at bedtime, right after the payday summary, so overnight pay lands in the next payday; `led.xfer` is money moved to savings or offshore, left out of the net). |
 | `legacyLv` | Skill levels a very old save already had when level caps were added (`null` otherwise). |
 | `fishRec`, `fspots`, `fmkt`, `cpots`, `baitSel`, `frenzy` | Fishing records, today's fishing spots and fish market, crab pots, chosen bait, feeding frenzy. |
 | `pit`, `tav`, `tavE`, `tav2`, `lb`, `tickets`, `jp` | Act II pit rank, today's tavern visit and event, cash in the tavern register, arcade leaderboard, arcade tickets, casino jackpot. |

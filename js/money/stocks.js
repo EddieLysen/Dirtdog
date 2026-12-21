@@ -62,7 +62,8 @@ function stepStocks(dt) {
   S.stocks.forEach((o) => {
     const d = SDEF(o.s);
     o.p = stkP(Math.max(0.5, o.p * Math.exp(d.mu * dt + d.vol * Math.sqrt(dt) * randn('market') * 1.4)));
-    if (Math.random() < 0.25) {
+    // which points the intraday chart keeps: its own stream, so it never shifts the market's rolls
+    if (rnd('chart') < 0.25) {
       o.intra.push(stkC(o.p));
       if (o.intra.length > 80) o.intra.shift();
     }
