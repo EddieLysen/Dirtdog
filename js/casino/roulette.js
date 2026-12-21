@@ -239,6 +239,7 @@ function rlStartSpin() {
   const tot = rlTot();
   if (!tot) return toast('Place a bet first.', 'bad');
   if (tot > S.chips) return toast('Not enough chips.', 'bad');
+  if (!casinoClock('rl')) return;
   wager(tot);
   const res = WHEEL_ORDER[crand(38)];
   const dur = 6500 + crand(1500);

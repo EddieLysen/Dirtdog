@@ -245,11 +245,15 @@ function dlStart() {
       tblBar();
       return toast('Not enough chips. Buy more at the cage.', 'bad');
     }
+    if (!casinoClock('dl')) return;
     wager(bet);
     S.ddl.major += 5;
     S.ddl.grand += 2.5;
     DL.sess -= bet;
-  } else DL.fs--;
+  } else {
+    casinoClock('dl', true);
+    DL.fs--;
+  }
   sfx('slots');
   const { g, vals } = dlGrid(crand, free);
   DL.spin = { t0: performance.now(), g, vals, free, bet, stops: [650, 900, 1150, 1400, 1700] };

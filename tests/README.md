@@ -165,6 +165,7 @@ A test with no detail after the dash is a walk through that part of the game tha
 | `test_fishing_spots_sterling` | Sterling's menu, the day's fishing spots, bait and a crab pot. |
 | `test_fishing_crab_pots` | Dropping a crab pot, waiting and hauling it. |
 | `test_fishing_difficulty_tiers` | Which fish each rod can meet, by difficulty tier. |
+| `test_casino_game_time` | Casino rounds and the cash-out move the clock (`BAL.casinoMin`), the table shows the time, long sessions run each hour's work, 2am closes the floor and ends the day, a paid-for round still plays, Admin help for each setting. |
 | `test_casino_floor_menu` | The casino menu as table cards, number keys, the cage's chip cards and washing meters, phone layout, each table's felt and chip buttons. |
 | `test_casino_blackjack_roulette` | A hand of blackjack and roulette bets and spins. |
 | `test_casino_craps_slots` | A craps roll, and spins and a big-win screen on Tidewater Riches. |

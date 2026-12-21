@@ -594,7 +594,8 @@ sec(
     'Tidewater Casino',
     'Money',
     f'<div class="grid">{"".join(card(t, f"<p>{d}</p>") for t, d in CASINO)}</div>'
-    '<p class="k">Player levels earn comps every morning.</p>',
+    '<p class="k">Play takes time: every hand, spin and roll moves the clock (a couple of minutes a blackjack hand, less for a slot spin), and so does cashing out. '
+    'The floor closes at 2am, and a player still at the tables passes out like anywhere else. Player levels earn comps every morning.</p>',
     'Three tables and two slot machines. Buy chips at the cashier cage. Every game runs on real odds and a true random shuffle or spin. '
     'Chips bought with dirty cash cash out clean at the cage, up to a daily limit.',
 )
