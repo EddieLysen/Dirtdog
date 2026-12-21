@@ -130,6 +130,7 @@ A test with no detail after the dash is a walk through that part of the game tha
 
 | Test | What it checks |
 |---|---|
+| `test_exploit_fixes` | Comps pay a share of the house's expected take and never beat it; dirty chips held over night still owe their play; stock round trips earn no XP; court debt reaches savings and grows while you have money anywhere. |
 | `test_cop_vision_regulars` | Cop sight cones and their suspicion mark, wanted stars, regular buyers who remember you. |
 | `test_heat_tiers` | Lot raids, family worry, patrols on a sale and the dinner penalty start at `BAL.heatAt`, on the named heat tier edges; an override moves them; each has Admin page help. |
 | `test_bust_cap` | A bust takes its usual share of carried dirty cash, capped at `BAL.bustCapDays` days of recent income; court fines follow `BAL.finePerSev`; the day rollover fills `S.earnLog`; the bust screen names the whole amount. |

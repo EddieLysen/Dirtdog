@@ -135,7 +135,8 @@ Defaults are from `newState()`. "Bounded" notes how a growing field is capped.
 | `shares`, `basis` | object | Shares held and cost basis, by ticker. |
 | `news` | array | Market news lines. Bounded: last 10. |
 | `demand` | object | Price pressure per product, cleared as it recovers. |
-| `today`, `dirtyChipsOut` | object, number | Today's casino totals and dirty chips not yet cashed. |
+| `today`, `dirtyChipsOut` | object, number | Today's casino totals (`wagered`, `cageDirty` bought in at the cage, `theo` the house's expected take, which comps pay a share of each morning) and dirty chips not yet cashed. |
+| `wash` | object | The cage's play-before-cash-out rule: `need` (wager asked for the dirty chips bought since the last cash-out) and `owe` (still to wager). Kept over night; cleared at cash-out. Old saves' `today.dirtyChips` becomes this in `migrateLoaded()`. |
 | `bank` | object | Bank balance and interest earned. |
 | `stats` | object | Lifetime counters (planted, sold, fished...) and per-place and per-species maps. |
 | `seen`, `hit` | object | Items seen (what the collection achievements count), and one-time hit markers. |

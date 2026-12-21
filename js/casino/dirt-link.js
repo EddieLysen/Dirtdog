@@ -246,7 +246,7 @@ function dlStart() {
       return toast('Not enough chips. Buy more at the cage.', 'bad');
     }
     if (!casinoClock('dl')) return;
-    wager(bet);
+    wager(bet, 'dl');
     S.ddl.major += 5;
     S.ddl.grand += 2.5;
     DL.sess -= bet;

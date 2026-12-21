@@ -175,5 +175,12 @@ function migrateLoaded(s, saved) {
   // Ines's crate was trashed (Trash used to allow it): bring the pickup back so the story can go on
   if (crateLost(s)) s.flags.crate = false;
   // --- add new fixes to the loaded state here, at the end ---
+  // the cage's play-before-cash-out rule moved from today's counters to S.wash (kept over night): a save
+  // holding dirty chips bought today keeps what it still owes
+  if (s.today && s.today.dirtyChips != null) {
+    const need = Math.ceil(s.today.dirtyChips * 0.2);
+    if (s.chips > 0 && need > s.today.wagered) s.wash = { need, owe: need - s.today.wagered };
+    delete s.today.dirtyChips;
+  }
   s.v = SAVE_V;
 }

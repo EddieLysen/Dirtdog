@@ -71,6 +71,15 @@ const casMin = (key, label, round) => ({
       ? `About <b>${Math.round(60 / v)} ${round.replace('a ', '')}s</b> an hour of game time.`
       : 'Takes <b>no time</b>.',
 });
+const compEdge = (key, game) => ({
+  sec: 'wash',
+  label: `Comps: ${game} edge`,
+  f: '%',
+  frac: true,
+  what: `The share of each ${game} bet the casino expects to keep. Comps pay back a share of this expected take, not of the bet itself.`,
+  how: 'A fraction. 0.005 means half a percent of every bet counts toward comps.',
+  fx: (v) => `$10,000 bet counts <b>${money(10000 * v)}</b> toward comps.`,
+});
 const TUNE_INFO = {
   'BAL.mansionCost': {
     sec: 'wash',
@@ -200,17 +209,17 @@ const TUNE_INFO = {
     label: 'Court debt: daily growth',
     f: '%',
     frac: true,
-    what: "Court debt is what's left of a fine the player couldn't pay. On each morning the court collects, the debt first grows by this share. It doesn't grow on a day the court finds nothing to take.",
-    how: 'A fraction. 0.02 means +2% on a collecting day.',
-    fx: (v) => `$1,000 owed becomes <b>${money(1000 * (1 + v))}</b> before the day's take.`,
+    what: "Court debt is what's left of a fine the player couldn't pay. Every morning, after the court's take, what's still owed grows by this share. It only stops growing while everything the player has (cash, savings, money behind the brick) is under the floor below.",
+    how: 'A fraction. 0.02 means +2% a day.',
+    fx: (v) => `$1,000 still owed after the take becomes <b>${money(1000 * (1 + v))}</b>.`,
   },
   'BAL.courtDebt.take': {
     sec: 'law',
     label: 'Court debt: share of cash taken each morning',
     f: '%',
     frac: true,
-    what: "Each morning the court takes this share of the player's cash on hand (clean first, then dirty) toward the debt.",
-    how: 'A fraction of dirty plus clean cash. 0.25 means a quarter.',
+    what: "Each morning the court takes this share of the player's cash and bank savings (clean first, then dirty, then savings) toward the debt.",
+    how: 'A fraction of dirty plus clean cash plus savings. 0.25 means a quarter.',
     fx: (v, cur) =>
       `With $2,000 on hand the court takes <b>${money(Math.min(2000 * v, 2000 - cur('BAL.courtDebt.floor')))}</b>.`,
   },
@@ -219,7 +228,7 @@ const TUNE_INFO = {
     label: 'Court debt: cash the court always leaves',
     f: '$',
     what: 'The court never takes the last of this many dollars, so a player in debt can still buy seeds and food.',
-    how: 'Dollars of cash on hand (dirty plus clean).',
+    how: 'Dollars of cash on hand plus savings.',
   },
   'BAL.lawyerCredit': {
     sec: 'law',
@@ -565,6 +574,23 @@ const TUNE_INFO = {
   'BAL.casinoMin.cr': casMin('cr', 'Craps: minutes a roll', 'a roll'),
   'BAL.casinoMin.sl': casMin('sl', 'Tidewater Riches: minutes a spin', 'a spin'),
   'BAL.casinoMin.dl': casMin('dl', 'Dirt Dog Link: minutes a spin', 'a spin'),
+  'BAL.compEdge.bj': compEdge('bj', 'Blackjack'),
+  'BAL.compEdge.rl': compEdge('rl', 'Roulette'),
+  'BAL.compEdge.cr': compEdge('cr', 'Craps'),
+  'BAL.compEdge.sl': compEdge('sl', 'Tidewater Riches'),
+  'BAL.compEdge.dl': compEdge('dl', 'Dirt Dog Link'),
+  'BAL.compRate': {
+    sec: 'wash',
+    label: 'Comps: share of the house take paid back',
+    f: '%',
+    frac: true,
+    what: "Each morning the casino pays back, in clean cash, a share of what it expected to win from the player's bets the day before (each bet times its game's comp edge). [at Player 6, with the Lucky coin, with the Chip trinket]; they add up, and Player 10 doubles the total.",
+    how: 'Fractions. Keep the doubled total under 1, or comps beat the house.',
+    fx: (v) => {
+      const t = v.reduce((a, b) => a + b, 0);
+      return `All three at Player 10: <b>${Math.round(t * 200)}%</b> of the house take back.`;
+    },
+  },
   'BAL.casinoMin.cage': {
     sec: 'wash',
     label: 'Cage: minutes to cash out',

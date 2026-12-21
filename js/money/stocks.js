@@ -245,7 +245,7 @@ function trade(o, q) {
     S.clean -= cost;
     pos += q;
     basis += cost;
-    gainXP('player', Math.min(10, 1 + Math.floor(cost / 500)));
+    // no XP for buying: Player XP comes from selling at a profit, so buying and selling back earns nothing
   } else {
     const c = Math.min(-q, pos);
     if (c < 1) return;
@@ -255,7 +255,7 @@ function trade(o, q) {
     pos -= c;
     S.clean += p * c;
     S.stats.stockGain += gain;
-    if (gain > 0) gainXP('player', Math.min(40, Math.ceil(gain / 10)));
+    if (gain >= 1) gainXP('player', Math.min(40, Math.ceil(gain / 10))); // a real profit, not rounding
     if (pos === 0) basis = 0;
   }
   S.shares[o.s] = pos;

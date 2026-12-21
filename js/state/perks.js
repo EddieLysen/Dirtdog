@@ -29,7 +29,7 @@ const PERKS = {
     [2, 'Cashier needs less play to wash'],
     [3, 'Count cards at blackjack'],
     [5, "Jeret's Laundry fee drops to 5%"],
-    [6, 'Comps: 1% of wagers back each morning'],
+    [6, 'Comps: the casino pays back part of what it expects to win from you, each morning'],
     [8, '+$2,000 cage limit'],
     [10, 'High Roller: comps double'],
   ],

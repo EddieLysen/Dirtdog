@@ -36,6 +36,13 @@ const BAL = {
   // free spins included) and a cash-out at the cage. The clock is stopped while a menu is open, so without
   // these an evening at the tables took no time at all. casinoClock() in js/casino/casino.js.
   casinoMin: { bj: 2, rl: 2, cr: 1, sl: 0.5, dl: 0.5, cage: 5 },
+  // Comps pay back a share of what the house expects to win from your play: each bet counts its game's edge
+  // here (blackjack about 0.5% with real-world play, American roulette 5.3%, craps bets about 3%, slots
+  // about 10%), and each morning comps pays compRate of that total. compRate: [at Player 6, the coin
+  // trinket, the chip trinket], all doubled at Player 10. Kept under 1 in total so comps never beat the
+  // house: on raw wagers (before Dec 2026) max-bet blackjack paid up to 8% back and made money.
+  compEdge: { bj: 0.005, rl: 0.053, cr: 0.03, sl: 0.1, dl: 0.1 },
+  compRate: [0.15, 0.1, 0.15],
   // Jeret's Laundry keeps less than the casino: that is what owning it buys you. [normal, at Player 5]
   laundryFee: [0.06, 0.03],
   // The offshore bank (Chapter 11) keeps this share of every dirty wire. The trade-off for the big weekly
