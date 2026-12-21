@@ -57,13 +57,13 @@ const celCovered = () =>
   );
 // The banner on screen, out of its burst and waiting at the top (first-day tips may show beside it).
 const celShowing = () => !!(CEL && CEL.o && !CEL.done && !celCovered());
-// Enter, Space or E press Got it on a banner (a menu or tip card on top gets the key instead).
+// Enter presses Got it on a banner (a menu or tip card on top gets the key instead). E and Space stay with the world.
 addEventListener(
   'keydown',
   (e) => {
     if (!celShowing() || (typeof LSN !== 'undefined' && LSN) || e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key;
-    if (k !== 'Enter' && k !== ' ' && k !== 'e' && k !== 'E') return;
+    if (k !== 'Enter') return;
     e.stopImmediatePropagation();
     e.preventDefault();
     if (e.repeat) return;

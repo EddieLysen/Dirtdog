@@ -20,11 +20,11 @@ async def main():
         for w in ['Street sales','Jobs and orders','Crew','Rent','Everything else','Net for the day','+$110','Net worth',"Michael's Apartments",'Court debt: $400']: assert w in t, (w,t)
         assert '-$30' in t   # 110 net - (300+120-80-200) = -30 unexplained
         await pg.screenshot(path='summary.png'); await ev(f"{g}.closeModal()")
-        # the court takes a quarter, never your last $150, and the debt doesn't grow when it can't collect
+        # the court takes a quarter, never your last $150, only what is left grows, and the debt doesn't grow when it can't collect
         await ev(f"{S}.courtDebt=1000;{S}.clean=1000;{S}.dirty=0;debtDay()")
-        assert await ev(f"{S}.clean")==750 and abs(await ev(f"{S}.courtDebt")-770)<0.01
+        assert await ev(f"{S}.clean")==750 and abs(await ev(f"{S}.courtDebt")-765)<0.01
         await ev(f"{S}.courtDebt=1000;{S}.clean=160;{S}.dirty=0;debtDay()")
-        assert await ev(f"{S}.clean")==150 and abs(await ev(f"{S}.courtDebt")-1010)<0.01
+        assert await ev(f"{S}.clean")==150 and abs(await ev(f"{S}.courtDebt")-1009.8)<0.01
         await ev(f"{S}.courtDebt=1000;{S}.clean=90;{S}.dirty=0;debtDay()")
         assert await ev(f"{S}.clean")==90 and await ev(f"{S}.courtDebt")==1000
         # unpaid crew: two cheap days, then it costs

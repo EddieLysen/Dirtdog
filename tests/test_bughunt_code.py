@@ -81,7 +81,7 @@ async def main():
             assert k in paths and await ev(f"!!(tuneInfo('{k}')&&tuneInfo('{k}').what)"), k
         # court debt with the BAL numbers: same as before (25% of $1,000 cash after 2% growth)
         await ev("S.courtDebt=1000; S.clean=1000; S.dirty=0; debtDay()")
-        assert await ev("S.clean")==750 and abs(await ev("S.courtDebt")-770)<0.01
+        assert await ev("S.clean")==750 and abs(await ev("S.courtDebt")-765)<0.01
 
         # ----- 6. the stock chart draws from its own stream -----
         src=await ev("String(stepStocks)"); assert 'Math.random' not in src and "rnd('chart')" in src

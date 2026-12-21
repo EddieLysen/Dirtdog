@@ -4,7 +4,7 @@
 
 Screen and phone fixes:
 
-- Level-up and achievement banners no longer cover the fishing meter, a fight or a cutscene; they wait until you're done. Press Enter, Space or E to clear one.
+- Level-up and achievement banners no longer cover the fishing meter, a fight or a cutscene; they wait until you're done. Press Enter to clear one.
 - On phones a waiting banner is now a slim strip under the status bar instead of a big card over the Menu button and hotbar.
 - First-day tips no longer stall behind a waiting banner, and the morning Payday always comes before the next tip.
 - Level numbers on banners are easier to read (a 2 no longer looks like an 8).
