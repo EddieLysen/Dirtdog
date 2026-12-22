@@ -18,12 +18,12 @@ Output goes to `runs/casino/` (git-ignored, `--out` to change): `casino.md` (tab
   - Roulette: one even-money bet (red), or one straight-up number.
   - Crapless craps: pass line only; pass line with max (5x) odds; or place 6 and 8. A round is one roll.
   - Tidewater Riches: $1 a line or $25 a line (max, for the progressive). Dirt Dog Link: $25 or $500 (max). A slot round is a paid spin plus any free spins, Hold & Spin or free games it starts.
-- Time is the game's own clock (fake timers): spins, deals and dice take as long as on screen. On top of that every input a player makes (a key or click) costs `--think` seconds (default 0.6). Game time does not pass in the casino (the world pauses behind a menu), so all of this is real time.
+- Time is the game's own clock (fake timers): spins, deals and dice take as long as on screen. On top of that every input a player makes (a key or click) costs `--think` seconds (default 0.6). The game clock is separate: each round moves it `BAL.casinoMin` game minutes (2 a blackjack hand or roulette spin, 1 a craps roll, half a minute a slot spin, 5 to cash out). The sweep puts the clock back to noon before every round, so the night never ends mid-sweep, and reports the game minutes a round took.
 - The tables use `crypto.getRandomValues`; the sweep seeds it, so a seed gives the same run. Every game and bet size uses the same seeds, so the $5 and $100 arms of one game see the same cards and spins.
 - XP is the player XP the game actually gives (`wager()` gives `max(1, round(bet / 25))` per bet; craps pays it per roll for chips put up).
 
 ## Reading it
 
 - Payback = chips back / chips wagered. `±95%` is the normal-approximation interval; slots with rare jackpots need many more rounds than tables to pin down.
-- Washing: a day's `cageLimit()` of dirty chips needs `washReq()` of it wagered before cashing out clean, then the cage keeps `BAL.casinoFee`. Cost = fee + (1 - payback) x washReq. Minutes = washReq x limit / wager per hour.
+- Washing: a day's `cageLimit()` of dirty chips needs `washReq()` of it wagered before cashing out clean, then the cage keeps `BAL.casinoFee`. Cost = fee + (1 - payback) x washReq. Minutes = washReq x limit / wager per hour (real time). Game min = the rounds that takes x game minutes a round, plus the cash-out.
 - Targets to compare with: `/channel_private/casino.md` in the project notes (slots about 89-91%, Dirt Dog Link test band 84-97%) and `dlSim()` in `js/casino/dirt-link.js`. The report prints the game's own `dlSim()` beside the measured numbers.

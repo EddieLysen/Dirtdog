@@ -1,10 +1,46 @@
 'use strict';
 // ---------- CASINO ----------
 const CASINO = 'Tidewater Casino';
-function wager(n) {
+// Comps: the share of the day's expected house take (S.today.theo) paid back in clean cash each morning.
+const compShare = () => {
+  const r = BAL.compRate;
+  return (
+    ((lvl('player') >= 6 ? r[0] : 0) + (hasT('t_coin') ? r[1] : 0) + (hasT('t_chip') ? r[2] : 0)) *
+    (lvl('player') >= 10 ? 2 : 1)
+  );
+};
+// game: the BAL.compEdge key, for comps
+function wager(n, game) {
   S.chips -= n;
   S.today.wagered += n;
+  S.today.theo += n * (BAL.compEdge[game] || 0);
+  S.wash.owe = Math.max(0, S.wash.owe - n);
   gainXP('player', Math.max(1, Math.round(n / 25)));
+}
+// Casino play takes game time: each round moves the clock BAL.casinoMin[game] minutes (the frame loop, and
+// so the clock, is stopped while the floor or a table is open). Call it as a round starts, before any chips
+// are taken; false means the round must not start. At 2am the night is over: a round already paid for
+// (free spins, a Hold & Spin, a craps bet that has to roll out) still plays, but nothing new starts and the
+// player is walked off the floor, so update() ends the day (no bed here, so they pass out).
+function casinoClock(game, paid) {
+  if (pastLastCall()) {
+    if (paid) return true;
+    casinoLastCall();
+    return false;
+  }
+  if (spendMinutes(BAL.casinoMin[game])) toast('2am. You lost track of time on the floor.', 'bad');
+  tblClock();
+  return true;
+}
+function casinoLastCall() {
+  if (SL) SL.auto = 0;
+  if (DL) DL.auto = false;
+  if (TB) {
+    if (TB.kind === 'cr') crPullAll();
+    tblClose(false);
+  }
+  closeModal();
+  toast('Last call. Security walks you out at 2am.', 'bad');
 }
 // The casino menu is the floor seen from above: a gold-trimmed carpet with one card per table (picture,
 // short line, stakes), the cashier cage across the top with today's washing progress. Number keys 1-7
@@ -22,7 +58,7 @@ function casinoMenu() {
     closeModal();
     tblOpen(k);
   };
-  const need = Math.ceil(S.today.dirtyChips * washReq());
+  const need = S.wash.need;
   const games = [
     {
       id: 'cage',
@@ -30,7 +66,7 @@ function casinoMenu() {
       name: 'Cashier cage',
       desc: 'Buy chips with dirty cash, actually play, then cash out clean.',
       stake: S.chips > 0 ? `${fmt(S.chips)} in chips` : 'Chips & cash out',
-      extra: `<span class="ct-ms">${casMeter('Bought in today', S.today.cageDirty, cageLimit(), S.today.cageDirty > cageLimit())}${need ? casMeter('Wagered to cash out clean', Math.min(S.today.wagered, need), need, false) : ''}</span>`,
+      extra: `<span class="ct-ms">${casMeter('Bought in today', S.today.cageDirty, cageLimit(), S.today.cageDirty > cageLimit())}${need ? casMeter('Wagered to cash out clean', need - S.wash.owe, need, false) : ''}</span>`,
       f: cageMenu,
     },
     {
@@ -90,7 +126,7 @@ const cageLimit = () =>
 const washReq = () => (lvl('player') >= 2 ? 0.2 : 0.3);
 // The cage: chips you can buy laid out as real casino chips, the same meters as the floor card, and cash out.
 function cageMenu() {
-  const need = Math.ceil(S.today.dirtyChips * washReq());
+  const need = S.wash.need;
   const acts = [];
   let n = 0;
   const chip = (amt, money, col, dis, f) => {
@@ -110,6 +146,8 @@ function cageMenu() {
       buyChips(1000),
     ) +
     chip(100, 'Clean cash · no fee', '#2a8a4a', S.clean < 100, () => {
+      // dirty chips already lost at the tables owe no fee: only the ones still held do
+      S.dirtyChipsOut = Math.min(S.dirtyChipsOut, S.chips);
       S.clean -= 100;
       S.chips += 100;
       cageMenu();
@@ -121,7 +159,7 @@ function cageMenu() {
     `<div class="cas-wallet"><span class="chips">Chips <b>${fmt(S.chips)}</b></span><span>Dirty <b class="d">${fmt(S.dirty)}</b></span><span>Clean <b class="c">${fmt(S.clean)}</b></span></div>
   <div class="cas-floor cage">
     <p class="k">Chips bought with dirty cash come back clean, less a <b>${Math.round(BAL.casinoFee * 100)}% house fee</b> taken when you cash out${S.dirtyChipsOut > 0 ? ` (right now: about ${fmt(casinoFee(Math.min(S.chips, S.dirtyChipsOut)))})` : ''}. Chips bought with clean cash are never charged.</p>
-    <div class="cage-ms">${casMeter('Dirty cash bought in today', S.today.cageDirty, cageLimit(), S.today.cageDirty > cageLimit())}${casMeter('Wagered, to cash out clean', Math.min(S.today.wagered, need), need, false)}</div>
+    <div class="cage-ms">${casMeter('Dirty cash bought in today', S.today.cageDirty, cageLimit(), S.today.cageDirty > cageLimit())}${casMeter('Wagered, to cash out clean', need - S.wash.owe, need, false)}</div>
     <p class="cage-note">Buy in past the limit and the cashier gets curious. Cash out before you've wagered enough and they'll remember you.</p>
     <div class="chips-row">${chips}</div>${out}
   </div>`,
@@ -135,7 +173,9 @@ function buyChips(n) {
   S.dirty -= n;
   S.chips += n;
   S.today.cageDirty += n;
-  S.today.dirtyChips += n;
+  const w = Math.ceil(n * washReq());
+  S.wash.need += w;
+  S.wash.owe += w;
   S.dirtyChipsOut += n;
   if (S.today.cageDirty > cageLimit()) {
     S.heat = clamp(S.heat + 10, 0, 100);
@@ -145,13 +185,15 @@ function buyChips(n) {
 }
 function cashOut() {
   const amt = S.chips;
-  const need = Math.ceil(S.today.dirtyChips * washReq());
-  if (S.today.wagered < need) {
+  spendMinutes(BAL.casinoMin.cage);
+  if (S.wash.owe > 0) {
     S.heat = clamp(S.heat + 10, 0, 100);
     toast('"Not much of a gambler, huh?" Heat up.', 'bad');
   }
+  S.wash = { need: 0, owe: 0 };
   const washed = Math.min(amt, S.dirtyChipsOut);
-  S.dirtyChipsOut -= washed;
+  // every chip goes back to the cage, so nothing is left to charge a fee on later
+  S.dirtyChipsOut = 0;
   S.stats.laundered += washed;
   if (washed) gainXP('player', Math.ceil(washed / 40));
   // the house keeps its cut of the dirty money only, once, here

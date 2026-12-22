@@ -269,9 +269,15 @@
   font: 700 clamp(48px, 9vw, 104px) / 1 var(--disp);
   color: #fff;
   text-shadow:
-    0 6px 0 var(--cc),
+    0 4px 0 color-mix(in srgb, var(--cc) 70%, #000),
     0 0 40px var(--cc);
   animation: celSlam 0.55s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+/* numbers in the title use the round UI face: in the pixel face 2, 3, 5 and 8 look alike at this size */
+.cel-n {
+  font-family: var(--ui);
+  font-weight: 900;
+  letter-spacing: 0;
 }
 .cel-s {
   font: 800 18px var(--ui);
@@ -480,6 +486,11 @@
 .jr-b.info {
   background: rgba(74, 214, 255, 0.2);
   color: #4ad6ff;
+}
+/* cyan on cream is unreadable: a deep blue on the parchment theme */
+body:not(.noir) .jr-b.info {
+  background: rgba(20, 90, 150, 0.16);
+  color: #10507e;
 }
 @media (max-width: 760px) {
   #modal.jr #box {
@@ -745,7 +756,7 @@ button.pm-danger {
 .pm-row > button {
   flex: none;
 }
-/* Crates (js/systems/crates.js): the reel, result, drop lists, trophy case */
+/* Crates (js/money/crates.js): the reel, result, drop lists, trophy case */
 #crt {
   position: fixed;
   inset: 0;
@@ -991,7 +1002,7 @@ button.pm-danger {
     animation: none;
   }
 }
-/* Fight buttons (js/systems/punchout.js) */
+/* Fight buttons (js/street/punchout.js) */
 #brc {
   width: min(92vw, 960px, 118vh);
 }
@@ -1156,6 +1167,22 @@ body:not(.noir) #goalPin.ok small {
   --wood2: #0b0812;
   color: var(--ink);
 }
+/* Plain buttons on those screens: the noir plates (theme-noir.css), not parchment's orange. :where keeps this as
+   weak as the plain button rule in controls.css, so screens that style their own buttons keep them. */
+:where(.night) button {
+  background: linear-gradient(#241a3a, #241a3a);
+  border-color: #0b0812;
+  box-shadow:
+    inset 0 2px 0 #34284f,
+    inset 0 -3px 0 #34284f;
+  text-shadow: none;
+}
+:where(.night) button:hover:not(:disabled) {
+  background: linear-gradient(#2e2248, #2e2248);
+}
+:where(.night) button:active:not(:disabled) {
+  box-shadow: inset 0 2px 0 #34284f;
+}
 /* The big-screen pause menu is dark on both themes, so on parchment it needs the light text colours too.
    (On a small screen it is an ordinary menu box in the theme's own colours.) */
 @media (min-width: 761px) and (min-height: 521px) {
@@ -1269,7 +1296,7 @@ body #body .crtile b {
   opacity: 0.55;
 }
 
-/* ---------- showing you the ropes (js/systems/lessons.js) ---------- */
+/* ---------- showing you the ropes (js/story/lessons.js) ---------- */
 #lsn {
   display: none;
   position: fixed;

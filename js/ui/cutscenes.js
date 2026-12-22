@@ -27,10 +27,6 @@ const CS_LIST = [
   ['heist', 'The Tidewater Job'],
   ['duke', 'Nicky Snorlax'],
 ];
-const csAt = (id) => {
-  const c = CONTACTS[id];
-  return [c.x, c.y];
-};
 const csMe = () => [S.px / T, S.py / T];
 const CUTS = {
   intro: () => [
@@ -438,6 +434,7 @@ function csEnd() {
   $('csCard').className = '';
   modalOpen = wm || phoneOn;
   save();
+  for (const t of TOAST_HELD.splice(0)) toast(...t);
   if (d) d();
 }
 function csLook(L) {
@@ -490,6 +487,7 @@ function csFrame(now) {
   g.fillRect(0, 0, CS_W, CS_H);
   if (sh.card) {
     if (csAuto() && CS.st > sh.dur) csShot(CS.si + 1);
+    if (!CS) return; // that was the last shot
     $('csHint').classList.toggle('go', CS.st > 0.8);
   } else {
     const L = sh.lines[CS.li];

@@ -104,6 +104,7 @@ async function runArm(arm, seed, o) {
     sWag = 0,
     sHandle = 0,
     sXp = 0,
+    sGameMin = 0,
     sMs = 0,
     sPress = 0,
     hits = 0,
@@ -113,6 +114,9 @@ async function runArm(arm, seed, o) {
   const t0 = Date.now();
   let prev = snap();
   for (let r = 0; r < rounds; r++) {
+    // Rounds take game time (BAL.casinoMin), and at 2am the floor closes: keep the clock at noon so a long
+    // sweep measures the games, not the night ending.
+    ev('S.min = 12 * 60');
     let presses = 0,
       guard = 0;
     for (;;) {
@@ -144,6 +148,7 @@ async function runArm(arm, seed, o) {
     sWag += wag;
     sHandle += cur[4] == null ? wag : cur[4] - prev[4];
     sXp += cur[2] - prev[2];
+    sGameMin += ev('S.min') - 12 * 60;
     sMs += cur[3] - prev[3];
     sPress += presses;
     if (net > 0) hits++;
@@ -155,7 +160,7 @@ async function runArm(arm, seed, o) {
   const extra = arm.game === 'dl' ? ag.feat : null;
   const errors = sim.errors.slice(0, 5);
   sim.close();
-  return { n, sNet, sNet2, sWag, sHandle, sXp, sMs, sPress, hits, big, worst, extra, errors, cpu: Date.now() - t0 };
+  return { n, sNet, sNet2, sWag, sHandle, sXp, sGameMin, sMs, sPress, hits, big, worst, extra, errors, cpu: Date.now() - t0 };
 }
 
 // Game rules read from a booted game, so the report follows the code (cage limits, wash share, fee).
@@ -163,7 +168,7 @@ async function rules() {
   const sim = await boot({ seed: 1 });
   sim.newGame();
   const ev = sim.ev;
-  const out = { fee: ev('BAL.casinoFee'), levels: [] };
+  const out = { fee: ev('BAL.casinoFee'), cageMin: ev('BAL.casinoMin.cage'), levels: [] };
   for (const L of [0, 1, 2, 5, 8, 10]) {
     ev(`S.xp.player=XPL[${L}]; S.story.ch=13; for (const k in S.xp) if (k!=='player') S.xp[k]=Math.max(S.xp[k], XPL[9]);`);
     const lv = ev("lvl('player')");
@@ -240,7 +245,7 @@ async function main() {
   if (failed.length) console.warn('failed (left out of the report):', failed.join(', '));
   const rows = [];
   for (const arm of arms) {
-    const acc = { n: 0, sNet: 0, sNet2: 0, sWag: 0, sHandle: 0, sXp: 0, sMs: 0, sPress: 0, hits: 0, big: 0, worst: 0, cpu: 0 };
+    const acc = { n: 0, sNet: 0, sNet2: 0, sWag: 0, sHandle: 0, sXp: 0, sGameMin: 0, sMs: 0, sPress: 0, hits: 0, big: 0, worst: 0, cpu: 0 };
     const feat = { hs: 0, fg: 0, stall: 0 };
     const per = [];
     for (const seed of o.seeds) {
@@ -286,6 +291,7 @@ async function main() {
       wagerPerHour: (acc.sWag / humanS) * 3600,
       xpPerHour: (acc.sXp / humanS) * 3600,
       xpPer100: (acc.sXp / acc.sWag) * 100,
+      gameMinPerRound: acc.sGameMin / n,
       hsPerSpin: arm.game === 'dl' ? feat.hs / n : undefined,
       fgPerSpin: arm.game === 'dl' ? feat.fg / n : undefined,
       fgStalls: arm.game === 'dl' ? feat.stall : undefined,
@@ -312,6 +318,7 @@ async function main() {
         strat: row.strat,
         bet: row.bet,
         minutes: hours * 60,
+        gameMinutes: (need / row.wagerPerRound) * row.gameMinPerRound + R.cageMin,
         costPct: R.fee + lossPct,
         cleanOut: L.limit * (1 - R.fee - lossPct),
       });
@@ -347,16 +354,16 @@ function report(o, R, rows, wash) {
   L.push('', `Dirt Dog Link, the game's own dlSim(300000) at $100 with progressives at base: payback ${pct(R.dlSim.rtp, 2)}, Hold & Spin 1 in ${Math.round(1 / R.dlSim.hs)}, free games 1 in ${Math.round(1 / R.dlSim.fg)}.`);
   L.push('', '## Washing a full day at the cage', '');
   L.push(
-    'Buy in the whole cage limit with dirty cash, wager washReq() of it, cash out. Cost = house fee + measured chip loss per dollar the game counts toward washReq(). Minutes = time to wager the requirement at this pace.',
+    'Buy in the whole cage limit with dirty cash, wager washReq() of it, cash out. Cost = house fee + measured chip loss per dollar the game counts toward washReq(). Minutes = real time to wager the requirement at this pace. Game min = how far the game clock moves for it (BAL.casinoMin per round, plus the cash-out).',
     '',
   );
   const lvls = R.levels.filter((x, i, a) => a.findIndex((y) => y.L === x.L) === i);
-  L.push(`| Game | Strategy | Bet | ${lvls.map((x) => `Lv ${x.L} cost`).join(' | ')} | ${lvls.map((x) => `Lv ${x.L} min`).join(' | ')} |`);
-  L.push('|---|---|---:|' + lvls.map(() => '---:|').join('').repeat(2));
+  L.push(`| Game | Strategy | Bet | ${lvls.map((x) => `Lv ${x.L} cost`).join(' | ')} | ${lvls.map((x) => `Lv ${x.L} min`).join(' | ')} | ${lvls.map((x) => `Lv ${x.L} game min`).join(' | ')} |`);
+  L.push('|---|---|---:|' + lvls.map(() => '---:|').join('').repeat(3));
   for (const r of rows) {
     const ws = lvls.map((x) => wash.find((w) => w.level === x.L && w.game === r.name && w.strat === r.strat && w.bet === r.bet));
     L.push(
-      `| ${r.name} | ${r.strat} | ${money(r.bet)} | ${ws.map((w) => pct(w.costPct)).join(' | ')} | ${ws.map((w) => w.minutes.toFixed(1)).join(' | ')} |`,
+      `| ${r.name} | ${r.strat} | ${money(r.bet)} | ${ws.map((w) => pct(w.costPct)).join(' | ')} | ${ws.map((w) => w.minutes.toFixed(1)).join(' | ')} | ${ws.map((w) => Math.round(w.gameMinutes)).join(' | ')} |`,
     );
   }
   L.push('', 'Cage limit by level (no Fake ID or chip traits; each adds to it): ' + R.levels.map((x) => `Lv ${x.L} ${money(x.limit)} (wash ${pct(x.req, 0)})`).join(', ') + '.');

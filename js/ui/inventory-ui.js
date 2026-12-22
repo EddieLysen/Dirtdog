@@ -22,7 +22,8 @@ function invMenu() {
   openModal('Backpack', html, [
     {
       l: 'Trash selected',
-      dis: !s || ITEMS[s.id].type === 'tool',
+      // tools, story items and keepsakes can't be thrown away
+      dis: !s || ['tool', 'quest', 'keepsake'].includes(ITEMS[s.id].type),
       f: () => {
         S.inv[pickSlot] = null;
         pickSlot = null;

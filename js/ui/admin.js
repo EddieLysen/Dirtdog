@@ -7,7 +7,7 @@
 
 // Plain-language help for every tunable setting: what it changes in the game, how the number works, and a
 // live preview of what a value means for a player. Keyed by --set path; strain fields by field name.
-// f: unit for the box ('$', 'x', '%', 'days', 'bags', 'pts'). fx(v, cur): the preview for value v, where
+// f: unit for the box ('$', 'x', '%', 'days', 'bags', 'pts', 'min'). fx(v, cur): the preview for value v, where
 // cur(path) reads another setting as it stands in the boxes (so previews follow each other).
 const chScale = (v, ch, g = BAL.jobGrowth) => Math.round((v * (1 + g * ch)) / 5) * 5;
 const lastCh = () => (typeof STORY !== 'undefined' ? STORY.length - 1 : 7);
@@ -31,11 +31,6 @@ const TUNE_SECTIONS = [
     'At what heat things start to go wrong. The HUD names the tiers: Noticeable at 25, Under Suspicion at 50, High Risk at 75, Critical at 90.',
   ],
   [
-    'heat',
-    'Heat',
-    'At what heat things start to go wrong. The HUD names the tiers: Noticeable at 25, Under Suspicion at 50, High Risk at 75, Critical at 90.',
-  ],
-  [
     'law',
     'Busts and court',
     'What getting caught costs: the bust itself, then the fine, the lawyer and priors in court.',
@@ -45,6 +40,8 @@ const TUNE_SECTIONS = [
     'Businesses',
     'Errands → Businesses: what the player can buy to earn without selling by hand, when each opens and what it pays.',
   ],
+  ['street', 'Street and crew', 'Muggings, street fights and runners: what the street takes and pays.'],
+  ['loot', 'Crates and Cred', 'What crates hold, what a duplicate pays and what Sly charges in Cred.'],
 ];
 // Business unlock chapters: what else opens in the same chapter, for the previews.
 const bizChFx = (key, cur) => {
@@ -61,6 +58,27 @@ const bizCh = (key, name) => ({
   what: `The story chapter (1 to 13, as players see it) from which the ${name.toLowerCase()} shows up for sale in Errands → Businesses. Earlier chapters show it greyed out with "Opens in Chapter N".`,
   how: 'A chapter number, counted from 1. Owned businesses keep running if this is raised later.',
   fx: (v, cur) => bizChFx(key, cur),
+});
+// The game minutes one casino round takes (BAL.casinoMin), one entry per game
+const casMin = (key, label, round) => ({
+  sec: 'wash',
+  label,
+  f: 'min',
+  what: `Game minutes the clock moves for ${round} at this game. The day still ends at 2am: a player who loses track of time at the tables passes out like anywhere else.`,
+  how: 'Game minutes, fractions allowed. 0 makes the game take no time, as it did before.',
+  fx: (v) =>
+    v > 0
+      ? `About <b>${Math.round(60 / v)} ${round.replace('a ', '')}s</b> an hour of game time.`
+      : 'Takes <b>no time</b>.',
+});
+const compEdge = (key, game) => ({
+  sec: 'wash',
+  label: `Comps: ${game} edge`,
+  f: '%',
+  frac: true,
+  what: `The share of each ${game} bet the casino expects to keep. Comps pay back a share of this expected take, not of the bet itself.`,
+  how: 'A fraction. 0.005 means half a percent of every bet counts toward comps.',
+  fx: (v) => `$10,000 bet counts <b>${money(10000 * v)}</b> toward comps.`,
 });
 const TUNE_INFO = {
   'BAL.mansionCost': {
@@ -186,6 +204,211 @@ const TUNE_INFO = {
       return `Busted with $1,000 dirty and hard product: lose <b>${money(1000 - left + left * v)}</b> in all.`;
     },
   },
+  'BAL.courtDebt.grow': {
+    sec: 'law',
+    label: 'Court debt: daily growth',
+    f: '%',
+    frac: true,
+    what: "Court debt is what's left of a fine the player couldn't pay. Every morning, after the court's take, what's still owed grows by this share. It only stops growing while everything the player has (cash, savings, money behind the brick) is under the floor below.",
+    how: 'A fraction. 0.02 means +2% a day.',
+    fx: (v) => `$1,000 still owed after the take becomes <b>${money(1000 * (1 + v))}</b>.`,
+  },
+  'BAL.courtDebt.take': {
+    sec: 'law',
+    label: 'Court debt: share of cash taken each morning',
+    f: '%',
+    frac: true,
+    what: "Each morning the court takes this share of the player's cash and bank savings (clean first, then dirty, then savings) toward the debt.",
+    how: 'A fraction of dirty plus clean cash plus savings. 0.25 means a quarter.',
+    fx: (v, cur) =>
+      `With $2,000 on hand the court takes <b>${money(Math.min(2000 * v, 2000 - cur('BAL.courtDebt.floor')))}</b>.`,
+  },
+  'BAL.courtDebt.floor': {
+    sec: 'law',
+    label: 'Court debt: cash the court always leaves',
+    f: '$',
+    what: 'The court never takes the last of this many dollars, so a player in debt can still buy seeds and food.',
+    how: 'Dollars of cash on hand plus savings.',
+  },
+  'BAL.lawyerCredit': {
+    sec: 'law',
+    label: 'Lawyer on credit: markup',
+    f: 'x',
+    what: "A player who can't pay Marisol up front can put her fee on their court debt, times this.",
+    how: 'A multiplier on the lawyer fee. 1 means no markup.',
+    fx: (v, cur) =>
+      `A ${money(cur('BAL.lawyerPerSev') * 3)} fee (severity 3) adds <b>${money(cur('BAL.lawyerPerSev') * 3 * v)}</b> of debt.`,
+  },
+  'BAL.bankRate': {
+    sec: 'wash',
+    label: 'Savings interest a day',
+    f: '%',
+    frac: true,
+    what: 'Interest the savings account (Burner phone → Bank) pays on clean money each morning. Savings are safe from busts.',
+    how: 'A fraction a day. 0.001 means 0.1% a day.',
+    fx: (v) =>
+      `$10,000 saved earns <b>${money(10000 * v)}</b> a day, about <b>${money(10000 * (Math.pow(1 + v, 30) - 1))}</b> in 30 days.`,
+  },
+  'BAL.farmCost': {
+    sec: 'wash',
+    label: 'Mesa farm price',
+    f: '$',
+    what: 'What the 24-plot Mesa farm costs (needs Grow level 5). Paid in clean cash.',
+    how: 'Dollars of clean cash.',
+  },
+  'BAL.legitCost': {
+    sec: 'wash',
+    label: 'Going legit: buy-out price',
+    f: '$',
+    what: 'What buying Nicky Snorlax out costs at the end of the story, the "go legit" ending. Paid in clean cash.',
+    how: 'Dollars of clean cash.',
+  },
+  'BAL.cruiseCost': {
+    sec: 'wash',
+    label: 'Sunset cruise price',
+    f: '$',
+    what: 'What the weekly sunset cruise on the Boardwalk costs, in clean cash.',
+    how: 'Dollars of clean cash.',
+  },
+  'BAL.spaCost': {
+    sec: 'wash',
+    label: 'Spa day price',
+    f: '$',
+    what: 'What a spa day costs, in clean cash.',
+    how: 'Dollars of clean cash.',
+  },
+  'BAL.sendHome': {
+    sec: 'home',
+    label: 'Money sent home',
+    f: '$',
+    what: 'Errands → Pay bills → Send money for the house: clean cash sent home once a day for a little family bond.',
+    how: 'Dollars of clean cash each time.',
+  },
+  'BAL.tealOwner.base': {
+    sec: 'biz',
+    label: "Teal's: nightly share",
+    f: '$',
+    what: "Once the player owns a piece of Teal's, the tavern pays this much clean every night, plus the per-rep amount below.",
+    how: 'Dollars of clean cash a night.',
+  },
+  'BAL.tealOwner.perRep': {
+    sec: 'biz',
+    label: "Teal's: share per rep point",
+    f: '$',
+    what: "Extra clean cash Teal's pays each night for every rep point the player has.",
+    how: 'Dollars per rep point.',
+    fx: (v, cur) => `At 600 rep the nightly share is <b>${money(cur('BAL.tealOwner.base') + 600 * v)}</b>.`,
+  },
+  'BAL.tealOwner.wash': {
+    sec: 'biz',
+    label: "Teal's register: share washed",
+    f: '%',
+    frac: true,
+    what: "Dirty cash the player puts through Teal's register comes back clean overnight, at this share.",
+    how: 'A fraction. 0.85 means $1,000 in comes back as $850 clean.',
+  },
+  'BAL.runner.cut': {
+    sec: 'street',
+    label: 'Runners: share of street price',
+    f: '%',
+    frac: true,
+    what: 'Runners sell bags from their stash overnight at this share of street price.',
+    how: 'A fraction. 0.75 means a $40 bag pays $30.',
+  },
+  'BAL.runner.bags': {
+    sec: 'street',
+    label: 'Runners: bags a night',
+    f: 'bags',
+    what: 'Most bags one runner sells in a night.',
+    how: 'Bags per runner per night.',
+  },
+  'BAL.runner.fedBags': {
+    sec: 'street',
+    label: 'Runners: extra bags when fed',
+    f: 'bags',
+    what: 'Extra bags a runner sells on a night after the player fed them.',
+    how: 'Bags added to the nightly limit.',
+  },
+  'BAL.runner.bust': {
+    sec: 'street',
+    label: 'Runners: bust odds divisor',
+    f: 'pts',
+    what: "Each night a runner sells, the chance they get picked up is the player's heat divided by this. A busted runner is gone and heat goes up 10.",
+    how: 'Bigger is safer. 400 means 10% a night at heat 40.',
+    fx: (v) =>
+      `At heat 40: <b>${pct(Math.min(1, 40 / v))}</b> a night. At heat 80: <b>${pct(Math.min(1, 80 / v))}</b>.`,
+  },
+  'BAL.mugLost': {
+    sec: 'street',
+    label: 'Losing a street fight: dirty cash lost',
+    list: true,
+    what: 'What losing a fight (a mugger or a street brawl) costs: a share of dirty cash, up to a cap.',
+    how: 'Two numbers: [share as a fraction, most dollars]. [0.2, 2000] means 20%, at most $2,000.',
+    fx: (v) => `With $5,000 dirty: lose <b>${money(Math.min(v[1], 5000 * v[0]))}</b>.`,
+  },
+  'BAL.mugHand': {
+    sec: 'street',
+    label: 'Handing it over to a mugger',
+    list: true,
+    what: 'What handing your cash to a mugger costs, instead of fighting or running: a share of dirty cash, up to a cap.',
+    how: 'Two numbers: [share as a fraction, most dollars].',
+    fx: (v) => `With $5,000 dirty: hand over <b>${money(Math.min(v[1], 5000 * v[0]))}</b>.`,
+  },
+  'BAL.mugCaught': {
+    sec: 'street',
+    label: 'Running and getting caught',
+    list: true,
+    what: 'What running from a mugger and getting caught costs: a share of dirty cash, up to a cap.',
+    how: 'Two numbers: [share as a fraction, most dollars].',
+    fx: (v) => `With $5,000 dirty: lose <b>${money(Math.min(v[1], 5000 * v[0]))}</b>.`,
+  },
+  'BAL.pistolFee': {
+    sec: 'law',
+    label: 'Busted with a pistol: legal fees',
+    f: '%',
+    frac: true,
+    what: 'Busted while carrying a pistol: on top of the bust, this share of clean cash goes on legal fees.',
+    how: 'A fraction of clean cash. 0.2 means 20%.',
+  },
+  'BAL.passoutTake': {
+    sec: 'street',
+    label: 'Passing out: dirty cash lifted',
+    f: '%',
+    frac: true,
+    what: 'Staying up past 2am away from a bed: the player passes out and someone lifts this share of their dirty cash.',
+    how: 'A fraction of dirty cash. 0.25 means a quarter.',
+  },
+  'BAL.crateItemChance': {
+    sec: 'loot',
+    label: 'Crates: chance a pull is an item',
+    list: true,
+    f: '%',
+    frac: true,
+    what: 'Once a crate rolls its tier, the chance the pull is an item (clothes or a trinket) rather than cash. One number per tier.',
+    how: `Four fractions: Common, Rare, Epic, Legendary.`,
+    fx: (v) =>
+      ['Common', 'Rare', 'Epic', 'Legendary'].map((n, i) => `${n} <b>${pct(v[i] || 0)}</b>`).join(' · '),
+  },
+  'BAL.crateDupeCred': {
+    sec: 'loot',
+    label: 'Crates: Cred for a duplicate',
+    list: true,
+    f: 'pts',
+    what: 'A crate item the player already has pays this much Cred instead. One number per tier.',
+    how: 'Four Cred amounts: Common, Rare, Epic, Legendary.',
+    fx: (v) =>
+      ['Common', 'Rare', 'Epic', 'Legendary'].map((n, i) => `${n} <b>${v[i] ?? '?'}</b>`).join(' · '),
+  },
+  'BAL.slyLootCred': {
+    sec: 'loot',
+    label: "Sly's price for a missing crate item",
+    list: true,
+    f: 'pts',
+    what: 'Sly (the Flats) sells any crate item the player has not found yet, for this much Cred. One number per tier.',
+    how: 'Four Cred amounts: Common, Rare, Epic, Legendary.',
+    fx: (v) =>
+      ['Common', 'Rare', 'Epic', 'Legendary'].map((n, i) => `${n} <b>${v[i] ?? '?'}</b>`).join(' · '),
+  },
   'BAL.finePerSev': {
     sec: 'law',
     label: 'Court fine per severity point',
@@ -237,6 +460,14 @@ const TUNE_INFO = {
     how: 'A list of equally likely outcomes. Each harvest picks one at random, so [3,4,4,5] means 3 bags one time in four, 4 bags half the time, 5 bags one time in four. Other strains always give 3 or 4.',
     fx: (v) =>
       `Average <b>${+avg(v).toFixed(2)} bags</b> a plant (${Math.min(...v)} to ${Math.max(...v)}). Other strains average 3.5.`,
+  },
+  'BAL.rumorMin': {
+    sec: 'sell',
+    label: "Teal's rumor: minutes it lasts",
+    f: 'min',
+    what: "Once a day Teal names a district where buyers pay 50% more. This is how long that tip lasts, in game minutes from when he tells you. Teal's line rounds it to hours.",
+    how: 'Game minutes. Longer gives the player time to travel there and sell.',
+    fx: (v) => `The tip lasts about <b>${Math.round(v / 60)} game hours</b>.`,
   },
   'BAL.firstDelivery.n': {
     sec: 'sell',
@@ -337,6 +568,36 @@ const TUNE_INFO = {
     how: 'A fraction: 0.12 is 12%. Higher makes the casino a worse laundry and Jeret’s Laundry more valuable.',
     fx: (v) =>
       `Keeps <b>${pct(v)}</b>: $1,000 dirty washed through chips comes out as <b>${money(1000 - Math.round(1000 * v))} clean</b>.`,
+  },
+  'BAL.casinoMin.bj': casMin('bj', 'Blackjack: minutes a hand', 'a hand'),
+  'BAL.casinoMin.rl': casMin('rl', 'Roulette: minutes a spin', 'a spin'),
+  'BAL.casinoMin.cr': casMin('cr', 'Craps: minutes a roll', 'a roll'),
+  'BAL.casinoMin.sl': casMin('sl', 'Tidewater Riches: minutes a spin', 'a spin'),
+  'BAL.casinoMin.dl': casMin('dl', 'Dirt Dog Link: minutes a spin', 'a spin'),
+  'BAL.compEdge.bj': compEdge('bj', 'Blackjack'),
+  'BAL.compEdge.rl': compEdge('rl', 'Roulette'),
+  'BAL.compEdge.cr': compEdge('cr', 'Craps'),
+  'BAL.compEdge.sl': compEdge('sl', 'Tidewater Riches'),
+  'BAL.compEdge.dl': compEdge('dl', 'Dirt Dog Link'),
+  'BAL.compRate': {
+    sec: 'wash',
+    label: 'Comps: share of the house take paid back',
+    f: '%',
+    frac: true,
+    what: "Each morning the casino pays back, in clean cash, a share of what it expected to win from the player's bets the day before (each bet times its game's comp edge). [at Player 6, with the Lucky coin, with the Chip trinket]; they add up, and Player 10 doubles the total.",
+    how: 'Fractions. Keep the doubled total under 1, or comps beat the house.',
+    fx: (v) => {
+      const t = v.reduce((a, b) => a + b, 0);
+      return `All three at Player 10: <b>${Math.round(t * 200)}%</b> of the house take back.`;
+    },
+  },
+  'BAL.casinoMin.cage': {
+    sec: 'wash',
+    label: 'Cage: minutes to cash out',
+    f: 'min',
+    what: 'Game minutes the cashier takes to count out your chips when you cash out.',
+    how: 'Game minutes. 0 makes cashing out instant.',
+    fx: (v) => `Cashing out moves the clock <b>${v} min</b>.`,
   },
   'BAL.laundryFee': {
     sec: 'wash',

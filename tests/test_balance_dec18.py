@@ -27,7 +27,7 @@ async def main():
         ll=await ev("(()=>{for(let i=0;i<400;i++){genBoard();const d=window.__g.S.board.find(x=>x.type==='lowheat');if(d)return d.rw}return null})()")
         assert ll and ll['dirty']==25 and ll['rep']==3, ll
         # casino: 12% of the dirty part only, charged once at cash-out
-        await ev(f"{S}.dirty=1000;{S}.clean=500;{S}.chips=0;{S}.dirtyChipsOut=0;{S}.today.dirtyChips=0;{S}.today.cageDirty=0;{S}.today.wagered=9999")
+        await ev(f"{S}.dirty=1000;{S}.clean=500;{S}.chips=0;{S}.dirtyChipsOut=0;{S}.wash={{need:0,owe:0}};{S}.today.cageDirty=0;{S}.today.wagered=9999")
         await ev("buyChips(200)"); await ev(f"{S}.clean-=100;{S}.chips+=100")       # 200 dirty + 100 clean in chips
         tot0=await ev(f"{S}.dirty+{S}.clean+{S}.chips"); assert 'house fee' in await pg.inner_text('#modal')
         await ev("cashOut()"); assert await ev(f"[{S}.dirty,{S}.clean,{S}.chips]")==[800,400+300-24,0]

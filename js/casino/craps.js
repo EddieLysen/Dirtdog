@@ -250,7 +250,16 @@ function crPullAll() {
 function crRollStart() {
   if (CR.roll) return;
   if (!crOnTable()) return toast('Put a bet down first.', 'bad');
-  if (CR.xpOwed) gainXP('player', Math.max(1, Math.round(CR.xpOwed / 25)));
+  // A bet that can't come down (a pass bet on a point, come bets) still rolls out after 2am, but alone:
+  // everything else comes back down first, so nothing new is played after last call.
+  if (pastLastCall() && crContract()) crPullAll();
+  if (!casinoClock('cr', !!crContract())) return;
+  // chips put down since the last roll are played now: XP, comps and the cage's play-before-cash-out count
+  if (CR.xpOwed) {
+    gainXP('player', Math.max(1, Math.round(CR.xpOwed / 25)));
+    S.today.theo += CR.xpOwed * BAL.compEdge.cr;
+    S.wash.owe = Math.max(0, S.wash.owe - CR.xpOwed);
+  }
   CR.xpOwed = 0;
   const a = 1 + crand(6),
     b = 1 + crand(6);

@@ -24,7 +24,8 @@ A.tick=tick;A.btn=btn;
 A.step=()=>{ const s=curStep(); return s?s.t:null; };
 // Shortcut for a wash: bet the amount the cage asks for at a table and get back what a careful player
 // gets on average (blackjack basic strategy, about 97% payback; see the casino sweep), not nothing.
-A.play=(n)=>{wager(n);S.chips+=Math.round(n*0.97);};
+// It takes the game time of $100 hands at the blackjack table (BAL.casinoMin.bj a hand), as a player's would.
+A.play=(n)=>{wager(n,'bj');S.chips+=Math.round(n*0.97);spendMinutes(Math.ceil(n/100)*BAL.casinoMin.bj);};
 A.dialog=()=>{let n=0;while(vis()&&n++<12){const b=btn(/Got it|Next|Continue|OK|Close|Leave|Done|Back/i);if(!b){break;}b.click();}if(vis())closeModal();};
 A.tp=(x,y)=>{S.scene='town';S.px=x;S.py=y;};
 A.talk=(id)=>{const n=npcs.find(n=>n.type==='contact'&&n.id===id);if(!n)return null;A.tp(n.x-8,n.y+4);if(vis())closeModal();interact();const t=document.getElementById('modal').innerText.slice(0,60);A.dialog();return t;};
@@ -88,7 +89,7 @@ A.tend=()=>{
 A.sell=(max=6,want)=>{let n=0;if((A.step()==='Lay low'||A.step()==='Cold case')&&S.heat>=8)return 0;if(S.heat>=Math.max(A.cfg.heatStop+(A.step()==='Rough trade'?20:0),(typeof heatFloor==='function'&&heatFloor()?heatFloor()+10:0)))return 0;if(Math.random()<A.cfg.skipSell)return 0;for(const b of npcs.filter(x=>x.type==='buyer')){
   const w=b.want==='any'?null:b.want; if(w&&countItem(itemOf(w))<1)continue; if(want==='here'){const sp=A.spot();if(sp&&districtAt(b.x,b.y).id!==districtAt(sp[0],sp[1]).id)continue;}else if(want&&w!==want&&b.want!=='any')continue;
   if(npcs.some(c=>c.type==='cop'&&Math.hypot(c.x-b.x,c.y-b.y)<T*7))continue;
-  A.tp(b.x-8,b.y+2);buyerMenu(b);const s=btn(/Sell 3/)||btn(/Sell 1/);if(s){s.click();n++;}else closeModal();if(n>=max)break;}return n;};
+  A.tp(b.x-8,b.y+2);buyerMenu(b);const s=btn(/Sell [35]\b/)||btn(/Sell 1\b/);if(s){s.click();n++;}else closeModal();if(n>=max)break;}return n;};
 A.spot=()=>{const st=A.step();const at=id=>{const n=npcs.find(n=>n.type==='contact'&&n.id===id);return n?[n.x-24,n.y+20]:null};
   if(st==='Corner of the Flats'||st==='Rough trade'||st==='Vacant lot')return at('dre');
   if(st==='High society')return gateOpen('hill')?at('vic'):null;
@@ -159,7 +160,7 @@ A.hooks=()=>{
   else if(st==='A front'&&!S.props.laundry&&S.clean>=PROPS.laundry.cost){S.clean-=PROPS.laundry.cost;S.props.laundry=true;A.did.buy.push("Jeret's Laundry");r='bought the laundry';}
   else if(st==='Tools of the trade'&&wealth()>=180){pay(180);S.gear.shoes=1;r='bought shoes';A.did.buy.push('running shoes');}
   else if(st==='Off the street'&&S.clean>=400&&!S.room){S.clean-=400;S.room=true;r='motel';A.did.buy.push('motel room');}
-  else if(st==='Wash it'&&S.dirty>=300){const d0=S.dirty;buyChips(300);wager(100);S.chips+=0;cashOut();closeModal();r='laundered 300 (shortcut), clean now '+S.clean;}
+  else if(st==='Wash it'&&S.dirty>=300){const d0=S.dirty;buyChips(300);A.play(100);cashOut();closeModal();r='laundered 300 (shortcut), clean now '+S.clean;}
   else if(st==='Rumor mill'&&!(S.frenzy&&S.frenzy.until>nowAbs())&&hr()>=11&&hr()<19&&!(S.tav&&S.tav.day===S.day&&S.tav.rumor)){if(vis())closeModal();tealMenu();const b=A.btn(/Any rumors/);if(b){b.click();A.dialog();r='rumor: '+(S.frenzy&&S.frenzy.d);}closeModal();}
   else if(st==='Low profile, high thread count'&&S.unlock.bay&&S.clean>=365&&S.flags.spaDay!==S.day){S.clean-=15;resortMenu();const b=A.btn(/Spa day/);if(b){b.click();r='spa day';}A.dialog();}
   else if(st==='The rat'){if(vis())closeModal();storyTalk(curStep().talk);A.adv(/bus ticket|fake shipment|example/);
@@ -217,14 +218,16 @@ A.day=(resume)=>{
     // the Pit only opens at 9pm: stay up, hand over to playbot.py for the fights, and sleep afterwards
     if(['Make a name','Junior','Moose'].includes(A.step())&&h>=21.2&&h<23.8&&!A.pitDay){A.pitDay=S.day;return pause('pit');}
     if((h>=A.cfg.bed&&!late&&!(['Make a name','Junior','Moose'].includes(A.step())&&h<21.2))||h<4){
-      // the day's ledger is cleared at bedtime, so read it first
-      const led=(S.dlog&&S.dlog.led)||{};rec.rev=0;rec.exp=0;for(const k in led){if(led[k]>0)rec.rev+=led[k];else rec.exp-=led[k];}
+      // the day's ledger, less what last night's businesses and crew already put in it (counted on yesterday's row);
+      // 'xfer' is money moved to savings or offshore, not spent
+      const led=(S.dlog&&S.dlog.led)||{},ln=(A.nightLed&&S.dlog&&A.nightLed.day===S.dlog.day&&A.nightLed.led)||{},day={};for(const k in led)if(k!=='xfer')day[k]=(led[k]||0)-(ln[k]||0);
+      rec.rev=0;rec.exp=0;for(const k in day){if(day[k]>0)rec.rev+=day[k];else rec.exp-=day[k];}
       rec.jobsOpen=S.board.length;
-      const led0=Object.assign({},led);endDay(bed());
-      // wages, court debt and rent are charged inside endDay, before the new day's ledger replaces this one
-      const led1=(S.dlog&&S.dlog.led)||{};rec.night=0;for(const k in led1){const d=(led1[k]||0)-(led0[k]||0);if(d<0)rec.night-=d;}rec.exp+=rec.night;
+      endDay(bed());
+      // bedtime starts the new day's ledger, so wages, court debt, rent and business pay charged overnight are in it
+      const led1=(S.dlog&&S.dlog.led)||{};A.nightLed={day:S.dlog&&S.dlog.day,led:Object.assign({},led1)};rec.night=0;for(const k in led1)if(k!=='xfer'&&led1[k]<0)rec.night-=led1[k];rec.exp+=rec.night;
       // money in by ledger key (sales, jobs, fish, biz, crew...), the night's businesses and crew included
-      rec.inc={};for(const k in led1)if(led1[k]>0)rec.inc[k]=led1[k];
+      rec.inc={};for(const k in day)if(day[k]>0)rec.inc[k]=day[k];for(const k in led1)if(k!=='xfer'&&led1[k]>0)rec.inc[k]=(rec.inc[k]||0)+led1[k];
       break;}
   }
   rec.step1=A.step();rec.dirty=Math.round(S.dirty);rec.clean=Math.round(S.clean);rec.sold=sold;rec.heat=Math.round(S.heat);rec.rep=S.rep;rec.e=Math.round(S.energy);

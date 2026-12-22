@@ -238,6 +238,31 @@ function getInteractable() {
                   endDay(S.scene);
                 },
               },
+              ...(S.scene === 'motel' && S.room ? [{ l: 'Check out of the motel', f: motelCheckOut }] : []),
+              closeBtn,
+            ],
+          ),
+        22,
+      );
+    // the family home has no bed of yours, but the couch is yours any night (Opening Day and Holiday Eve
+    // ask you to sleep at home)
+    if (S.scene === 'home')
+      consider(
+        HOME_COUCH.x,
+        HOME_COUCH.y,
+        'Sleep on the couch',
+        () =>
+          openModal(
+            'Couch',
+            `<p>The couch is lumpy, but it's home.</p><p class="k">Restores ${BED_E.home}% energy and cools heat. Ends the day at home.</p>`,
+            [
+              {
+                l: 'Sleep until morning',
+                f: () => {
+                  closeModal();
+                  endDay('home');
+                },
+              },
               closeBtn,
             ],
           ),
@@ -796,7 +821,7 @@ function bust0() {
       removeItem(k, 1);
       extra += `<p>Your ${ITEMS[k].name.toLowerCase()} was confiscated.</p>`;
       if (k === 'w_pistol') {
-        const f = Math.floor(S.clean * 0.2);
+        const f = Math.floor(S.clean * BAL.pistolFee);
         S.clean -= f;
         S.heat = 40;
         extra += `<p>Weapons charge: ${fmt(f)} in legal fees from your clean money.</p>`;
@@ -843,7 +868,7 @@ function endDay(where) {
   if (hasT('t_photo')) bedE = Math.max(bedE, 80);
   S.energy = Math.max(S.energy * (where === 'passout' || where === 'jail' ? 0 : 1), bedE);
   if (where === 'passout') {
-    const l = Math.floor(S.dirty * 0.25);
+    const l = Math.floor(S.dirty * BAL.passoutTake);
     S.dirty -= l;
     toast(`You passed out. Someone lifted ${fmt(l)}.`, 'bad');
   }
@@ -902,16 +927,12 @@ function endDay(where) {
   if (S.rain)
     for (const loc of ['alley', 'lot', 'clear', 'farm']) for (const p of S.plants[loc]) if (p) p.w = true;
   if (S.gear.can >= 3) for (const loc of LOCS) for (const p of S.plants[loc]) if (p) p.w = true;
-  const comp = (lvl('player') >= 6 ? 0.01 : 0) + (hasT('t_coin') ? 0.01 : 0) + (hasT('t_chip') ? 0.02 : 0);
-  const comp2 = comp * (lvl('player') >= 10 ? 2 : 1);
-  if (comp2 && S.today.wagered > 0) {
-    const c = Math.floor(S.today.wagered * comp2);
-    if (c) {
-      S.clean += c;
-      toast(`Tidewater comps: ${fmt(c)} clean.`);
-    }
+  const c = Math.floor(S.today.theo * compShare());
+  if (c > 0) {
+    S.clean += c;
+    toast(`Tidewater comps: ${fmt(c)} clean.`);
   }
-  S.today = { dirtyChips: 0, wagered: 0, cageDirty: 0 };
+  S.today = { wagered: 0, cageDirty: 0, theo: 0 };
   if (S.props.laundry && S.laundry.dep > 0) {
     const net = Math.floor(S.laundry.dep * (1 - laundryFee()));
     S.clean += net;
@@ -920,7 +941,7 @@ function endDay(where) {
     toast(`Jeret's Laundry washed ${fmt(S.laundry.dep)}. +${fmt(net)} clean.`, 'good');
     S.laundry.dep = 0;
   }
-  if (S.room && (S.day - 1) % 7 === 0) {
+  if (S.room && (S.day - 1) % 7 === 0 && S.day > S.roomPaid) {
     const rent = motelRent();
     if (S.clean >= rent) {
       S.clean -= rent;

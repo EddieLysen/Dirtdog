@@ -448,10 +448,32 @@ function peteMenu() {
     acts,
   );
 }
+// Give the room up: no refund, no more Monday rent. You can rent again later at the desk.
+function motelCheckOut() {
+  if ((S.chests.motel || []).some(Boolean)) return toast('Empty the room chest before you check out.', 'bad');
+  openModal(
+    'Check out',
+    `<p>Hand back the key? No refund, and no more ${fmt(motelRent())} rent on Mondays. You can rent again later for $400.</p>`,
+    [
+      {
+        l: 'Check out',
+        f: () => {
+          S.room = false;
+          S.roomPaid = 0;
+          for (const c of S.crew || []) if (c.where === 'motel') c.where = 'alley';
+          closeModal();
+          leaveInside();
+          toast('You checked out of the Seaview Motel. No more rent.', 'good');
+        },
+      },
+      closeBtn,
+    ],
+  );
+}
 function motelMenu() {
   openModal(
     'Seaview Motel',
-    `<p>The manager looks you up and down. "First week plus deposit, $400. Clean money. I don't want trouble."</p><p class="k">You get a room with a bed and a chest. ${fmt(motelRent())} rent every Monday.</p>`,
+    `<p>The manager looks you up and down. "First week plus deposit, $400. Clean money. I don't want trouble."</p><p class="k">You get a room with a bed and a chest. After your first week, ${fmt(motelRent())} rent every Monday. Check out any time from your room.</p>`,
     [
       {
         l: 'Rent a room ($400 clean)',
@@ -459,6 +481,8 @@ function motelMenu() {
         f: () => {
           S.clean -= 400;
           S.room = true;
+          // the $400 covers today and the next six days; the first Monday rent after that is the first charge
+          S.roomPaid = S.day + 6;
           toast('You got a room!', 'good');
           closeModal();
           goInside('motel');

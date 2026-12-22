@@ -239,7 +239,8 @@ function rlStartSpin() {
   const tot = rlTot();
   if (!tot) return toast('Place a bet first.', 'bad');
   if (tot > S.chips) return toast('Not enough chips.', 'bad');
-  wager(tot);
+  if (!casinoClock('rl')) return;
+  wager(tot, 'rl');
   const res = WHEEL_ORDER[crand(38)];
   const dur = 6500 + crand(1500);
   const idx = WHEEL_ORDER.indexOf(res),
@@ -351,7 +352,7 @@ function rlBarHTML() {
       'C',
     ) +
     btn('Same bets', rlRebet, sp || !RL.lastBets || rlTot() > 0, false) +
-    btn(`Spin ${fmt(rlTot())}`, rlStartSpin, sp || !rlTot(), true, 'Space');
+    btn(rlTot() ? `Spin ${fmt(rlTot())}` : 'Spin', rlStartSpin, sp || !rlTot(), true, 'Space');
   const st =
     RL.streak > 0
       ? `<b style="color:#ffd77a">${RL.streak} win streak</b>`

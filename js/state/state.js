@@ -21,7 +21,7 @@ function newState() {
     potsOwned: 4,
     potsMax: 4,
     plants: {
-      // the last tenant's plant, ready to pick, in a cracked third pot (js/systems/opening.js)
+      // the last tenant's plant, ready to pick, in a cracked third pot (js/story/opening.js)
       alley: [
         null,
         null,
@@ -55,6 +55,7 @@ function newState() {
     props: { apt: false, laundry: false, wh: false, trap: false, cabin: false, mansion: false },
     laundry: { dep: 0, up: 0 },
     room: false,
+    roomPaid: 0, // the day your first week at the motel runs through: no Monday rent until after it
     unlockGlue: false,
     scene: 'town',
     story: { ch: 0, st: 0 },
@@ -76,6 +77,8 @@ function newState() {
       fish: 0,
       game: 0,
       beach: 0,
+      feast: 0,
+      sent: 0,
       got: {},
     },
     lab: false,
@@ -108,7 +111,7 @@ function newState() {
     ach: {},
     cfound: {},
     crates: { common: 0, rare: 0, epic: 0, legendary: 0 },
-    // rewards were merged into one list (migrateRewards in js/systems/hooks.js); 1 = this save is converted
+    // rewards were merged into one list (migrateRewards in js/money/hooks.js); 1 = this save is converted
     rwV: 1,
     celLog: [],
     pin: null,
@@ -124,7 +127,7 @@ function newState() {
     repCap: null,
     jobLog: [],
     popSeen: 0,
-    // showing you the ropes (js/systems/lessons.js): which lessons have been given, and today's errand
+    // showing you the ropes (js/story/lessons.js): which lessons have been given, and today's errand
     learn: { seen: {}, done: false, go: null, goDay: 0, day: 0, n: 0, f: -1, dog: false },
     sex: 'm',
     mate: { sex: 'f', look: 0 },
@@ -161,7 +164,10 @@ function newState() {
     board: [],
     boardDay: 0,
     active: [],
-    today: { dirtyChips: 0, wagered: 0, cageDirty: 0 },
+    today: { wagered: 0, cageDirty: 0, theo: 0 },
+    // the cage's play-before-cash-out rule: need = wager asked for the dirty chips bought since the last
+    // cash-out, owe = what is still to wager. Kept over night, so chips held overnight still owe their play.
+    wash: { need: 0, owe: 0 },
     dirtyChipsOut: 0,
     rain: false,
     px: 4 * T + 8,
@@ -208,7 +214,7 @@ function newState() {
     dev: null,
     // --- fields that used to be created on first use. `null` means "not yet" (or "not today"):
     // the code that owns each one fills it in. ---
-    dlog: null, // the day's log for payday (hookTick starts a new one each morning)
+    dlog: null, // the day's log for payday (dayLogStart starts a new one at bedtime)
     legacyLv: null, // skill levels an old save already had before level caps (see migrate())
     fishRec: {}, // heaviest catch per fish
     fspots: null, // today's fishing spots
@@ -230,7 +236,7 @@ function newState() {
     taskforce: 0, // the last day of a police task force
     warrant: 0, // the day a warrant runs out
     probation: 0, // the day probation ends
-    heatFloor: null, // { min, until }: see heatFloor() in js/life/court.js
+    heatFloor: null, // { min, until }: see heatFloor() in js/street/court.js
     labTier: 0,
     mktEvents: [],
     _dist: null, // the district last announced on screen, so loading a save doesn't announce it again

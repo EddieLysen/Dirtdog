@@ -164,7 +164,7 @@ function hearingChoice(C) {
     tag: 'DEPARTMENT 12',
     title: 'How do you plead?',
     meter: { label: `How serious: ${C.sev} of 7`, v: (C.sev / 7) * 100 },
-    text: `<p>"How do you plead?"</p><p class="k">A bust on probation counts double. While you're on probation your heat stays at 20 or more.</p>`,
+    text: `<p>"How do you plead?"</p><p class="k">A bust on probation adds 2 to its charges. Probation holds your heat at 20 or more (15 with community service).</p>`,
     choices: [
       {
         l: 'Plead guilty',
@@ -247,11 +247,13 @@ function hearingChoice(C) {
             if (C.sev >= 4) {
               dialog('Judge Holloway', ['"Guilty. Two days in county. Bailiff."'], 0, () => {
                 toast('Guilty. Two days in county.', 'bad');
-                S.day += 2;
-                S.energy = 60;
+                // Two real nights, so rent, interest, debt, wages, plants and the rest all run.
+                endDay('jail');
+                endDay('jail');
                 S.scene = 'town';
                 S.px = COURT_TOWN0.x * T + 8;
                 S.py = COURT_TOWN0.y * T + 8;
+                save();
               });
             } else {
               startService(10, 2);

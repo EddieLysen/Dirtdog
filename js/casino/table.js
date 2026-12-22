@@ -21,6 +21,9 @@ function cshuffle(a) {
 const TW = 960,
   TH = 510;
 let TB = null; // {kind, draw, key, click, bar}
+// Tables whose phone controls fold into a rail (css/touch.css), and whether the full panel is slid open
+const TBL_RAIL = { cr: 1, rl: 1 };
+let tblRailOpen = false;
 // The name of the bet under the pointer. A finger covers the spot it's on, so while a
 // finger aims (TB.aim) the label is drawn big and well above it.
 function tblHoverLabel(x, s) {
@@ -42,6 +45,7 @@ function tblTouchWords(s) {
 const tsleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function tblOpen(kind) {
   TB = { kind, anims: [], t0: performance.now() };
+  tblRailOpen = false;
   modalOpen = true;
   for (const k in keys) keys[k] = false;
   const el = $('tbl');
@@ -54,14 +58,21 @@ function tblOpen(kind) {
   else if (kind === 'dl') dlInit();
   else rlInit();
   tblBar();
+  tblClock();
   requestAnimationFrame(tblFrame);
 }
-function tblClose() {
+// Leaving a table goes back to the casino floor; menu false leaves the casino menu closed too (last call).
+function tblClose(menu = true) {
   removeEventListener('keydown', tblKey, true);
   $('tbl').style.display = 'none';
   TB = null;
   modalOpen = false;
-  casinoMenu();
+  if (menu) casinoMenu();
+}
+// The time of night in the table's corner: casino play moves the clock (casinoClock in js/casino/casino.js)
+function tblClock() {
+  const el = $('tblclk');
+  if (el) el.textContent = clockStr();
 }
 function tblKey(e) {
   if (!TB) return;
@@ -102,7 +113,20 @@ function tblBar() {
             ? dlBarHTML()
             : rlBarHTML();
   // Touch hides the key hints, so drop them before tw() turns them into words
-  $('tblbar').innerHTML = tw(TOUCH ? tblTouchWords(b.html.replace(/<kbd>[^<]*<\/kbd>/g, '')) : b.html);
+  $('tblbar').innerHTML =
+    tw(TOUCH ? tblTouchWords(b.html.replace(/<kbd>[^<]*<\/kbd>/g, '')) : b.html) +
+    (TOUCH && TBL_RAIL[TB.kind]
+      ? `<button type="button" class="tmore">${tblRailOpen ? 'Less ▸' : 'More'}</button>`
+      : '');
+  // On a phone, craps and roulette keep their controls in a thin rail so the felt gets the width:
+  // chips, Roll or Spin and leave. "More" slides the whole panel (the other bets, the messages) over the felt.
+  const more = $('tblbar').querySelector('.tmore');
+  if (more)
+    more.onclick = () => {
+      tblRailOpen = !tblRailOpen;
+      tblBar();
+    };
+  $('tbl').classList.toggle('rail-open', !!more && tblRailOpen);
   // Bet sizes ($5, $25...) are drawn as poker chips, in the same colors as the chips on the felt
   $('tblbar')
     .querySelectorAll('button.tb')

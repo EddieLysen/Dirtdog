@@ -852,20 +852,7 @@ function render() {
       }
     }
   }
-  // (on a phone this hint is in the bottom banner instead, clear of the meter)
-  if (fishing && fishing.phase === 'game' && !TOUCH) {
-    ctx.font = `900 ${5 * SCALE + 3}px Nunito, sans-serif`;
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = SCALE + 2;
-    ctx.strokeStyle = '#2a160c';
-    const htx =
-      fishing.fish.diff >= 4
-        ? 'Hold to raise the bar · let go when the line turns red'
-        : 'Hold E, Space or the mouse to raise the bar';
-    ctx.strokeText(htx, cv.width / 2, cv.height - 150);
-    ctx.fillStyle = '#fff3d8';
-    ctx.fillText(htx, cv.width / 2, cv.height - 150);
-  }
+  // (the how-to line is in the prompt under the meter, main.js, so notifications never land on it)
 }
 
 // Moving water on the park fountain: falling streams, a jet on top and ripples in the basin.

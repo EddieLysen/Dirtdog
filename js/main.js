@@ -24,7 +24,9 @@ function frame(now) {
           : fishing.phase === 'bite'
             ? `! BITE! ${TOUCH ? 'Tap Reel' : 'Press E'} now!`
             : !TOUCH
-              ? 'Keep the fish in the green bar!'
+              ? fishing.fish.diff >= 4
+                ? 'Hold E, Space or the mouse to raise the bar · let go when the line turns red'
+                : 'Hold E, Space or the mouse to keep the fish in the green bar!'
               : fishing.fish.diff >= 4
                 ? 'Hold Reel to raise the bar · let go when the line turns red'
                 : 'Hold Reel to keep the fish in the green bar!',
@@ -405,7 +407,7 @@ $('btnLoad').onclick = () => {
     setTimeout(
       () =>
         toast(
-          'Jenn texts: "Dinner is at 6. Nathan wants to show you something." Home is at the south end of Fifth Street (press M).',
+          'Jenn texts: "Dinner is at 6. Anytime before 9 is fine. Nathan wants to show you something." Home is at the south end of Fifth Street (press M).',
           'lvl',
         ),
       1800,

@@ -62,7 +62,8 @@ function stepStocks(dt) {
   S.stocks.forEach((o) => {
     const d = SDEF(o.s);
     o.p = stkP(Math.max(0.5, o.p * Math.exp(d.mu * dt + d.vol * Math.sqrt(dt) * randn('market') * 1.4)));
-    if (Math.random() < 0.25) {
+    // which points the intraday chart keeps: its own stream, so it never shifts the market's rolls
+    if (rnd('chart') < 0.25) {
       o.intra.push(stkC(o.p));
       if (o.intra.length > 80) o.intra.shift();
     }
@@ -244,7 +245,7 @@ function trade(o, q) {
     S.clean -= cost;
     pos += q;
     basis += cost;
-    gainXP('player', Math.min(10, 1 + Math.floor(cost / 500)));
+    // no XP for buying: Player XP comes from selling at a profit, so buying and selling back earns nothing
   } else {
     const c = Math.min(-q, pos);
     if (c < 1) return;
@@ -254,7 +255,7 @@ function trade(o, q) {
     pos -= c;
     S.clean += p * c;
     S.stats.stockGain += gain;
-    if (gain > 0) gainXP('player', Math.min(40, Math.ceil(gain / 10)));
+    if (gain >= 1) gainXP('player', Math.min(40, Math.ceil(gain / 10))); // a real profit, not rounding
     if (pos === 0) basis = 0;
   }
   S.shares[o.s] = pos;

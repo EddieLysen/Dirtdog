@@ -24,7 +24,7 @@ def money(n):
 
 
 SKILL_NAMES = {k: v['name'] for k, v in D['skills'].items()}
-GUIDE = dict(D['guide'])  # topic -> html, straight from the in-game Guide
+GUIDE = {e[0]: e[1] for e in D['guide']}  # topic -> html, straight from the in-game Guide (the keyboard text)
 used_topics = set()
 
 
@@ -594,7 +594,8 @@ sec(
     'Tidewater Casino',
     'Money',
     f'<div class="grid">{"".join(card(t, f"<p>{d}</p>") for t, d in CASINO)}</div>'
-    '<p class="k">Player levels earn comps every morning.</p>',
+    '<p class="k">Play takes time: every hand, spin and roll moves the clock (a couple of minutes a blackjack hand, less for a slot spin), and so does cashing out. '
+    'The floor closes at 2am, and a player still at the tables passes out like anywhere else. Player levels earn comps every morning.</p>',
     'Three tables and two slot machines. Buy chips at the cashier cage. Every game runs on real odds and a true random shuffle or spin. '
     'Chips bought with dirty cash cash out clean at the cage, up to a daily limit.',
 )
@@ -631,7 +632,7 @@ sec(
 )
 
 # "How to play": every Guide topic that no section above used, so a new topic in the game shows up here by itself.
-rest = [t for t, _ in D['guide'] if t not in used_topics]
+rest = [e[0] for e in D['guide'] if e[0] not in used_topics]
 how = ''.join(f'<details class="guide" data-u><summary>{E(t)}</summary>{GUIDE[t]}</details>' for t in rest)
 how_sec = ('how', 'How to play', 'Basics', f'<section id="how" data-sec><h2>How to play</h2><p class="lead">From the in-game Guide (pause menu → Help, or the Guide app on the phone). Tap a topic to open it.</p>{how}</section>')
 sections.insert(1, how_sec)

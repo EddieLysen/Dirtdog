@@ -9,24 +9,40 @@ const BAL = {
   // plus this much.
   firstDelivery: { n: 3, pay: 145 },
   deliveryMult: 1.2,
+  // How long Teal's rumor tip (+50% sale prices in one district) lasts, in game minutes. Was 180; the Dec
+  // 2026 bot runs often reached the district after the tip was nearly gone.
+  rumorMin: 300,
   // Lay low pays little: its real reward is the cooler heat.
   layLow: { cash: 25, rep: 3 },
   // The lab board job: cash per batch (grows with the story like other jobs) and bonus Chemist XP.
   labJob: { cash: 60, xp: 20 },
   // Flat board-job cash (everything but deliveries) grows by this share of its chapter-1 value each chapter,
-  // so side jobs keep up with the story. Was 0.4 before the side-income pass.
-  jobGrowth: 0.7,
+  // so side jobs keep up with the story. Was 0.4 before the side-income pass, then 0.7. 1.4 (Dec 21 sweep, 30
+  // paired games with the bot selling full stacks): board jobs 3% -> 5-6% of income in chapters 6-8, jobs and
+  // fishing together about 20% there, chapter lengths and the ending day unchanged.
+  jobGrowth: 1.4,
   // Fish sell for this much more each chapter (0.05: +25% by chapter 6), so fishing keeps up with the story.
   fishGrowth: 0.05,
   // From chapter 8 on, all product sells for this much more (0.08: +8%), added with trinket and clothing
   // sale bonuses, so the last chapters keep their pace.
   lateSaleBonus: 0.08,
   // How much a missed dinner strains the family bond (before you live in the house): flStrain() in
-  // js/systems/family-life.js.
+  // js/family/family-life.js.
   missedDinner: 2,
   // The casino keeps this share of dirty money you turn into clean through chips. Chips bought with clean
   // cash are never charged.
   casinoFee: 0.12,
+  // Game minutes each casino round takes (a blackjack hand, a roulette spin, a craps roll, a slot spin,
+  // free spins included) and a cash-out at the cage. The clock is stopped while a menu is open, so without
+  // these an evening at the tables took no time at all. casinoClock() in js/casino/casino.js.
+  casinoMin: { bj: 2, rl: 2, cr: 1, sl: 0.5, dl: 0.5, cage: 5 },
+  // Comps pay back a share of what the house expects to win from your play: each bet counts its game's edge
+  // here (blackjack about 0.5% with real-world play, American roulette 5.3%, craps bets about 3%, slots
+  // about 10%), and each morning comps pays compRate of that total. compRate: [at Player 6, the coin
+  // trinket, the chip trinket], all doubled at Player 10. Kept under 1 in total so comps never beat the
+  // house: on raw wagers (before Dec 2026) max-bet blackjack paid up to 8% back and made money.
+  compEdge: { bj: 0.005, rl: 0.053, cr: 0.03, sl: 0.1, dl: 0.1 },
+  compRate: [0.15, 0.1, 0.15],
   // Jeret's Laundry keeps less than the casino: that is what owning it buys you. [normal, at Player 5]
   laundryFee: [0.06, 0.03],
   // The offshore bank (Chapter 11) keeps this share of every dirty wire. The trade-off for the big weekly
@@ -65,10 +81,45 @@ const BAL = {
   lawyerPerSev: 400,
   priorsCap: 3,
   // Your record holds heat up: heat never drops below `per` for each conviction, up to `cap` (heatFloor() in
-  // js/life/court.js). Keep cap under 20: the story's "end a day with heat under 20" steps could not be
+  // js/street/court.js). Keep cap under 20: the story's "end a day with heat under 20" steps could not be
   // done otherwise.
   recordFloor: { per: 5, cap: 15 },
-  // Businesses (Errands → Businesses, js/systems/businesses.js): the chapter each one opens in (1-based, as
+  // Court debt (what a fine you couldn't pay turns into, debtDay() in js/street/court.js): each morning the
+  // court takes `take` of your cash on hand but never your last `floor` dollars, and on a day it collects the
+  // debt first grows by `grow`. Paying Marisol on credit adds the fee times lawyerCredit to the debt.
+  courtDebt: { grow: 0.02, take: 0.25, floor: 150 },
+  lawyerCredit: 1.25,
+  // Savings account interest a day (bankDay() in js/money/bank.js). 0.001 = 0.1%.
+  bankRate: 0.001,
+  // Crates (js/money/crates.js), one number per crate tier [common, rare, epic, legendary]: the chance a pull
+  // of that tier is an item rather than cash, the Cred a duplicate item pays, and what Sly charges in Cred
+  // for a crate item you haven't found.
+  crateItemChance: [0.45, 0.5, 0.6, 0.7],
+  crateDupeCred: [1, 2, 4, 10],
+  slyLootCred: [3, 6, 12, 30],
+  // Runners (crewDay() in js/street/crew.js): share of street price they get for each bag, bags a night (and
+  // extra on a day you fed them), and bust odds a night: heat / runnerBust.
+  runner: { cut: 0.75, bags: 6, fedBags: 2, bust: 400 },
+  // Owning Teal's (after the tavern side story): nightly clean share = base + perRep x your rep, and the share
+  // of a register deposit that comes back clean.
+  tealOwner: { base: 250, perRep: 2, wash: 0.85 },
+  // Muggings and street fights (js/street/crime.js): [share of dirty cash, at most this many dollars] lost
+  // when you lose the fight, hand it over, or run and get caught.
+  mugLost: [0.2, 2000],
+  mugHand: [0.3, 1500],
+  mugCaught: [0.1, 800],
+  // Busted with a pistol: this share of clean cash goes on legal fees. Passing out on the street: this share
+  // of dirty cash gets lifted.
+  pistolFee: 0.2,
+  passoutTake: 0.25,
+  // Big clean-cash prices: the Mesa farm, going legit (Snorlax's ending), the sunset cruise, a spa day, and
+  // money sent home from Errands.
+  farmCost: 60000,
+  legitCost: 250000,
+  cruiseCost: 600,
+  spaCost: 350,
+  sendHome: 200,
+  // Businesses (Errands → Businesses, js/money/businesses.js): the chapter each one opens in (1-based, as
   // players see it), what it costs and what it makes. Car wash, stall and scanner cost dirty or clean as
   // their menus say; the car wash and family business want clean.
   // The family business opens in Chapter 7 (Home) for $25,000 clean and pays $400 a day (was Chapter 12,

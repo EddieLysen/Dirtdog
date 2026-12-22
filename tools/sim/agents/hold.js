@@ -1,5 +1,5 @@
 'use strict';
-// The hold bar (holdGame in js/systems/lab.js): cooking at the lab bench and Rook's flying run. Holding
+// The hold bar (holdGame in js/street/lab.js): cooking at the lab bench and Rook's flying run. Holding
 // raises the marker, letting go lets it fall, and the green zone drifts. Score = share of the time inside.
 // The agent holds while it thinks the marker is below the middle of the zone. It reads the bar late
 // (react), a little wrong (noise), and allows for its own delay by reading the marker's drift (lead).

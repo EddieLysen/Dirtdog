@@ -160,7 +160,7 @@ function fight(en, cb) {
     cb('win');
   };
   const lost = () => {
-    const l = Math.min(2000, Math.floor(S.dirty * 0.2));
+    const l = Math.min(BAL.mugLost[1], Math.floor(S.dirty * BAL.mugLost[0]));
     S.dirty -= l;
     S.energy = Math.max(0, S.energy - 25);
     S.stats.fightsLost = (S.stats.fightsLost || 0) + 1;
@@ -195,9 +195,9 @@ function fight(en, cb) {
   ];
   if (en.rob)
     btns.push({
-      l: `Hand over ${fmt(Math.min(1500, Math.floor(S.dirty * 0.3)))}`,
+      l: `Hand over ${fmt(Math.min(BAL.mugHand[1], Math.floor(S.dirty * BAL.mugHand[0])))}`,
       f: () => {
-        const l = Math.min(1500, Math.floor(S.dirty * 0.3));
+        const l = Math.min(BAL.mugHand[1], Math.floor(S.dirty * BAL.mugHand[0]));
         S.dirty -= l;
         closeModal();
         toast(`You handed over ${fmt(l)}.`, 'bad');
@@ -214,7 +214,7 @@ function fight(en, cb) {
           toast('You got away.', 'good');
           cb('ran');
         } else {
-          const l = Math.min(800, Math.floor(S.dirty * 0.1));
+          const l = Math.min(BAL.mugCaught[1], Math.floor(S.dirty * BAL.mugCaught[0]));
           S.dirty -= l;
           S.energy = Math.max(0, S.energy - 15);
           toast(`They caught you.${l ? ` Lost ${fmt(l)}.` : ''}`, 'bad');
@@ -293,7 +293,6 @@ function mugEvent(n) {
   );
 }
 // civilians
-const MARKS_ = 0;
 const MARKS = {
   local: {
     name: 'local',

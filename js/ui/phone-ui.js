@@ -130,7 +130,7 @@ const PH_WALL = [
   'linear-gradient(180deg,#2a1a4a 0%,#8a3a7a 38%,#ff8a5a 62%,#ffd27a 70%,#2a6a8a 71%,#123048 100%)',
   'linear-gradient(180deg,#7ac8f0 0%,#bfe8ff 55%,#f5e0a0 66%,#2a8aa8 67%,#145a7a 100%)',
   'linear-gradient(180deg,#3a2a4a 0%,#c8602a 45%,#f0a040 62%,#5a3a2a 63%,#2a1a14 100%)',
-  'linear-gradient(180deg,#0a1028 0%,#2a3a6a 50%,#8aa0c8 70%,#e8f0ff 71%,#c8d8f0 100%)',
+  'linear-gradient(180deg,#0a1028 0%,#2a3a6a 50%,#8aa0c8 70%,#7a8cb4 71%,#4a5a84 100%)',
 ];
 function phoneAppOK(n) {
   const A = APPS[n];
@@ -161,7 +161,7 @@ function phoneMenu() {
     : c
       ? `<div class="ph-wid"><b>Court date · Day ${c.day} · severity ${c.sev}/7</b><span>${c.lawyer ? 'Marisol Vega is on your case.' : 'No lawyer yet. Open Lawyer.'}</span></div>`
       : S.courtDebt > 0
-        ? `<div class="ph-wid"><b>Court debt · ${fmt(Math.round(S.courtDebt))}</b><span>Grows 2% a day. Pay it in the Lawyer app.</span></div>`
+        ? `<div class="ph-wid"><b>Court debt · ${fmt(Math.round(S.courtDebt))}</b><span>Grows ${Math.round(BAL.courtDebt.grow * 100)}% a day. Pay it in the Lawyer app.</span></div>`
         : `<div class="ph-wid"><b>${fmt(Math.floor(S.dirty))} dirty · ${fmt(Math.floor(S.clean))} clean</b><span>${S.bank && S.bank.bal >= 1 ? 'Savings ' + fmt(Math.floor(S.bank.bal)) + ' · ' : ''}Heat ${Math.round(S.heat)}%</span></div>`;
   $('phScreen').innerHTML = `<div class="ph-home" style="background:${PH_WALL[seasonI()]}">${phoneStatus()}
     <div class="ph-clock">${clockStr().replace(/(am|pm)/, '<small>$1</small>')}</div><div class="ph-date">${DAYS[(S.day - 1) % 7]} · ${seasonName()} ${seasonDay()}</div>${widget}

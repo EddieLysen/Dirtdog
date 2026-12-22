@@ -4,8 +4,11 @@
 function bankMenu() {
   const B = S.bank,
     sav = (S.gear.phone || 0) >= 1;
+  // money moved between pocket and savings: logged as a transfer, so payday doesn't count it as spent or earned
   const move = (f) => () => {
+    const c0 = S.clean;
     f();
+    led('xfer', S.clean - c0);
     bankMenu();
   };
   let offHtml = '';
@@ -16,7 +19,7 @@ function bankMenu() {
   openModal(
     'Westbank Mobile',
     (sav
-      ? `<p style="font-size:22px;font-weight:900">Savings: ${fmt(Math.floor(B.bal))}</p><p class="k">Clean money only. Earns 0.1% interest every day and can't be seized in a bust. Interest earned so far: ${fmt(Math.floor(B.earned))}.</p><p>Clean cash on hand: ${fmt(S.clean)}</p>`
+      ? `<p style="font-size:22px;font-weight:900">Savings: ${fmt(Math.floor(B.bal))}</p><p class="k">Clean money only. Earns ${+(BAL.bankRate * 100).toFixed(2)}% interest every day and can't be seized in a bust. Interest earned so far: ${fmt(Math.floor(B.earned))}.</p><p>Clean cash on hand: ${fmt(S.clean)}</p>`
       : `<p class="k">A savings account needs a Burner phone (Logan's).</p>`) + offHtml,
     (sav
       ? [
@@ -74,7 +77,7 @@ function bankMenu() {
 onMorning(() => bankDay(), 150);
 function bankDay() {
   if (S.bank && S.bank.bal > 0) {
-    const i = S.bank.bal * 0.001;
+    const i = S.bank.bal * BAL.bankRate;
     S.bank.bal += i;
     S.bank.earned += i;
   }

@@ -264,9 +264,25 @@
 .adm-hist {
   padding-bottom: 40px;
 }
-/* A short screen has no room for a bar that stays put */
+/* A short screen (a phone held sideways) keeps the bar, cut to one row: the note and the two buttons */
 @media (max-height: 560px) {
   .adm-savebar {
-    position: static;
+    margin-top: 8px;
+    padding: 4px 0 6px;
+  }
+  .adm-savebar .adm-sum {
+    font-size: 12px;
+  }
+  .adm-savebar .adm-bar {
+    flex-wrap: nowrap;
+    margin: 2px 0 0;
+  }
+  .adm-savebar .adm-note {
+    flex: 1 1 80px;
+  }
+  .adm-savebar button {
+    flex: none;
+    padding: 6px 10px;
+    font-size: 13px;
   }
 }

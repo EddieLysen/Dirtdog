@@ -1,5 +1,46 @@
 # dirtdogs
 
+## 0.10.0 - 2026-12-21
+
+### Minor Changes
+
+- The casino now takes game time. Every blackjack hand, roulette spin, craps roll and slot spin moves the clock, and so does cashing out at the cage; the time shows in the corner of each table. The floor closes at 2am, and a player still at the tables passes out like anywhere else.
+
+### Patch Changes
+
+- Board jobs pay more as the story goes on: about 40% more in the early chapters and up to 80% more in the late ones, so they're worth taking alongside selling and fishing.
+- Fixes: money paid while you sleep (Jeret's Laundry, your businesses, your runners, the court's take, motel rent) now shows on the next Payday under its own rows instead of disappearing from the summary, and Teal's nightly share is listed under Businesses. Putting money in savings or wiring it offshore no longer counts as a loss in "Net for the day". A crate won't open when your backpack and the nearby stash are both full, so a new piece can't be lost, and Sly won't take your Cred for one you have no room for. Sly no longer offers a trinket you keep in a chest, and the Kingfisher rod reward won't hand you a second rod when yours is in a stash.
+- Story, court and home fixes:
+  
+  - Ines's crate can no longer be thrown away from the Backpack (nor can story items or Nathan's drawing). If yours went missing, a new crate waits in the container yard at the Harbor.
+  - Sly takes Ines's crate as soon as you talk to him, before any other story he has for you.
+  - Losing a trial and spending two days in county now runs both nights properly: rent, savings interest, the laundry, wages, plants and court debt all keep going.
+  - You can sleep on the couch at the family home. Opening Day and Holiday Eve ask you to sleep at home, and now you can do it on purpose.
+  - The Seaview Motel's first week really is a week: no Monday rent until it's over. You can also check out of the motel from your room's bed to stop paying rent (no refund; you can rent again later).
+  - Paying off court debt no longer leaves a small leftover for one more day.
+  - The Lawyer app and the judge now describe community service and probation as they really work.
+  - Jenn's first-day text now says dinner is anytime before 9.
+  - "Corner of the Flats" now counts sales made after the step starts.
+  - Teal's rumor tip now lasts 5 hours instead of 3.
+- Screen and phone fixes:
+  
+  - Level-up and achievement banners no longer cover the fishing meter, a fight or a cutscene; they wait until you're done. Press Enter to clear one.
+  - On phones a waiting banner is now a slim strip under the status bar instead of a big card over the Menu button and hotbar.
+  - First-day tips no longer stall behind a waiting banner, and the morning Payday always comes before the next tip.
+  - Level numbers on banners are easier to read (a 2 no longer looks like an 8).
+  - The Guide's Controls and Fights pages have real touch-screen versions, and the keyboard fight keys are now listed correctly (Q/E head, Z/C body, S to duck and block).
+  - Craps and roulette on phones: the table is much bigger. Chips, Roll/Spin and your chip count sit in a slim rail; tap More for the other buttons.
+  - Shop items show their full description when you hover over them, or press and hold on a phone.
+  - The parchment theme: the hotbar fits in two rows on small phones, and the chapter badge, crate names and locked perks are easier to read.
+  - The fishing hint no longer hides under notifications or the joystick.
+  - Notifications wait until a cutscene ends, and a pet's big find waits until you close a menu.
+  - The winter phone wallpaper keeps app names readable, roulette says "Spin" instead of "Spin $0" with no bets, the Journal says "Done" after the last chapter, and the two medal counts explain the difference.
+  - Bigger buttons on phones (small menu buttons, the New item ×, map key, phone back arrow, table ×).
+- Closed four money exploits. Casino comps now pay back part of what the house expects to win from your play, so they never make a game a sure thing (max-bet blackjack used to pay you to play). Dirty chips you sleep on still need their play before the cage cashes them out clean. Buying stock and selling it straight back no longer earns Player XP; selling at a profit still does. Court debt now takes from your bank savings too, and keeps growing every day while you have money anywhere.
+- Fixes: your crew's grower and cook now use up the seeds and ingredients they take from a stash, even ones deep in the chest (they could reuse them forever). Chips you buy with clean cash are never charged the cage fee, even after losing dirty chips earlier. The Player perk "Cashier needs less play to wash" is listed at level 2, where it really starts, and the Guide now covers Dirt Dog Link and all six skills.
+- The game loads faster: its scripts now download as one file.
+- Fix: Sly takes Ines's crate (Night shipment), and a contact takes a board delivery you can fill, even while their own contact story is waiting on something you don't have yet. Before, you were stuck until you brought Sly three phones.
+
 ## 0.9.0 - 2026-12-19
 
 ### Minor Changes

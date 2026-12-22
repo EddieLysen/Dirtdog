@@ -1,8 +1,6 @@
 'use strict';
 // ===================== BLACKJACK (2-deck shoe, up to 3 hands) =====================
 const BJ2 = { decks: 2, min: 5, max: 500, cut: 0.68 };
-const BJ2_RULES =
-  '2 decks · Dealer stands on all 17s · Blackjack pays 3:2 · Double any two cards, also after splits · Split to 4 hands on one spot, 2 per spot when you play more than one (aces once, one card each) · Insurance 2:1 · $5–$500 per spot';
 let BJS = null;
 const SPOTX = [250, 480, 710];
 function bjNewShoe() {
@@ -61,6 +59,7 @@ async function bjDeal() {
   if (!tot) return toast('Put a bet on at least one spot.', 'bad');
   if (tot > S.chips) return toast('Not enough chips.', 'bad');
   if (BJS.bets.some((b) => b > 0 && b < BJ2.min)) return toast('$5 minimum per spot.', 'bad');
+  if (!casinoClock('bj')) return;
   if (BJS.shoe.length <= BJS.cutAt) {
     bjNewShoe();
     BJS.msg = 'Cut card. The dealer shuffles two fresh decks.';
@@ -68,7 +67,7 @@ async function bjDeal() {
   }
   for (let i = 0; i < 3; i++)
     if (BJS.bets[i]) {
-      wager(BJS.bets[i]);
+      wager(BJS.bets[i], 'bj');
       S.stats.bjNet -= BJS.bets[i];
     }
   BJS.spread.min = Math.min(BJS.spread.min, tot);
@@ -208,7 +207,7 @@ async function bjDouble() {
   if (!bjCan().double || BJS.busy) return;
   BJS.busy = true;
   const h = BJS.hands[BJS.cur];
-  wager(h.bet);
+  wager(h.bet, 'bj');
   S.stats.bjNet -= h.bet;
   h.bet *= 2;
   h.dbl = true;
@@ -223,7 +222,7 @@ async function bjSplit() {
   if (!bjCan().split || BJS.busy) return;
   BJS.busy = true;
   const h = BJS.hands[BJS.cur];
-  wager(h.bet);
+  wager(h.bet, 'bj');
   S.stats.bjNet -= h.bet;
   const aces = rankOf(h.cards[0].c) === 'A';
   const c2 = h.cards.pop();
@@ -331,7 +330,7 @@ function bjKey(k) {
       const half = Math.floor(BJS.hands.reduce((a, h) => a + h.bet, 0) / 2);
       if (S.chips < half) return;
       BJS.ins = half;
-      wager(half);
+      wager(half, 'bj');
       BJS.phase = 'peek';
       bjPeek();
     }

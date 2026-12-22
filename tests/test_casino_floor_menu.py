@@ -13,7 +13,7 @@ async def desktop(p):
     await pg.click('#btnNew'); await pg.wait_for_timeout(600); await pg.evaluate('window.__g.closeModal()')
     g='window.__g'; S=g+'.S'; ev=pg.evaluate
     await ev("document.getElementById('toasts').style.display='none'")
-    await ev(f"{S}.dirty=5000;{S}.clean=300;{S}.chips=0;{S}.today.cageDirty=0;{S}.today.dirtyChips=0;{S}.today.wagered=0")
+    await ev(f"{S}.dirty=5000;{S}.clean=300;{S}.chips=0;{S}.today.cageDirty=0;{S}.wash={{need:0,owe:0}};{S}.today.wagered=0")
     await ev("casinoMenu()"); await pg.wait_for_timeout(200)
     assert await ev("document.getElementById('modal').classList.contains('casm')")
     names=await pg.locator('#body .ct .ct-t > b').all_inner_texts()

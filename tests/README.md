@@ -92,6 +92,7 @@ A test with no detail after the dash is a walk through that part of the game tha
 | `test_districts_visit` | Walking into each district, the interiors, Mo's story talk and the river pool. |
 | `test_lab_buyers_heat_family` | Harvesting a hard crop, the lab bench, a hard-product buyer and an overdose, and the heat that follows. |
 | `test_home_family_chapter7` | Going home, dinner with Jenn and Nathan, and the Chapter 7 story talk. |
+| `test_contact_handins` | A contact story waiting on items you don't have never blocks Sly taking the story crate or a board delivery you can fill. |
 | `test_side_heist_vipers_burglary` | The heist and Vipers side stories and a burglary. |
 | `test_rosa_pests_stops_pete` | Rosa's story talk, pests on plants, the lab in Sly's back room, a haggle and a cop stop. |
 | `test_family_outings` | Family plans: pick one, go, finish it, and what it does to the bond. |
@@ -129,6 +130,7 @@ A test with no detail after the dash is a walk through that part of the game tha
 
 | Test | What it checks |
 |---|---|
+| `test_exploit_fixes` | Comps pay a share of the house's expected take and never beat it; dirty chips held over night still owe their play; stock round trips earn no XP; court debt reaches savings and grows while you have money anywhere. |
 | `test_cop_vision_regulars` | Cop sight cones and their suspicion mark, wanted stars, regular buyers who remember you. |
 | `test_heat_tiers` | Lot raids, family worry, patrols on a sale and the dinner penalty start at `BAL.heatAt`, on the named heat tier edges; an override moves them; each has Admin page help. |
 | `test_bust_cap` | A bust takes its usual share of carried dirty cash, capped at `BAL.bustCapDays` days of recent income; court fines follow `BAL.finePerSev`; the day rollover fills `S.earnLog`; the bust screen names the whole amount. |
@@ -146,6 +148,9 @@ A test with no detail after the dash is a walk through that part of the game tha
 | `test_balance_overrides` | Firestore balance overrides apply at boot, bad keys are refused, every setting has help text, only admins see the Admin button; its page saves a new revision, logs it, rolls back and fills live from dev; the Dev panel's Balance tab shows the same editor. |
 | `test_bot_findings` | Family plans rotate with 6 or 7 outings, court reminders, "Sharpen up" names the skills at 0, slow-day labor capped at 3 a week. |
 | `test_review_fixes` | Blackjack settles a round once; craps pays XP only for bets that roll and returns bets when you leave; the 2am pass-out can't be jumped; the quest board never takes a 4th or duplicate job; a stock order never goes half through; paying court debt costs the cash; big wins are 25x. |
+| `test_bughunt_play` | 2026-12-21 gameplay fixes: story items can't be trashed and a lost crate comes back; a lost trial plays its two nights; sleeping on the couch at home; motel check-out and first-week rent; court debt pays off in one morning; Sly takes the crate first; Corner of the Flats counts from its start; the rumor tip length comes from `BAL.rumorMin`. |
+| `test_bughunt_code` | Overnight pay (laundry, court, businesses, crew) lands in the next payday and the bust cap still sees the day's sales; savings deposits and offshore wires aren't counted as losses; a full backpack keeps a crate shut and Sly keeps the Cred; Sly's shop and the Kingfisher rod count items in any chest; the moved balance numbers are in `BAL` with their old values and help text; the stock chart has its own random stream. |
+| `test_bughunt_ui` | 2026-12-21 UI fixes: level-up and medal banners hide while fishing, Enter presses Got it, a docked banner doesn't hold back tips and is a slim strip on phones; tips wait for Payday; touch Guide text; parchment hotbar fits two rows; craps and roulette controls fold into a rail on phones; shop cards show their whole text; parchment colours; Done after the last chapter; notifications wait out cutscenes; a pet's big find waits for a menu; no "Spin $0". |
 
 ### Home, cooking, pets and farming
 
@@ -165,6 +170,7 @@ A test with no detail after the dash is a walk through that part of the game tha
 | `test_fishing_spots_sterling` | Sterling's menu, the day's fishing spots, bait and a crab pot. |
 | `test_fishing_crab_pots` | Dropping a crab pot, waiting and hauling it. |
 | `test_fishing_difficulty_tiers` | Which fish each rod can meet, by difficulty tier. |
+| `test_casino_game_time` | Casino rounds and the cash-out move the clock (`BAL.casinoMin`), the table shows the time, long sessions run each hour's work, 2am closes the floor and ends the day, a paid-for round still plays, Admin help for each setting. |
 | `test_casino_floor_menu` | The casino menu as table cards, number keys, the cage's chip cards and washing meters, phone layout, each table's felt and chip buttons. |
 | `test_casino_blackjack_roulette` | A hand of blackjack and roulette bets and spins. |
 | `test_casino_craps_slots` | A craps roll, and spins and a big-win screen on Tidewater Riches. |
@@ -196,6 +202,7 @@ A test with no detail after the dash is a walk through that part of the game tha
 | `test_lint` | `npm run lint`: no undefined names, no name declared in two scripts (no browser; needs `npm ci` at the repo root). |
 | `test_day_hooks` | Every system's night, morning, hourly and twice-a-second call is registered with `onNight`/`onMorning`/`onHour`/`onTick`; each list has distinct order numbers and runs in the listed order. Add a new hook to the list in the test. |
 | `test_rng_streams` | Live play rolls straight from `Math.random`; `seedRng(n)` gives weather, buyers, cops, loot, market, fishing and crime their own repeatable streams that don't shift when another system rolls more. |
+| `test_joined_build` | The deploy's script join (`tools/deploy/join_scripts.py`): the joined page links only `cloud.js` and `game.js`, loads with no page error, starts a new game and still loads the dev tools with the build's `?v=`; a missing or non-strict file stops the join. |
 | `test_release_patch_notes` | The generated patch notes match `CHANGELOG.md`; the title screen and pause menu open them; the deploy publishes them. |
 | `test_site_pages` | The wiki and the patch notes page carry the shared header and styles from `tools/pages/`, do not scroll sideways on a phone and list the newest version first; the wiki's search, item filter and section menu work, spoilers start closed, and removed features are not mentioned. |
 

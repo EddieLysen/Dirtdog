@@ -1,5 +1,5 @@
 'use strict';
-// Fights (brawl in js/systems/punchout.js). The other boxer winds up (a "tell") and the cue says what beats
+// Fights (brawl in js/street/punchout.js). The other boxer winds up (a "tell") and the cue says what beats
 // it: dodge left (A), dodge right (D) or duck (S). Dodge it and he is open for a counter: body jab (Z), body
 // hook (C) or a star punch (Space) once you have stars. Ported from fightAgent in tools/playbot/playbot.js, which dodged
 // 0.26 s before the punch landed and countered whenever he was open.

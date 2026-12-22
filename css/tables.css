@@ -39,6 +39,19 @@
   --rim: #e8963a;
   --bulb: #ffd27a;
 }
+/* the time of night, top left: play at the tables moves the clock (tblClock in js/casino/table.js) */
+#tbl #tblclk {
+  position: absolute;
+  top: 6px;
+  left: 10px;
+  padding: 2px 10px;
+  color: #ffe9a0;
+  font: 900 14px/1.4 var(--ui);
+  background: #12040acc;
+  border: 2px solid #8a6a24;
+  border-radius: 8px;
+  pointer-events: none;
+}
 /* the table itself, framed in the floor's brass rail */
 #tbl #tblc {
   width: min(96vw, calc((100vh - 140px) * 960 / 510));
@@ -177,6 +190,14 @@
   cursor: default;
   filter: saturate(0.35) brightness(0.6);
 }
+/* a gold plate with nothing to do (Spin with no bets) goes grey so it doesn't look pressable */
+#tbl #tblbar button.tb.main:disabled {
+  filter: grayscale(1) brightness(0.55);
+}
+/* the phone rail's More / Less (only touch screens get it, see css/touch.css) */
+#tbl #tblbar .tmore {
+  display: none;
+}
 #tbl #tblbar button.tb.main {
   color: #2a1606;
   background: linear-gradient(#ffe9a0, #e8b830 55%, #b88418);
@@ -263,4 +284,87 @@
 #tbl #tblbar .tx:hover {
   color: #2a1606;
   background: linear-gradient(#ffe9a0, #e8b830);
+}
+
+/* Craps and roulette on phones: the felt needs the width, so the controls fold into a thin rail on the
+   right (chips, Roll or Spin, the chip count, leave). More slides the whole panel over the felt for the
+   other buttons and the table's messages; Less folds it back. (tblBar in js/casino/table.js). Here, not in touch.css, so the noir recolor leaves the rail alone. */
+body.phone #tbl:is([data-k='cr'], [data-k='rl']) #tblc {
+  width: min(calc(100vw - 112px), calc((100vh - 16px) * 960 / 510));
+}
+body.phone #tbl:is([data-k='cr'], [data-k='rl']) #tblbar {
+  width: 84px;
+  padding: 56px 6px 8px;
+  gap: 6px;
+  align-items: center;
+}
+body.phone #tbl:is([data-k='cr'], [data-k='rl']):not(.rail-open) #tblbar :is(.tl, .tr .ts),
+body.phone #tbl:is([data-k='cr'], [data-k='rl']):not(.rail-open) #tblbar .tm > .tb:not(.tchip, .main) {
+  display: none;
+}
+body.phone #tbl:is([data-k='cr'], [data-k='rl']):not(.rail-open) #tblbar .tm {
+  display: grid;
+  grid-template-columns: repeat(2, 33px);
+  gap: 5px;
+  justify-content: center;
+}
+body.phone #tbl:is([data-k='cr'], [data-k='rl']):not(.rail-open) #tblbar .tm > .main:not(.tchip) {
+  grid-column: 1 / -1;
+  min-height: 40px;
+  padding: 4px 6px;
+  justify-content: center;
+}
+body.phone #tbl:is([data-k='cr'], [data-k='rl']):not(.rail-open) #tblbar .tr .tt {
+  padding: 2px 4px;
+  font-size: 10px;
+  line-height: 1.25;
+  text-align: center;
+  white-space: normal;
+}
+/* leave and More side by side at the top of the rail */
+body.phone #tbl:is([data-k='cr'], [data-k='rl']):not(.rail-open) #tblbar .tx {
+  top: 14px;
+  right: auto;
+  left: 4px;
+  width: 36px;
+  height: 36px;
+}
+body.phone #tbl:is([data-k='cr'], [data-k='rl']) #tblbar .tmore {
+  all: unset;
+  box-sizing: border-box;
+  position: absolute;
+  top: 14px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  font: 900 11px var(--ui);
+  color: #fff3d8;
+  background: linear-gradient(#3a2a18, #1a120c);
+  border: 2px solid #c8a040;
+  cursor: pointer;
+}
+/* slid open: the full panel lies over the right of the felt, and the felt stays where it was */
+body.phone #tbl.rail-open:is([data-k='cr'], [data-k='rl']) {
+  padding-right: calc(max(8px, env(safe-area-inset-right)) + 92px);
+}
+body.phone #tbl.rail-open:is([data-k='cr'], [data-k='rl']) #tblbar {
+  position: absolute;
+  z-index: 2;
+  top: 6px;
+  right: max(8px, env(safe-area-inset-right));
+  width: 220px;
+  max-height: calc(100vh - 12px);
+  align-items: stretch;
+  box-shadow: -8px 0 24px #000a;
+  padding-top: 12px;
+}
+body.phone #tbl.rail-open:is([data-k='cr'], [data-k='rl']) #tblbar .tmore {
+  position: static;
+  width: 100%;
+  min-height: 36px;
+  font-size: 13px;
+  margin-top: auto;
 }

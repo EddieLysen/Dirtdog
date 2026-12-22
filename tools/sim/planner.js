@@ -93,7 +93,7 @@
     }
     return n;
   };
-  // Chemist level each product needs, as in labMenu() (js/systems/lab.js)
+  // Chemist level each product needs, as in labMenu() (js/street/lab.js)
   const LAB_CHEM = { white: 0, tar: 2, blue: 3, pink: 4 };
   const wantLab0 = A.wantLab;
   A.wantLab = () => {
@@ -231,6 +231,11 @@
   A.nextCrop = () => {
     const story = A.needs();
     for (const k in story) if (strainOK(k) && A.growing(k) < story[k]) return nextCrop0(); // the story needs a crop
+    // a step that wants a harvest from one bed (Hidden clearing: the canyon clearing) plants there whatever
+    // the glut cap says; it used to sit 150 days with bags unsold and the clearing empty
+    const st = curStep(),
+      bed = st && st.need && st.need.harvest && st.need.in && S.plants[st.need.in];
+    if (bed && !bed.some((p) => p)) return nextCrop0() || (strainOK('kush') ? 'kush' : null);
     const runners = (S.crew || []).filter((c) => c.role === 'runner').length;
     // bags, plants give about 3 to 5 each. The floor keeps a slow week from starving itself: low sales
     // because there was nothing to sell must not mean planting less (that spiral fired the runners).
@@ -319,7 +324,7 @@
   };
   // A step that asks for family bond: whatever the persona, eat dinner at home and keep heat low (dinner
   // counts for less above heat 60, and arrests cost bond), as a player who wants the next chapter would.
-  // Rep by path, for the sweep report (report/ab.js): earnRep (js/systems/loop.js) is every capped path
+  // Rep by path, for the sweep report (report/ab.js): earnRep (js/money/loop.js) is every capped path
   // that isn't the street (crew = runners, home, jobs, fish, biz, cook). Counted as the change in S.rep, so
   // rep multipliers are in. Runners sell overnight, so their rep lands on the next day's row.
   let repBy = {};
